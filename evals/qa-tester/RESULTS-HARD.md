@@ -54,12 +54,45 @@ The four verifications named in caveat 2 were rerun in isolated folders under a 
 What this shows:
 
 - The rubric removed most unmatched findings (A-1 all 2 to 0, A-2 all 2 to 1, C-1 all 5 to 1, A-1 none 9 to 2) and cut the verified count in every run.
-- It also rejected five verdicts on seeded defects (H02 twice, H08 once, H14 twice). Seeded recall fell in all three buggy runs. The rubric is stricter, not clearly more accurate. I have not reviewed the rejection reasons for those five, so they are unverified as errors or as correct rejections.
-- Only four of fifteen runs were rerun. The arm table above still mixes two rubrics, so do not compare arms using the v2 numbers.
+- It also rejected five verdicts on seeded defects (H02 twice, H08 once, H14 twice). Seeded recall fell in all three buggy runs. The rubric is stricter, not clearly more accurate. The rejection reasons are reviewed in the all-fifteen section below: the rubric rejects them as undocumented rules or general guidance, while the answer key counts them as seeded defects.
+- These four were the first reruns. The next section completes the set, so all fifteen runs now share one rubric.
+
+## Rubric reruns, all fifteen runs
+
+On 8 December 2026 the remaining eleven verifications were rerun under the same written rubric, each in its own folder (`runs/<run>/verified-v2/`), each against its own fresh practice server (ports 8941 to 8951, built to match the run), with one fresh verifier per run. Every candidate has a verdict. The four runs in the previous section are included, so all fifteen now share one rubric.
+
+| Run | Build | v1 verified (count, recall) | Rubric verified (count, recall) | Seeded defects matched under rubric |
+|---|---|---|---|---|
+| A-1 | all | 9, 50% | 5, 33% | H05 H08 H12 H13 |
+| A-2 | all | 8, 42% | 6, 33% | H05 H08 H12 H13 |
+| A-3 | all | 11, 58% | 4, 25% | H05 H12 H13 |
+| B-1 | all | 7, 42% | 3, 25% | H05 H12 H13 |
+| B-2 | all | 13, 50% | 3, 17% | H12 H13 |
+| B-3 | all | 10, 50% | 4, 25% | H05 H12 H13 |
+| C-1 | all | 13, 50% | 6, 33% | H01 H05 H12 H13 |
+| C-2 | all | 9, 25% | 4, 17% | H12 H13 |
+| C-3 | all | 10, 58% | 4, 33% | H05 H11 H12 H13 |
+
+Clean builds, verified count under v1 and under the rubric: A-1 9 to 2; A-2 5 to 2; B-1 5 to 5; B-2 6 to 0; C-1 8 to 2; C-2 1 to 1. No clean run gained verified records.
+
+Arm means on the buggy build, three runs each:
+
+| Arm | v1 recall (runs) | Rubric recall (runs) |
+|---|---|---|
+| A, no skill | 50% (50, 42, 58) | 31% (33, 33, 25) |
+| B, skill sequential | 47% (42, 50, 50) | 22% (25, 17, 25) |
+| C, skill swarm (partial) | 44% (50, 25, 58) | 28% (33, 17, 33) |
+
+What this shows:
+
+- Every buggy run lost recall under the rubric (nine of nine), and the lower values are 17% to 33%.
+- The losses are not random. The rubric rejects four seeded classes, and the verifiers gave substantively the same reason each time: H02 (tax rounding, an undocumented rule) was rejected in all five runs that credited it under v1; H14 (dialog accessibility, general guidance) in all six runs that credited it; H16 (retry and back-off, general resilience guidance) in all five runs that credited it; and H08 (accent-insensitive search, a usability preference) is no longer credited under the rubric in seven of the nine buggy runs. So the drop is mostly a rubric effect against the answer key, not evidence that testers found less.
+- Under one rubric, arm means are A 31%, C 28%, B 22%. With three runs per arm and this spread, no arm is clearly better, as before.
+- The rubric has not turned clean builds into zero-finding runs. Under the rubric, A-2 clean still verifies a real rule breach (orders accept 1.5 and store 1, against the app's own whole-number rule). So the README's clean-build threshold still does not measure false positives on this app.
+- Caveats: the candidates' steps name ports and seeded users that the rubric excludes, so verifiers used fresh names on their assigned port. One C-3 record (F-201) cites a duplicate-id burst as well as the float-id mismatch; its 3 of 3 verdict rests on the float-id mismatch, which reproduced every time. One B-2 verifier made a health check to a port with no server, which failed harmlessly.
 
 ## Next experiments
 
-- Review the rejection reasons for the five seeded verdicts that the rubric dropped, and decide whether the rubric's "generally accepted expectation" limb needs a clearer example list before rerunning the other eleven verifications.
-- Decide whether to rerun the other eleven verifications under the rubric, so that all arms share one rubric.
+- Decide how the rubric should treat the four seeded classes it rejects (H02 tax rounding, H08 accent-insensitive search, H14 dialog accessibility, H16 retry and back-off). Either amend the rubric and rerun, or keep it and report the answer key's counts as including classes the rubric excludes.
 - Rerun arm C with a concurrency cap so all three testers really run.
 - Add explicit tests for header-based authorisation, CSRF and forwarded-header rate limiting, and check whether the skill's angle references cover them.
