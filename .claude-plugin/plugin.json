@@ -1,6 +1,6 @@
 {
   "name": "liam-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Liam's portable library of agent skills. Every skill loads as liam-skills:<name>, so it stays distinct from similarly named skills from other sources.",
   "license": "MIT",
   "repository": "https://github.com/Lelekhoa1812/Liam-SKILL.MD",
