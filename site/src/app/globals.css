@@ -964,3 +964,108 @@ ul.bullets li {
     transition: none;
   }
 }
+
+/* Planner chat: a floating launcher and a panel that relays to the Agent Skill Planner. */
+.planner-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+.planner-panel {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 4.5rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 2.5rem));
+  height: min(640px, calc(100vh - 7rem));
+  background: var(--void);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+.planner-panel[hidden] {
+  display: none;
+}
+.planner-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.planner-log {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.planner-msg p {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.planner-msg-user p {
+  color: var(--ink);
+}
+.planner-msg-error p {
+  color: #ff8a8a;
+}
+.planner-role {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.planner-ready,
+.planner-plan {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.planner-ready pre,
+.planner-plan {
+  margin: 0;
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.6rem;
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.planner-questions {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.planner-form {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.planner-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+@media (max-width: 520px) {
+  .planner-panel {
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    height: calc(100vh - 6rem);
+  }
+}

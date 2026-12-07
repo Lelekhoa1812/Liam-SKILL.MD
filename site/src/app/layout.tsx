@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import PlannerChat from "@/components/PlannerChat";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         {children}
+        <PlannerChat />
         <footer className="site-footer">
           <div className="wrap site-footer-inner">
             <p>

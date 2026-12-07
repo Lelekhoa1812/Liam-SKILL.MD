@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 26,
+    "skills": 29,
     "groups": 4,
-    "references": 78,
-    "assets": 16,
-    "scripts": 10
+    "references": 92,
+    "assets": 24,
+    "scripts": 13
   },
   "categories": [
     {
@@ -19,8 +19,11 @@
         "frontend-skill",
         "bugfix-with-failing-test",
         "dependency-upgrade-safety",
+        "elicitation-judgement",
         "agent-skill-planner",
         "continuous-refine-loop",
+        "project-planner",
+        "agentic-verifier",
         "pr-review-and-description",
         "release-and-changelog",
         "qa-tester"
@@ -104,6 +107,63 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agent-skill-planner/SKILL.md",
       "does": "Sends a task to the Agent Skill Planner over A2A and saves a checked plan: which skills to load, the step to load each one, and the gate for every step",
       "when": "Planning which skills to use for a task, or running `/agent-skill-planner`",
+      "category": "Engineering discipline"
+    },
+    "agentic-verifier": {
+      "name": "agentic-verifier",
+      "description": "Verifies and builds agentic systems in any programming language. Scores how ready a public website or API is for AI agents (discovery files, markdown content, honest errors, structured data, agent and MCP endpoints), scans agent and LLM code for unbounded loops, missing timeouts, unvalidated model output, untyped tools, leaked credentials and unsandboxed execution, and guides building durable agents and routing model calls through a gateway with fallbacks and budgets. Use when asked to check agent readiness, review or build an AI agent or tool-calling loop, verify LLM SDK usage, or set up model routing.",
+      "lines": 54,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Choose a mode"
+        },
+        {
+          "level": 2,
+          "title": "Readiness workflow"
+        },
+        {
+          "level": 2,
+          "title": "Code workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/build-agents.md",
+          "title": "Building agents",
+          "summary": "A single model call with no tools needs no framework. A loop that calls tools until the task is done needs a step limit, typed tools and a timeout, and little else. Reach for a dur"
+        },
+        {
+          "path": "references/llm-and-gateway.md",
+          "title": "LLM calls and gateways",
+          "summary": "Model SDKs change names, options and defaults between releases. Before you write or change a call:"
+        },
+        {
+          "path": "references/readiness.md",
+          "title": "Readiness checks",
+          "summary": "The readiness check asks whether an AI agent can find a site or API, read it without running scripts, and use it without guessing. It makes read-only GET requests to one base URL, "
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/code_scan.py",
+        "scripts/readiness_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agentic-verifier/SKILL.md",
+      "does": "Checks public sites and APIs for agent readiness, scans agent and LLM code in any language for unbounded loops, missing timeouts, unvalidated output and leaked credentials, and guides building durable agents and gateway routing",
+      "when": "Checking agent readiness, reviewing or building an AI agent or tool-calling loop, or setting up model routing and budgets",
       "category": "Engineering discipline"
     },
     "ai-dev-skills": {
@@ -445,7 +505,6 @@
       ],
       "assets": [],
       "scripts": [
-        "scripts/__pycache__/loop_state.cpython-315.pyc",
         "scripts/loop_state.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/continuous-refine-loop/SKILL.md",
@@ -650,6 +709,75 @@
       "when": "Upgrading a library, a major version, or responding to an advisory",
       "category": "Engineering discipline"
     },
+    "elicitation-judgement": {
+      "name": "elicitation-judgement",
+      "description": "\"Pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view (facts, feelings, risks, benefits, ideas, process, or a frontline, cost, adversary, maintainer or precedent view). Round one gives independent verdicts, one bounded round lets hats challenge the ones they disagree with, and a ledger keeps every disagreement visible under a recommendation that never claims consensus. Includes a menu of elicitation passes for challenging a draft one named method at a time, and a standard-library checker that halts on invented consensus, votes, scores and uncited verdicts. Use when comparing design options, reviewing a proposal from several angles, running a six thinking hats review, or asking for challenge, pressure-testing or a devil's advocate pass on a design.\"",
+      "lines": 56,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Rules that do not bend"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Sequential fallback"
+        },
+        {
+          "level": 2,
+          "title": "Files"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/consolidation.md",
+          "title": "Consolidation",
+          "summary": "Read this before writing the decision. Consolidation turns the panel's verdicts into a decision a human can check. It must keep every dissent visible and must not turn verdicts int"
+        },
+        {
+          "path": "references/hats.md",
+          "title": "Hats and points of view",
+          "summary": "A panel is made of hats and points of view. Each one answers one question and nothing else. Choose three to six per decision."
+        },
+        {
+          "path": "references/methods.md",
+          "title": "Elicitation-pass menu",
+          "summary": "Use these passes to challenge one draft, one named method at a time, after or between panels. They are written for this skill. Each pass takes the current draft, produces what it c"
+        },
+        {
+          "path": "references/protocol.md",
+          "title": "Protocol",
+          "summary": "Read this before spawning sub-agents. The checker in scripts/panel.py enforces the schema, budgets and halt codes described here."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Each part of the design, what it contributes, and what was deliberately left out. Figures quoted here were checked against the listed source; where a source was read only through s"
+        }
+      ],
+      "assets": [
+        "assets/decision.md",
+        "assets/frame.json"
+      ],
+      "scripts": [
+        "scripts/panel.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/elicitation-judgement/SKILL.md",
+      "does": "Pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view (six hats, plus frontline, cost, adversary, maintainer and precedent), two bounded rounds, and a ledger that keeps every disagreement visible; a checker halts on votes, scores and invented consensus",
+      "when": "Comparing design options, reviewing a proposal from several angles, or asking for a six-hats review, pre-mortem or devil's advocate pass",
+      "category": "Engineering discipline"
+    },
     "find-skill": {
       "name": "find-skill",
       "description": "Find the skills in this library that fit a request, then compose them into an ordered pipeline an agent can run stage by stage with a gate and a hand-off between stages. Use when the user asks which skill applies, says \"find a skill\", \"which skill should I use\", \"what skill covers this\", \"orchestrate\", \"pipeline\", \"chain these skills\" or \"what order\", or describes a multi-step job such as fixing a bug and opening a pull request, cutting a release, or recovering a deployment that needs more than one skill. Matches by purpose and trigger text, ranks the candidates, names the gate at each stage, and says plainly when no skill fits. Not for loading a skill the user already named.",
@@ -703,8 +831,8 @@
     },
     "frontend-skill": {
       "name": "frontend-skill",
-      "description": "\"Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy and error states, and making a bland design bolder or a loud one quieter. Trigger on \\\"redesign this page\\\", \\\"critique this screen\\\", \\\"make this dashboard less cluttered\\\", \\\"polish before launch\\\", \\\"add animation\\\", \\\"extract tokens\\\", \\\"write a design system\\\", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks.\"",
-      "lines": 127,
+      "description": "\"Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \\\"redesign this page\\\", \\\"critique this screen\\\", \\\"make this dashboard less cluttered\\\", \\\"polish before launch\\\", \\\"add animation\\\", \\\"extract tokens\\\", \\\"write a design system\\\", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks.\"",
+      "lines": 134,
       "outline": [
         {
           "level": 2,
@@ -757,7 +885,7 @@
         {
           "path": "references/android.md",
           "title": "Android platform",
-          "summary": "For native Android apps: Jetpack Compose, Android Views, React Native, Expo, Flutter shipping to Android hardware."
+          "summary": "For native Android apps: Android's declarative UI toolkit, the classic Android view system, React Native, Expo, Flutter shipping to Android hardware."
         },
         {
           "path": "references/animate.md",
@@ -815,6 +943,11 @@
           "summary": "Generate a DESIGN.md file at the project root that captures the current visual design system, so AI agents generating new screens stay on-brand."
         },
         {
+          "path": "references/experience.md",
+          "title": "Experience spec",
+          "summary": "Load this for multi-screen work, shared flows, or any build that several people or sessions will follow. It writes EXPERIENCE.md beside DESIGN.md. It does not replace the visual sy"
+        },
+        {
           "path": "references/extract.md",
           "title": "Extract Flow",
           "summary": "Identify reusable patterns, components, and design tokens, then extract and consolidate them into the design system for systematic reuse."
@@ -832,7 +965,12 @@
         {
           "path": "references/ios.md",
           "title": "iOS platform",
-          "summary": "For native iOS / iPadOS apps: SwiftUI, UIKit, React Native, Expo, Flutter shipping to Apple hardware."
+          "summary": "For native iOS / iPadOS apps: SwiftUI, UIKit, React Native, Expo, Flutter shipping to iOS phones and iPadOS tablets."
+        },
+        {
+          "path": "references/layout-rules.md",
+          "title": "Layout and copy rules",
+          "summary": "Load before any UI edit (the craft floor points here) and when reviewing a page's structure. These are checks on the built result, at the widths listed under Verify. They sit along"
         },
         {
           "path": "references/layout.md",
@@ -857,7 +995,7 @@
         {
           "path": "references/new-work.md",
           "title": "New visual work",
-          "summary": "Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that k"
+          "summary": "Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that r"
         },
         {
           "path": "references/onboard.md",
@@ -885,6 +1023,11 @@
           "summary": "> Additional context needed: quality bar and shipping constraints."
         },
         {
+          "path": "references/principles.md",
+          "title": "Principles lens",
+          "summary": "Use this for a principles-based review, or to justify a direction to the user. Score each principle Strong, Adequate, or Weak. Do not force all ten: note the ones that matter for t"
+        },
+        {
           "path": "references/quieter.md",
           "title": "quieter.md",
           "summary": "Quiet design is harder than bold design. Subtlety needs precision. Reduce visual intensity in designs that are too loud, aggressive, or overstimulating without losing personality o"
@@ -893,6 +1036,11 @@
           "path": "references/shape.md",
           "title": "Shape",
           "summary": "Discover what should be made and how it should work, then return a confirmed design brief without code."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources and licences",
+          "summary": "This package was revised with material from the following kinds of source. Names are omitted on purpose, so the package stays brand-neutral. Concepts were rewritten in this package"
         },
         {
           "path": "references/typeset.md",
@@ -1345,6 +1493,60 @@
       "does": "Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off",
       "when": "Gathering requirements, a PRD intake, stakeholder interviews",
       "category": "Discovery"
+    },
+    "project-planner": {
+      "name": "project-planner",
+      "description": "\"Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to check whether a spec is ready to build, or to turn meeting notes into something buildable.\"",
+      "lines": 58,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/stages.md",
+          "title": "Planning stages",
+          "summary": "Read this before starting a plan, or when you are unsure how much planning the work needs."
+        },
+        {
+          "path": "references/templates.md",
+          "title": "Planning folder format",
+          "summary": "Read this before writing any planning file. scripts/plancheck.py reads these exact patterns, so keep the headings, the Covers: line, the Status: and Verify: lines and the question "
+        }
+      ],
+      "assets": [
+        "assets/example-plan/brief.md",
+        "assets/example-plan/decisions.md",
+        "assets/example-plan/design.md",
+        "assets/example-plan/epics/approved-scope-register.md",
+        "assets/example-plan/questions.md",
+        "assets/example-plan/requirements.md"
+      ],
+      "scripts": [
+        "scripts/plan_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/project-planner/SKILL.md",
+      "does": "Turns a rough idea or notes into a checked plan: a brief, numbered requirements, shared design decisions, and epics and stories each with a verify step; a script returns PASS, CONCERNS or FAIL",
+      "when": "Planning a feature or initiative, writing requirements, epics or stories, or checking whether a spec is ready to build",
+      "category": "Engineering discipline"
     },
     "python-module-naming": {
       "name": "python-module-naming",
