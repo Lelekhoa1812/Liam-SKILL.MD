@@ -173,7 +173,7 @@ Choose appropriate breakpoints:
 - Persistent side navigation on desktop
 - Breadcrumbs on smaller screens for context
 
-**IMPORTANT**: Test on real devices. Device emulation in DevTools is helpful but not perfect.
+**IMPORTANT**: Test on real devices. Device emulation in a browser's developer tools is helpful but not perfect.
 
 **NEVER**:
 - Hide core functionality on mobile (if it matters, make it work)
@@ -190,8 +190,8 @@ Test thoroughly across contexts:
 
 - **Real devices**: Test on actual phones, tablets, desktops
 - **Different orientations**: Portrait and landscape
-- **Different browsers**: Safari, Chrome, Firefox, Edge
-- **Different OS**: iOS, Android, Windows, macOS
+- **Different browsers**: at least one engine from each major browser family
+- **Different OS**: the mobile and desktop platforms the users actually run
 - **Different input methods**: Touch, mouse, keyboard
 - **Edge cases**: Very small screens (320px), very large screens (4K)
 - **Slow connections**: Test on throttled network
@@ -200,7 +200,7 @@ Test thoroughly across contexts:
 
 - **Primary gesture**: Tap it and confirm it responds as designed, then drag it with the target input method; the drag must complete, not just start
 - **Scroll across it**: A swipe along the page's scroll axis across the control scrolls the page or container without activating it; a drag that starts on the control along its axis moves the control, not the page. Neither failure throws an error, so try both
-- **Evidence**: Say what produced the evidence: an emulated viewport, synthesized touch input through a browser tool, which engine ran it (Chromium is not Safari), or a physical device. Screenshots and resized viewports verify layout, never a gesture. Name what stayed untested and move on; unreachable hardware is a reported gap, not a blocker
+- **Evidence**: Say what produced the evidence: an emulated viewport, synthesized touch input through a browser tool, which browser engine ran it (one engine's results do not prove another's), or a physical device. Screenshots and resized viewports verify layout, never a gesture. Name what stayed untested and move on; unreachable hardware is a reported gap, not a blocker
 
 When the adaptation feels native to each context, hand off to the polish playbook for the final pass.
 
@@ -309,17 +309,17 @@ When you need different crops/compositions (not just resolutions):
 
 **Navigation**: Three stages: hamburger + drawer on mobile, horizontal compact on tablet, full with labels on desktop. **Tables**: Transform to cards on mobile using `display: block` and `data-label` attributes. **Progressive disclosure**: Use `<details>/<summary>` for content that can collapse on mobile.
 
-#### Testing: Don't Trust DevTools Alone
+#### Testing: Don't Trust Emulation Alone
 
-DevTools device emulation is useful for layout but misses:
+Device emulation is useful for layout but misses:
 
 - Actual touch interactions
 - Real CPU/memory constraints
 - Network latency patterns
 - Font rendering differences
-- Browser chrome/keyboard appearances
+- Browser UI and on-screen keyboard appearances
 
-**Test on at least**: One real iPhone, one real Android, a tablet if relevant. Cheap Android phones reveal performance issues you'll never see on simulators.
+**Test on at least**: One real iOS device, one real Android device, a tablet if relevant. Cheap Android phones reveal performance issues you'll never see on simulators.
 
 ---
 

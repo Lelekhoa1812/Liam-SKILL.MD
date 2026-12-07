@@ -85,7 +85,7 @@ Systematically improve resilience:
 
 **Responsive text sizing**:
 - Use `clamp()` for fluid typography
-- Set minimum readable sizes (16px body on mobile; 14px only for genuinely secondary text. iOS Safari force-zooms focused inputs under 16px, which breaks form layouts)
+- Set minimum readable sizes (16px body on mobile; 14px only for genuinely secondary text. mobile browsers force-zoom focused inputs under 16px, which breaks form layouts)
 - Test text scaling (zoom to 200%)
 - Ensure containers expand with text
 
@@ -274,7 +274,7 @@ t('items', { count }) // Handles complex plural rules
 - Semantic HTML
 
 **High contrast mode**:
-- Test in Windows high contrast mode
+- Test in the operating system's high-contrast mode
 - Don't rely only on color
 - Provide alternative visual cues
 
@@ -318,7 +318,7 @@ const throttledScroll = throttle(handleScroll, 100);
 - E2E tests for critical paths
 - A behavioral regression for each confirmed gesture fix, when the project's test runner can drive input
 - Visual regression tests
-- Accessibility tests (axe, WAVE)
+- Accessibility tests (an automated accessibility scanner)
 
 **IMPORTANT**: Hardening is about expecting the unexpected. Real users will do things you never imagined.
 

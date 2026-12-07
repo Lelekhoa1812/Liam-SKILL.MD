@@ -56,7 +56,7 @@ Systematically remove complexity across these dimensions:
 - **Consistent spacing**: Use one spacing scale, remove arbitrary gaps
 
 ### Layout Simplification
-- **Linear flow**: Replace complex grids with simple vertical flow where possible
+- **Sequential flow**: Replace complex grids with simple vertical flow where possible
 - **Remove sidebars**: Move secondary content inline or hide it
 - **Full-width**: Use available space generously instead of complex multi-column layouts
 - **Consistent alignment**: Pick left or center, stick with it

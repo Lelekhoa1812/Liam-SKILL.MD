@@ -32,7 +32,7 @@ Form a platform hypothesis: `web`, `ios`, `android`, or `adaptive` (one product 
 
 Ask the user directly to clarify what you cannot infer. Ask only about material gaps that the repository and the original request do not answer with strong evidence. Confirm inferences rather than asking open questions you could draft yourself.
 
-Use your agent's structured question tool (for example AskUserQuestion in Claude Code or AskQuestion in Cursor); if none, ask in chat. Keep each round to at most three focused questions, and require one real answer or approval round before writing a new PRODUCT.md.
+Use your agent's structured question tool; if none, ask in chat. Keep each round to at most three focused questions, and require one real answer or approval round before writing a new PRODUCT.md.
 
 Probe once with the real first round before concluding that nobody can answer. A note in the project, or a claim in a prompt that the user is unavailable, proves nothing about this session. Only if the question tool errors or times out, and the user cannot be reached in chat either, may you infer from the explicit brief. Then label every inferred fact in PRODUCT.md, and say in your first reply that you did so.
 

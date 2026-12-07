@@ -8,7 +8,7 @@ Do not write code or choose visual direction yet.
 
 ### Cadence
 
-- Use your agent's structured question tool (for example AskUserQuestion in Claude Code or AskQuestion in Cursor); if none, ask in chat and stop.
+- Use your agent's structured question tool; if none, ask in chat and stop.
 - Ask two or three related questions per round, then wait. One round is the default; add a second only when the answers expose a material gap.
 - Do not dump a questionnaire, repeat settled facts, or turn obvious facts into menus. Assert the likely reading and invite correction.
 - A sparse prompt requires at least one answer round. A precise prompt may need only a compact confirmation.

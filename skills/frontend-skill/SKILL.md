@@ -1,6 +1,6 @@
 ---
 name: frontend-skill
-description: Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy and error states, and making a bland design bolder or a loud one quieter. Trigger on "redesign this page", "critique this screen", "make this dashboard less cluttered", "polish before launch", "add animation", "extract tokens", "write a design system", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks.
+description: "Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \"redesign this page\", \"critique this screen\", \"make this dashboard less cluttered\", \"polish before launch\", \"add animation\", \"extract tokens\", \"write a design system\", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks."
 license: Apache-2.0
 ---
 
@@ -11,7 +11,7 @@ This skill turns frontend work into deliberate design. The outcome is an interfa
 Core principles:
 - Go all out. No hedging, no shortcuts. The deliverable must be complete, except for assets the user must provide.
 - Dream big and bold, but never at the cost of the task. Distinct, beautiful and inspiring work is the target.
-- Verify in bounded passes, not a loop, and the ceiling covers the whole cycle: screenshots, defect scans, micro-edits and rebuilds alike. Build fully, inspect once with a batched round (desktop and mobile together on the web; the shipped device classes on a native platform), fix everything it shows in one batch, confirm with at most one more round, and stop polishing. Open-ended self-checking spends the user's budget doing worse what a separate review does better.
+- Verify in bounded passes, not a loop, and the ceiling covers the whole cycle: screenshots, defect scans, micro-edits and rebuilds alike. Build fully, inspect once with a batched round (desktop and mobile together on the web; the shipped device classes on a native platform), fix everything it shows in one batch, confirm with at most one more round (an attended user may fund another), and stop polishing. Open-ended self-checking spends the user's budget doing worse what a separate review does better.
 
 ## Setup
 
@@ -22,8 +22,9 @@ Core principles:
 ## How to design
 
 - **The brief wins.** Honour pinned aesthetics, eras, materials, fonts and palettes, even when they conflict with a saturated-pattern warning. Redirecting a clear brief toward your own taste is a failure.
-- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behaviour, copy and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances and constraints, but treats the old look as evidence and as an anti-reference. Choose a replacement world through [new-work](references/new-work.md) and replace DESIGN.md. Never split the difference by polishing the discarded look.
+- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behaviour, copy and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances and constraints, but treats the old look as evidence and as an anti-reference. Choose a replacement world through [new-work](references/new-work.md) and replace DESIGN.md when the work is finished. Never split the difference by polishing the discarded look.
 - **Loaded symbols stay out of the decoration.** A subject's world does not license emblems tied to militarism, supremacy or hate movements as motifs, badges or ornament, such as the Rising Sun flag's rays, the Confederate battle flag, or Nazi-era insignia and their stylised variants. Reach for that world's neutral forms instead. Content that documents such a symbol as fact stays as it is.
+- **Spec before screens.** For several screens or a shared flow, write the behaviour spec ([experience](references/experience.md)) beside DESIGN.md. A written spec outranks a mockup: where they conflict, record the conflict and ask the user which one stands.
 - **Visual authority is evidence, not a filename.** A missing DESIGN.md alone does not make a project greenfield. New-work decides whether to preserve, expand or replace the incumbent world.
 
 ## Modes
@@ -45,6 +46,7 @@ Each playbook is a reference file. Run the one that matches the request; for a n
 | `new-work` | Build | New surface or replacement visual world | [new-work](references/new-work.md) |
 | `init` | Build | Write PRODUCT.md by hand from the product context | [init](references/init.md) |
 | `document` | Build | Write DESIGN.md from the existing code | [document](references/document.md) |
+| `experience` | Build | Write EXPERIENCE.md: screen states, flows, errors and interaction behaviour for multi-screen work | [experience](references/experience.md) |
 | `extract` | Build | Pull reusable tokens and components into a design system | [extract](references/extract.md) |
 | `critique` | Evaluate | UX design review with heuristic scoring | [critique](references/critique.md) |
 | `audit` | Evaluate | Technical quality checks: accessibility, performance, responsive | [audit](references/audit.md); native: [audit.native](references/audit.native.md) |
@@ -72,6 +74,10 @@ Read each reference when its situation applies. Files not listed here are loaded
 - [new-work](references/new-work.md): read for a new surface, a replacement visual world, or any whole-page decision.
 - [init](references/init.md): read when PRODUCT.md is missing or needs to be written from scratch.
 - [document](references/document.md): read when DESIGN.md is missing, or when the design system must be captured from code.
+- [experience](references/experience.md): read for multi-screen work or shared flows, before writing the states and flows that EXPERIENCE.md records.
+- [layout-rules](references/layout-rules.md): read before any UI edit and when reviewing page structure, controls, forms or copy.
+- [principles](references/principles.md): read for a principles-based review or to justify a direction.
+- [sources](references/sources.md): read to see what this package was revised from and the licence position of each source.
 - [shape](references/shape.md): read before planning a feature's UX and UI.
 - [extract](references/extract.md): read when turning repeated values or components into tokens or shared components.
 - [critique](references/critique.md): read for a design review with heuristic scoring and personas.
@@ -106,11 +112,12 @@ Read each reference when its situation applies. Files not listed here are loaded
 - **Explicit or clearly implied request to run a playbook:** load its reference and follow it, using the native variant on native platforms. Ask once if two playbooks fit.
 - **Workflow or playbook-choice question:** answer it without executing anything. Suggest the playbook, its reason and what it would change.
 - **Anything else:** treat it as general design work. A missing PRODUCT.md routes a new surface or replacement world through `init`, then `new-work`. A narrow refinement of existing code proceeds on the incumbent implementation, and `init` is offered afterwards rather than required first.
+- **Scope:** a single clear local change that follows existing patterns needs no spec. Use [experience](references/experience.md) to decide.
 - **Standing documents:** do not rewrite PRODUCT.md or DESIGN.md as a side effect of a design task. Report stale or conflicting entries, and update them when the user asks.
 
 ## Working with the user
 
-- Ask the user only when the answer changes the work. When a decision belongs to the user, use your agent's structured question tool (for example AskUserQuestion in Claude Code or AskQuestion in Cursor); if none is available, ask one consolidated question in chat.
+- Ask the user only when the answer changes the work. When a decision belongs to the user, use your agent's structured question tool; if none is available, ask one consolidated question in chat.
 - A user who says "bolder" or "safer" during a direction discussion is steering the design, not asking for the bolder or harden playbook. Confirm which is meant when it is unclear.
 - Give the final verdict at the scope it was actually checked. "The three listed fixes are resolved" is a claim a review supports; "no issues remain" is not, unless the whole surface was reviewed.
 

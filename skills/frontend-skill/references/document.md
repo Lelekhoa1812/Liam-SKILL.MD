@@ -29,7 +29,7 @@ colors:
   # ...one entry per extracted color; key = descriptive slug
 typography:
   display:
-    fontFamily: "Cormorant Garamond, Georgia, serif"
+    fontFamily: "Display Family, Georgia, serif"
     fontSize: "clamp(2.5rem, 7vw, 4.5rem)"
     fontWeight: 300
     lineHeight: 1
@@ -58,7 +58,7 @@ Rules that matter:
 - **Token refs** use `{path.to.token}` (e.g. `{colors.primary}`, `{rounded.md}`). Components may reference primitives; primitives may not reference each other.
 - **Colors accept any valid CSS color string.** Hex is the recommended default for portability, but preserve an incumbent `rgb()`, `hsl()`, `oklch()`, wide-gamut, or mixed-color value when it is the project's normative source. Never split the source of truth without explicit reason.
 - **Component sub-tokens** are limited to 8 props: `backgroundColor`, `textColor`, `typography`, `rounded`, `padding`, `size`, `height`, `width`. Shadows, motion, focus rings, backdrop-filter: none of those fit. Describe them in the prose sections (Elevation & Depth, Components) instead.
-- **Scale keys are open-ended.** Use whatever names the project already uses (`oxblood-deep`, `surface-container-low`). Don't rename to Material defaults.
+- **Scale keys are open-ended.** Use whatever names the project already uses (`oxblood-deep`, `surface-container-low`). Don't rename to platform defaults.
 - **Variants are naming convention, not schema.** `button-primary` / `button-primary-hover` / `button-primary-active` as sibling keys.
 
 ## The markdown body: eight sections (canonical order)
@@ -97,9 +97,9 @@ Decide by scanning first (Scan mode Step 1). If the scan finds no tokens, no com
 Search the codebase in priority order:
 
 1. **CSS custom properties**: grep for `--color-`, `--font-`, `--spacing-`, `--radius-`, `--shadow-`, `--ease-`, `--duration-` declarations in CSS files (usually `src/styles/`, `public/css/`, `app/globals.css`, etc.). Record name, value, and the file it's defined in.
-2. **Tailwind config**: if `tailwind.config.{js,ts,mjs}` exists, read the `theme.extend` block for colors, fontFamily, spacing, borderRadius, boxShadow.
+2. **Utility-CSS theme config**: if a `*.config.{js,ts,mjs}` file with a `theme.extend` block exists, read it for colors, fontFamily, spacing, borderRadius, boxShadow.
 3. **CSS-in-JS theme files**: styled-components, emotion, vanilla-extract, stitches; look for `theme.ts`, `tokens.ts`, or equivalent.
-4. **Design token files**: `tokens.json`, `design-tokens.json`, Style Dictionary output, W3C token community group format.
+4. **Design token files**: `tokens.json`, `design-tokens.json`, a token build tool's output, W3C token community group format.
 5. **Component library**: scan the main button, card, input, navigation, dialog components. Note their variant APIs and default styles.
 6. **Global stylesheet**: the root CSS file usually has the base typography and color assignments.
 7. **Visible rendered output**: if a browser tool is available, load the live site and sample computed styles from key elements (body, h1, a, button, .card). This catches values that tokens miss.
@@ -108,8 +108,8 @@ Search the codebase in priority order:
 
 Build a structured draft from the discovered tokens. For each token class:
 
-- **Colors**: Group into Primary / Secondary / Tertiary / Neutral (the Material-derived roles the DESIGN.md spec uses). If the project only has one accent, express it as Primary + Neutral; omit Secondary and Tertiary rather than inventing them.
-- **Typography**: Map observed sizes and weights to the Material hierarchy (display / headline / title / body / label). Note font-family stacks and the scale ratio.
+- **Colors**: Group into Primary / Secondary / Tertiary / Neutral (the platform-style colour roles the DESIGN.md spec uses). If the project only has one accent, express it as Primary + Neutral; omit Secondary and Tertiary rather than inventing them.
+- **Typography**: Map observed sizes and weights to the platform type hierarchy (display / headline / title / body / label). Note font-family stacks and the scale ratio.
 - **Elevation**: Catalogue the shadow vocabulary. If the project is flat and uses tonal layering instead, that's a valid answer; state it explicitly.
 - **Components**: For each common component (button, card, input, chip, list item, tooltip, nav), extract shape (radius), color assignment, hover/focus treatment, internal padding.
 - **Layout + spacing**: Extract grid, container, breakpoint, rhythm, and density behavior into Layout.

@@ -45,7 +45,7 @@ Use the fewest roles and families that make the hierarchy unmistakable. Combine 
 - Use numeric, tabular, code, and label features when their content benefits.
 - Load only used font assets and weights. Provide metric-compatible fallbacks and avoid blocking text.
 - Let marketing display type respond to available space when useful; keep dense product and reading surfaces spatially predictable.
-- Preserve browser zoom, user font settings, Dynamic Type, and platform text scaling.
+- Preserve browser zoom, user font settings, system text scaling, and platform text scaling.
 - Use paragraph spacing or first-line indentation as the primary paragraph rhythm; combining both usually double-marks the boundary.
 
 Do not make type decorative at the expense of comprehension, or introduce a second family without a clear role it alone can perform.

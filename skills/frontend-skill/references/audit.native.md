@@ -11,7 +11,7 @@ Run comprehensive checks across 5 dimensions. Score each dimension 0-4 using the
 **Check for**:
 - **Missing labels**: interactive elements without accessibility labels, traits/roles, or state announcements
 - **Reading and focus order**: illogical traversal, unreachable controls, focus lost on navigation
-- **Text scaling**: fixed point sizes defeating Dynamic Type (iOS) or px instead of sp (Android); layouts that clip or overlap at large sizes
+- **Text scaling**: fixed point sizes defeating system text scaling (iOS) or px instead of sp (Android); layouts that clip or overlap at large sizes
 - **Touch targets**: below 44 pt (iOS) / 48 dp (Android), or crammed without spacing
 - **Reduce Motion ignored**: parallax and large slides with no crossfade alternative
 - **Contrast**: text failing contrast in either appearance, light or dark
@@ -33,9 +33,9 @@ Run comprehensive checks across 5 dimensions. Score each dimension 0-4 using the
 ### 3. Appearance & Theming
 
 **Check for**:
-- **Hard-coded colors**: raw hex instead of semantic system colors (iOS) / Material color roles (Android) / design tokens
+- **Hard-coded colors**: raw hex instead of semantic system colors (iOS) / platform colour roles (Android) / design tokens
 - **Broken dark appearance**: missing dark variants, poor contrast in dark, quick inverts
-- **Dynamic Color** (Android 12+): no static fallback scheme, or ignored where it fits
+- **wallpaper-derived colour** (Android 12+): no static fallback scheme, or ignored where it fits
 - **Off-platform materials**: hand-rolled visual materials where system materials or tonal elevation are expected
 
 **Score 0-4**: 0=Hard-coded everything, 1=Minimal tokens, 2=Partial (tokens exist, inconsistently used), 3=Good (minor hard-coded values), 4=Excellent (semantic throughout, both appearances first-class)
@@ -43,11 +43,11 @@ Run comprehensive checks across 5 dimensions. Score each dimension 0-4 using the
 ### 4. Platform Conformance (CRITICAL)
 
 Score against the loaded platform reference(s), including their slop tests. **Check for**:
-- **Broken system gestures**: edge-swipe back disabled (iOS), predictive Back hijacked (Android)
-- **Inset violations**: content under the notch, Dynamic Island, home indicator, status bar, or keyboard
+- **Broken system gestures**: edge-swipe back disabled (iOS), system back gesture hijacked (Android)
+- **Inset violations**: content under the notch, the top cut-out area, home indicator, status bar, or keyboard
 - **Off-platform navigation**: custom global nav, overloaded tab bars, iOS patterns on Android or vice versa
 - **Web-shaped controls**: HTML-style buttons, custom toggles, hover-dependent affordances
-- **Icon drift**: mixed icon sets instead of SF Symbols / Material Symbols
+- **Icon drift**: mixed icon sets instead of the platform icon set / the platform icon set
 - **System drift**: repeated shortcuts or decorative patterns that conflict with the product, platform, or established design system
 
 **Score 0-4**: 0=Web port (nothing native), 1=Heavy violations (3-4 kinds), 2=Some (1-2 noticeable), 3=Mostly conformant (subtle issues), 4=Fully native (a fluent user trusts every screen)
@@ -55,10 +55,10 @@ Score against the loaded platform reference(s), including their slop tests. **Ch
 ### 5. Adaptivity
 
 **Check for**:
-- **Stretched phone layouts**: tablet/iPad rendering a scaled-up phone UI instead of using size classes / window size classes
+- **Stretched phone layouts**: tablet rendering a scaled-up phone UI instead of using size classes / window size classes
 - **Orientation breakage**: landscape clipping, ignored, or locked without reason
 - **Keyboard/IME handling**: inputs hidden behind the keyboard, no inset adjustment
-- **Multitasking**: iPad Split View / Android multi-window breaking layout
+- **Multitasking**: tablet split-screen / Android multi-window breaking layout
 - **Foldables**: hinge-unaware layouts on posture change (Android)
 
 **Score 0-4**: 0=One screen size only, 1=Major breakage (landscape or tablet broken), 2=Partial, 3=Good (minor edge cases), 4=Excellent (adapts across sizes, orientations, and windowing)
@@ -100,7 +100,7 @@ For each issue, document:
 - **Location**: Screen, file, line
 - **Category**: Accessibility / Performance / Theming / Conformance / Adaptivity
 - **Impact**: How it affects users
-- **Guideline**: The HIG / Material rule it violates (if applicable)
+- **Guideline**: The platform guidelines it violates (if applicable)
 - **Recommendation**: How to fix it
 - **Suggested playbook**: Which playbook to use (prefer: adapt, animate, audit, bolder, clarify, colorize, critique, delight, distill, document, harden, layout, onboard, optimize, overdrive, polish, quieter, shape, typeset)
 

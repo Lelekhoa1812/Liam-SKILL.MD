@@ -40,7 +40,7 @@ Transform and opacity are reliable foundations, not the entire palette. Choose p
 - **Continuity and relationship:** shared-element motion, FLIP-style transforms, view transitions, or deliberate spatial movement.
 - **Focus and depth:** bounded blur, filter, backdrop, light, or shadow changes.
 - **Reveal and composition:** masks, clip paths, cropping, or controlled occlusion.
-- **Material and energy:** color, gradient position, texture, distortion, or shader effects when the world and runtime support them.
+- **surface material and energy:** color, gradient position, texture, distortion, or shader effects when the world and runtime support them.
 - **State and feedback:** the smallest change that makes cause and result unmistakable.
 
 Do not stack techniques for spectacle. One strong material idea, carried through the focal sequence and quiet supporting states, is usually enough.

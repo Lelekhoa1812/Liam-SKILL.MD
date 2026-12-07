@@ -1,6 +1,6 @@
 # New visual work
 
-Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that keeps the strategy belonging to one route or artifact, for example a file in the project docs folder. It is not shipped with the code. Complete the [init](init.md) playbook first when PRODUCT.md is missing. A missing DESIGN.md does not send you back to init.
+Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that records the strategy for one route or artifact, for example a file in the project docs folder. It is not shipped with the code. Complete the [init](init.md) playbook first when PRODUCT.md is missing. A missing DESIGN.md does not send you back to init.
 
 ## Contents
 
@@ -25,7 +25,7 @@ A section, component, feature, or state inside an established surface inherits t
 
 ## 2. Ask what will change the work
 
-Before implementation, use your agent's structured question tool (for example AskUserQuestion in Claude Code or AskQuestion in Cursor); if none, ask in chat. Ask two or three related questions. A precise request needs only a compact confirmation. Skip settled facts, but still confirm them: DESIGN.md settles the visual world, not this surface's purpose or concept.
+Before implementation, use your agent's structured question tool; if none, ask in chat. Ask two or three related questions. A precise request needs only a compact confirmation. Skip settled facts, but still confirm them: DESIGN.md settles the visual world, not this surface's purpose or concept.
 
 - **Persuade:** who must act, what they should believe, and which real proof, content, or assets earn that belief.
 - **Operate:** the task, the information, the important states, the frequency, and the constraints.
@@ -88,7 +88,7 @@ What the opening must do, and how far the world may reach into the page, depends
 
 Pick a colour strategy before picking colours: Restrained (neutrals tinted from the world plus one accent; common on screens people operate or read, where the mode's rules still ask colour to do real jobs), Committed (one saturated colour carries 30-60% of the surface), Full palette (3-4 named roles), or Drenched (the surface IS the colour). Persuade and Experience surfaces have permission for the bolder strategies; take them when the brief allows. Colour commits at page scale: fields that own whole regions, not accents scattered over a neutral ground. Dark or light is never a default: write one sentence of physical scene (who uses this, where, under what light) and let it force the answer.
 
-Choose faces like objects from the subject's world, in the mode's register. Operate and Read surfaces are well served by system stacks and workhorse UI faces. Persuade and Experience surfaces want faces with a point of view. These training-data defaults mean you stopped looking: Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter-as-display, DM Sans, DM Serif, Outfit, Plus Jakarta Sans, Instrument Sans. Naming one of these faces anyway requires a reason no other face could satisfy, and a subject association is never that reason. Books wanting a serif, bookshops wanting hand-lettering, and tech wanting a mono are the associations the list exists to break.
+Choose faces like objects from the subject's world, in the mode's register. Operate and Read surfaces are well served by system stacks and workhorse UI faces. Persuade and Experience surfaces want faces with a point of view. These training-data defaults mean you stopped looking: the display serifs, geometric sans and workhorse grotesques that generated pages reach for first, in any family. Naming one of these faces anyway requires a reason no other face could satisfy, and a subject association is never that reason. Books wanting a serif, bookshops wanting hand-lettering, and tech wanting a mono are the associations the list exists to break.
 
 Calibration: AI-generated interfaces cluster around a few looks regardless of subject: warm cream ground, high-contrast serif display, and a terracotta or signal-red accent; near-black with one electric accent and glowing edges; broadsheet-editorial hairlines, italic display serif, and small tracked mono labels; flat saturated ink with black boxes, hard offset shadows, and heavy condensed display type. All are legitimate when the brief calls for them. Where the brief leaves the aesthetic free, landing in one means the self-check failed: if someone could guess your aesthetic from the category alone, or from category-plus-avoidance, rework until neither answer is obvious. Energy is not the enemy of trust: a brief's negative constraints (no gamification, no hype) rule out those devices, not exuberance, and adjectives describing the product's behaviour (quiet support, calm coaching) do not dictate the surface's energy. A bookish, warm, or child-facing subject does not soften the calibration. Book cloth, thread, jackets, endpapers, and shelf ephemera span the whole saturated spectrum, and cream paper is the smallest corner of that world. Landing on cream plus serif for a book subject is the default wearing the subject's clothes. A brief-pinned world pins the world, not its softest rendition: the pinned world's full material range stays in play, and a rendition matching what any model ships for that world failed the self-check at execution rather than selection.
 
@@ -129,7 +129,7 @@ The ambition lives in the direction contract's FIRST VIEWPORT block and its name
 - **Build the form's web leverage.** When the chosen world names a technique (canvas, WebGL, view transitions, generative motion), build the technique itself, not a static imitation of it.
 - **Pace the scroll like a studio.** Vary density, scale, image, motion, and quiet inside one grammar. A dense passage earns a quiet one, and the page ends anchored by a real close. Use one spacing rhythm throughout, with more space above a heading than below it.
 - **Use real, verified imagery when the brief implies it.** Search for the subject's physical object rather than the category. One decisive photo beats five mediocre ones. Verify that stock URLs resolve.
-- **Author motion as material.** Give the page the form's native motion once, orchestrated, rather than scattered hover effects. Bound expensive effects and keep content visible by default.
+- **Author motion as material.** On Persuade and Experience pages, give the form's native motion once, orchestrated, rather than scattered hover effects. Operate and Read pages keep motion restrained. Bound expensive effects and keep content visible by default.
 
 Preserve semantics, accessibility, performance, responsiveness, project conventions, and working behaviour.
 

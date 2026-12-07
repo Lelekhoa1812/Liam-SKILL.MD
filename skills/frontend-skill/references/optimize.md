@@ -4,7 +4,7 @@ Performance is a feature. Identify the actual bottleneck for THIS interface, fix
 
 - [Assess Performance Issues](#assess-performance-issues)
 - [Optimization Strategy](#optimization-strategy)
-- [Core Web Vitals Optimization](#core-web-vitals-optimization)
+- [Page-Experience Metrics Optimization](#page-experience-metrics-optimization)
 - [Performance Monitoring](#performance-monitoring)
 - [Verify Improvements](#verify-improvements)
 
@@ -13,7 +13,7 @@ Performance is a feature. Identify the actual bottleneck for THIS interface, fix
 Understand current performance and identify problems:
 
 1. **Measure current state**:
-   - **Core Web Vitals**: LCP, INP, CLS scores
+   - **Page-experience metrics**: LCP, INP, CLS scores
    - **Load time**: Time to interactive, first contentful paint
    - **Bundle size**: JavaScript, CSS, image sizes
    - **Runtime performance**: Frame rate, memory usage, CPU usage
@@ -166,7 +166,7 @@ const observer = new IntersectionObserver((entries) => {
 - Virtualize long lists
 - Code split routes
 - Avoid inline function creation in render
-- Use React DevTools Profiler
+- Use a component-tree profiler
 
 **Framework-agnostic**:
 - Minimize re-renders
@@ -195,7 +195,7 @@ const observer = new IntersectionObserver((entries) => {
 - Request prioritization
 - Progressive enhancement
 
-## Core Web Vitals Optimization
+## Page-Experience Metrics Optimization
 
 ### Largest Contentful Paint (LCP < 2.5s)
 - Optimize hero images
@@ -227,21 +227,21 @@ const observer = new IntersectionObserver((entries) => {
 ## Performance Monitoring
 
 **Tools to use**:
-- Chrome DevTools (Lighthouse, Performance panel)
-- WebPageTest
-- Core Web Vitals (Chrome UX Report)
+- Browser performance tools (a profiler and a page audit report)
+- A synthetic page-speed test
+- Field-measured page-experience metrics (loading, interactivity, layout stability)
 - Bundle analyzers (webpack-bundle-analyzer)
-- Performance monitoring (Sentry, DataDog, New Relic)
+- Performance monitoring (an error-monitoring service)
 
 **Key metrics**:
-- LCP, INP, CLS (Core Web Vitals; INP replaced FID in March 2024)
+- LCP, INP, CLS (page-experience metrics; INP is the current responsiveness metric)
 - Time to Interactive (TTI)
 - First Contentful Paint (FCP)
 - Total Blocking Time (TBT)
 - Bundle size
 - Request count
 
-**IMPORTANT**: Measure on real devices with real network conditions. Desktop Chrome with fast connection isn't representative.
+**IMPORTANT**: Measure on real devices with real network conditions. A desktop browser on a fast connection isn't representative.
 
 **NEVER**:
 - Optimize without measuring (premature optimization)
@@ -256,9 +256,9 @@ const observer = new IntersectionObserver((entries) => {
 
 Test that optimizations worked:
 
-- **Before/after metrics**: Compare Lighthouse scores
+- **Before/after metrics**: Compare page audit scores
 - **Real user monitoring**: Track improvements for real users
-- **Different devices**: Test on low-end Android, not just flagship iPhone
+- **Different devices**: Test on low-end Android, not just flagship phones
 - **Slow connections**: Throttle to 3G, test experience
 - **No regressions**: Ensure functionality still works
 - **User perception**: Does it *feel* faster?

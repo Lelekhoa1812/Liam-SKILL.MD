@@ -12,12 +12,12 @@ Adapt an existing **native** design (iOS, Android, or a design that covers both)
 
 ## Adaptation Strategies
 
-### Phone → Tablet (iPad / large screens)
+### Phone → Tablet (tablets and large screens)
 
 - **Restructure, don't stretch.** A scaled-up phone UI on a tablet is the failure mode. Use size classes (iOS) / window size classes (Android) to switch structure.
-- **Navigation changes shape**: tab bar stays or becomes a sidebar on iPad; Android navigation bar becomes a rail or drawer on expanded width.
-- **Use the width**: split view / master-detail (list + detail side by side), multi-column grids, popovers where phones used sheets.
-- **Multitasking is a size, not an edge case**: iPad Split View and Android multi-window can hand you a phone-width window on a tablet; size-class-driven layout handles both for free.
+- **Navigation changes shape**: tab bar stays or becomes a sidebar on tablets; Android navigation bar becomes a rail or drawer on expanded width.
+- **Use the width**: split-screen / master-detail (list + detail side by side), multi-column grids, popovers where phones used sheets.
+- **Multitasking is a size, not an edge case**: tablet split-screen and Android multi-window can hand you a phone-width window on a tablet; size-class-driven layout handles both for free.
 
 ### Orientation & foldables
 
@@ -31,18 +31,18 @@ Translate idioms; never transplant them:
 | iOS | Android |
 |---|---|
 | Tab bar | Navigation bar / rail / drawer |
-| Edge-swipe back, back chevron | Predictive Back gesture / button |
-| Switch, segmented control, system pickers | Material switch, chips, Material pickers |
-| Action sheet | Bottom sheet / Material dialog |
-| SF Symbols, SF Pro, Dynamic Type | Material Symbols, Roboto, sp scaling |
-| Semantic system colors, materials | Material color roles, tonal elevation |
-| System push/sheet transitions | Container transform, shared-axis, fade-through |
+| Edge-swipe back, back chevron | System back gesture / button |
+| Switch, segmented control, system pickers | platform switch, chips, platform pickers |
+| Action sheet | Bottom sheet / platform dialog |
+| the platform icon set, the system typeface, system text scaling | the platform icon set, the platform sans-serif, sp scaling |
+| Semantic system colors, materials | platform colour roles, tonal elevation |
+| System push/sheet transitions | Content-expanding, lateral and depth-based transitions, crossfades |
 
 Rebuild navigation and controls in the target's vocabulary; carry over the brand's expressive layer (palette intent, type accent, motion personality) through the target's theming system.
 
 ### Web → native (porting a website or web app)
 
-Reconform, don't reflow. Replace web navigation with the platform's model, HTML-shaped controls with platform controls, hover affordances with touch-first ones, and px-based type with Dynamic Type / sp. Then hold the result to the full platform reference; the slop test there is the acceptance bar.
+Reconform, don't reflow. Replace web navigation with the platform's model, HTML-shaped controls with platform controls, hover affordances with touch-first ones, and px-based type with system text scaling / sp. Then hold the result to the full platform reference; the slop test there is the acceptance bar.
 
 ## Implement & Verify
 

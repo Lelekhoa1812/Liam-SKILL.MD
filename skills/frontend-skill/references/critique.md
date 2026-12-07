@@ -58,7 +58,7 @@ Evaluate:
 - **Holistic design**: hierarchy, IA, emotional fit, discoverability, composition, typography, color, accessibility, states, copy, and edge cases.
 - **Cognitive load**: consult the [Cognitive Load Assessment](#cognitive-load-assessment) section below; report checklist failures and decision points with >4 visible options.
 - **Emotional journey**: peak-end rule, emotional valleys, reassurance at high-stakes moments.
-- **Nielsen heuristics**: consult the [Heuristics Scoring Guide](#heuristics-scoring-guide) section below; score all 10 heuristics 0-4, marking any heuristic the mode-applicability rule allows as `n/a` instead of forcing a number.
+- **Usability heuristics**: consult the [Heuristics Scoring Guide](#heuristics-scoring-guide) section below; score all 10 heuristics 0-4, marking any heuristic the mode-applicability rule allows as `n/a` instead of forcing a number.
 
 Return: design-specificity verdict, heuristic scores, cognitive load, emotional journey, 2-3 strengths, 3-5 priority issues, persona red flags, minor observations, and provocative questions.
 
@@ -99,7 +99,7 @@ The report's first line MUST declare how the assessments were run, so a shortcut
 ### Design Health Score
 > *Consult the [Heuristics Scoring Guide](#heuristics-scoring-guide) section below.*
 
-Present the Nielsen's 10 heuristics scores as a table:
+Present the scores for the 10 usability heuristics as a table:
 
 | # | Heuristic | Score | Key Issue |
 |---|-----------|-------|-----------|
@@ -186,7 +186,7 @@ Do not hold the report back for any other step. Nothing else in this playbook pr
 
 **After presenting findings**, use targeted questions based on what was actually found. Ask the user directly to clarify what you cannot infer. These answers will shape the action plan.
 
-Ask the questions with your agent's structured question tool (for example AskUserQuestion in Claude Code or AskQuestion in Cursor); if none, ask in chat. Send them in the same message that carries the report: the report is written out first and the questions come last. Do not split the two across turns, because a turn that ends on the report never gets its questions.
+Ask the questions with your agent's structured question tool; if none, ask in chat. Send them in the same message that carries the report: the report is written out first and the questions come last. Do not split the two across turns, because a turn that ends on the report never gets its questions.
 
 Ask questions along these lines (adapt to the specific findings; do NOT ask generic questions):
 
@@ -347,9 +347,9 @@ At any decision point, count the number of distinct options, actions, or pieces 
 
 ### Heuristics Scoring Guide
 
-Score each of Nielsen's 10 Usability Heuristics on a 0–4 scale. Be honest: a 4 means genuinely excellent, not "good enough."
+Score each of the 10 usability heuristics on a 0–4 scale. Be honest: a 4 means genuinely excellent, not "good enough."
 
-#### Nielsen's 10 Heuristics
+#### The 10 Usability Heuristics
 
 ##### 1. Visibility of System Status
 
@@ -690,7 +690,7 @@ Test the interface through the eyes of 5 distinct user archetypes. Each persona 
 - Do error states recover gracefully or leave the UI in a broken state?
 - What happens on refresh mid-workflow? Is state preserved?
 - Are there features that appear to work but produce broken results?
-- How does the UI handle unexpected input (emoji, special chars, paste from Excel)?
+- How does the UI handle unexpected input (emoji, special chars, paste from a spreadsheet)?
 
 **Red Flags** (report these specifically):
 - Features that appear to work but silently fail or produce wrong results

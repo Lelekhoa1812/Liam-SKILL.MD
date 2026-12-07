@@ -1,0 +1,210 @@
+"""Checks for the frontend-skill package: structure, links, required sections and brand neutrality.
+
+Run from the repository root:
+    python3 -m unittest discover -s evals/frontend-skill -t evals/frontend-skill -v
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+SKILL = REPO / "skills" / "frontend-skill"
+SKILL_MD = SKILL / "SKILL.md"
+REFERENCES = SKILL / "references"
+
+# Brand, product and vendor names that must not appear in the package. Matching is
+# case-insensitive except for the capitalised names, which are matched exactly so that
+# ordinary words such as "material" in the generic sense stay allowed.
+DENY_INSENSITIVE = re.compile(
+    r"\b(claude|cursor|codex|opencode|linear|tailwind|apple|nielsen|figma|impeccable|bmad|"
+    r"tasteskill|taste-skill|devtools|lighthouse|webpagetest|chromebook|chromium|safari|firefox|"
+    r"roboto|dynamic island|san francisco|sf symbols|sf pro|sf compact|xcode|iphone|ipad\b|"
+    r"cupertino|predictive back|google|microsoft|leonxlnx|tommyjepsen|dieter rams|material 3|"
+    r"core web vitals|react devtools|framer|gsap|three\.js|ogl|storybook|style dictionary|sentry|datadog|new relic|jetpack|arial black|ibm plex|axe|dm sans|fraunces|playfair display|space grotesk|instrument sans|plus jakarta sans|space mono|cormorant|newsreader|crimson|syne|outfit|lora)\b",
+    re.IGNORECASE,
+)
+# Capitalised names are matched exactly, so generic lowercase uses ("switch windows", "browser
+# chrome", "reference material") stay allowed. "Reference Material" is a heading, not a brand.
+DENY_EXACT = re.compile(r"(?<!Reference )\b(Material|HIG|Google|Apple|Windows|Chrome|Excel|Inter|WAVE|Impact-font)\b")
+CANONICAL_ATTRIBUTION = "## Git attribution"
+
+# Platform identifiers (iOS, iPadOS, Android, React) stay, because native scope depends on them.
+
+
+def package_files() -> list[Path]:
+    return sorted(p for p in SKILL.rglob("*") if p.is_file() and p.suffix in {".md", ".txt"})
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def frontmatter(text: str) -> dict[str, str]:
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+    if not match:
+        return {}
+    fields: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if not sep or key.startswith(" "):
+            continue
+        value = value.strip()
+        if value.startswith('"') and value.endswith('"'):
+            value = json.loads(value)
+        fields[key.strip()] = value
+    return fields
+
+
+def strip_canonical_attribution(text: str) -> str:
+    index = text.find(CANONICAL_ATTRIBUTION)
+    return text if index == -1 else text[:index]
+
+
+class FrontmatterTests(unittest.TestCase):
+    def test_name_matches_folder_and_is_portable(self):
+        fields = frontmatter(read(SKILL_MD))
+        self.assertEqual(fields.get("name"), "frontend-skill")
+        self.assertRegex(fields["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+    def test_description_within_portable_limit_and_states_trigger(self):
+        fields = frontmatter(read(SKILL_MD))
+        description = fields.get("description", "")
+        self.assertTrue(description, "description is required")
+        self.assertLessEqual(len(description), 1024)
+        self.assertIn("redesign", description.lower())
+        self.assertIn("behaviour specs", description)
+
+    def test_license_is_declared(self):
+        self.assertEqual(frontmatter(read(SKILL_MD)).get("license"), "Apache-2.0")
+        self.assertTrue((SKILL / "LICENSE.txt").is_file())
+
+    def test_body_is_under_five_hundred_lines(self):
+        self.assertLess(len(read(SKILL_MD).splitlines()), 500)
+
+
+class LinkTests(unittest.TestCase):
+    LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+    def test_every_relative_link_resolves(self):
+        broken = []
+        for path in package_files():
+            for target in self.LINK.findall(read(path)):
+                if target.startswith(("http://", "https://", "#", "mailto:")):
+                    continue
+                file_part = target.split("#", 1)[0]
+                if not file_part:
+                    continue
+                if not (path.parent / file_part).resolve().exists():
+                    broken.append(f"{path.relative_to(SKILL)} -> {target}")
+        self.assertEqual(broken, [])
+
+    def test_every_reference_is_reachable_from_the_index(self):
+        linked_from_skill = set(self.LINK.findall(read(SKILL_MD)))
+        linked_names = {Path(t.split("#", 1)[0]).name for t in linked_from_skill if "references/" in t}
+        orphans = []
+        for ref in sorted(REFERENCES.glob("*.md")):
+            if ref.name not in linked_names:
+                orphans.append(ref.name)
+        self.assertEqual(orphans, [], "every reference should be linked from SKILL.md")
+
+    def test_every_playbook_row_has_a_reference(self):
+        rows = re.findall(r"^\| `([a-z.\-]+)` \|.*?\[([^\]]+)\]\(([^)]+)\)", read(SKILL_MD), re.MULTILINE)
+        self.assertGreaterEqual(len(rows), 20)
+        for name, _, target in rows:
+            self.assertTrue((SKILL / target).is_file(), f"playbook {name} points at a missing file: {target}")
+
+
+class NewReferenceTests(unittest.TestCase):
+    def assertHeadings(self, name: str, headings: list[str]):
+        text = read(REFERENCES / name)
+        for heading in headings:
+            self.assertIn(heading, text, f"{name} is missing {heading!r}")
+
+    def test_experience_reference_covers_spec_structure(self):
+        self.assertHeadings(
+            "experience.md",
+            [
+                "## Is a spec worth writing?",
+                "## Two documents, two jobs",
+                "## Precedence",
+                "## EXPERIENCE.md structure",
+                "## Writing it",
+                "## Check before handing off",
+            ],
+        )
+
+    def test_experience_states_precedence_rule(self):
+        text = read(REFERENCES / "experience.md")
+        self.assertIn("Mockups illustrate; the written spec decides.", text)
+
+    def test_layout_rules_cover_structure_motion_controls_forms_copy_and_verify(self):
+        self.assertHeadings(
+            "layout-rules.md",
+            [
+                "## Page kind decides the page",
+                "## Sections",
+                "## Motion ranges",
+                "## Controls",
+                "## Forms",
+                "## Copy",
+                "## Verify",
+            ],
+        )
+
+    def test_layout_rules_name_the_widths_and_tap_target(self):
+        text = read(REFERENCES / "layout-rules.md")
+        for width in ("1440", "1024", "768", "390", "320"):
+            self.assertIn(width, text)
+        self.assertIn("44 by 44", text)
+
+    def test_principles_list_all_ten(self):
+        numbered = re.findall(r"^(\d+)\. \*\*", read(REFERENCES / "principles.md"), re.MULTILINE)
+        self.assertEqual(numbered, [str(i) for i in range(1, 11)])
+
+    def test_sources_lists_every_source_kind_and_licence_position(self):
+        text = read(REFERENCES / "sources.md")
+        self.assertIn("| Source kind | Used for | Licence position |", text)
+        self.assertGreaterEqual(text.count("\n| "), 6)
+        self.assertIn("No licence file was found", text)
+
+    def test_craft_floor_points_at_layout_rules(self):
+        self.assertIn("(layout-rules.md)", read(REFERENCES / "craft-floor.md"))
+
+    def test_audit_states_limits_of_a_visual_review(self):
+        self.assertIn("Limits of a visual review", read(REFERENCES / "audit.md"))
+
+
+class BrandNeutralityTests(unittest.TestCase):
+    def test_no_brand_or_product_names_outside_the_canonical_attribution_section(self):
+        hits = []
+        for path in package_files():
+            text = read(path)
+            if path == SKILL_MD:
+                text = strip_canonical_attribution(text)
+            for match in DENY_INSENSITIVE.finditer(text):
+                hits.append(f"{path.relative_to(SKILL)}: {match.group(0)!r}")
+            for match in DENY_EXACT.finditer(text):
+                hits.append(f"{path.relative_to(SKILL)}: {match.group(0)!r}")
+        self.assertEqual(hits, [])
+
+    def test_no_local_paths_or_contact_addresses(self):
+        hits = []
+        for path in package_files():
+            text = read(path)
+            if "/Users/" in text or "/home/" in text:
+                hits.append(f"{path.relative_to(SKILL)}: local path")
+            if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text):
+                hits.append(f"{path.relative_to(SKILL)}: email address")
+        self.assertEqual(hits, [])
+
+    def test_canonical_attribution_section_is_last(self):
+        text = read(SKILL_MD)
+        self.assertTrue(text.rstrip().endswith(text[text.index(CANONICAL_ATTRIBUTION):].rstrip()))
+
+
+if __name__ == "__main__":
+    unittest.main()
