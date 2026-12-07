@@ -1,0 +1,18 @@
+{
+  "name": "liam-skills-marketplace",
+  "owner": {
+    "name": "Lelekhoa1812"
+  },
+  "plugins": [
+    {
+      "name": "liam-skills",
+      "source": ".",
+      "description": "Liam's skill library: engineering discipline, agent collaboration, operations and discovery.",
+      "author": {
+        "name": "Lelekhoa1812",
+        "url": "https://github.com/Lelekhoa1812"
+      }
+    }
+  ],
+  "description": "Skill library for Claude Code: engineering discipline, agent collaboration, operations and discovery."
+}
