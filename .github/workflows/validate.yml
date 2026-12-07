@@ -1,0 +1,34 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate skills
+        run: python3 scripts/validate.py --strict
+
+      - name: Lint shell scripts
+        run: shellcheck -S warning scripts/install.sh .githooks/commit-msg
+
+      - name: No agent attribution in commit history
+        run: |
+          if git log --format=%B | grep -iE '^[[:space:]]*co-authored-by:'; then
+            echo "A commit message contains a Co-authored-by trailer." >&2
+            exit 1
+          fi
