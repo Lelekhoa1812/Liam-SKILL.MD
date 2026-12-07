@@ -7,6 +7,8 @@
 [![Skills](https://img.shields.io/badge/skills-23-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
+**[Live walkthrough of every skill →](https://lelekhoa1812.github.io/Liam-SKILL.MD/)** (GitHub Pages, built from [`index.html`](index.html))
+
 ---
 
 ## Contents
