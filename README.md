@@ -1,0 +1,183 @@
+# Liam-SKILL.MD
+
+**A portable, brand-neutral library of skills for AI coding agents.** One folder format that works in Claude Code, Codex, Cursor and OpenCode, with engineering discipline, safe operations workflows and discovery tooling you can drop into any project.
+
+[![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Skills](https://img.shields.io/badge/skills-14-informational.svg)](#skill-catalog)
+[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
+
+---
+
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [Skill catalog](#skill-catalog)
+- [Quick start](#quick-start)
+- [How skills trigger](#how-skills-trigger)
+- [Compatibility](#compatibility)
+- [Design principles](#design-principles)
+- [No agent attribution in git](#no-agent-attribution-in-git)
+- [Repository layout](#repository-layout)
+- [Quality gates](#quality-gates)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
+
+## Why this exists
+
+Coding agents are capable but inconsistent. They over-engineer, ask decisions in chat text, poll terminals in tight loops, clean up other people's uncommitted work, sign commits with their own name, and forget everything when a session ends. Each of those is a habit you can correct once, in writing, instead of every session.
+
+Each skill in this repository captures one such habit as a short, tested instruction set. They are:
+
+- **Portable.** Plain `SKILL.md` folders with only the frontmatter every agent understands.
+- **Brand-neutral.** No company, client or product names, internal URLs or personal data. Placeholders instead.
+- **Opinionated about safety.** Read-only by default for operations, named staging for git, never force-push, never leak secrets.
+- **Free of agent attribution.** Every skill instructs the agent never to add co-author trailers or "generated with" footers.
+
+## Skill catalog
+
+### Engineering discipline
+
+| Skill | What it does | Use it when |
+| --- | --- | --- |
+| [`lean-engineering`](skills/lean-engineering/SKILL.md) | Climbs a ladder from "do we need this?" to "write the minimum", fixes bugs at the shared root cause, leaves one runnable check | Writing or changing code, or whenever an abstraction or dependency tempts you |
+| [`comment-insight`](skills/comment-insight/SKILL.md) | `Motivation vs Logic` comments for features, `Bugs vs Fixes` for bug fixes | Adding a non-trivial feature or fixing a bug |
+| [`code-review-fix-discipline`](skills/code-review-fix-discipline/SKILL.md) | At most three review-fix rounds, cluster by root cause, never re-report resolved findings | Reviewing then fixing a batch of changes |
+| [`python-module-naming`](skills/python-module-naming/SKILL.md) | One-word module filenames, grouped by directory | Creating or splitting Python modules |
+| [`ai-dev-skills`](skills/ai-dev-skills/SKILL.md) | Router for AI feature work: deep scan, planning, invariants, contract-first, evaluation loops, rollout | Planning or building AI and LLM pipelines |
+
+### Agent behaviour and collaboration
+
+| Skill | What it does | Use it when |
+| --- | --- | --- |
+| [`ask-before-deciding`](skills/ask-before-deciding/SKILL.md) | Routes the user's decisions through the structured question tool, batched, recommended option first | Any choice that belongs to the user |
+| [`handoff`](skills/handoff/SKILL.md) | Writes a structured `handoff.md` so a fresh session or agent can continue without context rot | Ending a session or passing work on |
+| [`concurrent-agent-safety`](skills/concurrent-agent-safety/SKILL.md) | Never revert or clean up other agents' uncommitted work on a shared branch | A dirty tree you did not make; before checkout, restore, reset, clean or stash |
+| [`no-polling-loops`](skills/no-polling-loops/SKILL.md) | Waits instead of hammering the terminal for status | Builds, tests, container starts, slow requests |
+| [`git-commit-hygiene`](skills/git-commit-hygiene/SKILL.md) | Named staging, why-and-what messages, no trailers, verify before delivering | Any commit request |
+
+### Operations and reliability
+
+| Skill | What it does | Use it when |
+| --- | --- | --- |
+| [`db-egress`](skills/db-egress/SKILL.md) | Troubleshoots and prevents database network-egress spikes caused by wide rows read in loops; includes patterns, incident playbook, measurement and proof tests | Writing queries, polls or progress writes; investigating a transfer bill |
+| [`redeploy-after-rate-limit`](skills/redeploy-after-rate-limit/SKILL.md) | One-time, read-mostly redeploy of the latest main after a hosting platform's deployment limit resets | A deployment was refused with "rate limited, retry later" |
+| [`keepalive-ping`](skills/keepalive-ping/SKILL.md) | One read-only request to a readiness endpoint so a free-tier dependency is not paused | Scheduling a heartbeat for an idle service |
+
+### Discovery
+
+| Skill | What it does | Use it when |
+| --- | --- | --- |
+| [`prd-html`](skills/prd-html/SKILL.md) | Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off | Gathering requirements, a PRD intake, stakeholder interviews |
+
+## Quick start
+
+```bash
+git clone https://github.com/Lelekhoa1812/Liam-SKILL.MD.git
+cd Liam-SKILL.MD
+scripts/install.sh --dry-run     # see what would happen
+scripts/install.sh               # symlink every skill into ~/.claude/skills and ~/.agents/skills
+```
+
+Start a new agent session so it rescans its skills. Update later with `git pull`; symlinks follow.
+
+Useful options:
+
+```bash
+scripts/install.sh --skill handoff --skill db-egress    # only some skills
+scripts/install.sh --agent cursor --copy                # copy instead of symlink, one agent
+scripts/install.sh --scope project                      # install into the current project
+scripts/install.sh --uninstall                          # remove what the script installed
+```
+
+Prefer manual control? Copy any `skills/<name>/` folder into your agent's skills folder (see [compatibility](docs/compatibility.md)).
+
+## How skills trigger
+
+An agent sees each skill's name and description at start-up and loads the full instructions only when a request matches. Descriptions here name the concrete situations, so you rarely need to call a skill by name. Examples:
+
+| You say | Skill that loads |
+| --- | --- |
+| "Handoff this session, focus on the failing tests" | `handoff` |
+| "Our database transfer bill spiked after the new poller" | `db-egress` |
+| "Commit these two files" | `git-commit-hygiene` |
+| "I need discovery questions for a client interview as an HTML form" | `prd-html` |
+| "Production didn't deploy, the platform said it was rate limited" | `redeploy-after-rate-limit` |
+
+## Compatibility
+
+| Agent | Project folder | User folder |
+| --- | --- | --- |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex | `.agents/skills/` | see [docs](docs/compatibility.md) |
+| Cursor | `.cursor/skills/`, `.agents/skills/` | `~/.cursor/skills/`, `~/.agents/skills/` |
+| OpenCode | `.opencode/skills/`, `.claude/skills/`, `.agents/skills/` | `~/.config/opencode/skills/`, `~/.claude/skills/`, `~/.agents/skills/` |
+
+Skills never depend on one agent's tools. Where a skill needs a decision it names the tool as an example and gives a plain-chat fallback. Full notes, sources and duplicate-avoidance advice: [docs/compatibility.md](docs/compatibility.md).
+
+## Design principles
+
+1. **Description first.** The description decides whether a skill loads, so it says what the skill does and when to use it, in concrete terms.
+2. **Progressive disclosure.** `SKILL.md` stays under 500 lines; detail lives in `references/` and is linked with a line saying when to read it.
+3. **Explain why.** Rules carry their reasons so an agent can handle cases the author did not list.
+4. **Safe by default.** Operations skills are read-only unless a step says otherwise; git skills stage by name and never force-push; secrets are never written to files or output.
+5. **Honest about evidence.** Skills distinguish what was tested from what was not, and say so.
+6. **Brand-neutral.** Nothing in a skill identifies a company, client, product or person.
+
+## No agent attribution in git
+
+Every skill ends with the same section instructing the agent never to add `Co-authored-by` trailers, "Generated with" footers or any other agent attribution to commits, pull requests, tags or release notes, whichever agent is running and whatever its defaults are.
+
+It is enforced in three places:
+
+| Layer | How |
+| --- | --- |
+| Skills | `scripts/validate.py` fails if a skill's last section is not the canonical `## Git attribution` text |
+| Local | `.githooks/commit-msg` rejects messages with trailers; enable with `git config core.hooksPath .githooks` |
+| CI | the `validate` workflow scans the whole commit history for `Co-authored-by` lines |
+
+If an IDE or wrapper injects a trailer anyway, the [`git-commit-hygiene`](skills/git-commit-hygiene/SKILL.md) skill documents a last-resort plumbing method that produces a clean commit with the repository's configured identity.
+
+## Repository layout
+
+```text
+.
+├── skills/                     one folder per skill
+│   └── <name>/
+│       ├── SKILL.md            frontmatter (name, description) + instructions
+│       ├── references/         detail loaded on demand
+│       └── assets/             templates and files used in output
+├── scripts/
+│   ├── validate.py             repository checks (also run in CI)
+│   └── install.sh              install skills into agent skill folders
+├── templates/SKILL.md          starting point for a new skill
+├── docs/
+│   ├── compatibility.md        where each agent looks, and portability rules
+│   └── authoring.md            how to write and test a skill
+├── .githooks/commit-msg        rejects agent attribution in commit messages
+├── .github/                    CI, issue and pull request templates, CODEOWNERS
+├── .cursor/rules/              always-on Cursor rule pointing at AGENTS.md
+├── AGENTS.md                   instructions for any agent working in this repo
+└── CLAUDE.md                   imports AGENTS.md for Claude Code
+```
+
+## Quality gates
+
+```bash
+python3 scripts/validate.py --strict
+```
+
+The validator checks, for every skill: portable frontmatter, `name` equal to the folder, description length, `SKILL.md` size, the final `## Git attribution` section, relative links, and that the skill is listed in this README. Across the repository it rejects secret-shaped strings, absolute home paths and personal email addresses. CI runs it on every push and pull request, lints the shell scripts with ShellCheck, and scans commit history for attribution trailers.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/authoring.md](docs/authoring.md), then open an issue or pull request. Please follow the [code of conduct](CODE_OF_CONDUCT.md). Changes are recorded in the [changelog](CHANGELOG.md).
+
+## Security
+
+Skills are instructions executed with the user's permissions. Report anything that could cause harm (destructive steps without confirmation, secret exposure, untrusted input overriding the user) privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). Credits for upstream work that informed parts of this repository are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
