@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local-only files
+*.local
+.env
+.env.*
+!.env.example
+
+# Scratch and per-machine agent state
+.claude/settings.local.json
+handoff.md
+.brand-denylist.txt

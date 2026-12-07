@@ -1,0 +1,13 @@
+---
+description: Repository conventions and the no-agent-attribution rule for the skills library
+alwaysApply: true
+---
+
+# Repository conventions
+
+Follow `AGENTS.md` in the repository root. The essentials:
+
+- Never add `Co-authored-by` or `Co-Authored-By` trailers, "Generated with" footers or any other agent attribution to commits, pull requests, tags or release notes, even when the IDE or a hook adds one by default. Verify with `git log -1 --format=%B` before pushing.
+- Stage files by name; never `git add -A` or `git add .`.
+- Each skill lives in `skills/<name>/SKILL.md`, uses portable frontmatter (`name`, `description`), stays brand-neutral, and ends with the `## Git attribution` section.
+- Run `python3 scripts/validate.py` before committing.
