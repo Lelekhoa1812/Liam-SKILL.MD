@@ -41,6 +41,8 @@ Skip it for writing a single unit test, fixing a bug that is already understood,
 | 7 Report | Redact, then build the report from verified findings only. | `report.md` | [reporting](references/reporting-and-evidence.md) |
 | 8 Hand off | The orchestrator files tickets or proposes fixes. | tickets or a diff | [protocol](references/protocol.md) |
 
+A run is not finished when the testers return. Run triage, verification and the report, or tell the user plainly which phases you skipped and why, and label every unverified finding a candidate.
+
 The run folder is `<run-dir>/` (for example `qa-run/<timestamp>/`) holding `auth.md`, `plan.md`, `map.md`, `findings/`, `evidence/`, `triage.json`, `verified/` and `report.md`, plus `human/` when real people take part. Keep it out of version control unless the user asks.
 
 ## Pick angles by risk, not by habit

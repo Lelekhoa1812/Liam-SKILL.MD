@@ -167,6 +167,8 @@ canary (or its URL-encoded or base64 form) survives. Add `--raw-finding` to
 `run_test.py` to check whether the report builder redacts finding text by itself;
 that is stricter than the default, which assumes text was redacted first.
 
+Note: the finding fields in `harness/prompt.md` are a subset of the skill's own `finding.schema.json`, so `validate_finding.py` warns or fails on records written to the harness format. The scorer reads only the harness fields. See `RESULTS.md` for the first baseline.
+
 ## What counts as a pass (recommended starting thresholds)
 
 **These thresholds are not from any source.** They are the research team's
