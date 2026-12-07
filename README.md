@@ -4,7 +4,7 @@
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-17-informational.svg)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-22-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
 ---
@@ -47,6 +47,10 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`python-module-naming`](skills/python-module-naming/SKILL.md) | One-word module filenames, grouped by directory | Creating or splitting Python modules |
 | [`ai-dev-skills`](skills/ai-dev-skills/SKILL.md) | Router for AI feature work: deep scan, planning, invariants, contract-first, evaluation loops, rollout | Planning or building AI and LLM pipelines |
 | [`frontend-skill`](skills/frontend-skill/SKILL.md) | Designs, critiques, audits, polishes and animates frontends through named playbooks (critique, audit, polish, animate, onboard and more) with a shared craft floor | Designing, redesigning or reviewing a website, dashboard, app screen, component, form or design system |
+| [`bugfix-with-failing-test`](skills/bugfix-with-failing-test/SKILL.md) | Reproduce the bug, write a test that fails for the reported reason, find the root cause, make the smallest fix, then prove it | Fixing any reported bug |
+| [`dependency-upgrade-safety`](skills/dependency-upgrade-safety/SKILL.md) | Upgrade one dependency at a time: read breaking changes, keep the lockfile change isolated, run the project's own checks, plan the rollback | Upgrading a library, a major version, or responding to an advisory |
+| [`pr-review-and-description`](skills/pr-review-and-description/SKILL.md) | Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style | Opening, sizing or reviewing a pull request |
+| [`release-and-changelog`](skills/release-and-changelog/SKILL.md) | Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist | Cutting a release, tagging a version, or writing release notes |
 
 ### Agent behaviour and collaboration
 
@@ -73,6 +77,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | --- | --- | --- |
 | [`prd-html`](skills/prd-html/SKILL.md) | Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off | Gathering requirements, a PRD intake, stakeholder interviews |
 | [`pdf-design`](skills/pdf-design/SKILL.md) | Designs top-tier PDFs with an answer-first strategy-paper standard, a token-driven component library and a Chrome render script that checks fonts, text size, footer clearance and margins | Writing an executive paper, board brief, proposal, scorecard or client PDF that must look finished; not for slide decks or spreadsheets |
+| [`dataviz`](skills/dataviz/SKILL.md) | Chooses and builds charts, stat tiles and dashboards to an accessible standard: chart selection, palettes with contrast checks, labels, numbers and layout | Any chart, graph, dashboard or data visual in any medium |
 
 ## Quick start
 
