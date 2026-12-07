@@ -1,13 +1,13 @@
 # Liam-SKILL.MD
 
-**A portable, brand-neutral library of skills for AI coding agents.** One folder format that works in Claude Code, Codex, Cursor and OpenCode, with engineering discipline, safe operations workflows and discovery tooling you can drop into any project.
+**A portable library of skills for AI coding agents.** One folder format that works in Claude Code, Codex, Cursor and OpenCode, with engineering discipline, safe operations workflows and discovery tooling you can drop into any project.
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Skills](https://img.shields.io/badge/skills-23-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
-**[Live walkthrough of every skill →](https://lelekhoa1812.github.io/Liam-SKILL.MD/)** (GitHub Pages, built from [`index.html`](index.html))
+[Live Walkthrough](https://lelekhoa1812.github.io/Liam-SKILL.MD/)
 
 ---
 
@@ -33,7 +33,6 @@ Coding agents are capable but inconsistent. They over-engineer, ask decisions in
 Each skill in this repository captures one such habit as a short, tested instruction set. They are:
 
 - **Portable.** Plain `SKILL.md` folders with only the frontmatter every agent understands.
-- **Brand-neutral.** No company, client or product names, internal URLs or personal data. Placeholders instead.
 - **Opinionated about safety.** Read-only by default for operations, named staging for git, never force-push, never leak secrets.
 - **Free of agent attribution.** Every skill instructs the agent never to add co-author trailers or "generated with" footers.
 
@@ -134,7 +133,6 @@ Skills never depend on one agent's tools. Where a skill needs a decision it name
 3. **Explain why.** Rules carry their reasons so an agent can handle cases the author did not list.
 4. **Safe by default.** Operations skills are read-only unless a step says otherwise; git skills stage by name and never force-push; secrets are never written to files or output.
 5. **Honest about evidence.** Skills distinguish what was tested from what was not, and say so.
-6. **Brand-neutral.** Nothing in a skill identifies a company, client, product or person.
 
 ## No agent attribution in git
 
