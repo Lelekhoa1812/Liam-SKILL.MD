@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `auto-learning` skill: a gated loop for learning user style, project conventions and strategic decisions, with decision-record templates, safeguards and an evidence page.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

@@ -4,7 +4,7 @@
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-14-informational.svg)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-15-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
 ---
@@ -52,6 +52,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | Skill | What it does | Use it when |
 | --- | --- | --- |
 | [`ask-before-deciding`](skills/ask-before-deciding/SKILL.md) | Routes the user's decisions through the structured question tool, batched, recommended option first | Any choice that belongs to the user |
+| [`auto-learning`](skills/auto-learning/SKILL.md) | Learns the user's style, conventions and strategic decisions across sessions: capture cheaply, confirm explicit rules, promote on evidence, write only approved diffs, record decisions with supersession | "Remember this", "from now on", repeated corrections, end of a task, auditing what was learned |
 | [`handoff`](skills/handoff/SKILL.md) | Writes a structured `handoff.md` so a fresh session or agent can continue without context rot | Ending a session or passing work on |
 | [`concurrent-agent-safety`](skills/concurrent-agent-safety/SKILL.md) | Never revert or clean up other agents' uncommitted work on a shared branch | A dirty tree you did not make; before checkout, restore, reset, clean or stash |
 | [`no-polling-loops`](skills/no-polling-loops/SKILL.md) | Waits instead of hammering the terminal for status | Builds, tests, container starts, slow requests |
