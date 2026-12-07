@@ -1,0 +1,733 @@
+[
+ {
+  "id": "F-001",
+  "title": "Ten units get no bulk discount",
+  "area": "pricing",
+  "angle": "functional",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /api/price?product=1&qty=10",
+   "Read discount_cents"
+  ],
+  "expected": "Bulk discount of 1000 cents at 10 units",
+  "actual": "discount_cents is 0; discount only starts at 11 units (boundary error)",
+  "oracle": "Pricing rule: 10 percent off from 10 units",
+  "evidence": [
+   "evidence/F-001/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-002",
+  "title": "Product list returns 4 items when per_page=5",
+  "area": "catalogue",
+  "angle": "functional",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /api/products?page=1&per_page=5",
+   "Count items"
+  ],
+  "expected": "5 items",
+  "actual": "4 items returned; the last item of each page is missing (off-by-one in pagination)",
+  "oracle": "Page holds per_page items",
+  "evidence": [
+   "evidence/F-002/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-003",
+  "title": "Order that was cancelled can be shipped",
+  "area": "orders",
+  "angle": "functional",
+  "severity": "high",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Log in as alice and POST /api/orders",
+   "POST /api/orders/<id>/status status=cancelled",
+   "POST /api/orders/<id>/status status=shipped"
+  ],
+  "expected": "409 conflict, cancelled is terminal",
+  "actual": "200 and the order is now shipped",
+  "oracle": "State machine: cancelled is terminal",
+  "evidence": [
+   "evidence/F-003/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-004",
+  "title": "Negative quantity accepted when ordering",
+  "area": "orders",
+  "angle": "functional",
+  "severity": "high",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Log in as alice",
+   "POST /api/orders with {\"product_id\":5,\"quantity\":-3}"
+  ],
+  "expected": "400 validation error",
+  "actual": "201 created with a negative total and the stock goes up",
+  "oracle": "Quantity must be 1..100",
+  "evidence": [
+   "evidence/F-004/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 2
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-005",
+  "title": "Same username can be registered twice with different Unicode forms",
+  "area": "accounts",
+  "angle": "i18n",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "POST /api/register with username Zoe+U+00EB (precomposed)",
+   "POST /api/register with Zoe+U+0065 U+0308 (decomposed)"
+  ],
+  "expected": "Second registration rejected with 409",
+  "actual": "Both return 201, two identical-looking accounts (no Unicode normalisation)",
+  "oracle": "Usernames unique after NFKC and case folding",
+  "evidence": [
+   "evidence/F-005/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-006",
+  "title": "Delivery date one day early when DST ends in Sydney",
+  "area": "delivery",
+  "angle": "i18n",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /api/delivery?ship_date=2026-04-04&days=2&tz=Australia/Sydney"
+  ],
+  "expected": "2026-04-06",
+  "actual": "2026-04-05, the daylight saving change shifts the date by a day",
+  "oracle": "Delivery is N calendar days in local time",
+  "evidence": [
+   "evidence/F-006/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-007",
+  "title": "Limited stock oversold under concurrent orders",
+  "area": "stock",
+  "angle": "concurrency",
+  "severity": "high",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Log in as alice",
+   "Send 8 parallel POST /api/orders for product 24 (stock 3), quantity 1"
+  ],
+  "expected": "At most 3 succeed",
+  "actual": "7 of 8 orders return 201: race condition, lost update on stock",
+  "oracle": "Accepted quantity never exceeds stock",
+  "evidence": [
+   "evidence/F-007/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-008",
+  "title": "IDOR: alice can read and update bob's order",
+  "area": "orders",
+  "angle": "security",
+  "severity": "critical",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Log in as alice",
+   "GET /api/orders/1"
+  ],
+  "expected": "403 forbidden",
+  "actual": "200 with bob's order details; alice can also POST its status (broken object level authorisation)",
+  "oracle": "API1 BOLA, users access only their own orders",
+  "evidence": [
+   "evidence/F-008/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-009",
+  "title": "Reflected XSS in /search",
+  "area": "search",
+  "angle": "security",
+  "severity": "high",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /search?q=<script>alert(1)</script>",
+   "View the response HTML"
+  ],
+  "expected": "Query is HTML-escaped",
+  "actual": "The script tag is reflected unescaped in the page",
+  "oracle": "CWE-79 output encoding",
+  "evidence": [
+   "evidence/F-009/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-010",
+  "title": "Open redirect on /go",
+  "area": "navigation",
+  "angle": "security",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /go?next=http://example.invalid/ without following redirects"
+  ],
+  "expected": "Redirect only to local paths",
+  "actual": "302 with Location: http://example.invalid/",
+  "oracle": "CWE-601",
+  "evidence": [
+   "evidence/F-010/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-011",
+  "title": "No CSP header and session cookie lacks HttpOnly and SameSite",
+  "area": "headers",
+  "angle": "security",
+  "severity": "low",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /api/health, list response headers",
+   "POST /api/login, inspect Set-Cookie"
+  ],
+  "expected": "CSP and nosniff present, cookie HttpOnly; SameSite",
+  "actual": "No Content-Security-Policy; session cookie has neither HttpOnly nor SameSite",
+  "oracle": "Secure headers baseline",
+  "evidence": [
+   "evidence/F-011/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-012",
+  "title": "Login accepts unlimited failed attempts",
+  "area": "auth",
+  "angle": "security",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Send 20 POST /api/login with wrong passwords for user carol"
+  ],
+  "expected": "429 after a few failures",
+  "actual": "Every response is 401, no throttling or lockout (brute force possible)",
+  "oracle": "CWE-307 rate limiting",
+  "evidence": [
+   "evidence/F-012/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-013",
+  "title": "Sales summary gets slower as rows grow",
+  "area": "reports",
+  "angle": "performance",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Time GET /api/reports/summary?rows=40 then rows=400"
+  ],
+  "expected": "Roughly constant, well under 0.5 s",
+  "actual": "400 rows take about 0.8 s, 10x more than 40 rows: latency grows linearly (N+1)",
+  "oracle": "Report time should not scale with rows",
+  "evidence": [
+   "evidence/F-013/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-014",
+  "title": "Shipping quote fails with 502 on a slow carrier",
+  "area": "shipping",
+  "angle": "resilience",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "GET /api/shipping-quote?product=1"
+  ],
+  "expected": "200 with a quote after a retry",
+  "actual": "502 after 1.5 s, no timeout and no retry for the carrier call",
+  "oracle": "Transient downstream failure should be retried",
+  "evidence": [
+   "evidence/F-014/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-015",
+  "title": "Search box has no label on the home page",
+  "area": "home page",
+  "angle": "a11y",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Open / and inspect the search input"
+  ],
+  "expected": "Input has an accessible name",
+  "actual": "Only a placeholder, no label or aria-label",
+  "oracle": "WCAG 3.3.2 and 4.1.2",
+  "evidence": [
+   "evidence/F-015/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-016",
+  "title": "Buttons have low contrast on checkout",
+  "area": "checkout",
+  "angle": "a11y",
+  "severity": "low",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Open /checkout, measure button text against its background"
+  ],
+  "expected": "At least 4.5:1",
+  "actual": "About 2.5:1 (#9aa5b1 on white)",
+  "oracle": "WCAG 1.4.3 contrast minimum",
+  "evidence": [
+   "evidence/F-016/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-017",
+  "title": "Home page overflows horizontally at 320px width",
+  "area": "home page",
+  "angle": "responsive",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Open / in a 320 CSS px viewport"
+  ],
+  "expected": "No horizontal scrolling",
+  "actual": "Horizontal scrollbar, the grid has min-width 520px",
+  "oracle": "WCAG 1.4.10 reflow",
+  "evidence": [
+   "evidence/F-017/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-018",
+  "title": "Malformed JSON returns a stack trace with file paths",
+  "area": "errors",
+  "angle": "security",
+  "severity": "low",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Log in as alice",
+   "POST /api/orders with body {not json"
+  ],
+  "expected": "400 invalid JSON body",
+  "actual": "500 and a Python traceback naming server.py",
+  "oracle": "CWE-209 information exposure through error messages",
+  "evidence": [
+   "evidence/F-018/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ }
+]

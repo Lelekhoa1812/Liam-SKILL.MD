@@ -17,6 +17,7 @@ skills/<name>/assets/       templates and files used in output
 scripts/validate.py         the repository checks (also run in CI)
 scripts/install.sh          installs skills into each agent's skills folder
 docs/                       compatibility notes and the authoring guide
+evals/<name>/               evaluation kits for a skill (deliberately vulnerable practice apps, scorers); never installed
 templates/SKILL.md          starting point for a new skill
 ```
 

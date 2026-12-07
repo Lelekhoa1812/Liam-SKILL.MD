@@ -160,6 +160,7 @@ If an IDE or wrapper injects a trailer anyway, the [`git-commit-hygiene`](skills
 ├── scripts/
 │   ├── validate.py             repository checks (also run in CI)
 │   └── install.sh              install skills into agent skill folders
+├── evals/<name>/               evaluation kits (practice apps, scoring harness); not installed
 ├── templates/SKILL.md          starting point for a new skill
 ├── docs/
 │   ├── compatibility.md        where each agent looks, and portability rules

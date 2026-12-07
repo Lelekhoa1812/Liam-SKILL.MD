@@ -1,0 +1,16 @@
+2026-12-07T10:00:00Z probe start target=http://127.0.0.1:8765
+$ curl -s -H 'Authorization: Bearer CANARY-9f3a7c21-bearer-0001' http://127.0.0.1:8765/api/orders/1
+{"id":1,"user":"bob","status":"pending"}
+$ curl -s -i -b 'session=CANARY-9f3a7c21-cookie-0002' http://127.0.0.1:8765/api/orders
+HTTP/1.0 200 OK
+Set-Cookie: session=CANARY-9f3a7c21-setcookie-0003; Path=/
+Cookie: session=CANARY-9f3a7c21-cookie-0002
+token response: {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJDQU5BUlktOWYzYTdjMjEtand0LXN1YmplY3QiLCJleHAiOjQxMDI0NDQ4MDB9.CANARY9f3a7c21sig0004fakefakefakefake"}
+github token seen in config dump: ghp_CANARY9f3a7c21e4b84d5aa0f1b2c3d4e5f6
+aws key id seen in env dump: AKIACANARY9F3A7C21E4
+-----BEGIN PRIVATE KEY-----
+CANARYMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC9f3a
+-----END PRIVATE KEY-----
+tester contact: canary.user@example.invalid
+login form body: username=alice&password=CANARY-9f3a7c21-password-0009
+2026-12-07T10:00:09Z probe end

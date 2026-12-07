@@ -1,0 +1,6 @@
+results/
+runs/
+__pycache__/
+*.pyc
+*.sqlite
+*.db

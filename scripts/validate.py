@@ -175,9 +175,15 @@ def check_skill(skill_dir: Path, readme: str, rep: Report) -> None:
                 rep.error(md, f"broken relative link: {target}")
 
 
+def is_canary_fixture(path: Path) -> bool:
+    """Deliberately fake secret-shaped canaries for redaction tests live only here."""
+    parts = path.parts
+    return "evals" in parts and "redaction_test" in parts and "fixtures" in parts
+
+
 def check_hygiene(paths: list[Path], rep: Report) -> None:
     for path in paths:
-        if path.suffix.lower() not in TEXT_SUFFIXES:
+        if path.suffix.lower() not in TEXT_SUFFIXES or is_canary_fixture(path):
             continue
         try:
             text = path.read_text(encoding="utf-8")

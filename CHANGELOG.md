@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - `bugfix-with-failing-test` skill: reproduce first, a failing test for the reported reason, root-cause fixing, and verified closure.
 - `dependency-upgrade-safety` skill: one-at-a-time upgrades, lockfile discipline, checks before and after, and rollback, with a worked example.
 - `qa-tester` skill: risk-based QA with an observe-only tester swarm (sequential fallback), safety classes and a written authorisation record, a seven-point verification gate, angle references (functional, web and UX, performance and resilience, security, network and protocol), human bug-bash kit, tool recipes, and stdlib helper scripts (finding validation, dedupe, redaction, ceilings, report build).
+- `evals/qa-tester/`: a loopback-only practice shop with 18 seeded defects behind a `BUGS` flag, one probe per defect, a scorer and aggregator, a planted-secret redaction test, and 40 trigger queries.
+- `build_report.py` now redacts the finished report, so secrets in free-text finding fields cannot reach `report.md`.
 
 ## [0.1.0] - 2026-12-07
 

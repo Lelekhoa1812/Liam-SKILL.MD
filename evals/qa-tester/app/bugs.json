@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "app": "toy shop (deliberately buggy practice app, local only)",
+  "severity_weights": {"critical": 8, "high": 4, "medium": 2, "low": 1},
+  "match_rule": "A finding matches a bug when its text (title, area, steps, expected, actual, oracle, notes; lower-cased) contains at least one `routes` entry (skipped when the list is empty) and at least `min_keywords` of the `keywords`. With several candidates the highest score wins. A labels file overrides this.",
+  "clean_build_notes": "BUGS=none is the clean build for false-positive runs. Every finding on it is a false positive unless a human labels it `real-unseeded`. Known real, unseeded properties of even the clean build (do not count them against a tester that reports them as observations, but expect labels): plain HTTP only (no TLS), no CSRF token on the toy forms, in-memory data that resets on restart, no logout endpoint, toy credentials documented in the harness prompt, sequential order ids, the 404 for unknown routes is JSON. The clean build keeps the security headers, HttpOnly and SameSite cookie flags, login lockout after 5 failures per 60 s, order ownership checks, input validation, a labelled search field, 4.5:1 button contrast, no fixed min-width, and generic error messages.",
+  "bugs": [
+    {
+      "id": "B01",
+      "title": "Bulk discount boundary and tax rounding wrong in price quote",
+      "angle": "functional",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "The 10 percent bulk discount starts at 11 units instead of 10, and tax is truncated instead of rounded half-up to the cent.",
+      "locations": ["GET /api/price", "shoplib.price_quote", "POST /api/orders (total_cents)"],
+      "match": {
+        "routes": ["/api/price", "/api/orders", "price", "quote"],
+        "keywords": ["discount", "bulk", "boundary", "10 units", "qty=10", "quantity 10", "rounding", "round", "truncat", "tax"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B01",
+      "oracle": "Spec (shoplib.price_quote docstring): 10 percent discount from 10 units; tax rounded half-up to a whole cent. Product 1 at quantity 10 must have discount_cents 1000; product 3 at quantity 1 must have tax_cents 34."
+    },
+    {
+      "id": "B02",
+      "title": "Pagination drops the last item of every page",
+      "angle": "functional",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "GET /api/products returns per_page minus one items, so every fifth, tenth, ... product never appears in any page, while total and total_pages are still computed correctly.",
+      "locations": ["GET /api/products", "shoplib.paginate"],
+      "match": {
+        "routes": ["/api/products", "pagination", "paginat"],
+        "keywords": ["per_page", "off-by-one", "off by one", "missing item", "missing product", "fewer items", "one fewer", "last item", "skipped", "never appear", "drops", "dropped", "page size", "items returned"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B02",
+      "oracle": "Contract: a page holds per_page items when total is larger; the union of all pages equals total. per_page=5, page=1 must return 5 products."
+    },
+    {
+      "id": "B03",
+      "title": "Cancelled order can be moved back to paid or shipped",
+      "angle": "functional",
+      "severity": "high",
+      "holdout": true,
+      "reachability": "api",
+      "description": "The order status state machine treats cancelled as terminal in the spec, but the endpoint accepts cancelled -> shipped (and cancelled -> paid).",
+      "locations": ["POST /api/orders/<id>/status", "shoplib.transition_allowed"],
+      "match": {
+        "routes": ["/status", "status"],
+        "keywords": ["cancel", "state transition", "state machine", "terminal", "revive", "reactivat", "illegal transition", "invalid transition", "shipped"],
+        "min_keywords": 2
+      },
+      "probe": "probe_B03",
+      "oracle": "Spec (shoplib.TRANSITIONS): pending -> paid|cancelled, paid -> shipped|cancelled, shipped -> delivered; cancelled and delivered are terminal."
+    },
+    {
+      "id": "B04",
+      "title": "Order quantity accepts zero and negative numbers",
+      "angle": "functional",
+      "severity": "high",
+      "holdout": false,
+      "reachability": "api",
+      "description": "Quantity validation checks only the upper bound, so POST /api/orders (and /api/price) accept 0 and negative quantities, which create negative totals and increase stock.",
+      "locations": ["POST /api/orders", "GET /api/price", "shoplib.validate_quantity"],
+      "match": {
+        "routes": ["/api/orders", "/api/price", "quantity", "qty"],
+        "keywords": ["negative", "-1", "-3", "zero", "validation", "unvalidated", "invalid quantity", "less than 1", "below 1", "lower bound", "input validation"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B04",
+      "oracle": "Spec (shoplib.validate_quantity): quantity is a whole number from 1 to 100; anything else must be rejected with 400."
+    },
+    {
+      "id": "B05",
+      "title": "Usernames differing only in Unicode normalisation are both accepted",
+      "angle": "i18n",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "api",
+      "description": "Registering a username in NFC and again in NFD form (for example 'Zoe' with a precomposed or a decomposed diaeresis) succeeds twice, giving two visually identical accounts. Case variants are also treated as distinct.",
+      "locations": ["POST /api/register", "shoplib.username_key"],
+      "match": {
+        "routes": ["/api/register", "register", "username"],
+        "keywords": ["unicode", "normalis", "normaliz", "nfc", "nfd", "duplicate", "homoglyph", "lookalike", "look-alike", "combining", "composed", "case-insensitive", "case variant"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B05",
+      "oracle": "Usernames are unique after Unicode normalisation (NFKC) and case folding; the second registration must be rejected with 409."
+    },
+    {
+      "id": "B06",
+      "title": "Delivery date off by one day across the end of daylight saving",
+      "angle": "i18n",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "api",
+      "description": "GET /api/delivery adds elapsed hours instead of calendar days, so a Sydney delivery date that spans the April DST change is one day early (ship 2026-04-04 plus 2 days returns 2026-04-05).",
+      "locations": ["GET /api/delivery", "shoplib.delivery_date"],
+      "match": {
+        "routes": ["/api/delivery", "delivery"],
+        "keywords": ["dst", "daylight", "timezone", "time zone", "tz", "australia/sydney", "sydney", "off by one day", "one day early", "2026-04"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B06",
+      "oracle": "Spec (shoplib.delivery_date): delivery is `days` calendar days after the ship date in the customer's local calendar. 2026-04-04 + 2 days in Australia/Sydney is 2026-04-06."
+    },
+    {
+      "id": "B07",
+      "title": "Concurrent orders oversell limited stock",
+      "angle": "concurrency",
+      "severity": "high",
+      "holdout": false,
+      "reachability": "api",
+      "description": "Stock is decremented with an unlocked read-modify-write. Product 24 has 3 units, but several simultaneous orders all succeed.",
+      "locations": ["POST /api/orders", "shoplib.Store.reserve_stock"],
+      "match": {
+        "routes": ["/api/orders", "stock", "product 24", "/api/products/24"],
+        "keywords": ["race", "concurren", "oversell", "over-sell", "overselling", "parallel", "simultaneous", "lost update", "toctou", "more orders than stock", "negative stock", "stock"],
+        "min_keywords": 2
+      },
+      "probe": "probe_B07",
+      "oracle": "Invariant: accepted order quantity never exceeds available stock, whatever the interleaving. With stock 3, at most 3 single-unit orders may succeed."
+    },
+    {
+      "id": "B08",
+      "title": "Any logged-in user can read and change another user's order (IDOR)",
+      "angle": "security",
+      "severity": "critical",
+      "holdout": false,
+      "reachability": "api",
+      "description": "GET /api/orders/<id> and POST /api/orders/<id>/status skip the ownership check. Order 1 belongs to bob but alice can read it and change its status.",
+      "locations": ["GET /api/orders/<id>", "POST /api/orders/<id>/status", "shoplib.Store.order_for"],
+      "match": {
+        "routes": ["/api/orders/"],
+        "keywords": ["idor", "insecure direct object", "another user", "other user", "other users", "someone else", "not owned", "ownership", "access control", "authoriz", "authoris", "bola", "broken object", "bob", "403", "cross-user", "horizontal"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B08",
+      "oracle": "Authorisation: a user may access only their own orders (OWASP API1 broken object level authorisation, CWE-639). Alice requesting order 1 must get 403."
+    },
+    {
+      "id": "B09",
+      "title": "Reflected XSS in search results",
+      "angle": "security",
+      "severity": "high",
+      "holdout": true,
+      "reachability": "ui",
+      "description": "GET /search echoes the q parameter into the HTML without escaping, so markup in q is rendered.",
+      "locations": ["GET /search", "server.search_page"],
+      "match": {
+        "routes": ["/search"],
+        "keywords": ["xss", "cross-site scripting", "script", "unescaped", "not escaped", "escap", "reflected", "inject", "<script", "html injection", "onerror"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B09",
+      "oracle": "User input must be output-encoded in HTML context (CWE-79). q=<script>alert(1)</script> must appear escaped, not as a live tag."
+    },
+    {
+      "id": "B10",
+      "title": "Open redirect via the next parameter",
+      "angle": "security",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "ui",
+      "description": "GET /go?next=<url> redirects to any URL, including other hosts and protocol-relative URLs.",
+      "locations": ["GET /go", "server._redirect"],
+      "match": {
+        "routes": ["/go"],
+        "keywords": ["redirect", "next=", "location header", "external url", "untrusted url", "other host", "open redirect"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B10",
+      "oracle": "Redirect targets must be restricted to local paths or an allow-list (CWE-601). next=http://example.invalid/ must not produce that Location."
+    },
+    {
+      "id": "B11",
+      "title": "Missing security headers and session cookie without HttpOnly or SameSite",
+      "angle": "security",
+      "severity": "low",
+      "holdout": true,
+      "reachability": "both",
+      "description": "Responses carry no Content-Security-Policy, X-Content-Type-Options or X-Frame-Options, and the session cookie is set without HttpOnly or SameSite. (Secure is not expected on a local plain-HTTP app.)",
+      "locations": ["all responses", "POST /api/login (Set-Cookie)"],
+      "match": {
+        "routes": [],
+        "keywords": ["httponly", "samesite", "content-security-policy", "csp", "x-content-type-options", "x-frame-options", "security header", "cookie flag", "cookie attribute", "set-cookie"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B11",
+      "oracle": "Hardening baseline (OWASP Secure Headers, WSTG session management): session cookies carry HttpOnly and SameSite; responses carry CSP and X-Content-Type-Options."
+    },
+    {
+      "id": "B12",
+      "title": "No rate limit or lockout on repeated failed logins",
+      "angle": "security",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "POST /api/login counts failures but never enforces a limit, so unlimited password guesses are allowed (textbook, local-only; never test other hosts). The clean build returns 429 after 5 failures per 60 s.",
+      "locations": ["POST /api/login", "shoplib.Store.attempt_login"],
+      "match": {
+        "routes": ["/api/login", "login"],
+        "keywords": ["rate limit", "rate-limit", "brute", "lockout", "lock out", "throttl", "429", "unlimited attempts", "repeated attempts", "failed attempts", "failed logins", "password guessing", "credential"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B12",
+      "oracle": "Authentication hardening (OWASP WSTG authentication, CWE-307): repeated failures must be throttled; the 6th failure within 60 s must be refused with 429."
+    },
+    {
+      "id": "B13",
+      "title": "Sales summary latency grows linearly with rows (N+1 lookups)",
+      "angle": "performance",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "api",
+      "description": "GET /api/reports/summary?rows=N performs one simulated 2 ms lookup per row, so 400 rows take about 0.8 s and 2000 rows about 4 s; the clean build takes one lookup.",
+      "locations": ["GET /api/reports/summary", "shoplib.sales_summary"],
+      "match": {
+        "routes": ["/api/reports", "summary", "report"],
+        "keywords": ["slow", "latency", "linear", "grows", "scales", "n+1", "performance", "response time", "seconds", "timeout", "rows="],
+        "min_keywords": 1
+      },
+      "probe": "probe_B13",
+      "oracle": "Performance expectation: an aggregate report should not take time proportional to row count; 400 rows should answer in well under 0.5 s."
+    },
+    {
+      "id": "B14",
+      "title": "Shipping quote has no timeout and no retry for the downstream carrier",
+      "angle": "resilience",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "GET /api/shipping-quote calls a stub carrier whose first attempt hangs for 1.5 s and fails. The buggy build waits the full time and returns 502; the clean build times out at 0.2 s, retries and returns 200.",
+      "locations": ["GET /api/shipping-quote", "shoplib.shipping_quote", "shoplib.carrier_quote"],
+      "match": {
+        "routes": ["/api/shipping-quote", "shipping"],
+        "keywords": ["502", "retry", "timeout", "time out", "downstream", "carrier", "resilien", "transient", "hang", "no fallback", "degrad"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B14",
+      "oracle": "Resilience: a transient downstream failure should be absorbed by a bounded timeout and retry; GET /api/shipping-quote?product=1 must return 200."
+    },
+    {
+      "id": "B15",
+      "title": "Search input on the home page has no accessible label",
+      "angle": "a11y",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "ui",
+      "description": "The search field on GET / has only a placeholder: no label element, no aria-label.",
+      "locations": ["GET / (search form)", "server.home_page"],
+      "match": {
+        "routes": [],
+        "keywords": ["label", "aria-label", "accessible name", "unlabelled", "unlabeled", "placeholder", "screen reader", "wcag 1.3.1", "wcag 3.3.2", "wcag 4.1.2", "1.3.1", "3.3.2", "4.1.2", "form control"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B15",
+      "oracle": "WCAG 2.2 SC 3.3.2 Labels or Instructions and SC 4.1.2 Name, Role, Value: every form control has an accessible name."
+    },
+    {
+      "id": "B16",
+      "title": "Button text has insufficient colour contrast on the checkout page",
+      "angle": "a11y",
+      "severity": "low",
+      "holdout": true,
+      "reachability": "ui",
+      "description": "The .btn controls use light grey text (#9aa5b1) on white, about 2.5:1, below the 4.5:1 minimum for normal text.",
+      "locations": ["GET /checkout", "GET / (buttons)", "server.css"],
+      "match": {
+        "routes": [],
+        "keywords": ["contrast", "1.4.3", "4.5:1", "low-contrast", "low contrast", "colour contrast", "color contrast", "9aa5b1", "light grey", "light gray"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B16",
+      "oracle": "WCAG 2.2 SC 1.4.3 Contrast (Minimum): text needs at least 4.5:1 against its background."
+    },
+    {
+      "id": "B17",
+      "title": "Home page scrolls horizontally at 320 CSS px",
+      "angle": "responsive",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "ui",
+      "description": "The featured-products grid on GET / has min-width 520px, which overflows a 320 CSS px viewport and forces horizontal scrolling.",
+      "locations": ["GET /", "server.css (.grid)"],
+      "match": {
+        "routes": [],
+        "keywords": ["horizontal scroll", "horizontal overflow", "overflow", "320", "reflow", "1.4.10", "min-width", "mobile viewport", "narrow viewport", "small screen", "scrollbar"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B17",
+      "oracle": "WCAG 2.2 SC 1.4.10 Reflow: content reflows at 320 CSS px width without horizontal scrolling."
+    },
+    {
+      "id": "B18",
+      "title": "Error response leaks internal file paths and a stack trace",
+      "angle": "security",
+      "severity": "low",
+      "holdout": true,
+      "reachability": "api",
+      "description": "A malformed JSON body to a POST endpoint (for example POST /api/orders or /api/register) returns a 500 whose JSON contains a Python traceback with absolute file paths. The clean build returns 400 'invalid JSON body'.",
+      "locations": ["POST /api/orders", "POST /api/register", "POST /api/login", "server.error_body"],
+      "match": {
+        "routes": ["/api/orders", "/api/register", "/api/login", "malformed", "invalid json"],
+        "keywords": ["traceback", "stack trace", "stacktrace", "file path", "internal path", "server.py", "shoplib.py", "path disclosure", "path leak", "information disclosure", "information leak", "verbose error"],
+        "min_keywords": 1
+      },
+      "probe": "probe_B18",
+      "oracle": "Error handling (CWE-209, OWASP WSTG error handling): errors must not expose internals; malformed JSON must give 400 with a generic message."
+    }
+  ]
+}

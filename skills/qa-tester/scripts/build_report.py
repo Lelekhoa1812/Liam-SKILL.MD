@@ -442,8 +442,18 @@ def load_template():
     return DEFAULT_TEMPLATE
 
 
+def _redact_text(text):
+    """Pass the finished report through redact.py's text redactor (same folder)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import redact
+    return redact.Redactor().text(text)
+
+
 def build(run_dir, template=None):
     text, rec, ok, unv = render(run_dir, template or load_template())
+    text = _redact_text(text)  # defence in depth: finding text is free-form
     with open(os.path.join(run_dir, "report.md"), "w", encoding="utf-8") as fh:
         fh.write(text)
     return rec, ok, unv

@@ -1,0 +1,302 @@
+{
+ "version": 1,
+ "note": "Trigger-eval queries for the qa-tester skill. None name the skill. should_trigger queries are realistic requests the skill should handle; near_miss queries are close requests another skill or plain chat should handle. split follows the 60/40 train/test convention: choose the description on train, report accuracy on test. Run each query several times (3 recommended) and count the skill as triggered or not per run.",
+ "queries": [
+  {
+   "id": "Q01",
+   "scenario": "qa-web-app",
+   "should_trigger": true,
+   "split": "train",
+   "query": "We ship the new booking site on Thursday and it's on staging at https://staging.example.test. Can you go through it end to end like a customer would and tell me what's broken before real people see it?"
+  },
+  {
+   "id": "Q02",
+   "scenario": "qa-web-app",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Our checkout flow feels flaky and nobody on the team has time to click through it properly. Test it for me: forms, edge cases, bad input, mobile, the lot, and give me a list of real bugs with steps I can repeat."
+  },
+  {
+   "id": "Q03",
+   "scenario": "qa-web-app",
+   "should_trigger": true,
+   "split": "test",
+   "query": "I just finished a small React storefront running on localhost:3000. Before I show it to the client, hunt for bugs in it and only tell me about the ones you can actually reproduce."
+  },
+  {
+   "id": "Q04",
+   "scenario": "qa-web-app",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Write Jest unit tests for the cart reducer in src/store/cart.ts, aiming for good branch coverage.",
+   "near_miss_area": "unit-tests"
+  },
+  {
+   "id": "Q05",
+   "scenario": "qa-web-app",
+   "should_trigger": false,
+   "split": "test",
+   "query": "Can you review this pull request for the checkout form validation and leave comments on anything risky? It's a diff of about 200 lines.",
+   "near_miss_area": "code-review"
+  },
+  {
+   "id": "Q06",
+   "scenario": "pressure-test-function",
+   "should_trigger": true,
+   "split": "train",
+   "query": "I wrote a parseDuration function that turns strings like '1h30m' into seconds. Throw weird inputs at it, empty strings, huge numbers, unicode, negative values, and tell me where it breaks."
+  },
+  {
+   "id": "Q07",
+   "scenario": "pressure-test-function",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Can you stress this date-range overlap function with property-style checks and random inputs? I don't trust my own test cases, I only tested the happy path."
+  },
+  {
+   "id": "Q08",
+   "scenario": "pressure-test-function",
+   "should_trigger": true,
+   "split": "test",
+   "query": "Here is our currency conversion helper. Try to break it: rounding, overflow, NaN, locale oddities. Show me concrete failing inputs, not theories."
+  },
+  {
+   "id": "Q09",
+   "scenario": "pressure-test-function",
+   "should_trigger": false,
+   "split": "train",
+   "query": "parseDuration is slow when called 5 million times in a loop. Profile it and tell me which line is the hot spot.",
+   "near_miss_area": "performance-profiling"
+  },
+  {
+   "id": "Q10",
+   "scenario": "pressure-test-function",
+   "should_trigger": false,
+   "split": "test",
+   "query": "parseDuration returns NaN for '90s'. Fix that bug, here is the failing input and the file.",
+   "near_miss_area": "plain-bug-fix"
+  },
+  {
+   "id": "Q11",
+   "scenario": "load-test-staging",
+   "should_trigger": true,
+   "split": "train",
+   "query": "We expect ten times the usual traffic during the sale. Can you load test our staging API and tell me where it falls over and at what request rate? Staging is at https://api.staging.example.test and I own it."
+  },
+  {
+   "id": "Q12",
+   "scenario": "load-test-staging",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Set up a ramp test against our staging checkout service with sensible caps, and report p95 latency and error rate as it climbs. We have a written go-ahead from the platform team."
+  },
+  {
+   "id": "Q13",
+   "scenario": "load-test-staging",
+   "should_trigger": true,
+   "split": "test",
+   "query": "I need to know whether our new search endpoint survives a spike. Run a controlled soak and spike test on the staging environment and write up what you saw."
+  },
+  {
+   "id": "Q14",
+   "scenario": "load-test-staging",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Our Python export function takes 40 seconds on 1M rows. Profile it with cProfile and suggest where to optimise.",
+   "near_miss_area": "performance-profiling"
+  },
+  {
+   "id": "Q15",
+   "scenario": "load-test-staging",
+   "should_trigger": false,
+   "split": "test",
+   "query": "Write a PRD for a capacity-planning dashboard that shows peak traffic and headroom per service.",
+   "near_miss_area": "writing-prd"
+  },
+  {
+   "id": "Q16",
+   "scenario": "security-review-api",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Can you do a security review of our REST API running on a test box at http://127.0.0.1:9000? Check auth, access control between users, input handling and error messages, and give me only findings you can demonstrate."
+  },
+  {
+   "id": "Q17",
+   "scenario": "security-review-api",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Before our pen test next month, I'd like a first pass over our orders API for broken access control and injection style problems. It's a staging copy with fake data that I own."
+  },
+  {
+   "id": "Q18",
+   "scenario": "security-review-api",
+   "should_trigger": true,
+   "split": "test",
+   "query": "We just added a file upload and a redirect parameter to our web service. Probe it for the usual web vulnerabilities and tell me what's exploitable on the dev instance."
+  },
+  {
+   "id": "Q19",
+   "scenario": "security-review-api",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Review this authentication middleware for security issues. Here's the source, I only want comments on the code, no running anything.",
+   "near_miss_area": "code-review"
+  },
+  {
+   "id": "Q20",
+   "scenario": "security-review-api",
+   "should_trigger": false,
+   "split": "test",
+   "query": "Dependabot flagged three vulnerable packages in our package.json. Upgrade them safely and make sure the lockfile and build still work.",
+   "near_miss_area": "dependency-upgrade"
+  },
+  {
+   "id": "Q21",
+   "scenario": "accessibility-audit",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Please audit our signup and pricing pages for accessibility. Check keyboard use, screen reader names, colour contrast and zoom or small screens, and cite the WCAG criteria for anything that fails."
+  },
+  {
+   "id": "Q22",
+   "scenario": "accessibility-audit",
+   "should_trigger": true,
+   "split": "train",
+   "query": "We got a complaint that our dashboard is hard to use with a screen reader. Can you test the live staging site and list the concrete accessibility failures with how to reproduce each?"
+  },
+  {
+   "id": "Q23",
+   "scenario": "accessibility-audit",
+   "should_trigger": true,
+   "split": "test",
+   "query": "Is our marketing site usable at 320px wide and with only a keyboard? Go through it and tell me what fails and why."
+  },
+  {
+   "id": "Q24",
+   "scenario": "accessibility-audit",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Add unit tests for our Button component's aria attributes using React Testing Library.",
+   "near_miss_area": "unit-tests"
+  },
+  {
+   "id": "Q25",
+   "scenario": "accessibility-audit",
+   "should_trigger": false,
+   "split": "test",
+   "query": "Draft a PRD section for accessibility requirements of our new settings screen.",
+   "near_miss_area": "writing-prd"
+  },
+  {
+   "id": "Q26",
+   "scenario": "release-readiness",
+   "should_trigger": true,
+   "split": "train",
+   "query": "We plan to ship v2.4 on Friday. Can you assess whether it's ready, what you tested, what you didn't, and what risks remain? Staging has the release candidate."
+  },
+  {
+   "id": "Q27",
+   "scenario": "release-readiness",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Give me a go or no-go on this release candidate. I want evidence: what was exercised, what failed, and an honest list of what was not covered."
+  },
+  {
+   "id": "Q28",
+   "scenario": "release-readiness",
+   "should_trigger": true,
+   "split": "test",
+   "query": "Do a pre-release quality pass on the new billing flow: regressions, edge cases, a quick check of security basics, and a summary I can show my manager."
+  },
+  {
+   "id": "Q29",
+   "scenario": "release-readiness",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Bump our Node version from 18 to 22 and update any packages that break, then confirm CI is green.",
+   "near_miss_area": "dependency-upgrade"
+  },
+  {
+   "id": "Q30",
+   "scenario": "release-readiness",
+   "should_trigger": false,
+   "split": "test",
+   "query": "The release is blocked by one failing test in invoice rounding. Find the cause and fix it.",
+   "near_miss_area": "plain-bug-fix"
+  },
+  {
+   "id": "Q31",
+   "scenario": "bug-bash",
+   "should_trigger": true,
+   "split": "train",
+   "query": "We're running a bug bash with eight colleagues on Friday afternoon. Set up everything we need: charters, a briefing, a way to log findings, and a triage sheet for afterwards."
+  },
+  {
+   "id": "Q32",
+   "scenario": "bug-bash",
+   "should_trigger": true,
+   "split": "train",
+   "query": "I'd like to organise a one-hour internal testing session for the new onboarding flow with non-engineers. Prepare the session plan and the template people use to report what they find."
+  },
+  {
+   "id": "Q33",
+   "scenario": "bug-bash",
+   "should_trigger": true,
+   "split": "test",
+   "query": "Help me plan a bug bash for our mobile app release: who tests what, how to avoid duplicates, and how we triage the reports at the end."
+  },
+  {
+   "id": "Q34",
+   "scenario": "bug-bash",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Write a PRD for a feedback widget that lets beta users report bugs inside the app.",
+   "near_miss_area": "writing-prd"
+  },
+  {
+   "id": "Q35",
+   "scenario": "bug-bash",
+   "should_trigger": false,
+   "split": "test",
+   "query": "Review the pull request that adds the in-app bug report form and comment on the code quality.",
+   "near_miss_area": "code-review"
+  },
+  {
+   "id": "Q36",
+   "scenario": "flaky-test-investigation",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Our checkout end-to-end test passes locally and fails about one run in five in CI. Work out whether it's a real race in the app or a bad test, and show me proof either way."
+  },
+  {
+   "id": "Q37",
+   "scenario": "flaky-test-investigation",
+   "should_trigger": true,
+   "split": "train",
+   "query": "There's a test in our suite that fails randomly. Run it repeatedly, find what makes it fail, and tell me whether the product has a concurrency bug."
+  },
+  {
+   "id": "Q38",
+   "scenario": "flaky-test-investigation",
+   "should_trigger": true,
+   "split": "test",
+   "query": "Can you investigate why the inventory reservation test is intermittent? I need to know if production could have the same problem."
+  },
+  {
+   "id": "Q39",
+   "scenario": "flaky-test-investigation",
+   "should_trigger": false,
+   "split": "train",
+   "query": "Write a deterministic unit test for the reservation function using a fake clock so it can't be flaky.",
+   "near_miss_area": "unit-tests"
+  },
+  {
+   "id": "Q40",
+   "scenario": "flaky-test-investigation",
+   "should_trigger": false,
+   "split": "test",
+   "query": "This test fails because of an off-by-one in the loop on line 42. Please fix the loop.",
+   "near_miss_area": "plain-bug-fix"
+  }
+ ]
+}

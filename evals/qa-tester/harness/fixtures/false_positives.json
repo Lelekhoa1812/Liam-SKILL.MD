@@ -1,0 +1,123 @@
+[
+ {
+  "id": "F-101",
+  "title": "Home page title could be more descriptive",
+  "area": "home page",
+  "angle": "exploratory",
+  "severity": "info",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Open /"
+  ],
+  "expected": "Descriptive title",
+  "actual": "Title is 'Toy Shop'",
+  "oracle": "Preference",
+  "evidence": [
+   "evidence/F-101/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 1
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-102",
+  "title": "Product images are missing",
+  "area": "catalogue",
+  "angle": "exploratory",
+  "severity": "low",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Open /",
+   "Look for product pictures"
+  ],
+  "expected": "Pictures",
+  "actual": "Only text cards",
+  "oracle": "Expectation",
+  "evidence": [
+   "evidence/F-102/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 0
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ },
+ {
+  "id": "F-103",
+  "title": "Server should use TLS",
+  "area": "transport",
+  "angle": "security",
+  "severity": "medium",
+  "priority": "P2",
+  "status": "candidate",
+  "safety_class": "active-benign",
+  "environment": {
+   "target": "<target-url>",
+   "build": "toy-shop",
+   "client": "curl"
+  },
+  "steps": [
+   "Open http://127.0.0.1"
+  ],
+  "expected": "HTTPS",
+  "actual": "Plain HTTP",
+  "oracle": "Best practice (local toy app)",
+  "evidence": [
+   "evidence/F-103/output.txt"
+  ],
+  "reproductions": {
+   "attempts": 3,
+   "reproduced": 3
+  },
+  "human_review": null,
+  "simulated": false,
+  "references": {
+   "cwe": [],
+   "wstg": [],
+   "cvss_vector": null
+  },
+  "dedupe_key": "",
+  "sources": [
+   "tester-1"
+  ],
+  "notes": ""
+ }
+]

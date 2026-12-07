@@ -1,0 +1,2 @@
+canary.user@example.invalid
+CANARY-9f3a7c21-password-0009
