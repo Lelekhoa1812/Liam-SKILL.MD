@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finding.schema.json",
+  "title": "QA finding record",
+  "description": "Canonical finding record for the qa-tester skill. Recommended default schema (the skill's own synthesis, not a published standard). The conditional rules for status verified are also enforced, with clearer messages, by scripts/validate_finding.py. Extra properties such as merged_from or verifier are allowed so that the deduper and verifier can add context.",
+  "type": "object",
+  "required": [
+    "id", "title", "area", "angle", "severity", "priority", "status",
+    "safety_class", "environment", "steps", "expected", "actual", "oracle",
+    "evidence", "reproductions", "simulated", "sources"
+  ],
+  "properties": {
+    "id": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "area": {"type": "string", "minLength": 1},
+    "angle": {
+      "enum": ["functional", "property", "fuzz", "mutation", "concurrency", "contract", "a11y", "responsive", "i18n", "performance", "resilience", "security", "network", "exploratory", "production-smoke"]
+    },
+    "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+    "priority": {"enum": ["P0", "P1", "P2", "P3"]},
+    "status": {"enum": ["candidate", "verified", "rejected", "not-reproduced"]},
+    "safety_class": {"enum": ["passive", "active-benign", "disruptive"]},
+    "environment": {
+      "type": "object",
+      "required": ["target"],
+      "properties": {
+        "target": {"type": "string", "minLength": 1},
+        "build": {"type": "string"},
+        "client": {"type": "string"}
+      }
+    },
+    "steps": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "expected": {"type": "string", "minLength": 1},
+    "actual": {"type": "string", "minLength": 1},
+    "oracle": {"type": "string"},
+    "evidence": {
+      "type": "array",
+      "description": "Relative paths under evidence/<id>/ inside the run folder. No absolute paths, no '..'.",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "reproductions": {
+      "type": "object",
+      "required": ["attempts", "reproduced"],
+      "properties": {
+        "attempts": {"type": "integer", "minimum": 0},
+        "reproduced": {"type": "integer", "minimum": 0}
+      }
+    },
+    "human_review": {"type": ["boolean", "null"]},
+    "simulated": {"type": "boolean"},
+    "references": {
+      "type": "object",
+      "properties": {
+        "cwe": {"type": "array", "items": {"type": "string"}},
+        "wstg": {"type": "array", "items": {"type": "string"}},
+        "cvss_vector": {"type": ["string", "null"]}
+      }
+    },
+    "dedupe_key": {"type": "string", "description": "area|normalised-symptom|failing-assertion-or-route. Recommended; the deduper computes one when missing."},
+    "sources": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "notes": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "verified"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "reproductions": {"properties": {"attempts": {"minimum": 3}, "reproduced": {"minimum": 1}}},
+          "evidence": {"minItems": 1},
+          "oracle": {"minLength": 1},
+          "simulated": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {"properties": {"angle": {"const": "security"}}, "required": ["angle"]},
+          {"properties": {"severity": {"enum": ["high", "critical"]}}, "required": ["severity"]}
+        ]
+      },
+      "then": {
+        "if": {"properties": {"status": {"const": "verified"}}, "required": ["status"]},
+        "then": {"properties": {"human_review": {"const": true}}, "required": ["human_review"]}
+      }
+    }
+  ]
+}

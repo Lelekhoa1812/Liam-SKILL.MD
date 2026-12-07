@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `release-and-changelog` skill: version selection, Keep a Changelog entries, and a pre-tag checklist, with an entry template and a bump table.
 - `bugfix-with-failing-test` skill: reproduce first, a failing test for the reported reason, root-cause fixing, and verified closure.
 - `dependency-upgrade-safety` skill: one-at-a-time upgrades, lockfile discipline, checks before and after, and rollback, with a worked example.
+- `qa-tester` skill: risk-based QA with an observe-only tester swarm (sequential fallback), safety classes and a written authorisation record, a seven-point verification gate, angle references (functional, web and UX, performance and resilience, security, network and protocol), human bug-bash kit, tool recipes, and stdlib helper scripts (finding validation, dedupe, redaction, ceilings, report build).
 
 ## [0.1.0] - 2026-12-07
 

@@ -4,7 +4,7 @@
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-22-informational.svg)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-23-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
 ---
@@ -51,6 +51,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`dependency-upgrade-safety`](skills/dependency-upgrade-safety/SKILL.md) | Upgrade one dependency at a time: read breaking changes, keep the lockfile change isolated, run the project's own checks, plan the rollback | Upgrading a library, a major version, or responding to an advisory |
 | [`pr-review-and-description`](skills/pr-review-and-description/SKILL.md) | Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style | Opening, sizing or reviewing a pull request |
 | [`release-and-changelog`](skills/release-and-changelog/SKILL.md) | Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist | Cutting a release, tagging a version, or writing release notes |
+| [`qa-tester`](skills/qa-tester/SKILL.md) | Runs a risk-based QA pass with a swarm of observe-only testers across functional, edge-case, web, performance, security and protocol angles, gated by a written authorisation record, with verified findings and an honest report | Testing, a bug hunt, pressure-testing code or a pre-release check, including controlled production checks |
 
 ### Agent behaviour and collaboration
 
