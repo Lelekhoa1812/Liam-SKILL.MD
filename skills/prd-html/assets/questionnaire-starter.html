@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<!-- EDIT: set lang to the respondent's language (BCP 47, e.g. en-AU, en-GB, es, vi). -->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EDIT: page title = what the respondent is helping with, in plain words. -->
+<title>Scheduling tool: a few questions for you</title>
+<style>
+/* ===== DESIGN TOKENS: the only block to change when applying a client's standards =====
+   Replace values with the client's own (colours, radius, spacing, type). Keep every
+   text/background pair at WCAG AA: 4.5:1 for body text, 3:1 for large text and control
+   borders. Re-check contrast after any change. Do not rename the variables. */
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* EDIT: client font stack (system fonts keep the file self-contained) */
+  --text-sm:.875rem; --text-md:1rem; --text-lg:1.25rem; --text-xl:1.625rem; /* type scale */
+  --lh:1.55; --measure:42rem;                  /* line height, max line length */
+  --c-bg:#f6f7f9; --c-surface:#ffffff;         /* page and card backgrounds */
+  --c-ink:#1b2430; --c-muted:#4a5565;          /* body text 15:1, secondary text 7.6:1 on surface */
+  --c-line:#8a94a3;                            /* control borders, 3:1 or better on surface */
+  --c-hair:#d9dee5;                            /* decorative dividers only */
+  --c-accent:#1d4ed8; --c-on-accent:#ffffff;   /* primary action, 6.7:1 either way */
+  --c-accent-soft:#e8eefc;                     /* selected / hover tint */
+  --c-error:#b42318; --c-ok:#146c43;           /* error and success text, both above 6:1 */
+  --focus:2px solid var(--c-accent);           /* visible focus ring, always 2px */
+  --radius:8px; --radius-lg:12px;              /* one radius family */
+  --sp-1:.25rem; --sp-2:.5rem; --sp-3:.75rem; --sp-4:1rem; --sp-5:1.5rem; --sp-6:2.5rem; /* spacing steps */
+  --tap:2.75rem;                               /* minimum touch target height */
+}
+/* ===== END TOKENS ===== */
+*{box-sizing:border-box}
+body{margin:0;font:var(--text-md)/var(--lh) var(--font);color:var(--c-ink);background:var(--c-bg)}
+.wrap{max-width:var(--measure);margin:0 auto;padding:var(--sp-4)}
+.skip{position:absolute;left:var(--sp-2);top:-4rem;background:var(--c-accent);color:var(--c-on-accent);padding:var(--sp-2) var(--sp-4);border-radius:var(--radius);z-index:9}
+.skip:focus{top:var(--sp-2)}
+:focus-visible{outline:var(--focus);outline-offset:2px}
+h1{font-size:var(--text-xl);line-height:1.25;margin:var(--sp-5) 0 var(--sp-2)}
+h2{font-size:var(--text-lg);line-height:1.3;margin:0 0 var(--sp-4)}
+h2:focus{outline:none}
+.lede,.hint,.meta{color:var(--c-muted)}
+.hint,.meta{font-size:var(--text-sm);margin:var(--sp-1) 0 var(--sp-3)}
+.card{background:var(--c-surface);border:1px solid var(--c-hair);border-radius:var(--radius-lg);padding:var(--sp-5);margin:var(--sp-4) 0}
+fieldset.q{border:0;padding:0;margin:0 0 var(--sp-5);min-width:0}
+legend{font-weight:650;padding:0;margin-bottom:var(--sp-1)}
+.req{font-weight:400;color:var(--c-muted);font-size:var(--text-sm)}
+.opt{display:flex;gap:var(--sp-3);align-items:flex-start;min-height:var(--tap);padding:var(--sp-2) var(--sp-3);border:1px solid var(--c-line);border-radius:var(--radius);margin-bottom:var(--sp-2);background:var(--c-surface)}
+.opt:has(input:checked){background:var(--c-accent-soft);border-color:var(--c-accent)}
+.opt input{margin:.3rem 0 0;width:1.25rem;height:1.25rem;flex:none;accent-color:var(--c-accent)}
+.opt:has(input:disabled){opacity:.6}
+input[type=text],input[type=date],textarea{width:100%;min-height:var(--tap);padding:var(--sp-2) var(--sp-3);font:inherit;color:inherit;background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--radius)}
+textarea{min-height:7rem;resize:vertical}
+[aria-invalid=true]{border-color:var(--c-error)}
+.error{color:var(--c-error);font-size:var(--text-sm);font-weight:600;margin:var(--sp-2) 0 0}
+.error::before{content:"Before you continue: "}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
+.scale .opt{flex-direction:column;align-items:center;text-align:center;margin:0;padding:var(--sp-2)}
+.scale .opt input{margin:0}
+.ends{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--text-sm);color:var(--c-muted);margin-top:var(--sp-2)}
+ol.rank{list-style:decimal inside;padding:0;margin:0 0 var(--sp-2)}
+ol.rank li{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;justify-content:space-between;padding:var(--sp-2) var(--sp-3);border:1px solid var(--c-line);border-radius:var(--radius);margin-bottom:var(--sp-2);background:var(--c-surface)}
+ol.rank .label{flex:1 1 10rem}
+.btn{font:inherit;min-height:var(--tap);padding:var(--sp-2) var(--sp-4);border-radius:var(--radius);border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-ink);cursor:pointer}
+.btn:hover:not(:disabled){background:var(--c-accent-soft)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-on-accent)}
+.btn.primary:hover:not(:disabled){filter:brightness(.92);background:var(--c-accent)}
+.nav,.row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center}
+.nav{justify-content:space-between}
+progress{width:100%;height:.5rem;accent-color:var(--c-accent)}
+.saved{color:var(--c-ok);font-size:var(--text-sm)}
+dl.review dt{font-weight:650;margin-top:var(--sp-4)}
+dl.review dd{margin:var(--sp-1) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.step[hidden],[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.opt,.btn{transition:background-color .15s,border-color .15s}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:480px){.card{padding:var(--sp-4)}.nav .btn{flex:1 1 100%}.ends{font-size:.8125rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the questions</a>
+<header class="wrap">
+  <!-- EDIT: title and intro. Say who is asking, why, how long it takes, and what happens to the answers. -->
+  <h1>Help us plan your scheduling tool</h1>
+  <p class="lede">About 10 minutes, 8 short questions. There are no wrong answers: tell us how things really work today. Your answers stay on this device until you download them and send the file to us.</p>
+  <p class="meta"><span class="saved" id="saveNote">Saved on this device as you go.</span>
+    <button type="button" class="btn" id="clear">Clear my answers</button></p>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <label for="prog" class="sr">Progress</label>
+  <progress id="prog" max="4" value="1"></progress>
+  <p class="meta" id="progText">Step 1 of 4</p>
+  <div class="sr" role="status" aria-live="polite" id="status"></div>
+  <form id="f" novalidate>
+  <!-- EDIT: each .q fieldset is one question. data-q = stable id (never reuse or renumber), data-type, data-required. -->
+  <section class="card step" aria-labelledby="h-1">
+    <h2 id="h-1" tabindex="-1">About how you work today</h2>
+    <fieldset class="q" data-q="q1" data-type="single" data-required aria-describedby="q1-h q1-e">
+      <legend>How are jobs scheduled in your team today? <span class="req">(required)</span></legend>
+      <p class="hint" id="q1-h">Choose the one that is closest.</p>
+      <label class="opt"><input type="radio" name="q1" value="paper"> A whiteboard or paper diary</label>
+      <label class="opt"><input type="radio" name="q1" value="sheet"> A shared spreadsheet</label>
+      <label class="opt"><input type="radio" name="q1" value="software"> A software tool</label>
+      <label class="opt"><input type="radio" name="q1" value="other"> Something else</label>
+      <p class="error" id="q1-e" hidden></p>
+    </fieldset>
+    <!-- Conditional follow-up: data-when="questionId=optionValue". Hidden questions are not validated or exported. -->
+    <fieldset class="q" data-q="q1b" data-type="text" data-when="q1=software" hidden aria-describedby="q1b-e">
+      <legend><label for="q1b">Which tool is it called?</label> <span class="req">(optional)</span></legend>
+      <input type="text" id="q1b" autocomplete="off" maxlength="80">
+      <p class="error" id="q1b-e" hidden></p>
+    </fieldset>
+    <fieldset class="q" data-q="q2" data-type="multi" data-max="3" data-required aria-describedby="q2-h q2-e">
+      <legend>Which of these cost your team the most time? <span class="req">(required)</span></legend>
+      <p class="hint" id="q2-h">Choose up to 3. <span id="q2-n" aria-live="polite">0 chosen.</span></p>
+      <label class="opt"><input type="checkbox" name="q2" value="rebook"> Rebooking jobs that fall through</label>
+      <label class="opt"><input type="checkbox" name="q2" value="phone"> Phone calls to find out where people are</label>
+      <label class="opt"><input type="checkbox" name="q2" value="paperwork"> Re-typing job details</label>
+      <label class="opt"><input type="checkbox" name="q2" value="parts"> Finding out whether parts are available</label>
+      <label class="opt"><input type="checkbox" name="q2" value="none"> None of these</label>
+      <p class="error" id="q2-e" hidden></p>
+    </fieldset>
+  </section>
+  <section class="card step" aria-labelledby="h-2" hidden>
+    <h2 id="h-2" tabindex="-1">Day to day</h2>
+    <fieldset class="q" data-q="q3" data-type="text" data-required aria-describedby="q3-e">
+      <legend><label for="q3">What is your role?</label> <span class="req">(required)</span></legend>
+      <input type="text" id="q3" autocomplete="organization-title" maxlength="80">
+      <p class="error" id="q3-e" hidden></p>
+    </fieldset>
+    <fieldset class="q" data-q="q4" data-type="long" aria-describedby="q4-c">
+      <legend><label for="q4">Describe the last time a job went wrong. What happened?</label> <span class="req">(optional)</span></legend>
+      <textarea id="q4" maxlength="600"></textarea>
+      <p class="hint" id="q4-c"><span id="q4-n">0</span> of 600 characters. <span class="sr" id="q4-s" role="status"></span></p>
+    </fieldset>
+    <fieldset class="q" data-q="q5" data-type="scale" data-required aria-describedby="q5-h q5-e">
+      <legend>Right now, how easy is it to find out where a technician is? <span class="req">(required)</span></legend>
+      <p class="hint" id="q5-h">1 is very hard, 5 is very easy.</p>
+      <div class="scale">
+        <label class="opt"><input type="radio" name="q5" value="1">1</label>
+        <label class="opt"><input type="radio" name="q5" value="2">2</label>
+        <label class="opt"><input type="radio" name="q5" value="3">3</label>
+        <label class="opt"><input type="radio" name="q5" value="4">4</label>
+        <label class="opt"><input type="radio" name="q5" value="5">5</label>
+      </div>
+      <div class="ends" aria-hidden="true"><span>1 = Very hard</span><span>5 = Very easy</span></div>
+      <p class="error" id="q5-e" hidden></p>
+    </fieldset>
+  </section>
+  <section class="card step" aria-labelledby="h-3" hidden>
+    <h2 id="h-3" tabindex="-1">What matters most</h2>
+    <fieldset class="q" data-q="q6" data-type="rank" data-required aria-describedby="q6-h q6-e">
+      <legend>Put these in order, most important first. <span class="req">(required)</span></legend>
+      <p class="hint" id="q6-h">Use the Move up and Move down buttons, then press Use this order. Every item gets a different place.</p>
+      <ol class="rank">
+        <li data-value="speed"><span class="label">Booking a job quickly</span></li>
+        <li data-value="visibility"><span class="label">Seeing where everyone is</span></li>
+        <li data-value="reports"><span class="label">Simple end-of-week reports</span></li>
+        <li data-value="customer"><span class="label">Keeping customers informed</span></li>
+      </ol>
+      <button type="button" class="btn" id="useOrder">Use this order</button>
+      <p class="error" id="q6-e" hidden></p>
+    </fieldset>
+    <fieldset class="q" data-q="q7" data-type="date" aria-describedby="q7-h">
+      <legend><label for="q7">When would you like to start using something new?</label> <span class="req">(optional)</span></legend>
+      <p class="hint" id="q7-h">A rough date is fine.</p>
+      <input type="date" id="q7">
+    </fieldset>
+  </section>
+  <section class="card step" aria-labelledby="h-4" hidden>
+    <h2 id="h-4" tabindex="-1">Check your answers</h2>
+    <p class="hint">Use Change to fix anything. Questions that did not apply are left out.</p>
+    <dl class="review" id="review"></dl>
+    <div class="row">
+      <button type="button" class="btn primary" id="dlJson">Download my answers (JSON)</button>
+      <button type="button" class="btn" id="dlMd">Download my answers (Markdown)</button>
+    </div>
+    <!-- EDIT: say exactly how the file gets back to the host (email address, upload link, hand it over). -->
+    <p class="hint">Nothing is sent from this page. Save the file and send it to the person who asked you.</p>
+  </section>
+  <div class="nav">
+    <button type="button" class="btn" id="back">Back</button>
+    <button type="button" class="btn primary" id="next">Next</button>
+  </div>
+  </form>
+</main>
+<script>
+/* EDIT: bump KEY when question ids or meanings change, so old saved answers are not loaded into new questions. */
+const KEY='questionnaire-starter-v1', TITLE=document.title;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const steps=$$('.step'), qs=$$('.q'), last=steps.length-1, say=m=>{$('#status').textContent=m};
+let cur=0,started=false;
+const legendText=q=>$('legend',q).textContent.replace(/\((required|optional)\)/,'').replace(/\s+/g,' ').trim();
+const optLabel=(q,v)=>{const i=$$('input',q).find(x=>x.value===v);return i?i.parentElement.textContent.trim():v};
+const rankLabel=(q,v)=>$(`li[data-value="${v}"] .label`,q).textContent;
+function val(q){const t=q.dataset.type;
+  if(t==='single'||t==='scale'){const c=$('input:checked',q);return c?c.value:''}
+  if(t==='multi')return $$('input:checked',q).map(i=>i.value);
+  if(t==='rank')return q.dataset.confirmed?$$('li',q).map(li=>li.dataset.value):[];
+  return $('input,textarea',q).value.trim()}
+function put(q,v){const t=q.dataset.type;
+  if(t==='single'||t==='scale')$$('input',q).forEach(i=>i.checked=i.value===v);
+  else if(t==='multi')$$('input',q).forEach(i=>i.checked=(v||[]).includes(i.value));
+  else if(t==='rank'){if(v&&v.length){const ol=$('ol',q);v.forEach(x=>ol.append($(`li[data-value="${x}"]`,q)));q.dataset.confirmed='1'}}
+  else $('input,textarea',q).value=v||''}
+const empty=v=>Array.isArray(v)?!v.length:!v;
+function text(q){const v=val(q),t=q.dataset.type;if(empty(v))return '(no answer)';
+  if(t==='single'||t==='scale')return optLabel(q,v);
+  if(t==='multi')return v.map(x=>optLabel(q,x)).join('; ');
+  if(t==='rank')return v.map((x,i)=>`${i+1}. ${rankLabel(q,x)}`).join('\n');return v}
+function save(){const a={};qs.forEach(q=>a[q.dataset.q]=val(q));
+  try{localStorage.setItem(KEY,JSON.stringify(a));$('#saveNote').textContent='Saved on this device at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.'}
+  catch(e){$('#saveNote').textContent='Could not save on this device. Download your answers before you close this page.'}}
+function counts(){const q2=$('[data-q=q2]'),max=+q2.dataset.max,n=val(q2).length;
+  $$('input',q2).forEach(i=>i.disabled=n>=max&&!i.checked);
+  $('#q2-n').textContent=n>=max?`${n} chosen. That is the most you can choose. Untick one to change.`:`${n} chosen.`;
+  const t=$('#q4'),len=t.value.length,s=$('#q4-s');$('#q4-n').textContent=len;
+  s.textContent=len>=600?'You have reached the 600 character limit.':len>=480?`${600-len} characters left.`:''}
+function routes(announce){$$('[data-when]').forEach(q=>{const [src,v]=q.dataset.when.split('='),on=val($(`[data-q=${src}]`))===v;
+  if(on===q.hidden){q.hidden=!on;if(announce)say(on?'One more question has appeared below.':'A question was removed because it does not apply.')}})}
+const active=q=>!q.hidden;
+function check(q){const v=val(q),e=$('.error',q),t=q.dataset.type;let m='';
+  if(q.hasAttribute('data-required')&&empty(v))m={single:'Choose one option to continue.',scale:'Choose a number from 1 to 5.',multi:'Choose at least one option, or "None of these".',rank:'Check the order, then press "Use this order".'}[t]||'This one needs an answer. A few words is fine.';
+  if(e){e.textContent=m;e.hidden=!m}
+  $$('input[type=text],textarea',q).forEach(i=>i.setAttribute('aria-invalid',!!m));return !m}
+function validateStep(i){let bad=null;$$('.q',steps[i]).filter(q=>!q.hidden).forEach(q=>{if(!check(q)&&!bad)bad=q});
+  if(bad){const f=$('input:not(:disabled),textarea,button',bad);f&&f.focus();say('Some answers are missing. '+$('.error:not([hidden])',bad).textContent)}return !bad}
+function show(i){cur=i;$('#status').textContent='';steps.forEach((s,k)=>s.hidden=k!==i);
+  $('#prog').value=i+1;$('#progText').textContent=`Step ${i+1} of ${steps.length}`+(i===last?' (review)':'');
+  $('#back').hidden=i===0;$('#next').hidden=i===last;$('#next').textContent=i===last-1?'Review my answers':'Next';
+  if(i===last)buildReview();const h=$('h2',steps[i]);document.title=h.textContent+' | '+TITLE;if(started){h.focus();scrollTo(0,0)}}
+function buildReview(){const dl=$('#review');dl.textContent='';
+  qs.filter(active).forEach(q=>{const dt=document.createElement('dt'),dd=document.createElement('dd'),b=document.createElement('button');
+    dt.textContent=legendText(q);dd.textContent=text(q);b.type='button';b.className='btn';b.textContent='Change';b.setAttribute('aria-label','Change answer: '+legendText(q));
+    b.onclick=()=>show(steps.findIndex(s=>s.contains(q)));dl.append(dt,dd);dd.append(document.createElement('br'),b)})}
+function payload(){return qs.filter(active).map(q=>({id:q.dataset.q,question:legendText(q),answer:val(q),answerText:text(q)}))}
+function download(name,type,body){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('#dlJson').onclick=()=>download('my-answers.json','application/json',JSON.stringify({title:TITLE,exported:new Date().toISOString(),answers:payload()},null,2));
+$('#dlMd').onclick=()=>download('my-answers.md','text/markdown',`# ${TITLE}\n\nExported ${new Date().toLocaleString()}\n\n`+payload().map(p=>`## ${p.question}\n\n${p.answerText}\n`).join('\n'));
+$('#next').onclick=()=>{if(validateStep(cur))show(cur+1)};
+$('#back').onclick=()=>show(cur-1);
+$('#f').addEventListener('submit',e=>e.preventDefault());
+$('#f').addEventListener('input',()=>{routes(false);counts();save()});
+$('#f').addEventListener('change',()=>{routes(true);counts();save()});
+$('#f').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault()}});
+/* Ranking: native buttons, no drag. Moving or pressing "Use this order" confirms the order. */
+const rq=$('[data-q=q6]'),rol=$('ol',rq);
+function railState(){$$('li',rol).forEach((li,i,all)=>{$$('button',li).forEach(b=>b.disabled=b.dataset.move==='-1'?i===0:i===all.length-1)})}
+$$('li',rol).forEach(li=>{const n=li.firstChild.textContent;[['-1','Move up'],['1','Move down']].forEach(([d,t])=>{const b=document.createElement('button');
+  b.type='button';b.className='btn';b.dataset.move=d;b.textContent=t;b.setAttribute('aria-label',`${t}: ${n}`);li.append(b)})});
+railState();
+rol.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li'),d=+b.dataset.move;
+  d<0&&li.previousElementSibling?li.previousElementSibling.before(li):d>0&&li.nextElementSibling&&li.nextElementSibling.after(li);
+  rq.dataset.confirmed='1';railState();const i=$$('li',rol).indexOf(li)+1;say(`${$('.label',li).textContent} is now number ${i} of ${$$('li',rol).length}.`);
+  (b.disabled?$$('button',li).find(x=>!x.disabled):b).focus();check(rq);save()});
+$('#useOrder').onclick=()=>{rq.dataset.confirmed='1';check(rq);say('Order saved as shown.');save()};
+$('#clear').onclick=()=>{if(!confirm('Clear all your answers on this device? This cannot be undone.'))return;
+  try{localStorage.removeItem(KEY)}catch(e){}$('#f').reset();delete rq.dataset.confirmed;
+  [...rol.children].sort((a,b)=>a.dataset.o-b.dataset.o).forEach(li=>rol.append(li));railState();
+  qs.forEach(q=>{const e=$('.error',q);e&&(e.hidden=true)});routes(false);counts();show(0);$('#saveNote').textContent='Answers cleared from this device.';say('All answers cleared.')};
+$$('li',rol).forEach((li,i)=>li.dataset.o=i);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){qs.forEach(q=>put(q,s[q.dataset.q]));railState();$('#saveNote').textContent='Saved on this device. Your earlier answers have been restored.'}}catch(e){}
+routes(false);counts();show(0);started=true;
+</script>
+</body>
+</html>
