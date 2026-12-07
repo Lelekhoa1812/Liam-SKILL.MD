@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>[Brief title]</title>
+<!-- Two-page decision brief. Same components as strategy-paper.html.
+     Replace [Organisation], the bracketed text and the theme values in components.css. -->
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+
+<!-- ============ PAGE 1: the answer ============ -->
+<section class="page has-masthead">
+  <div class="masthead">
+    <div class="glow"></div>
+    <div class="inner">
+      <div class="top"><span class="wordmark">[Organisation]</span><span>Decision brief · Commercial in Confidence</span></div>
+      <div class="eyebrow">Decision brief · [Topic]</div>
+      <h1>[Answer-first title: the finding in one line, not the topic]</h1>
+      <p class="sub">[One sentence: what this brief decides, who decides it, and by when.]</p>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">[Measure one]</div><div class="n">[42]<small> / 100</small></div><div class="d">[What the number means in one line, and the condition it holds under.]</div><span class="tag v">Verified · [source, date]</span></div>
+    <div class="kpi"><div class="l">[Measure two]</div><div class="n">[3]<small> of 8</small></div><div class="d">[A supplier figure: say who states it and that it is not tested.]</div><span class="tag c">Vendor claim · [date]</span></div>
+    <div class="kpi"><div class="l">[Measure three]</div><div class="n gap">[0]</div><div class="d">[A gap or risk. Orange is reserved for gaps and risks.]</div><span class="tag a">Assumption · [owner]</span></div>
+  </div>
+
+  <div class="callout">
+    <div class="lbl">The decision we ask for</div>
+    <ol>
+      <li><strong>[Approve, reject or defer] [item] by [date].</strong> [The cost or effort, with its status.]</li>
+      <li><strong>[The second commitment, if one is needed].</strong> [Why it follows from the first.]</li>
+      <li><strong>[What we stop doing].</strong> [The trade-off the decision accepts.]</li>
+    </ol>
+  </div>
+
+  <div class="cards c2">
+    <div class="card"><h3>[Why now]</h3><p class="small flush">[One to three sentences with a figure or a date, and its evidence tag.]</p></div>
+    <div class="card"><h3>[What it costs]</h3><p class="small flush">[Figure, period and basis. What is included and what is not.]</p></div>
+    <div class="card"><h3>[What could go wrong]</h3><p class="small flush">[The main risk and the control that limits it.]</p></div>
+    <div class="card"><h3>[What we need from you]</h3><p class="small flush">[The specific approval or input, and the date it is needed.]</p></div>
+  </div>
+
+  <div class="note warn"><p><strong>[Open risk or gap].</strong> [State it plainly with the owner and the date it will be resolved. Use this note once per page at most.]</p></div>
+
+  <div class="rf"><div class="bar"></div><span>Prepared [DD Month YYYY] · Commercial in Confidence</span><span>Page 1 of 2</span></div>
+</section>
+
+<!-- ============ PAGE 2: the evidence ============ -->
+<section class="page">
+  <div class="rh"><div class="brand"><span class="wordmark">[Organisation]</span>[Brief title]</div><div class="sec">Evidence</div></div>
+  <p class="kicker">The evidence</p>
+  <h1>[Option A clears the bar on every criterion; option B misses two]</h1>
+  <p class="lede">[One sentence on how the options were scored and against what threshold.]</p>
+
+  <table>
+    <thead><tr><th style="width:24%">Option</th><th style="width:9%">Score</th><th style="width:22%">Against the bar (3)</th><th style="width:15%">Fit</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td class="lab">[Option A, recommended]</td><td class="score">4</td><td><div class="scorebar"><i style="width:100%"></i><b></b></div></td><td><span class="pill p-deep">Strong</span></td><td>[Measured result and its condition.]</td></tr>
+      <tr><td class="lab">[Option B]</td><td class="score">3</td><td><div class="scorebar"><i style="width:75%"></i><b></b></div></td><td><span class="pill p-claim">Claimed</span></td><td>[Supplier statement, not tested.]</td></tr>
+      <tr><td class="lab">[Option C]</td><td class="score">2</td><td><div class="scorebar"><i style="width:50%"></i><b></b></div></td><td><span class="pill p-part">Partial</span></td><td>[What is missing and why it matters.]</td></tr>
+      <tr><td class="lab">[Do nothing]</td><td class="score gap">0</td><td><div class="scorebar zero"><i></i><b></b></div></td><td><span class="pill p-none">None</span></td><td>[The cost of not deciding.]</td></tr>
+    </tbody>
+  </table>
+  <p class="src">Scores 0 to 4 against the criteria in [source]. Evidence verified; the score is judgement. <span class="tag v">Verified · [date]</span></p>
+
+  <div class="two mt-m">
+    <div class="note flush"><h3>[What is decided]</h3><p>[Facts and approved decisions only, each with its source.]</p></div>
+    <div class="note warn flush"><h3>[What is not yet known]</h3><p>[Assumptions with an owner and a confirmation date.]</p></div>
+  </div>
+
+  <h2 class="mt-l">Next steps</h2>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:45%">Step</th><th style="width:25%">Owner</th><th>By</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">1</td><td>[The first action once the decision is made]</td><td>[Role]</td><td>[Date]</td></tr>
+      <tr><td class="lab">2</td><td>[The check that confirms the main assumption]</td><td>[Role]</td><td>[Date]</td></tr>
+      <tr><td class="lab">3</td><td>[The review point]</td><td>[Role]</td><td>[Date]</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="mt-l">Sources</h2>
+  <table>
+    <thead><tr><th style="width:24%">Subject</th><th style="width:50%">Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">[Internal fact]</td><td>[Document name, library, date read]</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td class="lab">[Supplier figure]</td><td>[Supplier page or document, date read]</td><td><span class="tag c">Vendor claim</span></td></tr>
+      <tr><td class="lab">[Planning value]</td><td>[Owner and the date it will be confirmed]</td><td><span class="tag a">Assumption</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="rf"><div class="bar"></div><span>Prepared [DD Month YYYY] · Commercial in Confidence</span><span>Page 2 of 2</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Example Co: from manual to governed operations</title>
+<!-- SAMPLE CONTENT. "Example Co" is a fictional organisation. Replace every text run, figure, source and
+     the theme values in components.css with your own. Keep the structure, classes and rules. -->
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page cover">
+  <div class="glow1"></div><div class="glow2"></div>
+  <div class="inner">
+    <span class="wordmark">Example Co</span>
+    <div class="eyebrow">Executive strategy paper</div>
+    <h1>From manual work<br>to <span>governed operations</span></h1>
+    <div class="sub">How far our operations platform is from its target, how the market compares, and what we ask decision-makers to approve.</div>
+    <div class="stripe"></div>
+    <div class="pill3"><div>The standard</div><div>Where we stand</div><div>The market</div><div>The target model</div></div>
+    <div class="meta"><span>Example Co · Operations platform</span><span>Prepared [date] · Commercial in Confidence</span></div>
+  </div>
+</section>
+
+<!-- ============ 2. THE ANSWER ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">The answer</div></div>
+  <p class="kicker">The answer in one page</p>
+  <h1>The platform is sold as governed automation. Its architecture is not there yet.</h1>
+  <p class="lede">This paper sets a standard for the target, scores the current platform against it, compares the market on the same terms, and describes the target: governed, configurable and improving with use.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Readiness score</div><div class="n">13<small> / 40</small></div><div class="d">Ten criteria scored 0 to 4 from a code and configuration review.</div><span class="tag v">Verified · review [date]</span></div>
+    <div class="kpi"><div class="l">Automated workflows</div><div class="n">1<small> of 18</small></div><div class="d">Order capture from email and PDF. The other 17 areas run on manual screens.</div><span class="tag v">Verified · status [date]</span></div>
+    <div class="kpi"><div class="l">Event-driven automations</div><div class="n">0</div><div class="d">Nothing runs on a business event or a schedule without a person starting it.</div><span class="tag v">Verified · review [date]</span></div>
+  </div>
+
+  <div class="callout">
+    <div class="lbl">What we ask decision-makers to commit to</div>
+    <ol>
+      <li><strong>The standard.</strong> The definition (page 3) and the ten criteria (page 4) become the test for calling the platform ready.</li>
+      <li><strong>The target model.</strong> Automation runs routine work and people govern it. Autonomy is earned per action and tuned by each customer. Learning stays inside each customer.</li>
+      <li><strong>The direction.</strong> The three structural moves (page 13) take priority over new features that bypass governed actions.</li>
+    </ol>
+  </div>
+
+  <div class="cards c2">
+    <div class="card top"><h3>Strong controls, thin automation</h3><p class="small flush">Signed approvals, zero-tolerance checks and per-customer databases are ahead of most of the market. The automation on top is narrow: one flow, one write action.</p></div>
+    <div class="card top"><h3>Automation is a layer, not yet the architecture</h3><p class="small flush">There is no event backbone, no business object model that automation can reason over, and no identity for automated actors. Screens are unchanged.</p></div>
+    <div class="card top"><h3>No product has shown the target yet</h3><p class="small flush">Incumbents add automation to established cores. New entrants build around automation but lack domain depth or public proof.</p></div>
+    <div class="card top"><h3>The opening is ours to take</h3><p class="small flush">Live domain operations, a clear architecture standard and governed autonomy together make a position no competitor credibly holds today.</p></div>
+  </div>
+
+  <div class="note warn"><p class="small ink flush"><strong>Marketing gap.</strong> The platform is marketed as "fully automated operations" (approved wording). This paper finds the claim is ahead of the architecture. It is flagged for review, not changed here.</p></div>
+
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 2 of 15</span></div>
+</section>
+
+<!-- ============ 3. DEFINITION ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">1 · Definition</div></div>
+  <p class="kicker">1 · What governed automation means</p>
+  <h1>Governed automation means systems and people run the business through the same controlled actions</h1>
+  <p class="lede">Three kinds of software are sold as automation. Only one changes how the business runs.</p>
+
+  <svg viewBox="0 0 493 268" width="100%" role="img" aria-label="Three architectures: assistant add-on, features inside screens, built into the operating model">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent-bright)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
+    </defs>
+    <!-- column frames -->
+    <g font-size="9">
+      <rect x="0" y="0" width="155" height="268" rx="7" fill="var(--mist)"/>
+      <rect x="169" y="0" width="155" height="268" rx="7" fill="var(--mist)"/>
+      <rect x="338" y="0" width="155" height="268" rx="7" fill="var(--tint)" stroke="var(--accent)" stroke-width="1"/>
+      <text x="12" y="20" font-weight="800" font-size="11" fill="var(--muted)">Assistant add-on</text>
+      <text x="181" y="20" font-weight="800" font-size="11" fill="var(--muted)">Features in screens</text>
+      <text x="350" y="20" font-weight="800" font-size="11" fill="var(--accent)">Operating model</text>
+      <text x="12" y="33" font-size="8" fill="var(--muted)">An assistant beside the app</text>
+      <text x="181" y="33" font-size="8" fill="var(--muted)">Automation inside each screen</text>
+      <text x="350" y="33" font-size="8" fill="var(--accent)">Automation in the operating model</text>
+    </g>
+    <!-- add-on stack -->
+    <rect x="12" y="46" width="88" height="26" rx="4" fill="var(--paper)" stroke="var(--line)"/><text x="56" y="62" font-size="8" fill="var(--ink)" text-anchor="middle">Screens</text>
+    <rect x="106" y="46" width="38" height="26" rx="4" fill="var(--gap-tint)" stroke="var(--gap)"/><text x="125" y="62" font-size="8" font-weight="700" fill="var(--gap-ink)" text-anchor="middle">Chat</text>
+    <rect x="12" y="78" width="132" height="26" rx="4" fill="var(--paper)" stroke="var(--line)"/><text x="78" y="94" font-size="8" fill="var(--ink)" text-anchor="middle">Business logic</text>
+    <rect x="12" y="110" width="132" height="26" rx="4" fill="var(--block)"/><text x="78" y="126" font-size="8" fill="var(--ink)" text-anchor="middle">Database</text>
+    <path d="M125 72 L125 78" stroke="var(--gap)" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <!-- in-screen stack -->
+    <rect x="181" y="46" width="132" height="26" rx="4" fill="var(--paper)" stroke="var(--line)"/><text x="247" y="62" font-size="8" fill="var(--ink)" text-anchor="middle">Screens</text>
+    <rect x="187" y="52" width="18" height="13" rx="3" fill="var(--gap-tint)" stroke="var(--gap)"/><text x="196" y="61.5" font-size="8" font-weight="700" fill="var(--gap-ink)" text-anchor="middle">AI</text><rect x="289" y="52" width="18" height="13" rx="3" fill="var(--gap-tint)" stroke="var(--gap)"/><text x="298" y="61.5" font-size="8" font-weight="700" fill="var(--gap-ink)" text-anchor="middle">AI</text>
+    <rect x="181" y="78" width="132" height="26" rx="4" fill="var(--paper)" stroke="var(--line)"/><text x="247" y="94" font-size="8" fill="var(--ink)" text-anchor="middle">Business logic</text>
+    <rect x="181" y="110" width="132" height="26" rx="4" fill="var(--block)"/><text x="247" y="126" font-size="8" fill="var(--ink)" text-anchor="middle">Database</text>
+    <!-- operating-model stack -->
+    <rect x="350" y="46" width="62" height="26" rx="4" fill="var(--paper)" stroke="var(--accent)"/><text x="381" y="62" font-size="8" fill="var(--ink)" text-anchor="middle">People</text>
+    <rect x="419" y="46" width="62" height="26" rx="4" fill="url(#g1)"/><text x="450" y="62" font-size="8" font-weight="700" fill="var(--on-dark)" text-anchor="middle">Automation</text>
+    <rect x="350" y="78" width="131" height="26" rx="4" fill="var(--brand-dark)"/><text x="415" y="94" font-size="8" font-weight="700" fill="var(--on-dark)" text-anchor="middle">Governed actions + policy</text>
+    <rect x="350" y="110" width="131" height="26" rx="4" fill="var(--paper)" stroke="var(--accent)"/><text x="415" y="126" font-size="8" fill="var(--ink)" text-anchor="middle">State · events · audit</text>
+    <path d="M381 72 L381 78 M450 72 L450 78" stroke="var(--accent)" stroke-width="1.4"/>
+    <!-- descriptors -->
+    <g font-size="8" fill="var(--ink)">
+      <text x="12" y="158" font-weight="700" fill="var(--brand-dark)">Who does the work</text>
+      <text x="12" y="170">People. The assistant drafts</text>
+      <text x="12" y="181">when asked.</text>
+      <text x="12" y="201" font-weight="700" fill="var(--brand-dark)">What a buyer notices</text>
+      <text x="12" y="213">An "ask" button. Nothing</text>
+      <text x="12" y="224">happens when nobody asks.</text>
+      <text x="12" y="244" font-weight="700" fill="var(--brand-dark)">Typical of</text>
+      <text x="12" y="256">Chat add-ons and assistants</text>
+
+      <text x="181" y="158" font-weight="700" fill="var(--brand-dark)">Who does the work</text>
+      <text x="181" y="170">People, helped on each screen.</text>
+      <text x="181" y="201" font-weight="700" fill="var(--brand-dark)">What a buyer notices</text>
+      <text x="181" y="213">Smarter forms and forecasts.</text>
+      <text x="181" y="224">The process is unchanged.</text>
+      <text x="181" y="244" font-weight="700" fill="var(--brand-dark)">Typical of</text>
+      <text x="181" y="256">Established suites with add-ons</text>
+
+      <text x="350" y="158" font-weight="700" fill="var(--accent)">Who does the work</text>
+      <text x="350" y="170">Automation runs routine flows;</text>
+      <text x="350" y="181">people set policy and decide</text>
+      <text x="350" y="192">exceptions.</text>
+      <text x="350" y="212" font-weight="700" fill="var(--accent)">What a buyer notices</text>
+      <text x="350" y="224">Work arrives done or proposed.</text>
+      <text x="350" y="235">Screens show what needs a</text>
+      <text x="350" y="246">person, with the evidence.</text>
+    </g>
+  </svg>
+  <p class="src">Figure 1. Three architectures sold as automation. Framing is Example Co's own.</p>
+
+  <h2 style="margin-top:5mm">The architecture standard sets the bar</h2>
+  <table>
+    <thead><tr><th style="width:38%">Principle</th><th>What it means for the platform</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">Automation is architecture, not an accessory</td><td>Data, actions, events and permissions are designed so automated work can take part from the start.</td></tr>
+      <tr><td class="lab">The interface must not become the architecture</td><td>Business logic lives in actions that people, integrations and automation share, not in screens.</td></tr>
+      <tr><td class="lab">Automation reads state; it does not own state</td><td>Orders, stock and prices stay the record. A model response is never a business record.</td></tr>
+      <tr><td class="lab">Every meaningful operation is a governed action</td><td>Each action has inputs, authority, policy, events, audit and idempotency, whoever calls it.</td></tr>
+      <tr><td class="lab">Automated actors are governed principals</td><td>Each has an identity, a scope, authority limits and an escalation path. None is a superuser.</td></tr>
+    </tbody>
+  </table>
+  <p class="src">Source: [architecture standard, document name, version, library]. <span class="tag v">Verified · [date]</span></p>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 3 of 15</span></div>
+</section>
+
+<!-- ============ 4. THE BAR ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">2 · The bar</div></div>
+  <p class="kicker">2 · The bar</p>
+  <h1>Ten criteria separate governed automation from features that merely reach the data</h1>
+  <p class="lede">Each criterion is scored 0 to 4. The platform is ready when it scores 3 or more on all ten, not when it says so.</p>
+
+  <svg viewBox="0 0 493 42" width="100%" role="img" aria-label="Scoring scale 0 to 4">
+    <g font-size="8">
+      <rect x="0" y="6" width="94" height="22" rx="4" fill="var(--gap-tint)"/><text x="47" y="21" text-anchor="middle" font-weight="700" fill="var(--gap-ink)">0 · Absent</text>
+      <rect x="100" y="6" width="94" height="22" rx="4" fill="var(--neutral-tint)"/><text x="147" y="21" text-anchor="middle" font-weight="700" fill="var(--neutral-ink)">1 · Bolt-on</text>
+      <rect x="200" y="6" width="94" height="22" rx="4" fill="var(--accent-soft)"/><text x="247" y="21" text-anchor="middle" font-weight="700" fill="var(--accent)">2 · Partial</text>
+      <rect x="300" y="6" width="94" height="22" rx="4" fill="var(--accent)"/><text x="347" y="21" text-anchor="middle" font-weight="700" fill="var(--on-dark)">3 · Native</text>
+      <rect x="400" y="6" width="93" height="22" rx="4" fill="var(--accent-bright)"/><text x="446" y="21" text-anchor="middle" font-weight="700" fill="var(--on-dark)">4 · Native at scale</text>
+      <text x="300" y="40" font-size="8" fill="var(--accent)" font-weight="700">The readiness line</text>
+    </g>
+  </svg>
+
+  <table style="margin-top:3mm">
+    <thead><tr><th style="width:4%">#</th><th style="width:22%">Criterion</th><th style="width:40%">What good looks like</th><th>The question to ask</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">1</td><td class="lab">Data model</td><td>Business objects, states and events that automated work can read and subscribe to.</td><td>Can a process see what changed and why, without reading screens?</td></tr>
+      <tr><td class="lab">2</td><td class="lab">Workflow coverage</td><td>Real business flows run through the same actions people use.</td><td>Which flows run without a person keying them?</td></tr>
+      <tr><td class="lab">3</td><td class="lab">Action surface</td><td>Every meaningful operation is a governed action that can be called.</td><td>What share of operations can a process invoke?</td></tr>
+      <tr><td class="lab">4</td><td class="lab">Control loops</td><td>Autonomy set per action by policy, confidence and value, with escalation and undo.</td><td>Can autonomy rise or fall without a code change?</td></tr>
+      <tr><td class="lab">5</td><td class="lab">Experience</td><td>Screens show state and the work that needs a person, not blank forms.</td><td>Does the first screen show what needs a person?</td></tr>
+      <tr><td class="lab">6</td><td class="lab">Learning</td><td>Corrections become structured signals that improve the next proposal.</td><td>Does the system improve on each customer's work over time?</td></tr>
+      <tr><td class="lab">7</td><td class="lab">Evaluation</td><td>Every automated action is measured on real work, with zero-tolerance gates.</td><td>Can we show accuracy per action before raising autonomy?</td></tr>
+      <tr><td class="lab">8</td><td class="lab">Proactivity</td><td>Work runs on events and schedules, not only when someone asks.</td><td>What happens while nobody is logged in?</td></tr>
+      <tr><td class="lab">9</td><td class="lab">Scale and economics</td><td>Cost, speed and throughput are controlled per customer and per action.</td><td>Does it stay fast and affordable at full autonomy?</td></tr>
+      <tr><td class="lab">10</td><td class="lab">Trust and safety</td><td>Automated actors have identity, permissions, audit and defence against injected input.</td><td>Can we show who or what acted, and under which rule?</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="margin-top:5mm"><p class="small ink flush"><strong>Why ten, not one test.</strong> A product can pass a demo on one criterion. The criteria must hold together: automation needs data to reason over, actions to take, policy to stay safe, and evidence to earn trust.</p></div>
+  <p class="src">Rubric: Example Co, adapted from [architecture standard, sections 4, 9, 10, 13 and 14]. Applied to the platform on page 5 and to the market on page 7.</p>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 4 of 15</span></div>
+</section>
+
+<!-- ============ 5. SCORECARD ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">3 · Where we stand</div></div>
+  <p class="kicker">3 · Where the platform stands</p>
+  <h1>The platform scores 13 of 40: assisted order intake with strong controls</h1>
+  <p class="lede">No criterion reaches the readiness line. Controls, evaluation, trust and the action surface are partial. Proactivity is absent.</p>
+
+  <table>
+    <thead><tr><th style="width:24%">Criterion</th><th style="width:9%">Score</th><th style="width:22%">Against the line (3)</th><th>Evidence in the code</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">1 · Data model</td><td class="score">1</td><td><div class="scorebar"><i style="width:25%"></i><b></b></div></td><td>Event bus is a placeholder. 33 reporting views, no event stream.</td></tr>
+      <tr><td class="lab">2 · Workflow coverage</td><td class="score">1</td><td><div class="scorebar"><i style="width:25%"></i><b></b></div></td><td>One flow: drafting orders from email, chat and PDF.</td></tr>
+      <tr><td class="lab">3 · Action surface</td><td class="score">2</td><td><div class="scorebar"><i style="width:50%"></i><b></b></div></td><td>23 callable operations: 22 read or preview, 1 write.</td></tr>
+      <tr><td class="lab">4 · Control loops</td><td class="score">2</td><td><div class="scorebar"><i style="width:50%"></i><b></b></div></td><td>Signed, one-time approval per commit. Autonomy fixed; no undo.</td></tr>
+      <tr><td class="lab">5 · Experience</td><td class="score">1</td><td><div class="scorebar"><i style="width:25%"></i><b></b></div></td><td>Static screens plus an assistant side sheet. Nothing writes to the intake inbox.</td></tr>
+      <tr><td class="lab">6 · Learning</td><td class="score">1</td><td><div class="scorebar"><i style="width:25%"></i><b></b></div></td><td>Customer mappings saved on commit. Corrections are not captured.</td></tr>
+      <tr><td class="lab">7 · Evaluation</td><td class="score">2</td><td><div class="scorebar"><i style="width:50%"></i><b></b></div></td><td>Zero-tolerance checks. Live runs used a simulated back end.</td></tr>
+      <tr><td class="lab">8 · Proactivity</td><td class="score gap">0</td><td><div class="scorebar zero"><i></i><b></b></div></td><td>Nothing runs on business events or schedules.</td></tr>
+      <tr><td class="lab">9 · Scale and economics</td><td class="score">1</td><td><div class="scorebar"><i style="width:25%"></i><b></b></div></td><td>Per-customer databases. No cost ceiling per customer or action.</td></tr>
+      <tr><td class="lab">10 · Trust and safety</td><td class="score">2</td><td><div class="scorebar"><i style="width:50%"></i><b></b></div></td><td>Short-lived signed tokens and injection blocks. Automation acts as the user.</td></tr>
+      <tr class="hl"><td class="lab">Total</td><td class="score">13</td><td colspan="2"><strong>Of 40.</strong> The readiness line is 30 (3 on every criterion).</td></tr>
+    </tbody>
+  </table>
+  <p class="src">Source: review of the platform code, [repository, branch, commit, date], read against [architecture standard]. Evidence is read from code; scores are judgement against the rubric on page 4. <span class="tag v">Verified · code</span></p>
+
+  <div class="two" style="margin-top:6mm">
+    <div class="note" style="margin:0"><h3>What is live</h3><p class="small ink flush">Assisted drafting of sales orders from pasted email and PDFs. A person saves every order. Voice dictation and a feedback form are live.</p></div>
+    <div class="note warn" style="margin:0"><h3>What is not</h3><p class="small ink flush">The integration layer is not deployed. The pilot has not started. Ask-your-data queries, live monitoring and routine automation are planned.</p></div>
+  </div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 5 of 15</span></div>
+</section>
+
+<!-- ============ 6. ARCHITECTURE REVIEW ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">3 · Where we stand</div></div>
+  <p class="kicker">3 · The architecture review</p>
+  <h1>The controls are ahead of the market. The automation is not.</h1>
+  <p class="lede">What to keep, what holds the platform back, and where our own documents claim more than the code does.</p>
+
+  <div class="cards c2">
+    <div class="card fill">
+      <h3 class="accent">Ahead of the market: keep and build on</h3>
+      <ul class="list small ink">
+        <li>Commit needs a signed, one-time approval bound to the exact preview.</li>
+        <li>Zero-tolerance checks for wrong customer, wrong product and approval bypass.</li>
+        <li>Email and document content is isolated as untrusted input.</li>
+        <li>Each customer has its own database; permissions are re-read on every call.</li>
+        <li>The architecture standard already describes the target.</li>
+      </ul>
+    </div>
+    <div class="card fill gap">
+      <h3 class="gap">Holding the platform back</h3>
+      <ul class="list small ink">
+        <li>No event backbone and no business object model for automation to reason over.</li>
+        <li>One write action. Purchasing, stock, dispatch and credits are manual.</li>
+        <li>Autonomy is fixed: every write waits for a person, whatever the risk.</li>
+        <li>Automated actors have no identity of their own; they act as the delegating user.</li>
+        <li>Corrections are not captured, so nothing learns.</li>
+        <li>Screens are the same with or without automation.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:2mm">Where our own documents over-claim</h2>
+  <table>
+    <thead><tr><th style="width:31%">What a document says</th><th style="width:36%">What the code shows</th><th>What closes the gap</th></tr></thead>
+    <tbody>
+      <tr><td>The review inbox shows evidence and confidence</td><td>Confidence is not built, and no code writes to the inbox.</td><td>Connect intake to the inbox; add per-line confidence.</td></tr>
+      <tr><td>Mappings learn from reviewer corrections</td><td>Only commit-time recording exists. No resolve or revoke path is called.</td><td>Capture corrections as data; add resolve and revoke.</td></tr>
+      <tr><td>The live test suite passes with real systems</td><td>The model was real. The back end was a simulator, and each scenario ran once.</td><td>Run the gate against a staging system, repeatedly.</td></tr>
+      <tr><td>A semantic layer exists</td><td>Reporting views, not a business object model.</td><td>Build the object and event model (page 13, move 1).</td></tr>
+      <tr><td>"Ask your business a question" (website copy)</td><td>Not live. Product has already flagged it.</td><td>Keep it off external material until it ships.</td></tr>
+    </tbody>
+  </table>
+  <p class="src">Sources: code review [date]; [plan document, version]; [status report, owner, date]. <span class="tag v">Verified · code and documents</span></p>
+
+  <div class="note" style="margin-top:5mm"><p class="small ink flush"><strong>The pattern.</strong> The platform invested first in safety, which is the hardest part to retrofit. The work now is to give automation state to reason over, actions to take, and a way to earn trust, so the safety design has something worth governing.</p></div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 6 of 15</span></div>
+</section>
+
+<!-- ============ 7. MARKET GRID ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">4 · The market</div></div>
+  <p class="kicker">4 · The market, on the same terms</p>
+  <h1>No product has shown governed automation yet. The field splits into two camps.</h1>
+  <p class="lede">Competitors are rated on their public material, the platform on its code. That favours competitors, so the comparison is conservative.</p>
+
+  <table class="grid">
+    <thead><tr><th style="width:15%">Product</th><th style="width:14%">Object and event model</th><th style="width:15%">Breadth of automated work</th><th style="width:14%">Control and identity</th><th style="width:13%">Proactive automation</th><th style="width:13%">Adaptive screens</th><th style="width:16%">Domain depth</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">Product A<br><span class="small" style="font-weight:500">New entrant</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">Finance only</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-none">None</span></td></tr>
+      <tr><td class="lab">Product B<br><span class="small" style="font-weight:500">New entrant</span></td><td><span class="pill p-none">Not visible</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">8 agents, sales to cash</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td></tr>
+      <tr><td class="lab">Product C<br><span class="small" style="font-weight:500">Incumbent</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">Via add-on modules</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-part">Via partners</span></td></tr>
+      <tr><td class="lab">Product D<br><span class="small" style="font-weight:500">Incumbent</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">Sales and purchasing</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">Agent identity</span></td><td><span class="pill p-none">Not visible</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-part">Via partners</span></td></tr>
+      <tr><td class="lab">Product E<br><span class="small" style="font-weight:500">Sector specialist</span></td><td><span class="pill p-none">Not visible</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">9 agents, mostly advisory</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">Scheduled alerts</span></td><td><span class="pill p-none">Not visible</span></td><td><span class="pill p-deep">Deep, claimed</span></td></tr>
+      <tr><td class="lab">Product F<br><span class="small" style="font-weight:500">Regional incumbent</span></td><td><span class="pill p-none">Not visible</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">One document at a time</span></td><td><span class="pill p-claim">Claimed</span><br><span class="small">User's permissions</span></td><td><span class="pill p-none">Not visible</span></td><td><span class="pill p-claim">Claimed</span></td><td><span class="pill p-part">Generic</span><br><span class="small">Not sector-specific</span></td></tr>
+      <tr class="hl"><td class="lab">Example Co platform<br><span class="small" style="font-weight:500">Code review</span></td><td><strong>1</strong> / 4</td><td><strong>1</strong> / 4<br><span class="small">Order intake</span></td><td><strong>2</strong> / 4<br><span class="small">No automated identity</span></td><td><strong class="gapnum">0</strong> / 4</td><td><strong>1</strong> / 4</td><td><span class="pill p-deep">Deep, live</span></td></tr>
+    </tbody>
+  </table>
+  <p class="src">Sources: vendor sites and coverage read [date] (page 15). Competitor cells are <span class="tag c">Vendor claim</span>; platform cells are <span class="tag v">Verified · code</span>.</p>
+
+  <div class="cards c3" style="margin-top:5mm">
+    <div class="card top"><h3>Camp 1: incumbents add automation</h3><p class="small flush">Products C to F add automation to established suites. Broad and governed; the core is unchanged and most automation advises.</p></div>
+    <div class="card top"><h3>Camp 2: new entrants</h3><p class="small flush">Products A and B build around automation and move fast. Product A covers finance only. Product B targets a sector but shows no architecture or proof.</p></div>
+    <div class="card top"><h3>The platform sits between</h3><p class="small flush">The deepest live domain operations in the set and strong controls, with the narrowest automation. The gap is architecture, not domain.</p></div>
+  </div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 7 of 15</span></div>
+</section>
+
+<!-- ============ 8. DIFFERENTIATION MAP ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">4 · The market</div></div>
+  <p class="kicker">4 · Where competition will be won</p>
+  <h1>The open position is domain depth plus governed architecture, and no one holds it</h1>
+  <p class="lede">Incumbents have breadth. New entrants have automation. Nobody credibly combines native automation with deep domain operations.</p>
+
+  <svg viewBox="0 0 493 300" width="100%" role="img" aria-label="Map of products by domain depth and governed architecture">
+    <defs>
+      <linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--accent-bright)" stop-opacity=".08"/><stop offset="1" stop-color="var(--accent-bright)" stop-opacity=".28"/></linearGradient>
+      <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent-bright)"/></marker>
+    </defs>
+    <rect x="40" y="10" width="440" height="250" fill="var(--mist)" rx="6"/>
+    <rect x="260" y="10" width="220" height="125" fill="url(#g2)" rx="6"/>
+    <line x1="260" y1="10" x2="260" y2="260" stroke="var(--rule)" stroke-width="1"/>
+    <line x1="40" y1="135" x2="480" y2="135" stroke="var(--rule)" stroke-width="1"/>
+    <text x="470" y="28" font-size="9" font-weight="800" fill="var(--accent)" text-anchor="end">The open position</text>
+    <text x="470" y="40" font-size="8" fill="var(--accent)" text-anchor="end">Native automation + deep domain operations</text>
+    <!-- axes -->
+    <text x="260" y="278" font-size="8.5" font-weight="700" fill="var(--brand-dark)" text-anchor="middle">Domain depth (sector rules, exceptions, timing, pricing)</text>
+    <text x="48" y="274" font-size="8" fill="var(--muted)">Generic</text><text x="476" y="274" font-size="8" fill="var(--muted)" text-anchor="end">Deep</text>
+    <text transform="translate(16 135) rotate(-90)" font-size="8.5" font-weight="700" fill="var(--brand-dark)" text-anchor="middle">Governed architecture</text>
+    <text transform="translate(30 255) rotate(-90)" font-size="8" fill="var(--muted)">Wrapped</text>
+    <text transform="translate(30 50) rotate(-90)" font-size="8" fill="var(--muted)" text-anchor="middle">Native</text>
+    <!-- points -->
+    <g font-size="8.5" font-weight="700">
+      <circle cx="95" cy="70" r="7" fill="var(--muted)"/><text x="106" y="73" fill="var(--brand-dark)">Product A</text><text x="106" y="84" font-size="8" font-weight="500" fill="var(--muted)">finance only</text>
+      <circle cx="300" cy="92" r="7" fill="var(--muted)"/><text x="311" y="95" fill="var(--brand-dark)">Product B</text><text x="311" y="106" font-size="8" font-weight="500" fill="var(--muted)">claims, no proof shown</text>
+      <circle cx="150" cy="150" r="7" fill="var(--muted)"/><text x="161" y="153" fill="var(--brand-dark)">Product C</text>
+      <circle cx="170" cy="178" r="7" fill="var(--muted)"/><text x="181" y="181" fill="var(--brand-dark)">Product D</text>
+      <circle cx="205" cy="212" r="7" fill="var(--muted)"/><text x="216" y="215" fill="var(--brand-dark)">Product F</text>
+      <circle cx="360" cy="196" r="7" fill="var(--muted)"/><text x="371" y="199" fill="var(--brand-dark)">Product E</text>
+      <circle cx="420" cy="232" r="9" fill="var(--gap)"/><text x="410" y="236" fill="var(--gap-ink)" text-anchor="end">Platform today</text>
+      <circle cx="440" cy="62" r="10" fill="none" stroke="var(--accent-bright)" stroke-width="2" stroke-dasharray="3 2"/><text x="426" y="80" fill="var(--primary)" text-anchor="end">Platform target</text>
+      <path d="M424 222 C 440 170, 446 120, 441 76" stroke="var(--accent-bright)" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+    </g>
+  </svg>
+  <p class="src">Figure 2. Positions are Example Co's judgement from public material and the code review, not measurements. <span class="tag a">Assumption · for discussion</span></p>
+
+  <h2 style="margin-top:5mm">Four battlegrounds, and who threatens us on each</h2>
+  <div class="cards c2">
+    <div class="card top"><h3>1 · Domain reasoning in automated decisions</h3><p class="small flush">Automation that understands the sector's rules, timing and pricing. <strong>Threat:</strong> sector specialists such as Product E.</p></div>
+    <div class="card top"><h3>2 · Trustworthy autonomy</h3><p class="small flush">Proof per action before automation acts alone, with undo and audit. <strong>Threat:</strong> incumbents' governance tooling, such as Product D.</p></div>
+    <div class="card top"><h3>3 · Work that arrives done</h3><p class="small flush">Proactive automation and attention-first screens instead of forms. <strong>Threat:</strong> Product A's continuous-operations pattern, if it reaches operations.</p></div>
+    <div class="card top"><h3>4 · Fit without forks</h3><p class="small flush">Each customer's rules, terms and authority as configuration that improves over time. <strong>Threat:</strong> partner-tailored incumbents, at higher cost and slower change.</p></div>
+  </div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 8 of 15</span></div>
+</section>
+
+<!-- ============ 9. OPERATING MODEL ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">5 · Target model</div></div>
+  <p class="kicker">5 · The target operating model</p>
+  <h1>Automation runs the routine. People set the rules and decide what matters.</h1>
+  <p class="lede">Every automated process runs the same loop. People shape it at three points: the policy it works within, the decisions it escalates, and the corrections it learns from.</p>
+
+  <svg viewBox="0 0 493 250" width="100%" role="img" aria-label="Control loop with seven steps and three human touchpoints">
+    <defs>
+      <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent-bright)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
+      <marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)"/></marker>
+    </defs>
+    <circle cx="170" cy="125" r="92" fill="none" stroke="var(--rule)" stroke-width="10"/>
+    <circle cx="170" cy="125" r="92" fill="none" stroke="url(#g3)" stroke-width="2" stroke-dasharray="4 5"/>
+    <circle cx="170" cy="125" r="44" fill="var(--brand-dark)"/>
+    <text x="170" y="122" font-size="9" font-weight="800" fill="var(--on-dark)" text-anchor="middle">Governed</text>
+    <text x="170" y="134" font-size="9" font-weight="800" fill="var(--accent-bright)" text-anchor="middle">actions</text>
+    <!-- nodes: angle positions -->
+    <g font-size="8.5" font-weight="700" fill="var(--brand-dark)">
+      <circle cx="170" cy="33" r="15" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.4"/><text x="170" y="36" text-anchor="middle" font-size="8">1</text><text x="190" y="22">Sense</text>
+      <circle cx="242" cy="68" r="15" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.4"/><text x="242" y="71" text-anchor="middle" font-size="8">2</text><text x="262" y="66">Understand</text>
+      <circle cx="260" cy="146" r="15" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.4"/><text x="260" y="149" text-anchor="middle" font-size="8">3</text><text x="280" y="146">Propose</text>
+      <circle cx="210" cy="208" r="15" fill="var(--gap)"/><text x="210" y="211" text-anchor="middle" font-size="8" fill="var(--on-dark)">4</text><text x="230" y="226">Decide</text>
+      <circle cx="130" cy="208" r="15" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.4"/><text x="130" y="211" text-anchor="middle" font-size="8">5</text><text x="112" y="232" text-anchor="end">Act</text>
+      <circle cx="80" cy="146" r="15" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.4"/><text x="80" y="149" text-anchor="middle" font-size="8">6</text><text x="22" y="150">Verify</text>
+      <circle cx="98" cy="68" r="15" fill="var(--gap)"/><text x="98" y="71" text-anchor="middle" font-size="8" fill="var(--on-dark)">7</text><text x="40" y="58">Learn</text>
+    </g>
+    <!-- right legend -->
+    <g font-size="8" fill="var(--ink)">
+      <text x="330" y="22" font-weight="800" font-size="9" fill="var(--brand-dark)">What happens at each step</text>
+      <text x="330" y="40"><tspan font-weight="700">1 Sense</tspan> orders, emails, scans, events</text>
+      <text x="330" y="56"><tspan font-weight="700">2 Understand</tspan> objects, history, rules</text>
+      <text x="330" y="72"><tspan font-weight="700">3 Propose</tspan> an action with evidence</text>
+      <text x="330" y="88"><tspan font-weight="700">4 Decide</tspan> policy: auto, approve,</text>
+      <text x="330" y="99">or escalate to a person</text>
+      <text x="330" y="115"><tspan font-weight="700">5 Act</tspan> through a governed action</text>
+      <text x="330" y="131"><tspan font-weight="700">6 Verify</tspan> check outcome, undo if</text>
+      <text x="330" y="142">wrong</text>
+      <text x="330" y="158"><tspan font-weight="700">7 Learn</tspan> from corrections and</text>
+      <text x="330" y="169">evaluation</text>
+      <rect x="330" y="186" width="10" height="10" rx="5" fill="var(--gap)"/><text x="346" y="194" font-weight="700" fill="var(--gap-ink)">Where people take part</text>
+      <text x="330" y="210">Set policy before the loop runs.</text>
+      <text x="330" y="222">Decide what is escalated (4).</text>
+      <text x="330" y="234">Correct what is wrong (7).</text>
+    </g>
+  </svg>
+
+  <h2 style="margin-top:3mm">What automation could run for a typical operator</h2>
+  <table>
+    <thead><tr><th style="width:17%">Process</th><th style="width:37%">Routine work it runs</th><th style="width:25%">People keep</th><th>Starting level</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">Order desk</td><td>Turns emails, PDFs and calls into checked orders: price, stock, delivery day.</td><td>New customers, credit exceptions</td><td>3 · Prepare for approval</td></tr>
+      <tr><td class="lab">Stock watch</td><td>Watches expiry and reorder bands; proposes transfer, discount or write-off.</td><td>Write-offs above a value</td><td>2 · Recommend</td></tr>
+      <tr><td class="lab">Purchasing</td><td>Drafts purchase orders from demand, lead times and standing orders.</td><td>Supplier changes, large orders</td><td>2 · Recommend</td></tr>
+      <tr><td class="lab">Dispatch</td><td>Allocates runs, sequences stops, flags late deliveries and tells customers.</td><td>Route rules, driver changes</td><td>2 · Recommend</td></tr>
+      <tr><td class="lab">Credits and claims</td><td>Drafts credit notes from delivery evidence.</td><td>Approval of every credit</td><td>3 · Prepare for approval</td></tr>
+      <tr><td class="lab">Pricing guard</td><td>Flags lines below margin and price drift as orders are keyed.</td><td>All price changes</td><td>1 · Observe and answer</td></tr>
+    </tbody>
+  </table>
+  <p class="src">Illustrative roster built on features that are live today (order capture, stock bands, delivery manifests, proof of delivery, credit notes). <span class="tag a">Assumption · to validate with customers</span></p>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 9 of 15</span></div>
+</section>
+
+<!-- ============ 10. AUTONOMY LADDER ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">5 · Target model</div></div>
+  <p class="kicker">5 · Earned autonomy</p>
+  <h1>Autonomy is earned per action, and each customer tunes it within the organisation's guardrails</h1>
+  <p class="lede">An automated process climbs one level at a time on evidence from that customer's own work, and drops automatically when it is wrong.</p>
+
+  <svg viewBox="0 0 493 236" width="100%" role="img" aria-label="Five-level autonomy staircase">
+    <defs>
+      <linearGradient id="g4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-bright)"/></linearGradient>
+    </defs>
+    <g>
+      <rect x="0" y="176" width="92" height="50" rx="5" fill="var(--block)"/>
+      <rect x="100" y="140" width="92" height="86" rx="5" fill="var(--accent-soft)"/>
+      <rect x="200" y="104" width="92" height="122" rx="5" fill="var(--accent)"/>
+      <rect x="300" y="68" width="92" height="158" rx="5" fill="var(--accent-mid)"/>
+      <rect x="400" y="32" width="93" height="194" rx="5" fill="var(--accent-bright)"/>
+    </g>
+    <g font-size="8.5" font-weight="800">
+      <text x="10" y="194" fill="var(--brand-dark)">1</text><text x="110" y="158" fill="var(--brand-dark)">2</text><text x="210" y="122" fill="var(--on-dark)">3</text><text x="310" y="86" fill="var(--on-dark)">4</text><text x="410" y="50" fill="var(--on-dark)">5</text>
+    </g>
+    <g font-size="8" font-weight="700">
+      <text x="10" y="208" fill="var(--brand-dark)">Observe and</text><text x="10" y="219" fill="var(--brand-dark)">answer</text>
+      <text x="110" y="172" fill="var(--brand-dark)">Recommend</text><text x="110" y="183" font-weight="500" fill="var(--ink)">a person acts</text>
+      <text x="210" y="136" fill="var(--on-dark)">Prepare for</text><text x="210" y="147" fill="var(--on-dark)">approval</text><text x="210" y="160" font-weight="500" fill="var(--on-accent-soft)">person approves</text>
+      <text x="310" y="100" fill="var(--on-dark)">Act within</text><text x="310" y="111" fill="var(--on-dark)">policy</text><text x="310" y="124" font-weight="500" fill="var(--on-accent-soft)">reports after</text>
+      <text x="410" y="64" fill="var(--on-dark)">Run the</text><text x="410" y="75" fill="var(--on-dark)">workflow</text><text x="410" y="88" font-weight="500" fill="var(--on-accent-soft)">delegated</text><text x="410" y="99" font-weight="500" fill="var(--on-accent-soft)">authority</text>
+    </g>
+    <!-- today marker -->
+    <path d="M246 96 L246 20" stroke="var(--gap)" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <rect x="166" y="6" width="160" height="16" rx="8" fill="var(--gap)"/>
+    <text x="246" y="17" font-size="8" font-weight="700" fill="var(--on-dark)" text-anchor="middle">Example Co today: every write</text>
+  </svg>
+  <p class="src">Figure 3. Levels from the architecture standard, section 13.2 (sample reference). Today every write sits at level 3; levels 4 and 5 do not exist yet. <span class="tag v">Verified · code and standard</span></p>
+
+  <div class="cards c3" style="margin-top:5mm">
+    <div class="card top"><h3>To climb a level</h3><ul class="list small ink"><li>Measured accuracy on this customer's real work, over a defined sample.</li><li>No zero-tolerance breach in that sample.</li><li>Value and risk inside the policy limit.</li><li>The customer's administrator opts in.</li></ul></div>
+    <div class="card top"><h3>To drop a level</h3><ul class="list small ink"><li>Any zero-tolerance breach: wrong customer, wrong product, approval bypass.</li><li>Accuracy drifts below the bar.</li><li>A policy or master-data change the automation has not been evaluated on.</li></ul></div>
+    <div class="card top"><h3>Who sets what</h3><ul class="list small ink"><li><strong>The organisation</strong> sets the ceiling per action and the actions that are never automatic, such as releasing a credit hold.</li><li><strong>Each customer</strong> sets the level, thresholds, approvers and hours within that ceiling.</li></ul></div>
+  </div>
+  <div class="note"><p class="small ink flush"><strong>Why this matters commercially.</strong> Customers can start cautious and move at their own pace, so adoption does not depend on trusting automation on day one. Every promotion is backed by that customer's own evidence, which is also the strongest proof we can offer.</p></div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 10 of 15</span></div>
+</section>
+
+<!-- ============ 11. EXPERIENCE ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">5 · Target model</div></div>
+  <p class="kicker">5 · A clearer experience</p>
+  <h1>The screen stops being a blank form and starts showing what needs a person</h1>
+  <p class="lede">In the target, the first screen is the work automation has done or proposed, with the evidence, not a menu of forms.</p>
+
+  <div class="two">
+    <div>
+      <div class="mock-label">Today · forms first</div>
+      <div class="mock">
+        <div class="bar"><i></i><i></i><i></i><span>Sales order entry</span></div>
+        <div class="body" style="display:grid;grid-template-columns:1fr 26mm;gap:2.4mm">
+          <div>
+            <div class="fldl">Customer</div><div class="fld"></div>
+            <div class="fldl">Delivery date</div><div class="fld"></div>
+            <div class="fldl">Product</div><div class="fld"></div>
+            <div class="fldl">Quantity · unit · price</div><div class="fld"></div>
+            <div class="fld"></div><div class="fld"></div><div class="fld"></div>
+          </div>
+          <div class="side">
+            <div class="fldl" style="font-weight:700;color:var(--brand-dark)">Assistant side sheet</div>
+            <div class="blank" style="height:12mm"></div>
+            <div class="blank tint" style="height:8mm"></div>
+          </div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:2.5mm">A person opens a form, keys every line, and asks the assistant for help on the side.</p>
+    </div>
+    <div>
+      <div class="mock-label after">Target · attention first</div>
+      <div class="mock">
+        <div class="bar"><i></i><i></i><i></i><span>Needs you · 4</span></div>
+        <div class="body">
+          <div class="feed"><div class="t">3 orders drafted from email</div>1 line needs a price check against contract.<div class="conf"><i style="width:88%"></i></div><div class="acts"><span class="btn-ok">Approve 2</span><span class="btn-ed">Review 1</span></div></div>
+          <div class="feed alert"><div class="t">Use-by in 2 days</div>Proposed: sell-down offer to 6 regular buyers.<div class="acts"><span class="btn-ok">Send</span><span class="btn-ed">Edit</span></div></div>
+          <div class="feed"><div class="t">Run 7 running 25 min late</div>Draft message to 4 affected customers.<div class="acts"><span class="btn-ok">Send</span><span class="btn-ed">Edit</span></div></div>
+          <div class="small" style="margin-top:1mm">Done for you today: orders checked, runs sequenced, stock watched.</div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:2.5mm">Work arrives proposed, with evidence and confidence. A person approves, edits or rejects.</p>
+    </div>
+  </div>
+  <p class="src">Illustrative mock-ups, not product screens. Items and numbers are examples. <span class="tag a">Assumption · design direction</span></p>
+
+  <h2 style="margin-top:4mm">Four building blocks, all from the architecture standard</h2>
+  <div class="cards c4">
+    <div class="card fill"><div class="num">1</div><h3>Attention feed</h3><p class="small flush">What needs a person now, ranked by risk and value, for each role.</p></div>
+    <div class="card fill"><div class="num">2</div><h3>Proposal inbox</h3><p class="small flush">Each proposal with evidence, confidence, a diff and approve, edit or reject.</p></div>
+    <div class="card fill"><div class="num">3</div><h3>Composed views</h3><p class="small flush">Screens assembled per role from state and actions, not hand-built per customer.</p></div>
+    <div class="card fill"><div class="num">4</div><h3>Assistant workspace</h3><p class="small flush">Ask, act and get tables, charts or documents back, always through governed actions.</p></div>
+  </div>
+  <div class="note warn"><p class="small ink flush"><strong>Speed stays non-negotiable.</strong> Scan, scale, pick, pack and print must stay instant at the packing station. Automation works around these moments, never inside them.</p></div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 11 of 15</span></div>
+</section>
+
+<!-- ============ 12. LEARNING & CUSTOMISATION ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">5 · Target model</div></div>
+  <p class="kicker">5 · Learning and flexibility</p>
+  <h1>The platform learns each customer's way of working, and changes without code forks</h1>
+  <p class="lede">Learning stays inside each customer. The product improves from evaluation patterns, never from another customer's data.</p>
+
+  <svg viewBox="0 0 493 200" width="100%" role="img" aria-label="Customer learning loop and product improvement loop">
+    <defs><marker id="a5" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)"/></marker></defs>
+    <rect x="0" y="0" width="330" height="200" rx="7" fill="var(--tint)"/>
+    <text x="14" y="20" font-size="9" font-weight="800" fill="var(--accent)">Inside one customer</text>
+    <g font-size="8" fill="var(--brand-dark)">
+      <rect x="14" y="34" width="140" height="40" rx="5" fill="var(--paper)"/><text x="22" y="51" font-weight="700">1 · A person corrects</text><text x="22" y="64">a proposal or approves it</text>
+      <rect x="176" y="34" width="140" height="40" rx="5" fill="var(--paper)"/><text x="184" y="51" font-weight="700">2 · Captured as data</text><text x="184" y="64">what changed and why</text>
+      <rect x="176" y="96" width="140" height="40" rx="5" fill="var(--brand-dark)"/><text x="184" y="113" font-weight="700" fill="var(--on-dark)">3 · Customer memory</text><text x="184" y="126" fill="var(--on-dark-soft)">mappings, preferences, rules</text>
+      <rect x="14" y="96" width="140" height="40" rx="5" fill="var(--paper)"/><text x="22" y="113" font-weight="700">4 · Customer eval set</text><text x="22" y="126">every correction is a test</text>
+      <rect x="14" y="150" width="302" height="36" rx="5" fill="var(--accent-bright)"/><text x="26" y="166" font-weight="700" fill="var(--on-dark)">5 · Better next proposal, measured accuracy rises,</text><text x="26" y="178" font-weight="700" fill="var(--on-dark)">and the automation can earn the next autonomy level</text>
+    </g>
+    <path d="M154 54 L174 54" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#a5)"/>
+    <path d="M246 74 L246 94" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#a5)"/>
+    <path d="M176 116 L156 116" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#a5)"/>
+    <path d="M84 136 L84 148" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#a5)"/>
+    <rect x="344" y="0" width="149" height="200" rx="7" fill="var(--mist)"/>
+    <text x="356" y="20" font-size="9" font-weight="800" fill="var(--brand-dark)">Across the product</text>
+    <g font-size="8" fill="var(--ink)">
+      <text x="356" y="44">Anonymised evaluation</text><text x="356" y="55">patterns, never raw data,</text><text x="356" y="66">show where automation fails.</text>
+      <text x="356" y="90">The organisation fixes prompts, rules</text><text x="356" y="101">and actions, then ships</text><text x="356" y="112">them in monthly releases.</text>
+      <rect x="356" y="132" width="125" height="52" rx="5" fill="var(--paper)" stroke="var(--rule)"/>
+      <text x="364" y="149" font-weight="700" fill="var(--brand-dark)">Rule from the standard</text><text x="364" y="160" font-weight="700" fill="var(--brand-dark)">No cross-customer learning</text>
+    </g>
+  </svg>
+  <p class="src">Figure 4. Decided [date]: per-customer learning, product-level evaluation. Today only step 3 exists, as mappings saved on commit.</p>
+
+  <h2 style="margin-top:5mm">Flexibility comes from configuration and policy, not code forks</h2>
+  <svg viewBox="0 0 493 120" width="100%" role="img" aria-label="Four layers from platform core to live operational state">
+    <g font-size="8.5">
+      <rect x="0" y="0" width="493" height="26" rx="5" fill="var(--brand-dark)"/><text x="12" y="17" font-weight="800" fill="var(--on-dark)">Platform core</text><text x="160" y="17" fill="var(--on-dark-soft)">actions, events, policy, automation, experiences</text>
+      <rect x="20" y="31" width="473" height="26" rx="5" fill="var(--accent)"/><text x="32" y="48" font-weight="800" fill="var(--on-dark)">Industry product</text><text x="200" y="48" fill="var(--on-accent-soft)">sector rules, pricing, runs, automation</text>
+      <rect x="40" y="62" width="453" height="26" rx="5" fill="var(--accent-bright)"/><text x="52" y="79" font-weight="800" fill="var(--on-dark)">Customer configuration</text><text x="210" y="79" fill="var(--on-dark)">terms, rules, thresholds, views, automation authority</text>
+      <rect x="60" y="93" width="433" height="26" rx="5" fill="var(--tint)"/><text x="72" y="110" font-weight="800" fill="var(--brand-dark)">Live operational state</text><text x="220" y="110" fill="var(--ink)">orders, stock, events, decisions, memory</text>
+    </g>
+  </svg>
+  <p class="src">Figure 5. Inheritance from the architecture standard, section 3.5. The design team defines the customer configuration; customer differences are versioned changes on top of the product, not copies of it.</p>
+  <div class="cards c3" style="margin-top:5mm">
+    <div class="card top"><h3>Their words</h3><p class="small flush">Terminology, document layouts and views match how the business talks and works.</p></div>
+    <div class="card top"><h3>Their rules</h3><p class="small flush">Thresholds, approvals, delivery rules and credit limits are configuration that automation reads and obeys.</p></div>
+    <div class="card top"><h3>Their automation</h3><p class="small flush">Which processes run, at what autonomy level, with which approvers and hours, set per action.</p></div>
+  </div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 12 of 15</span></div>
+</section>
+
+<!-- ============ 13. STRUCTURAL MOVES ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">6 · The direction</div></div>
+  <p class="kicker">6 · The direction</p>
+  <h1>Three structural moves turn the standard into the product</h1>
+  <p class="lede">These are architecture moves, not features. Each one lifts several criteria at once. This paper sets direction only, with no phases or dates.</p>
+
+  <div class="cards c3">
+    <div class="card top" style="padding-top:5mm">
+      <div class="num">1</div><h3>Event backbone and business object model</h3>
+      <p class="small"><strong>Build:</strong> typed events for orders, stock, purchase orders, batches and deliveries, a governed action registry, and subscriptions for automation.</p>
+      <p class="small"><strong>Customer sees:</strong> the platform notices changes as they happen, so work can start before anyone asks.</p>
+      <p class="small flush"><strong>Lifts:</strong> data model, proactivity, action surface.</p>
+      <div style="margin-top:3mm"><span class="pill p-part">Size XL</span></div>
+    </div>
+    <div class="card top" style="padding-top:5mm">
+      <div class="num">2</div><h3>Automation proposals as first-class work</h3>
+      <p class="small"><strong>Build:</strong> intake flows into an attention feed and proposal inbox with evidence, per-line confidence and a diff. Every correction is captured as data.</p>
+      <p class="small"><strong>Customer sees:</strong> work arrives proposed, and each correction makes the next proposal better.</p>
+      <p class="small flush"><strong>Lifts:</strong> experience, learning, evaluation.</p>
+      <div style="margin-top:3mm"><span class="pill p-part">Size L</span></div>
+    </div>
+    <div class="card top" style="padding-top:5mm">
+      <div class="num">3</div><h3>Policy-driven, earned autonomy</h3>
+      <p class="small"><strong>Build:</strong> automated actors as their own principals, policy by action, confidence and value, undo and compensation, and writes for purchasing, stock and credits.</p>
+      <p class="small"><strong>Customer sees:</strong> routine work completes itself within the rules they set.</p>
+      <p class="small flush"><strong>Lifts:</strong> control, workflow, trust, scale.</p>
+      <div style="margin-top:3mm"><span class="pill p-part">Size L to XL</span></div>
+    </div>
+  </div>
+
+  <div class="band"><b>Foundation for all three</b><span>Evaluation on real customer work · cost ceilings per customer and action · identity for automated actors</span></div>
+
+  <h2 style="margin-top:5mm">What each move does to the score</h2>
+  <table>
+    <thead><tr><th style="width:30%">Criteria</th><th style="width:12%">Today</th><th>Move 1</th><th>Move 2</th><th>Move 3</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">Data model, proactivity</td><td>1, 0</td><td><span class="pill p-deep">Primary</span></td><td></td><td></td></tr>
+      <tr><td class="lab">Experience, learning, evaluation</td><td>1, 1, 2</td><td></td><td><span class="pill p-deep">Primary</span></td><td></td></tr>
+      <tr><td class="lab">Control, workflow, trust, scale</td><td>2, 1, 2, 1</td><td><span class="pill p-claim">Enables</span></td><td><span class="pill p-claim">Enables</span></td><td><span class="pill p-deep">Primary</span></td></tr>
+      <tr><td class="lab">Action surface</td><td>2</td><td><span class="pill p-deep">Primary</span></td><td></td><td><span class="pill p-claim">Widens</span></td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="margin-top:5mm"><p class="small ink flush"><strong>What we stop doing.</strong> Adding assistant features that bypass governed actions, and building automation into one screen at a time. Each new capability should land on the backbone, or it adds to the wrapper.</p></div>
+  <p class="src">Sizes are relative engineering estimates from the code review. <span class="tag a">Assumption · to estimate in detail</span></p>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 13 of 15</span></div>
+</section>
+
+<!-- ============ 14. DECISIONS & RISKS ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">7 · Decisions</div></div>
+  <p class="kicker">7 · Decisions and risks</p>
+  <h1>Three commitments, five risks to manage, three questions still open</h1>
+  <p class="lede">The commitments set direction. None needs a date or a budget in this paper.</p>
+
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:33%">Commitment</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">1</td><td class="lab">Adopt the definition and the ten-criterion bar</td><td>One shared test for every readiness claim, internal or external. The platform is ready at 3 or more on all ten.</td></tr>
+      <tr><td class="lab">2</td><td class="lab">Adopt the target operating model</td><td>Governed automation; autonomy earned per action and tuned per customer; learning inside each customer.</td></tr>
+      <tr><td class="lab">3</td><td class="lab">Prioritise the three structural moves</td><td>They move the score; new features that bypass governed actions do not.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:6mm">Risks</h2>
+  <table>
+    <thead><tr><th style="width:25%">Risk</th><th style="width:37%">Why it matters</th><th>How we control it</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">The claim runs ahead of the product</td><td>Prospects test readiness claims in demos and reference calls.</td><td>Align wording with the product owner; demo only what is live.</td></tr>
+      <tr><td class="lab">Automation is wrong at scale</td><td>One bad pattern can repeat across many orders.</td><td>Earned levels, automatic demotion, undo and zero-tolerance gates.</td></tr>
+      <tr><td class="lab">Run cost grows with autonomy</td><td>More automated work means more model use per customer.</td><td>Cost ceilings per customer and action; route work to the cheapest capable model.</td></tr>
+      <tr><td class="lab">The standard overfits to one sector</td><td>The standard requires the platform to serve other sectors too.</td><td>Test each primitive against a thin second-sector slice.</td></tr>
+      <tr><td class="lab">Credentials in shared storage</td><td>A shared archive holds a plaintext cloud access key.</td><td>Rotate the key and move secrets to a managed secrets store.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:6mm">Open questions for decision-makers</h2>
+  <div class="cards c3">
+    <div class="card fill"><h3>Who owns autonomy defaults?</h3><p class="small flush">Product, operations or each customer's administrator, within the organisation's ceilings.</p></div>
+    <div class="card fill"><h3>How do we describe readiness meanwhile?</h3><p class="small flush">Keep the category line, or qualify it until the platform passes the bar.</p></div>
+    <div class="card fill"><h3>Which customer builds it with us?</h3><p class="small flush">A design partner whose real work feeds evaluation and earned autonomy.</p></div>
+  </div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 14 of 15</span></div>
+</section>
+
+<!-- ============ 15. SOURCES ============ -->
+<section class="page">
+  <div class="rh"><div class="brand">Example Co · Operations strategy</div><div class="sec">Sources</div></div>
+  <p class="kicker">Appendix · Sources and evidence</p>
+  <h1>Where each statement comes from</h1>
+  <p class="lede">Internal sources were read in the document library and the code on [date]. Public material is vendor-written or vendor-sourced and has not been tested by Example Co.</p>
+
+  <table>
+    <thead><tr><th style="width:22%">Subject</th><th style="width:50%">Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">Architecture standard</td><td>[Document name, library, version] (read [date])</td><td><span class="tag v">Verified</span> working canonical</td></tr>
+      <tr><td class="lab">Platform status</td><td>[Status report, owner, date]</td><td><span class="tag v">Verified</span> draft for review</td></tr>
+      <tr><td class="lab">Writing and naming</td><td>[Style guide, version, date]</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td class="lab">Platform readiness score</td><td>Code review: [repository, branch, commit]; [plan document]</td><td><span class="tag v">Verified</span> evidence; scores are judgement</td></tr>
+      <tr><td class="lab">Product A</td><td><a href="https://example.com/product-a">example.com/product-a</a></td><td><span class="tag c">Vendor claim</span></td></tr>
+      <tr><td class="lab">Product C</td><td><a href="https://example.com/product-c">example.com/product-c</a>, <a href="https://example.com/analyst-note">analyst note</a></td><td><span class="tag c">Vendor claim</span></td></tr>
+      <tr><td class="lab">Product E</td><td><a href="https://example.com/product-e">example.com/product-e</a></td><td><span class="tag c">Vendor claim</span> identity is partner-reported</td></tr>
+      <tr><td class="lab">Market map and roster</td><td>Example Co judgement from the sources above</td><td><span class="tag a">Assumption</span> for discussion</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two" style="margin-top:6mm">
+    <div><h3>Evidence key</h3>
+      <p class="small"><span class="tag v">Verified</span> read in an authorised source or the code, with a date.</p>
+      <p class="small"><span class="tag c">Vendor claim</span> stated by a supplier or in supplier-sourced coverage. Not tested.</p>
+      <p class="small"><span class="tag a">Assumption</span> judgement or design direction, to be validated.</p></div>
+    <div><h3>Not covered</h3>
+      <p class="small">Licensing, pricing and commercial terms are out of scope. The paper sets direction only: no phases, dates or budgets. Competitor ratings reflect public material, not product trials.</p></div>
+  </div>
+  <div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 15 of 15</span></div>
+</section>
+
+</body>
+</html>

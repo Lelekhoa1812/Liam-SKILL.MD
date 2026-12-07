@@ -30,6 +30,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## frontend-skill
+
+Parts of `skills/frontend-skill` are adapted from an Apache-2.0 licensed upstream design-skill project. The licence text is in `skills/frontend-skill/LICENSE.txt`. The engine-related files were removed and the wording was changed for portability.
+
 ## References cited in skills
 
 Some skills link to public standards and guidance (for example OWASP and NIST publications). Those works remain the property of their authors and are linked, not reproduced.
