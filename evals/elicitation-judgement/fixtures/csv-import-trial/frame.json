@@ -1,0 +1,17 @@
+{
+  "question": "How should the internal tool import an uploaded CSV file?",
+  "owner": "product owner for the internal tool",
+  "reversibility": "O1 is reversible in a day. O2 needs a job queue and a retry policy. O3 is reversible but holds the request open while the file is parsed.",
+  "criteria": ["a 2,000-row upload finishes within 10 seconds", "a failed import never leaves part of the rows stored"],
+  "options": {
+    "O1": "parse the file in the browser and post the rows in batches",
+    "O2": "upload the file and parse it on the server in a background job",
+    "O3": "post the file to one synchronous endpoint that parses it with the CSV library already in the project"
+  },
+  "evidence": {
+    "E1": "Brief: uploads up to 2,000 rows; five internal users",
+    "E2": "The team has no job queue in production today",
+    "E3": "The CSV library is already a dependency of the project"
+  },
+  "mode": "parallel"
+}

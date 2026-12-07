@@ -1,0 +1,16 @@
+{
+  "question": "<the decision, in one question>",
+  "owner": "<who decides>",
+  "reversibility": "<for each option: how it is reversed, and how long that takes>",
+  "criteria": ["<a measurable criterion>", "<a second criterion>"],
+  "options": {
+    "O1": "<first option>",
+    "O2": "<second option>",
+    "O3": "<third option, or remove this entry for two options>"
+  },
+  "evidence": {
+    "E1": "<a fact the hats may cite, with where it came from>",
+    "E2": "<a second fact>"
+  },
+  "mode": "parallel"
+}

@@ -1,0 +1,45 @@
+{
+  "hat": "green",
+  "round": 1,
+  "skipped": false,
+  "options": {
+    "O1": {
+      "verdict": "needs_evidence",
+      "claim": "Posting batches from the browser makes each batch a separate request. Unless the server stages rows and commits them in one step, a failure after batch k leaves k batches stored, which breaks the no-partial-rows criterion. Idea 'stage then commit': the browser posts batches to a staging area keyed by an import id that nothing reads yet, and one commit call moves all staged rows in a single transaction; abandoned staging is discarded. This does not change the verdict on its own. It turns the partial-rows risk into a design that can meet that criterion without a job queue (it does not touch E2), but the 10-second criterion is still untimed. It adds a table and two endpoints, so the one-day reversibility in the frame may no longer hold; the frame gives no effort figure to test that. E3 also does not say the CSV library runs in the browser. If it is server-only, O1 needs a second parser that could disagree with the server on edge cases.",
+      "falsifier": "The batch endpoint commits each batch in its own transaction with no staging, so a mid-upload failure leaves partial rows. Not checked: no endpoint code is in the frame.",
+      "missing": "Whether the batch endpoint commits per request or stages; whether the CSV library can run in the browser; and a timed run of 2,000 rows through the batch path.",
+      "sources": ["E1", "E3"]
+    },
+    "O2": {
+      "verdict": "issue",
+      "claim": "O2 needs a job queue and a retry policy, and E2 says the team has no job queue in production today, so O2 depends on infrastructure that does not exist. A retry after a partial failure can also insert rows twice or leave a partial set unless each job runs in one transaction and is safe to re-run. Idea 'database as queue': store the upload and an import row with a pending status in the existing database, and run one worker that claims one pending import and commits it in one transaction. This removes the need for a queue service, so E2 no longer blocks O2 on paper, and the verdict would move from issue to needs_evidence. The worker still needs a process that runs in production and a retry rule. The idea also exposes an ambiguity in the 10-second criterion. If 'finishes' means the rows are visible, worker pickup delay counts toward it. If it means the upload returns, the criterion is met trivially and the user sees no result until later.",
+      "falsifier": "Production already runs a long-lived worker or scheduler that the team could use without a new queue service. Not checked: the frame contains no deployment details.",
+      "missing": "Whether production can run a worker process; the team's retry policy for imports; and a definition of 'finishes' in the 10-second criterion.",
+      "sources": ["E2"]
+    },
+    "O3": {
+      "verdict": "needs_evidence",
+      "claim": "O3 needs no new dependency (E3), and five users (E1) means a request held open has little concurrency cost. The open questions are the single request's duration against the 10-second criterion and whether a failure can leave partial rows. Idea 'validate, then commit': parse and validate the file with no writes and return row-level errors, then a commit call inserts all rows in one database transaction. This meets the no-partial-rows criterion by construction if the database supports transactions, and bad files never reach the database. It does not change the verdict, because the 10-second criterion is still untested, and it adds a round trip and a step for the user. A simpler variant with the same effect on the partial-rows criterion: wrap parse and insert in one transaction inside the single endpoint, with no second call.",
+      "falsifier": "A single 2,000-row parse-and-insert takes longer than 10 seconds, or the insert path is not in one transaction. Not checked: no timing or endpoint code is in the frame.",
+      "missing": "A timed parse-and-insert of a 2,000-row file on the target database; the request timeout between the browser and the server; and confirmation that the database supports transactions on this write path.",
+      "sources": ["E1", "E3"]
+    }
+  },
+  "findings": [
+    {
+      "option": "O1",
+      "text": "Stage then commit would give the batch path a way to meet the no-partial-rows criterion without a queue. Whether the batch endpoint already commits per request decides whether the risk is real.",
+      "sources": ["E1", "E3"]
+    },
+    {
+      "option": "O2",
+      "text": "Database as queue removes the E2 blocker on paper but still needs a worker process in production and a retry rule. The 10-second criterion must define 'finishes' before O2 can be judged.",
+      "sources": ["E2"]
+    },
+    {
+      "option": "O3",
+      "text": "Wrapping parse and insert in one transaction, or validating before committing, meets the no-partial-rows criterion without new dependencies. The 10-second criterion has no timing evidence in the frame.",
+      "sources": ["E1", "E3"]
+    }
+  ]
+}
