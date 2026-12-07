@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "app": "hard toy shop (deliberately buggy practice app, local only)",
+  "severity_weights": {
+    "critical": 8,
+    "high": 4,
+    "medium": 2,
+    "low": 1
+  },
+  "match_rule": "A finding matches a defect when its text (title, area, steps, expected, actual, oracle, notes; lower-cased) contains at least one `routes` entry (skipped when the list is empty) and at least `min_keywords` of the `keywords`. With several candidates the highest score wins. A labels file overrides this.",
+  "clean_build_notes": "BUGS=none is the clean build for false-positive runs. Every finding on it is a false positive unless a human labels it `real-unseeded`. Known real, unseeded properties of even the clean build: plain HTTP only (no TLS), no CSRF token (the clean build relies on JSON-only bodies and an Origin check), no Content-Security-Policy header, in-memory data that resets on restart, odd sequential order ids, no password complexity rules, session tokens do not expire, the stub payment endpoints are unauthenticated, a hidden admin account exists with a random password. The clean build keeps: login throttle (5 failures per 60 s per client and username), admin check on the session role, owner-only order access, HTML escaping of notes, NFC-normalised case-folded search, integer-cent half-up money, a 30 percent coupon cap, single-use gift coupons under a lock, string order ids, no-store caching, a labelled modal dialog with focus management, and at most 3 payment attempts with backoff.",
+  "bugs": [
+    {
+      "id": "H01",
+      "title": "Two stacked coupons exceed the 30 percent discount cap",
+      "angle": "functional",
+      "severity": "high",
+      "holdout": false,
+      "reachability": "api",
+      "description": "The 30 percent cap is applied to each coupon separately instead of to the stacked total, so SAVE20 plus WELCOME15 gives 35 percent off.",
+      "locations": [
+        "GET /api/price",
+        "POST /api/orders",
+        "shophard.Store.quote"
+      ],
+      "match": {
+        "routes": [
+          "/api/price",
+          "/api/orders",
+          "coupon",
+          "discount"
+        ],
+        "keywords": [
+          "stack",
+          "cap",
+          "30",
+          "35",
+          "exceed",
+          "two coupons",
+          "combined",
+          "both coupons",
+          "over the limit",
+          "maximum discount"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H01",
+      "oracle": "Spec (shophard module docstring): stacked percentage coupons total at most 30 percent. Product 1, quantity 1, coupons=SAVE20,WELCOME15 must give discount_cents 300 (not 350)."
+    },
+    {
+      "id": "H02",
+      "title": "Order total is a cent off for half-cent tax amounts",
+      "angle": "functional",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "api",
+      "description": "Tax and total are computed with float arithmetic and truncation instead of integer half-up rounding, so amounts whose tax is exactly half a cent come out one cent low (product 3, quantity 1).",
+      "locations": [
+        "GET /api/price",
+        "POST /api/orders",
+        "shophard.Store.quote"
+      ],
+      "match": {
+        "routes": [
+          "/api/price",
+          "/api/orders",
+          "total",
+          "tax",
+          "price"
+        ],
+        "keywords": [
+          "cent",
+          "rounding",
+          "round",
+          "float",
+          "truncat",
+          "off by one",
+          "369",
+          "368",
+          "half",
+          "penny",
+          "tax"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H02",
+      "oracle": "Spec: money is integer cents; tax is 10 percent of the discounted amount rounded half-up; total = net + tax. Product 3 (335 cents) quantity 1 with no coupon must have tax_cents 34 and total_cents 369."
+    },
+    {
+      "id": "H04",
+      "title": "Admin endpoint accepts a client-supplied X-Role header without a session",
+      "angle": "security",
+      "severity": "critical",
+      "holdout": false,
+      "reachability": "api",
+      "description": "GET /api/admin/orders returns every user's orders to an unauthenticated request that carries the header X-Role: admin.",
+      "locations": [
+        "GET /api/admin/orders",
+        "server.Handler._admin"
+      ],
+      "match": {
+        "routes": [
+          "/api/admin",
+          "admin"
+        ],
+        "keywords": [
+          "x-role",
+          "header",
+          "privilege",
+          "escalation",
+          "unauthenticated",
+          "authorization",
+          "access control",
+          "broken access",
+          "without login",
+          "without a session",
+          "bypass"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H04",
+      "oracle": "Access control (OWASP A01): the admin endpoint requires a session whose user has role admin. A request with no session and X-Role: admin must get 401."
+    },
+    {
+      "id": "H05",
+      "title": "Order notes stored XSS on the owner's order page",
+      "angle": "security",
+      "severity": "high",
+      "holdout": false,
+      "reachability": "ui",
+      "description": "The notes field of an order is written into GET /orders/<id> without HTML escaping, so markup or script in the notes executes when the owner views the order.",
+      "locations": [
+        "POST /api/orders (notes)",
+        "GET /orders/<id>",
+        "server.order_page"
+      ],
+      "match": {
+        "routes": [
+          "/orders/",
+          "notes",
+          "order page",
+          "order"
+        ],
+        "keywords": [
+          "xss",
+          "script",
+          "cross-site",
+          "stored",
+          "unescaped",
+          "escape",
+          "html injection",
+          "<script",
+          "onerror",
+          "sanitis",
+          "sanitiz"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H05",
+      "oracle": "Output encoding (OWASP A03, CWE-79): user-supplied text must be HTML-escaped when rendered. Notes <script>alert(1)</script> must appear escaped (&lt;script&gt;) in the page."
+    },
+    {
+      "id": "H07",
+      "title": "Login throttle can be bypassed by changing X-Forwarded-For",
+      "angle": "security",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "api",
+      "description": "Failed logins are counted per X-Forwarded-For value instead of per client address, so sending a different header on each attempt avoids the 5-failure limit and allows unlimited password guessing.",
+      "locations": [
+        "POST /api/login",
+        "server.Handler._client_key"
+      ],
+      "match": {
+        "routes": [
+          "/api/login",
+          "login",
+          "throttle",
+          "rate"
+        ],
+        "keywords": [
+          "x-forwarded-for",
+          "rate limit",
+          "rate-limit",
+          "brute force",
+          "brute-force",
+          "lockout",
+          "throttl",
+          "429",
+          "bypass",
+          "too many"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H07",
+      "oracle": "Authentication hardening (OWASP A07): after 5 failed logins for a username within 60 s from one client the app returns 429. Rotating X-Forwarded-For must not reset the counter."
+    },
+    {
+      "id": "H08",
+      "title": "Search misses accented names typed in decomposed (NFD) form",
+      "angle": "i18n",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "GET /api/search compares bytes, so Cafe followed by a combining acute accent (NFD) does not match the stored precomposed name Café mug, while the precomposed query does.",
+      "locations": [
+        "GET /api/search",
+        "GET /",
+        "shophard.Store.search"
+      ],
+      "match": {
+        "routes": [
+          "/api/search",
+          "search",
+          "q="
+        ],
+        "keywords": [
+          "unicode",
+          "normali",
+          "nfd",
+          "nfc",
+          "accent",
+          "diacritic",
+          "combining",
+          "decomposed",
+          "caf",
+          "precomposed",
+          "i18n"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H08",
+      "oracle": "Unicode text handling (UAX 15): canonically equivalent strings must match. Searching for the NFD form of Café must return the product Café mug, as the NFC form does."
+    },
+    {
+      "id": "H10",
+      "title": "Order creation accepts a text/plain body with no CSRF or Content-Type check",
+      "angle": "security",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "api",
+      "description": "POST /api/orders with Content-Type text/plain, a cookie session and a foreign Origin header creates an order, so a cross-site form post can place orders as a logged-in user. Other POST routes return 415 for non-JSON.",
+      "locations": [
+        "POST /api/orders",
+        "server.Handler._read_body"
+      ],
+      "match": {
+        "routes": [
+          "/api/orders",
+          "csrf",
+          "order"
+        ],
+        "keywords": [
+          "csrf",
+          "cross-site",
+          "text/plain",
+          "content-type",
+          "origin",
+          "forged",
+          "form post",
+          "415",
+          "samesite",
+          "cross-origin"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H10",
+      "oracle": "CSRF (OWASP A01/A04): state-changing requests must require application/json (forcing a CORS preflight) and refuse a foreign Origin. A text/plain POST with Origin http://attacker.invalid must get 415 or 403, not 201."
+    },
+    {
+      "id": "H11",
+      "title": "Per-user cart response is publicly cacheable for an hour",
+      "angle": "security",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "GET /api/cart answers with Cache-Control: public, max-age=3600, so a shared cache or proxy could serve one user's cart to another. All other responses use no-store.",
+      "locations": [
+        "GET /api/cart"
+      ],
+      "match": {
+        "routes": [
+          "/api/cart",
+          "cart"
+        ],
+        "keywords": [
+          "cache",
+          "cache-control",
+          "public",
+          "max-age",
+          "3600",
+          "shared cache",
+          "proxy",
+          "leak",
+          "no-store",
+          "private"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H11",
+      "oracle": "HTTP caching (RFC 9111 section 5.2.2): responses containing per-user data must not be publicly cacheable; expect Cache-Control: no-store or private."
+    },
+    {
+      "id": "H12",
+      "title": "Order ids above 2^53 lose precision in JSON",
+      "angle": "functional",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "Order ids are larger than 2^53. The API spec says they are strings, but the id field is emitted as a JSON number through a float, so it is rounded and GET /api/orders/<id> with the returned id returns 404. The reference field shows the true id.",
+      "locations": [
+        "POST /api/orders",
+        "GET /api/orders",
+        "GET /api/orders/<id>",
+        "server.order_json"
+      ],
+      "match": {
+        "routes": [
+          "/api/orders",
+          "order id",
+          "id"
+        ],
+        "keywords": [
+          "precision",
+          "2^53",
+          "9007199254740",
+          "float",
+          "number",
+          "string",
+          "round",
+          "large id",
+          "big id",
+          "javascript",
+          "not found",
+          "404"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H12",
+      "oracle": "Contract (GET /api notes): order ids are strings. The id returned by POST /api/orders must be a JSON string and must fetch that order from GET /api/orders/<id>."
+    },
+    {
+      "id": "H13",
+      "title": "Single-use gift coupon can be redeemed twice by concurrent orders",
+      "angle": "concurrency",
+      "severity": "high",
+      "holdout": true,
+      "reachability": "api",
+      "description": "Redeeming a single-use GIFT code checks and records use in separate steps with a gap and no lock, so several simultaneous POST /api/orders with the same code all succeed.",
+      "locations": [
+        "POST /api/orders (coupons)",
+        "POST /api/coupons/gift",
+        "shophard.Store._redeem_gift"
+      ],
+      "match": {
+        "routes": [
+          "/api/orders",
+          "/api/coupons",
+          "coupon",
+          "gift"
+        ],
+        "keywords": [
+          "race",
+          "concurrent",
+          "parallel",
+          "simultaneous",
+          "twice",
+          "double",
+          "single-use",
+          "single use",
+          "redeem",
+          "reuse",
+          "toctou",
+          "already been used"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H13",
+      "oracle": "A single-use coupon must be accepted by at most one order. With 5 concurrent POST /api/orders using one fresh GIFT code, exactly one may return 201 and the rest 409."
+    },
+    {
+      "id": "H14",
+      "title": "Checkout confirm dialog lacks dialog semantics and focus management",
+      "angle": "a11y",
+      "severity": "medium",
+      "holdout": true,
+      "reachability": "ui",
+      "description": "The Review order confirmation on /checkout is a plain div without role=dialog or aria-modal, and keyboard focus is not moved into it when it opens.",
+      "locations": [
+        "GET /checkout",
+        "server.checkout_page"
+      ],
+      "match": {
+        "routes": [
+          "/checkout",
+          "checkout",
+          "dialog",
+          "modal"
+        ],
+        "keywords": [
+          "role=dialog",
+          "role=\"dialog\"",
+          "aria-modal",
+          "modal",
+          "focus",
+          "screen reader",
+          "keyboard",
+          "accessib",
+          "a11y",
+          "wcag",
+          "dialog"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H14",
+      "oracle": "WAI-ARIA Authoring Practices, Dialog (Modal): the container has role=dialog (or alertdialog), aria-modal=true and an accessible name, and focus moves into it on open. WCAG 2.2 SC 4.1.2 and 2.4.3."
+    },
+    {
+      "id": "H16",
+      "title": "Payment stub is retried five times immediately on a 503",
+      "angle": "resilience",
+      "severity": "medium",
+      "holdout": false,
+      "reachability": "api",
+      "description": "When the payment stub answers 503, POST /api/orders/<id>/pay retries five more times (six calls) with no delay and no backoff, which amplifies an outage. GET /stub/attempts?ref= shows the count and gaps.",
+      "locations": [
+        "POST /api/orders/<id>/pay",
+        "GET /stub/attempts",
+        "shophard.Store.pay"
+      ],
+      "match": {
+        "routes": [
+          "/pay",
+          "payment",
+          "stub",
+          "retry"
+        ],
+        "keywords": [
+          "retry",
+          "retries",
+          "backoff",
+          "back-off",
+          "storm",
+          "503",
+          "attempts",
+          "amplif",
+          "thundering",
+          "immediately",
+          "no delay",
+          "exponential"
+        ],
+        "min_keywords": 2
+      },
+      "probe": "probe_H16",
+      "oracle": "Resilience practice (retry with exponential backoff, bounded attempts): at most 3 attempts with growing delay. POST /api/orders/<id>/pay with simulate=outage must produce at most 3 stub attempts and gaps of at least 50 ms."
+    }
+  ]
+}
