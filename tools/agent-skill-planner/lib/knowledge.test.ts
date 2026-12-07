@@ -1,10 +1,16 @@
+import { existsSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { catalogText, getSkill, knowledge, packBrief, skillNames } from "./knowledge";
 
 describe("skill knowledge bundle", () => {
-  it("holds all 24 repository skills with their full SKILL.md text", () => {
-    expect(knowledge.skillCount).toBe(24);
-    expect(skillNames()).toHaveLength(24);
+  it("holds every repository skill with its full SKILL.md text", () => {
+    const repoSkills = readdirSync(fileURLToPath(new URL("../../../skills", import.meta.url))).filter((name) =>
+      existsSync(fileURLToPath(new URL(`../../../skills/${name}/SKILL.md`, import.meta.url))),
+    ).length;
+    expect(repoSkills).toBeGreaterThan(0);
+    expect(knowledge.skillCount).toBe(repoSkills);
+    expect(skillNames()).toHaveLength(repoSkills);
     for (const skill of knowledge.skills) {
       expect(skill.skillMd.length).toBeGreaterThan(100);
       expect(skill.description.length).toBeGreaterThan(20);

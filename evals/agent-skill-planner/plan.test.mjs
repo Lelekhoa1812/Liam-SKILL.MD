@@ -175,7 +175,7 @@ describe("task size limit", () => {
     const atLimit = "a".repeat(MAX_REQUEST_TOKENS * 3);
     assert.equal(validateTask(atLimit), atLimit);
     const over = "a".repeat(MAX_REQUEST_TOKENS * 3 + 1);
-    assert.throws(() => validateTask(over), (e) => e instanceof PlannerError && e.code === EXIT.tooLarge && e.message.includes("20001"));
+    assert.throws(() => validateTask(over), (e) => e instanceof PlannerError && e.code === EXIT.tooLarge && e.message.includes(String(MAX_REQUEST_TOKENS + 1)));
   });
 
   test("trims surrounding whitespace before sending", () => {
@@ -344,7 +344,7 @@ describe("command line", () => {
       await writeFile(file, "a".repeat(MAX_REQUEST_TOKENS * 3 + 3), "utf8");
       const result = await runCli(["--task-file", file], { env: { PLANNER_URL: planner.baseUrl, PLANNER_TOKEN: TOKEN } });
       assert.equal(result.code, EXIT.tooLarge);
-      assert.match(result.stderr, /limit is 20000/);
+      assert.match(result.stderr, /limit is 200000/);
       assert.equal(planner.calls.http, 0, "no request reaches the planner");
     });
   });

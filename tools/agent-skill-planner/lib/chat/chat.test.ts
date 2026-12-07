@@ -281,7 +281,7 @@ describe("planner chat submission and polling", () => {
   });
 
   it("refuses a request over the token limit with 413", async () => {
-    await expect(submitPlan("a".repeat(60_001), ctxFor())).rejects.toMatchObject({ status: 413 });
+    await expect(submitPlan("a".repeat(600_001), ctxFor())).rejects.toMatchObject({ status: 413 });
   });
 
   it("returns a task at once and rejects ids that are not task ids", async () => {

@@ -1,6 +1,6 @@
 # Agent Skill Planner
 
-An [A2A 1.0](https://a2a-protocol.org) agent that plans how an AI agent should use a library of skills. Send it a task of up to 20,000 tokens. A team of NVIDIA NIM agents reads every skill in the repository and returns a step-by-step plan: which skills to load, the exact moment to load each one, how they combine, and an objective gate for every step.
+An [A2A 1.0](https://a2a-protocol.org) agent that plans how an AI agent should use a library of skills. Send it a task of up to 200,000 tokens. A team of NVIDIA NIM agents reads every skill in the repository and returns a step-by-step plan: which skills to load, the exact moment to load each one, how they combine, and an objective gate for every step.
 
 It is a durable planning session, not a single model call. A scout shortlists skills, a brief is assembled from the real skill texts, an architect drafts the plan, and a skeptic reviews it against the skills. The architect revises until the skeptic approves or the round budget runs out. Every turn is checkpointed in MongoDB, so an interrupted run resumes without repeating finished work. Every skill and reference in the final plan is checked against the catalogue; anything invented is repaired or the task fails.
 
@@ -53,7 +53,7 @@ A plan the skeptic has not approved is still returned, with its confidence lower
 
 ## Limits and guarantees
 
-- Requests over 20,000 estimated tokens are refused before any model call. The estimate is characters divided by 3.
+- Requests over 200,000 estimated tokens are refused before any model call. The estimate is characters divided by 3.
 - Only `text` and `data` parts are accepted. Files and URLs are refused.
 - Tasks belong to the caller that created them. Another caller receives the same answer as for a missing task.
 - An identical request for the same knowledge version and round budget is served from the cache for 48 hours, with no model calls.
@@ -104,7 +104,7 @@ PLANNER_URL=http://127.0.0.1:3200 PLANNER_TOKEN=$TOKEN_A PLANNER_TOKEN_B=$TOKEN_
 MOCK_NIM_STATS=http://127.0.0.1:8787/stats node scripts/e2e.mjs
 ```
 
-`scripts/e2e.mjs` checks discovery, authentication, the planning task and its artifacts, the cache, ownership, A2A version and method errors, the 20,000-token limit, streaming, and that model calls stay within the expected bound.
+`scripts/e2e.mjs` checks discovery, authentication, the planning task and its artifacts, the cache, ownership, A2A version and method errors, the 200,000-token limit, streaming, and that model calls stay within the expected bound.
 
 ## Layout
 

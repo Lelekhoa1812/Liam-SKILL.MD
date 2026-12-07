@@ -169,7 +169,7 @@ describe("SendMessage", () => {
     expect(r.body.result.task.metadata.maxRounds).toBe(2);
   });
 
-  it("refuses a request over the 20k-token limit before any model call", async () => {
+  it("refuses a request over the 200k-token limit before any model call", async () => {
     const ctx = ctxFor(store, TOKEN_A);
     const huge = "a".repeat(MAX_REQUEST_TOKENS * 3 + 10);
     const r = await call(ctx, "SendMessage", { message: message(huge) });

@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Walkthrough site: a "Ask the planner" button on every page opens a chat panel that relays to the Agent Skill Planner. Server routes under `/api/planner/` forward chat turns and plan requests to the planner, so the browser never holds a planner token. Checked by `site/scripts/check-planner-proxy.mjs` against a running site.
 
 - `elicitation-judgement` skill: pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view. Round one gives independent verdicts (`issue`, `needs_evidence`, `no_issue`) with cited sources; one bounded round lets hats challenge the ones they disagree with; the ledger keeps every disagreement visible, and the recommendation is labelled as the orchestrator's. `scripts/panel.py` (standard library) checks a panel folder and halts on invented consensus, votes, scores, uncited verdicts and dropped dissent. Includes an elicitation-pass menu, and a three-hat trial run by real sub-agents and checked unedited. Tested with `python3 -m unittest discover -s evals/elicitation-judgement` (55 tests).
 - `project-planner` skill: turns a rough idea, document or notes into a plan with a brief, numbered requirements (`CAP-nn`), shared design decisions, and epics whose stories each carry a status and a verify step. The sizing rules, story lifecycle and epic review are in the references. `scripts/plan_check.py` (standard library) returns PASS, CONCERNS or FAIL for a planning folder, and a worked example in `assets/example-plan/` passes it. Tested with `python3 -m unittest discover -s evals/project-planner -t evals/project-planner` (35 tests, including a brand-neutrality check of the skill folder).
@@ -25,6 +26,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - `qa-tester` skill: risk-based QA with an observe-only tester swarm (sequential fallback), safety classes and a written authorisation record, a seven-point verification gate, angle references (functional, web and UX, performance and resilience, security, network and protocol), human bug-bash kit, tool recipes, and stdlib helper scripts (finding validation, dedupe, redaction, ceilings, report build).
 - `evals/qa-tester/`: a loopback-only practice shop with 18 seeded defects behind a `BUGS` flag, one probe per defect, a scorer and aggregator, a planted-secret redaction test, and 40 trigger queries.
 - `build_report.py` now redacts the finished report, so secrets in free-text finding fields cannot reach `report.md`.
+
+### Changed
+- Agent Skill Planner: the request limit is now 200,000 estimated tokens (was 20,000), matching the smallest model window in the pipeline. The skill runner uses the same limit.
 
 ## [0.1.0] - 2026-12-07
 

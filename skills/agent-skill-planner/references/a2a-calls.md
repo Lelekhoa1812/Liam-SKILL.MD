@@ -31,4 +31,4 @@ where `request.json` holds:
 
 The response is `{"result": {"task": {...}}}`. Poll with `GetTask`, passing `{"id": "<task id>"}` as `params`; it returns the task directly. Wait until `status.state` is `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED` or `TASK_STATE_CANCELED`. Read the artifacts from `result.artifacts` when the state is completed. Each artifact has a `name` and `parts[0].text`.
 
-Limits: tasks over 20,000 estimated tokens are refused; only text parts are accepted. A task belongs to the caller that created it.
+Limits: tasks over 200,000 estimated tokens are refused; only text parts are accepted. A task belongs to the caller that created it.

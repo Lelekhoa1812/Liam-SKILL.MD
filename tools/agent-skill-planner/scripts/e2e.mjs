@@ -93,8 +93,8 @@ if (OTHER) {
 }
 
 // 6. Limits and protocol errors.
-const huge = await rpc("SendMessage", { message: text("a".repeat(70_000)) });
-check("a request over 20k tokens is refused", huge.body?.error?.code === -32602 && huge.body?.error?.data?.[0]?.reason === "REQUEST_TOO_LARGE", huge.body?.error?.message?.slice(0, 80));
+const huge = await rpc("SendMessage", { message: text("a".repeat(600_010)) });
+check("a request over 200k tokens is refused", huge.body?.error?.code === -32602 && huge.body?.error?.data?.[0]?.reason === "REQUEST_TOO_LARGE", huge.body?.error?.message?.slice(0, 80));
 const wrongVersion = await fetch(`${BASE}/a2a`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}`, "A2A-Version": "0.3" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "GetTask", params: {} }) });
 check("an unsupported A2A version is refused", wrongVersion.status === 400 && (await wrongVersion.json()).error.code === -32009);
 const nope = await rpc("ListSkillsEverywhere", {});

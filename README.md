@@ -132,7 +132,7 @@ claude plugin install liam-skills@liam-skills-marketplace
 
 The `liam-skills:` prefix is specific to Claude Code. Other agents load the same `skills/` folders under their plain names.
 
-[`tools/agent-skill-planner`](tools/agent-skill-planner/README.md) is an A2A 1.0 agent. Send it a task of up to 20,000 tokens and it returns a step-by-step plan: which skills to load, when to load them, and how to combine them. It plans with NVIDIA NIM agents over this skill library and keeps each session durable in MongoDB.
+[`tools/agent-skill-planner`](tools/agent-skill-planner/README.md) is an A2A 1.0 agent. Send it a task of up to 200,000 tokens and it returns a step-by-step plan: which skills to load, when to load them, and how to combine them. It plans with NVIDIA NIM agents over this skill library and keeps each session durable in MongoDB.
 
 ## Compatibility
 

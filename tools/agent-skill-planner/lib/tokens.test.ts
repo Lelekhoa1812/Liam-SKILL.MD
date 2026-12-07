@@ -9,7 +9,7 @@ describe("estimateTokens", () => {
     expect(estimateTokens("abc")).toBe(1);
     expect(estimateTokens("abcd")).toBe(2);
   });
-  it("accepts about 20k tokens of text and rejects clearly larger text", () => {
+  it("accepts about 200k tokens of text and rejects clearly larger text", () => {
     expect(estimateTokens("x".repeat(charBudgetFor(MAX_REQUEST_TOKENS)))).toBe(MAX_REQUEST_TOKENS);
     expect(estimateTokens("x".repeat(charBudgetFor(MAX_REQUEST_TOKENS) + 1))).toBe(MAX_REQUEST_TOKENS + 1);
   });

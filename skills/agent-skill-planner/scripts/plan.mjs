@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const MAX_REQUEST_TOKENS = 20000;
+export const MAX_REQUEST_TOKENS = 200000;
 export const CHARS_PER_TOKEN = 3;
 export const EXIT = { ok: 0, usage: 1, tooLarge: 2, service: 3, auth: 4, timeout: 5, network: 6 };
 const TERMINAL = new Set(["TASK_STATE_COMPLETED", "TASK_STATE_FAILED", "TASK_STATE_CANCELED"]);

@@ -41,7 +41,7 @@ The runner writes three files: `agent-skill-plan.md` (the plan a person reads), 
 | --- | --- | --- |
 | 0 | Plan written | Read the plan. |
 | 1 | Usage or configuration | Fix the arguments or set `PLANNER_URL` and `PLANNER_TOKEN`. |
-| 2 | Task too large (over 20,000 estimated tokens) | Shorten it, or split it into two planning requests. |
+| 2 | Task too large (over 200,000 estimated tokens) | Shorten it, or split it into two planning requests. |
 | 3 | Planner failed | Show the message to the user; do not retry blindly. |
 | 4 | Token refused | Ask the user to check `PLANNER_TOKEN`. |
 | 5 | Timed out | Run `--resume <task id>`. |
@@ -49,7 +49,7 @@ The runner writes three files: `agent-skill-plan.md` (the plan a person reads), 
 
 ## Rules
 
-- The runner refuses tasks over 20,000 estimated tokens (characters divided by 3) before any network call. Split the work rather than cutting the constraints.
+- The runner refuses tasks over 200,000 estimated tokens (characters divided by 3) before any network call. Split the work rather than cutting the constraints.
 - A plan the skeptic did not approve is still returned, with lower confidence and the open issues listed. Never present such a plan as approved.
 - The token is read from the environment and never printed or saved. Do not echo it, paste it into the task, or put it in a file in the repository.
 - Only text is sent. Do not attach files or links to the planner; paste the relevant text into the task.
