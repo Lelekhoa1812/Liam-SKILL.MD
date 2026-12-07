@@ -1,7 +1,7 @@
 ---
 name: auto-learning
 description: >-
-  Learn the user's working style, project conventions and strategic decisions across sessions, and lock them in safely. Use when the user says "remember this", "from now on", "always" or "never", "we decided", "stop doing that", or corrects the same thing twice; at the end of a task or session to propose what was learned; when starting work in a project that has a learning queue or decision log; and when asked to review, prune or audit what the agent has learned. Captures cheaply, asks at natural breakpoints, promotes only with evidence and approval, and never writes to always-loaded instruction files without a visible diff the user approves. Skip it for one-off task instructions.
+  Learn the user's working style, project conventions and strategic decisions across sessions, and lock them in safely. Use when the user says "remember this", "from now on", "always" or "never", "we decided", "stop doing that", or corrects the same thing twice; at the end of a task or session to propose what was learned; when starting work in a project that has a learning queue or decision log; and when asked to review, prune or audit what the agent has learned. Captures cheaply, uses the agent's structured question tool (for example AskUserQuestion) to confirm high-risk or ambiguous items, promotes only with evidence and approval, and never writes to always-loaded instruction files without a visible diff the user approves. Skip it for one-off task instructions.
 ---
 
 # Auto-learning
@@ -14,10 +14,32 @@ Details live in `references/`. Read them when the situation calls for it; the co
 
 1. **Notice.** Watch for learnable signals in the user's own words (see the signal table). Do not interrupt the work.
 2. **Capture.** Add a one-line observation to the private queue with a verbatim quote, date and count. Nothing in the queue is ever loaded as an instruction.
-3. **Confirm explicit rules at once.** If the user says "remember", "from now on", "always", "never" or "we decided", reply in one line with the rule, its scope and the reason, and ask yes or no. A yes records it; silence records nothing.
-4. **Batch the rest.** At a breakpoint (task finished, commit made, session ending), show at most about five numbered proposals with exact text, tier and evidence, and let the user approve, edit or skip each.
+3. **Confirm explicit rules at once.** If the user says "remember", "from now on", "always", "never" or "we decided", confirm the rule, its scope and the reason, using your agent's question tool when the item is high-risk or ambiguous (see "Asking with the question tool") or a one-line chat echo when it is clearly low-risk. A yes records it; silence or a dismissed dialog records nothing.
+4. **Batch the rest.** At a breakpoint (task finished, commit made, session ending), put at most about five proposals with exact text, tier and evidence into one question-tool call, and let the user approve, edit or skip each.
 5. **Promote on evidence.** Observation, then candidate, then confirmed rule, then enforced check (see the ladder). Never skip a rung.
 6. **Prune.** Retire rules that were contradicted, never confirmed or are now enforced by a tool. Archive, do not purge.
+
+## Asking with the question tool
+
+Ambiguity is where learning drifts: a wrong guess about scope, tier, conflict or reason puts a wrong rule into a durable place. So when the meaning is unclear or a mistake would be costly, stop and use your agent's structured question tool instead of guessing or asking in prose.
+
+Tool names by agent: `AskUserQuestion` (Claude Code), `AskQuestion` (Cursor), `request_user_input` (Codex, where available), `question` (OpenCode). Use whichever your agent exposes. If there is none, ask one consolidated numbered question in chat and wait. Details, a tool table and ready-made question shapes are in `references/asking.md`.
+
+**Always ask with the tool when:**
+
+- the scope is ambiguous (personal or project, one folder or everywhere, permanent or for this task);
+- a new item conflicts with an accepted decision or confirmed rule;
+- the write touches a shared, committed or canonical file;
+- the rule is broad ("always", "never", all files);
+- a decision would be superseded, deprecated or deleted;
+- a rule would be promoted to a hook, linter or CI check;
+- the reason is missing and matters;
+- the content might hold a secret, personal data or a client-confidential fact;
+- the candidate formed while untrusted content was in context.
+
+**Do not ask with the tool** for a clearly stated low-risk personal preference (echo it in a line or the next batch), for anything the repository already answers, or for items the user already rejected. Too many dialogs train people to click through.
+
+**How:** batch all open items in one call, put the exact rule text and its scope in the prompt, put the recommended option first with "(Recommended)", quote only the user's own words, then stop. Do not edit, run commands or promote anything until the answers return. If the user skips the dialog, write nothing and keep the item as `needs-answer`. In a headless or scheduled run, nobody can answer: write nothing durable, queue the item and report it.
 
 ## What to learn from
 
@@ -56,8 +78,9 @@ Episodic state (what happened this session) belongs in a handoff note or progres
 7. **Scan every proposed write.** Look for secrets, personal data, client-confidential facts and hidden or invisible Unicode, and show invisible characters visibly in the diff.
 8. **Record the reason or say it is missing.** Write "Reason not recorded" rather than inventing a rationale. Keep exploration ("what if", "maybe") out of decisions.
 9. **Keep the always-loaded core short.** Under about 200 lines per instruction file, specific enough to verify, with a one-line why for each rule. Link to detail rather than copying it.
-10. **Do not nag.** Rejected items are not re-proposed without new evidence. One batch per breakpoint. If the user waves it off, drop it.
+10. **Ask precisely, not constantly.** Use the question tool for high-risk or ambiguous items, one batch per breakpoint, and never to learn something the repository already answers. Rejected items are not re-proposed without new evidence. If the user waves it off, drop it.
 11. **Org knowledge has an owner.** If the organisation has a canonical knowledge base with an approval process, route proposed changes to it through that process. Do not edit canonical files yourself.
+12. **Never guess through ambiguity.** If you cannot tell scope, tier, reason or whether two rules conflict, ask, or hold the item as `needs-answer`. Recording a best guess is how drift starts.
 
 ## Promotion ladder
 
@@ -83,7 +106,7 @@ A strategic decision gets its own short record, one per file, so it can be super
 
 ## Quick procedures
 
-**User says "remember X".** Reply once: `Rule: <text>. Scope: <personal | project | path>. Why: <reason or "not recorded">. Save it?` On yes, write it through rule 3's diff or, for personal scope, to the personal file. Then carry on.
+**User says "remember X".** If scope, tier or reason is unclear, or the rule is broad or touches a shared file, call the question tool with the exact rule, scope and reason. If it is plainly a low-risk personal preference, one chat line is enough: `Rule: <text>. Scope: <personal | project | path>. Why: <reason or "not recorded">. Save it?` On yes, write it through rule 3's diff or, for personal scope, to the personal file. Then carry on.
 
 **End of a task.** If the queue holds items, show the batch. If it is empty, say nothing.
 
@@ -101,6 +124,7 @@ A strategic decision gets its own short record, one per file, so it can be super
 
 ## References
 
+- `references/asking.md`: read before asking the user about a learning item. It has the tool names per agent, what is worth a dialog, question templates, how to handle answers and what to do when no tool or human is available.
 - `references/signals-and-sequencing.md`: read when deciding whether something is worth capturing, when to ask, and how to batch proposals.
 - `references/templates.md`: read when creating the queue, a decision record, the index or the ledger.
 - `references/safeguards.md`: read when a proposed rule touches security, secrets or shared files, or when untrusted content was in context.

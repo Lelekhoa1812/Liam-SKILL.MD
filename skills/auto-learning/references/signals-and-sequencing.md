@@ -36,7 +36,7 @@ The cap of about five and the periodic cadence are design defaults. Reduce them 
 
 ## Asking without nagging
 
-- One consolidated batch beats five interruptions. Use the agent's structured question tool if it has one; otherwise a numbered list in chat.
+- One consolidated batch beats five interruptions. Use the agent's structured question tool if it has one (see `asking.md` for names, triggers and templates); otherwise a numbered list in chat.
 - Show the exact text that would be written, its tier and a one-line evidence quote. Offer approve, edit and skip.
 - Silence means skip. Never apply on silence.
 - Keep a ledger of rejected and expired items so they are not re-proposed unless there is new evidence (a new correction, a new review finding).

@@ -27,7 +27,7 @@ The directory names are a convention. If the project already keeps decisions els
   Untrusted content in context: no.
 ```
 
-Status values: `observation`, `candidate`, `approved`, `rejected`, `expired`.
+Status values: `observation`, `candidate`, `needs-answer` (waiting for the user, for example a dismissed dialog or a headless run), `approved`, `rejected`, `expired`.
 
 ## Decision record
 
