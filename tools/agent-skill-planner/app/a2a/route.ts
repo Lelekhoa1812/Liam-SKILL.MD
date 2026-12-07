@@ -1,8 +1,6 @@
-import { start } from "workflow/api";
 import { authenticate } from "@/lib/auth";
-import { handleJsonRpc, type A2AContext } from "@/lib/a2a";
-import { pipelineDeps } from "@/lib/deps";
-import { planSessionWorkflow } from "@/workflows/plan-session";
+import { handleJsonRpc } from "@/lib/a2a";
+import { plannerContext } from "@/lib/context";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -15,15 +13,7 @@ export async function POST(request: Request): Promise<Response> {
       { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="agent-skill-planner"' } },
     );
   }
-  const ctx: A2AContext = {
-    caller,
-    deps: pipelineDeps(),
-    startRun: async (sessionId) => {
-      const run = await start(planSessionWorkflow, [sessionId]);
-      return run.runId;
-    },
-  };
-  return handleJsonRpc(request, ctx);
+  return handleJsonRpc(request, plannerContext(caller));
 }
 
 export function GET(): Response {

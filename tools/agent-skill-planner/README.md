@@ -31,6 +31,16 @@ curl -s -X POST https://<deployment>/a2a \
 
 `maxRounds` is 1 to 3 (default 2): how many architect and skeptic rounds are allowed before the best plan is returned.
 
+## Chat on the landing page
+
+The landing page has an "Ask the planner" section. A visitor describes a task in plain language, and a NIM chat model asks what the planner needs (the goal, constraints, repository, files, and what done looks like). When the visitor confirms, the model returns the finished request and the page offers "Send to the planner". The planning run then uses the same pipeline and artifacts as the A2A method.
+
+- `POST /api/chat` takes `{ "messages": [{ "role": "user" | "assistant", "text": "..." }] }`, keeps the last 10 turns, limits each message to 2,000 characters, and streams the reply as plain text. The last message must come from the visitor.
+- `POST /api/chat/plan` takes `{ "task": "..." }` and returns `202` with the task id. `GET /api/chat/plan?id=<task id>` returns the current state, and the plan once it is completed.
+- The browser holds no planner token. Each browser gets a random `planner_visitor` cookie (HttpOnly, SameSite=Lax, 30 days), and that cookie owns its plans. Another browser gets the same `404` as for a missing task.
+- Limits are per hashed client address: 30 chat turns an hour, and 5 plans a day. Plans are counted in MongoDB (`chat_limits`, expired by a TTL index). If MongoDB is unreachable, the counts fall back to memory for that instance, so a database outage does not block the chat.
+- The chat needs at least one NIM key. Without one, both routes return `503`.
+
 ## What comes back
 
 | Artifact | Contents |

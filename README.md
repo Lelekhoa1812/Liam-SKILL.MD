@@ -4,10 +4,10 @@
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-23-informational.svg)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-24-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
-[Live Walkthrough](https://lelekhoa1812.github.io/Liam-SKILL.MD/)
+[Live Walkthrough](https://skills-walkthrough.vercel.app/) · Built and owned by [Liam Le](https://my-profile-lelekhoa1812s-projects.vercel.app) ([contact](https://my-profile-lelekhoa1812s-projects.vercel.app/#contact))
 
 ---
 
@@ -50,6 +50,9 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`frontend-skill`](skills/frontend-skill/SKILL.md) | Designs, critiques, audits, polishes and animates frontends through named playbooks (critique, audit, polish, animate, onboard and more) with a shared craft floor | Designing, redesigning or reviewing a website, dashboard, app screen, component, form or design system |
 | [`bugfix-with-failing-test`](skills/bugfix-with-failing-test/SKILL.md) | Reproduce the bug, write a test that fails for the reported reason, find the root cause, make the smallest fix, then prove it | Fixing any reported bug |
 | [`dependency-upgrade-safety`](skills/dependency-upgrade-safety/SKILL.md) | Upgrade one dependency at a time: read breaking changes, keep the lockfile change isolated, run the project's own checks, plan the rollback | Upgrading a library, a major version, or responding to an advisory |
+| [`agent-skill-planner`](skills/agent-skill-planner/SKILL.md) | Sends a task to the Agent Skill Planner over A2A and saves a checked plan: which skills to load, the step to load each one, and the gate for every step | Planning which skills to use for a task, or running `/agent-skill-planner` |
+| [`continuous-refine-loop`](skills/continuous-refine-loop/SKILL.md) | Runs a goal loop from any agent through Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, with a journal that decides when the goal is met | Keeping a goal going until tests, audit and acceptance checks pass, or running a `/goal` loop |
+| [`agentic-verifier`](skills/agentic-verifier/SKILL.md) | Checks public sites and APIs for agent readiness, scans agent and LLM code in any language for unbounded loops, missing timeouts, unvalidated output and leaked credentials, and guides building durable agents and gateway routing | Checking agent readiness, reviewing or building an AI agent or tool-calling loop, or setting up model routing and budgets |
 | [`pr-review-and-description`](skills/pr-review-and-description/SKILL.md) | Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style | Opening, sizing or reviewing a pull request |
 | [`release-and-changelog`](skills/release-and-changelog/SKILL.md) | Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist | Cutting a release, tagging a version, or writing release notes |
 | [`qa-tester`](skills/qa-tester/SKILL.md) | Runs a risk-based QA pass with a swarm of observe-only testers across functional, edge-case, web, performance, security and protocol angles, gated by a written authorisation record, with verified findings and an honest report | Testing, a bug hunt, pressure-testing code or a pre-release check, including controlled production checks |
@@ -80,6 +83,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`prd-html`](skills/prd-html/SKILL.md) | Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off | Gathering requirements, a PRD intake, stakeholder interviews |
 | [`pdf-design`](skills/pdf-design/SKILL.md) | Designs top-tier PDFs with an answer-first strategy-paper standard, a token-driven component library and a Chrome render script that checks fonts, text size, footer clearance and margins | Writing an executive paper, board brief, proposal, scorecard or client PDF that must look finished; not for slide decks or spreadsheets |
 | [`dataviz`](skills/dataviz/SKILL.md) | Chooses and builds charts, stat tiles and dashboards to an accessible standard: chart selection, palettes with contrast checks, labels, numbers and layout | Any chart, graph, dashboard or data visual in any medium |
+| [`find-skill`](skills/find-skill/SKILL.md) | Finds the skills that fit a request and arranges them into an ordered pipeline, with a gate and a hand-off at each stage | Which skill applies, "find a skill", or a multi-step job that needs several skills |
 
 ## Quick start
 
@@ -114,6 +118,19 @@ An agent sees each skill's name and description at start-up and loads the full i
 | "Commit these two files" | `git-commit-hygiene` |
 | "I need discovery questions for a client interview as an HTML form" | `prd-html` |
 | "Production didn't deploy, the platform said it was rate limited" | `redeploy-after-rate-limit` |
+
+## Claude Code plugin and the skill planner
+
+Install the skills as the `liam-skills` Claude Code plugin. Its skills are namespaced as `liam-skills:<name>` (for example `liam-skills:auto-learning`), so they never collide with similarly named skills from elsewhere.
+
+```bash
+claude plugin marketplace add Lelekhoa1812/Liam-SKILL.MD
+claude plugin install liam-skills@liam-skills-marketplace
+```
+
+The `liam-skills:` prefix is specific to Claude Code. Other agents load the same `skills/` folders under their plain names.
+
+[`tools/agent-skill-planner`](tools/agent-skill-planner/README.md) is an A2A 1.0 agent. Send it a task of up to 20,000 tokens and it returns a step-by-step plan: which skills to load, when to load them, and how to combine them. It plans with NVIDIA NIM agents over this skill library and keeps each session durable in MongoDB.
 
 ## Compatibility
 

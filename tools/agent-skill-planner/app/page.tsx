@@ -1,6 +1,7 @@
 import { agentCard } from "@/lib/a2a";
 import { knowledge } from "@/lib/knowledge";
 import { MAX_REQUEST_TOKENS } from "@/lib/tokens";
+import { PlannerChat } from "@/components/planner-chat";
 
 const SEND = `curl -s -X POST https://<deployment>/a2a \\
   -H "Authorization: Bearer $PLANNER_TOKEN" \\
@@ -84,6 +85,15 @@ export default function Home() {
         <section>
           <h2>Agent card</h2>
           <p>Declares {card.skills.length} {card.skills.length === 1 ? "skill" : "skills"}, JSON-RPC over HTTP, streaming, and bearer authentication. The full card is served at <code>/.well-known/agent-card.json</code>.</p>
+        </section>
+
+        <section id="chat">
+          <h2>Ask the planner</h2>
+          <p>
+            Describe the task here. The chat asks what the planner needs. When the request is complete, send it to the planner and the plan appears in this conversation.
+            The browser holds no planner token: the server gives each browser its own tasks. The chat allows 30 messages an hour, and 5 plans a day, per network address.
+          </p>
+          <PlannerChat />
         </section>
       </main>
       <footer>

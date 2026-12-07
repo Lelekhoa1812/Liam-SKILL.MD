@@ -46,6 +46,21 @@ createServer((req, res) => {
   req.on("end", () => {
     const body = JSON.parse(raw || "{}");
     const system = body.messages?.[0]?.content ?? "";
+    if (system.includes("PLANNER CHAT.")) {
+      calls.total += 1;
+      calls.byRole.chat = (calls.byRole.chat ?? 0) + 1;
+      const last = body.messages?.at(-1)?.content ?? "";
+      const reply = /\bready\b|go ahead/i.test(last)
+        ? "Ready. The request covers the goal and what done looks like.\n[[READY]]\nAdd a CSV export to the orders table that respects the current filters, streams large files, and has a unit test."
+        : "What should the export contain, and what does done look like?";
+      const half = Math.ceil(reply.length / 2);
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: reply.slice(0, half) }, finish_reason: null }] })}\n\n`);
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: reply.slice(half) }, finish_reason: null }] })}\n\n`);
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }] })}\n\n`);
+      res.end("data: [DONE]\n\n");
+      return;
+    }
     const role = roleOf(system);
     calls.total += 1;
     calls.byRole[role] = (calls.byRole[role] ?? 0) + 1;

@@ -17,3 +17,20 @@ th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--li
 th { color: var(--muted); font-weight: 400; }
 footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 48px; font-size: 14px; }
 footer a, a { color: var(--ink); }
+.chat { border: 1px solid var(--line); background: var(--card); margin-top: 16px; }
+.chat-log { max-height: 640px; overflow-y: auto; }
+.msg { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.msg:last-child { border-bottom: 0; }
+.msg-role { margin-bottom: 6px; }
+.msg-text { margin: 0; white-space: pre-wrap; color: var(--ink); }
+.msg-planner .msg-text, .msg-user .msg-text { color: var(--muted); }
+.msg-user .msg-text { color: var(--ink); }
+.msg-error .msg-text { color: #f0a8a0; }
+.msg pre { font-size: 12px; max-height: 420px; margin: 12px 0 0; }
+.ready { margin-top: 12px; display: grid; gap: 8px; justify-items: start; }
+.open-questions { color: var(--muted); font-size: 14px; padding-left: 20px; }
+.chat-form { display: grid; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.chat-form label { color: var(--muted); }
+.chat-form textarea { width: 100%; font: inherit; color: var(--ink); background: var(--void); border: 1px solid var(--line); padding: 10px 12px; resize: vertical; }
+.chat-form button, .ready button { justify-self: start; font: inherit; color: var(--void); background: var(--ink); border: 0; padding: 8px 16px; cursor: pointer; }
+.chat-form button:disabled, .ready button:disabled { opacity: .4; cursor: default; }
