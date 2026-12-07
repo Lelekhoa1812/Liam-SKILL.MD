@@ -1,0 +1,32 @@
+{
+  "name": "agent-skill-planner",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A2A service where NVIDIA NIM agents plan which skills to load, when, and in what order.",
+  "scripts": {
+    "predev": "node scripts/build-catalog.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/build-catalog.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "catalog": "node scripts/build-catalog.mjs"
+  },
+  "dependencies": {
+    "mongodb": "^7.9.1",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "workflow": "^5.9.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "mongodb-memory-server": "^10.4.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  }
+}
