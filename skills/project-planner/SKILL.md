@@ -1,6 +1,6 @@
 ---
 name: project-planner
-description: Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to check whether a spec is ready to build, or to turn meeting notes into something buildable.
+description: "Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to check whether a spec is ready to build, or to turn meeting notes into something buildable."
 ---
 
 # Project planner
