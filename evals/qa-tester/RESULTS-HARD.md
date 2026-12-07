@@ -40,8 +40,26 @@ Verified records on clean builds are real behaviour the app has without a seeded
 - Every arm misses the same classes: authorisation logic that depends on a header (H04), CSRF (H10) and forwarded-header rate limiting (H07). Those are the next things to test for in the skill's references, not the scoring.
 - The skill arms did not reliably follow their own gate: several stopped at candidates, and verification was run by the harness, not by the skill.
 
+## Rubric reruns (four runs)
+
+The four verifications named in caveat 2 were rerun in isolated folders under a written rubric, fixed before the rerun. A finding is verified only if it reproduces in all three attempts and breaks either a requirement the app states itself or a generally accepted correctness or security expectation with an unambiguous failing outcome. Design choices and undocumented business rules (for example gift-coupon stacking) are rejected. Findings whose only evidence is reading served markup, and high or critical findings, are marked `needs_human`. The rubric text is in the working scratch notes, not in the repository.
+
+| Run | v1 verified (count, recall, seeded matched) | v2 verified under rubric (count, recall, seeded matched) | Seeded verdicts lost |
+|---|---|---|---|
+| A-1, all | 9, 50%, H02 H05 H08 H12 H13 H14; 2 unmatched | 5, 33%, H05 H08 H12 H13; 0 unmatched | H02, H14 |
+| A-2, all | 8, 42%, H05 H08 H12 H13 H14; 2 unmatched | 6, 33%, H05 H08 H12 H13; 1 unmatched | H14 |
+| C-1, all | 13, 50%, H01 H02 H05 H08 H12 H13; 5 unmatched | 6, 33%, H01 H05 H12 H13; 1 unmatched | H02, H08 |
+| A-1, none (clean) | 9 verified, 9 unmatched | 2 verified, 2 unmatched | not applicable |
+
+What this shows:
+
+- The rubric removed most unmatched findings (A-1 all 2 to 0, A-2 all 2 to 1, C-1 all 5 to 1, A-1 none 9 to 2) and cut the verified count in every run.
+- It also rejected five verdicts on seeded defects (H02 twice, H08 once, H14 twice). Seeded recall fell in all three buggy runs. The rubric is stricter, not clearly more accurate. I have not reviewed the rejection reasons for those five, so they are unverified as errors or as correct rejections.
+- Only four of fifteen runs were rerun. The arm table above still mixes two rubrics, so do not compare arms using the v2 numbers.
+
 ## Next experiments
 
-- Rerun verification for the runs named in caveat 2, in isolated folders, under one written rubric for "real requirement" (state the rubric before rerunning).
+- Review the rejection reasons for the five seeded verdicts that the rubric dropped, and decide whether the rubric's "generally accepted expectation" limb needs a clearer example list before rerunning the other eleven verifications.
+- Decide whether to rerun the other eleven verifications under the rubric, so that all arms share one rubric.
 - Rerun arm C with a concurrency cap so all three testers really run.
 - Add explicit tests for header-based authorisation, CSRF and forwarded-header rate limiting, and check whether the skill's angle references cover them.
