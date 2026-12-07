@@ -1,0 +1,1604 @@
+{
+  "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
+  "totals": {
+    "skills": 26,
+    "groups": 4,
+    "references": 78,
+    "assets": 16,
+    "scripts": 10
+  },
+  "categories": [
+    {
+      "name": "Engineering discipline",
+      "skills": [
+        "lean-engineering",
+        "comment-insight",
+        "code-review-fix-discipline",
+        "python-module-naming",
+        "ai-dev-skills",
+        "frontend-skill",
+        "bugfix-with-failing-test",
+        "dependency-upgrade-safety",
+        "agent-skill-planner",
+        "continuous-refine-loop",
+        "pr-review-and-description",
+        "release-and-changelog",
+        "qa-tester"
+      ]
+    },
+    {
+      "name": "Agent behaviour and collaboration",
+      "skills": [
+        "ask-before-deciding",
+        "auto-learning",
+        "handoff",
+        "concurrent-agent-safety",
+        "no-polling-loops",
+        "git-commit-hygiene"
+      ]
+    },
+    {
+      "name": "Operations and reliability",
+      "skills": [
+        "db-egress",
+        "redeploy-after-rate-limit",
+        "keepalive-ping"
+      ]
+    },
+    {
+      "name": "Discovery",
+      "skills": [
+        "prd-html",
+        "pdf-design",
+        "dataviz",
+        "find-skill"
+      ]
+    }
+  ],
+  "skills": {
+    "agent-skill-planner": {
+      "name": "agent-skill-planner",
+      "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, asks which skills to use for a task, wants a skill loadout or a sequence for combining skills, or asks for a plan that says when to load each skill.",
+      "lines": 65,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Setup"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Exit codes"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/a2a-calls.md",
+          "title": "Raw A2A calls",
+          "summary": "Use these only when the runner cannot run. The service speaks A2A 1.0 JSON-RPC over HTTPS."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/plan.mjs"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agent-skill-planner/SKILL.md",
+      "does": "Sends a task to the Agent Skill Planner over A2A and saves a checked plan: which skills to load, the step to load each one, and the gate for every step",
+      "when": "Planning which skills to use for a task, or running `/agent-skill-planner`",
+      "category": "Engineering discipline"
+    },
+    "ai-dev-skills": {
+      "name": "ai-dev-skills",
+      "description": "Orchestrates AI feature development — deep scan, A2A planning, system invariants, contract-first implementation, prompt releases, MAC coordination, runtime orchestration, gap analysis, layered validation, evaluation loops, and rollout discipline. Use when planning features, implementing AI/LLM pipelines, writing schemas/prompts, designing retrieval/orchestration, pressure-testing designs, running eval iterations, or declaring work complete.",
+      "lines": 93,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow router"
+        },
+        {
+          "level": 2,
+          "title": "Extended-plan task mapping"
+        },
+        {
+          "level": 2,
+          "title": "Sub-skills"
+        },
+        {
+          "level": 2,
+          "title": "Related skills (when present in project)"
+        },
+        {
+          "level": 2,
+          "title": "Output contract"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/ai-dev-skills/SKILL.md",
+      "does": "Router for AI feature work: deep scan, planning, invariants, contract-first, evaluation loops, rollout",
+      "when": "Planning or building AI and LLM pipelines",
+      "category": "Engineering discipline"
+    },
+    "ask-before-deciding": {
+      "name": "ask-before-deciding",
+      "description": "Route every decision that belongs to the user through the agent's structured question or choice tool instead of asking in chat text. Use whenever you would otherwise ask the user to pick, confirm or choose between real alternatives, such as scope, approach, naming, destructive actions, or which of several found items to include. Batches all open decisions into one call, puts the recommended option first, and stops until the answer returns.",
+      "lines": 40,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Find your tool"
+        },
+        {
+          "level": 2,
+          "title": "When to ask"
+        },
+        {
+          "level": 2,
+          "title": "How to ask"
+        },
+        {
+          "level": 2,
+          "title": "Failures to avoid"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/ask-before-deciding/SKILL.md",
+      "does": "Routes the user's decisions through the structured question tool, batched, recommended option first",
+      "when": "Any choice that belongs to the user",
+      "category": "Agent behaviour and collaboration"
+    },
+    "auto-learning": {
+      "name": "auto-learning",
+      "description": "Learn the user's working style, project conventions and strategic decisions across sessions, and lock them in safely. Use when the user says \"remember this\", \"from now on\", \"always\" or \"never\", \"we decided\", \"stop doing that\", or corrects the same thing twice; at the end of a task or session to propose what was learned; when starting work in a project that has a learning queue or decision log; and when asked to review, prune or audit what the agent has learned. Captures cheaply, uses the agent's structured question tool (for example AskUserQuestion) to confirm high-risk or ambiguous items, promotes only with evidence and approval, and never writes to always-loaded instruction files without a visible diff the user approves. Skip it for one-off task instructions.",
+      "lines": 136,
+      "outline": [
+        {
+          "level": 2,
+          "title": "The loop"
+        },
+        {
+          "level": 2,
+          "title": "Asking with the question tool"
+        },
+        {
+          "level": 2,
+          "title": "What to learn from"
+        },
+        {
+          "level": 2,
+          "title": "Four kinds of knowledge, four homes"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Promotion ladder"
+        },
+        {
+          "level": 2,
+          "title": "Decision records"
+        },
+        {
+          "level": 2,
+          "title": "Quick procedures"
+        },
+        {
+          "level": 2,
+          "title": "What this skill never does"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/asking.md",
+          "title": "Asking with the question tool",
+          "summary": "Contents: why use the tool; tool names by agent; what to ask and what not to; how to write the question; standard question shapes; handling answers; when no tool or no human is ava"
+        },
+        {
+          "path": "references/evidence.md",
+          "title": "Evidence",
+          "summary": "Contents: how to read this page; what the evidence supports; what is a design choice; sources; gaps."
+        },
+        {
+          "path": "references/safeguards.md",
+          "title": "Safeguards",
+          "summary": "Contents: poisoning and injection; secrets and privacy; staleness and over-learning; conflict precedence; reversibility."
+        },
+        {
+          "path": "references/signals-and-sequencing.md",
+          "title": "Signals and sequencing",
+          "summary": "Contents: what is worth capturing; the session timeline; asking without nagging; keeping memory small."
+        },
+        {
+          "path": "references/templates.md",
+          "title": "Templates",
+          "summary": "Contents: layout; queue; decision record; decision index; ledger."
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/auto-learning/SKILL.md",
+      "does": "Learns the user's style, conventions and strategic decisions across sessions: capture cheaply, confirm explicit rules, promote on evidence, write only approved diffs, record decisions with supersession",
+      "when": "\"Remember this\", \"from now on\", repeated corrections, end of a task, auditing what was learned",
+      "category": "Agent behaviour and collaboration"
+    },
+    "bugfix-with-failing-test": {
+      "name": "bugfix-with-failing-test",
+      "description": "Fix a reported bug by reproducing it, writing a test that fails for the reported reason, finding the root cause, making the smallest fix at that cause, and checking sibling callers. Use when the user says \"fix this bug\", \"it's broken\", \"this throws\", \"regression\", \"wrong output\", \"write a failing test first\", or pastes an error, stack trace or bug report. Also use when a bug cannot be reproduced, so the agent gathers exact steps instead of guessing. Do not use for new features, refactors, style changes, dependency upgrades, or questions about how code works.",
+      "lines": 83,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "When the bug cannot be reproduced"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Related skills"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/bugfix-with-failing-test/SKILL.md",
+      "does": "Reproduce the bug, write a test that fails for the reported reason, find the root cause, make the smallest fix, then prove it",
+      "when": "Fixing any reported bug",
+      "category": "Engineering discipline"
+    },
+    "code-review-fix-discipline": {
+      "name": "code-review-fix-discipline",
+      "description": "Keeps review and fix loops short and convergent. Maximum three review-fix rounds per batch, later rounds review only new changes and open findings, defects are clustered by root cause and fixed as a class, and resolved findings are never re-reported. Use whenever you review a diff or batch of changes and then fix what you found, run a self-review pass, or are stuck in a loop of patch, re-review, patch again.",
+      "lines": 32,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked loop"
+        },
+        {
+          "level": 2,
+          "title": "Output of each round"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/code-review-fix-discipline/SKILL.md",
+      "does": "At most three review-fix rounds, cluster by root cause, never re-report resolved findings",
+      "when": "Reviewing then fixing a batch of changes",
+      "category": "Engineering discipline"
+    },
+    "comment-insight": {
+      "name": "comment-insight",
+      "description": "Commenting rules for code generation and modification. Feature additions get a \"Motivation vs Logic\" block comment; bug fixes get a \"Bugs vs Fixes\" block comment naming the root cause and the mechanical fix. Use whenever you add a non-trivial feature or fix a bug in any language, so reviewers and future agents can see why the code exists without reading the whole diff. Skip it for small changes.",
+      "lines": 55,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Feature additions"
+        },
+        {
+          "level": 2,
+          "title": "Bug fixes"
+        },
+        {
+          "level": 2,
+          "title": "Style"
+        },
+        {
+          "level": 2,
+          "title": "Examples"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/comment-insight/SKILL.md",
+      "does": "`Motivation vs Logic` comments for features, `Bugs vs Fixes` for bug fixes",
+      "when": "Adding a non-trivial feature or fixing a bug",
+      "category": "Engineering discipline"
+    },
+    "concurrent-agent-safety": {
+      "name": "concurrent-agent-safety",
+      "description": "Never revert, overwrite or \"clean up\" other agents' or people's uncommitted work on a shared dirty branch. Use whenever a git working tree has changes you did not make, before running checkout, restore, reset, clean or stash, when git status shows unrelated files, or when several agents or humans may be working in the same checkout at once. Touch only your own files and ask before editing a file someone else may own.",
+      "lines": 44,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Strict prohibitions"
+        },
+        {
+          "level": 2,
+          "title": "What you may touch"
+        },
+        {
+          "level": 2,
+          "title": "Examples"
+        },
+        {
+          "level": 2,
+          "title": "Why this matters"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/concurrent-agent-safety/SKILL.md",
+      "does": "Never revert or clean up other agents' uncommitted work on a shared branch",
+      "when": "A dirty tree you did not make; before checkout, restore, reset, clean or stash",
+      "category": "Agent behaviour and collaboration"
+    },
+    "continuous-refine-loop": {
+      "name": "continuous-refine-loop",
+      "description": "Runs a goal loop from any coding agent. State the goal and its acceptance checks, then keep cycling Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, recording each stage in a journal, until the checks pass on a fresh run or a stop rule applies. Use when the user asks for a /goal loop, says keep going until the tests, audit or acceptance criteria pass, or wants a change carried through to verified completion rather than declared done after one pass.",
+      "lines": 80,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Starting a goal from any agent"
+        },
+        {
+          "level": 2,
+          "title": "The stages"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Reporting"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/stages.md",
+          "title": "Stages of the refine loop",
+          "summary": "Read this before the first iteration. Each stage says what to do, when it is done, and what evidence to record. The journal script enforces the order and the skip rules; this file "
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/__pycache__/loop_state.cpython-315.pyc",
+        "scripts/loop_state.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/continuous-refine-loop/SKILL.md",
+      "does": "Runs a goal loop from any agent through Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, with a journal that decides when the goal is met",
+      "when": "Keeping a goal going until tests, audit and acceptance checks pass, or running a `/goal` loop",
+      "category": "Engineering discipline"
+    },
+    "dataviz": {
+      "name": "dataviz",
+      "description": "Choose and build charts, graphs, plots, stat tiles, KPI rows and dashboards in any medium (HTML or SVG, matplotlib, plotly, d3, Vega-Lite, other chart libraries, PNG or image output, or a chart sent in a message) using a method for chart type, colour, contrast, labels, number formats, alt text and layout. Use it whenever the user asks to chart, graph, plot, visualise, dashboard or show a trend, comparison, distribution, share or KPI visually, even if they do not name a library or format. Do not use it for pure text reports, prose summaries, or statistics that need no visual, and do not use it for document or deck styling beyond the chart content itself.",
+      "lines": 91,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Chart selection in brief"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Verification checklist"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/chart-selection.md",
+          "title": "Chart selection",
+          "summary": "Use this file to pick a chart type from the data relationship, choose the encoding that the eye reads most accurately, and avoid the common traps. The rules are grounded in the gra"
+        },
+        {
+          "path": "references/dashboards.md",
+          "title": "Dashboards, KPI tiles and interaction",
+          "summary": "Use this file when building more than one chart, a KPI row, a stat tile, a meter or a dashboard, and when adding interaction such as filters, tooltips, hover or drill-down. The cor"
+        },
+        {
+          "path": "references/labels-and-numbers.md",
+          "title": "Labels and numbers",
+          "summary": "Use this file for titles, subtitles, direct labels, axes, number formats, units, rounding, and alt text. Most chart errors that readers notice are here: a title that does not match"
+        },
+        {
+          "path": "references/palette-and-accessibility.md",
+          "title": "Palette and accessibility",
+          "summary": "Use this file to choose colours for chart marks, check their contrast, pick colour-vision-safe palettes, and handle dark mode. The palette in this skill is a placeholder (neutral b"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Each source has an ID (S1 to S24) used in the other reference files, the URL, and the specific point this skill took from it. Points are paraphrased. Entries marked primary were op"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/contrast_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/dataviz/SKILL.md",
+      "does": "Chooses and builds charts, stat tiles and dashboards to an accessible standard: chart selection, palettes with contrast checks, labels, numbers and layout",
+      "when": "Any chart, graph, dashboard or data visual in any medium",
+      "category": "Discovery"
+    },
+    "db-egress": {
+      "name": "db-egress",
+      "description": "Troubleshoot and prevent database network-egress costs: bytes the database server sends to clients, billed by managed Postgres providers as data transfer. Use before adding or changing any query, poll, scheduler, worker, progress write, ORM load or JSON document column, especially when per-item state lives on a parent row or the database is called once per item in a loop. Also use when a transfer or bandwidth bill jumps, when a usage console shows gigabytes an hour, or when someone says egress, data transfer, wide row, or large JSON column. Skip it for index or seq-scan work that returns almost no rows (that is compute).",
+      "lines": 68,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Before you write the feature"
+        },
+        {
+          "level": 2,
+          "title": "When NOT to use this skill"
+        },
+        {
+          "level": 2,
+          "title": "Troubleshooting a spike"
+        },
+        {
+          "level": 2,
+          "title": "Measuring without changing anything"
+        },
+        {
+          "level": 2,
+          "title": "Rules and why"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/incident-playbook.md",
+          "title": "Incident playbook: a database egress spike",
+          "summary": "Contents"
+        },
+        {
+          "path": "references/measurement.md",
+          "title": "Measuring egress without changing anything",
+          "summary": "Contents"
+        },
+        {
+          "path": "references/patterns.md",
+          "title": "Avoid-it patterns for database egress",
+          "summary": "Contents"
+        },
+        {
+          "path": "references/proof-tests.md",
+          "title": "Proof tests: assert on the compiled SQL",
+          "summary": "Contents"
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/db-egress/SKILL.md",
+      "does": "Troubleshoots and prevents database network-egress spikes caused by wide rows read in loops; includes patterns, incident playbook, measurement and proof tests",
+      "when": "Writing queries, polls or progress writes; investigating a transfer bill",
+      "category": "Operations and reliability"
+    },
+    "dependency-upgrade-safety": {
+      "name": "dependency-upgrade-safety",
+      "description": "Upgrade one dependency safely by reading the changelog and breaking-change notes between the current and target versions, moving one package or one major at a time, isolating lockfile changes, running the project's checks before and after, reviewing transitive changes, and writing a rollback plan. Use when the user says \"upgrade\", \"bump\", \"update this package\", \"new major version\", \"lockfile changed\", \"automated update PR\", or \"security advisory in a library\". Do not use to fix an unrelated bug by upgrading, to add a new dependency (use lean-engineering first), or for runtime or language version migrations, which need their own plan.",
+      "lines": 93,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Checklist"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Pinning and version ranges"
+        },
+        {
+          "level": 2,
+          "title": "Transitive changes"
+        },
+        {
+          "level": 2,
+          "title": "Security advisories"
+        },
+        {
+          "level": 2,
+          "title": "Rollback plan"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Related skills"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/worked-example.md",
+          "title": "Worked example: upgrading example-lib across a major version",
+          "summary": "This example upgrades example-lib from 2.4.1 to 3.0.0 because a security advisory names 2.x. Commands use placeholders and examples only; substitute the project's own tools."
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/dependency-upgrade-safety/SKILL.md",
+      "does": "Upgrade one dependency at a time: read breaking changes, keep the lockfile change isolated, run the project's own checks, plan the rollback",
+      "when": "Upgrading a library, a major version, or responding to an advisory",
+      "category": "Engineering discipline"
+    },
+    "find-skill": {
+      "name": "find-skill",
+      "description": "Find the skills in this library that fit a request, then compose them into an ordered pipeline an agent can run stage by stage with a gate and a hand-off between stages. Use when the user asks which skill applies, says \"find a skill\", \"which skill should I use\", \"what skill covers this\", \"orchestrate\", \"pipeline\", \"chain these skills\" or \"what order\", or describes a multi-step job such as fixing a bug and opening a pull request, cutting a release, or recovering a deployment that needs more than one skill. Matches by purpose and trigger text, ranks the candidates, names the gate at each stage, and says plainly when no skill fits. Not for loading a skill the user already named.",
+      "lines": 53,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow: find candidates"
+        },
+        {
+          "level": 2,
+          "title": "Workflow: compose a pipeline"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/matching.md",
+          "title": "How matching works",
+          "summary": "The script ranks skills against the request using the words in each skill's name and description. It does not read skill bodies, and it does not understand meaning. Treat the ranki"
+        },
+        {
+          "path": "references/pipelines.md",
+          "title": "Tested pipelines",
+          "summary": "Each pipeline names only skills in this library. Every stage lists its gate, the condition that must hold before the next stage starts, and the hand-off, what the stage leaves for "
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/find_skill.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/find-skill/SKILL.md",
+      "does": "Finds the skills that fit a request and arranges them into an ordered pipeline, with a gate and a hand-off at each stage",
+      "when": "Which skill applies, \"find a skill\", or a multi-step job that needs several skills",
+      "category": "Discovery"
+    },
+    "frontend-skill": {
+      "name": "frontend-skill",
+      "description": "\"Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy and error states, and making a bland design bolder or a loud one quieter. Trigger on \\\"redesign this page\\\", \\\"critique this screen\\\", \\\"make this dashboard less cluttered\\\", \\\"polish before launch\\\", \\\"add animation\\\", \\\"extract tokens\\\", \\\"write a design system\\\", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks.\"",
+      "lines": 127,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Setup"
+        },
+        {
+          "level": 2,
+          "title": "How to design"
+        },
+        {
+          "level": 2,
+          "title": "Modes"
+        },
+        {
+          "level": 2,
+          "title": "Playbooks"
+        },
+        {
+          "level": 3,
+          "title": "Reference index"
+        },
+        {
+          "level": 2,
+          "title": "Routing"
+        },
+        {
+          "level": 2,
+          "title": "Working with the user"
+        },
+        {
+          "level": 2,
+          "title": "Verification"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/adapt.md",
+          "title": "Adapt",
+          "summary": "> Additional context needed: target platforms/devices and usage contexts."
+        },
+        {
+          "path": "references/adapt.native.md",
+          "title": "Adapt (Native)",
+          "summary": "> Additional context needed: target platforms/devices and usage contexts."
+        },
+        {
+          "path": "references/android.md",
+          "title": "Android platform",
+          "summary": "For native Android apps: Jetpack Compose, Android Views, React Native, Expo, Flutter shipping to Android hardware."
+        },
+        {
+          "path": "references/animate.md",
+          "title": "animate.md",
+          "summary": "> Additional context needed: performance constraints."
+        },
+        {
+          "path": "references/audit.md",
+          "title": "audit.md",
+          "summary": "Run systematic technical quality checks and generate a comprehensive report. Don't fix issues; document them for other playbooks to address."
+        },
+        {
+          "path": "references/audit.native.md",
+          "title": "audit.native.md",
+          "summary": "Run systematic technical quality checks on a native app (ios / android / adaptive) and generate a comprehensive report. Don't fix issues; document them for other playbooks to addre"
+        },
+        {
+          "path": "references/bolder.md",
+          "title": "bolder.md",
+          "summary": "> Additional context needed: which section is the target, and what must stay untouched."
+        },
+        {
+          "path": "references/clarify.md",
+          "title": "clarify.md",
+          "summary": "> Additional context needed: audience knowledge and emotional state."
+        },
+        {
+          "path": "references/colorize.md",
+          "title": "colorize.md",
+          "summary": "> Additional context needed: existing brand colors."
+        },
+        {
+          "path": "references/craft-floor.md",
+          "title": "Craft floor",
+          "summary": "Load this after the direction is settled, and build without announcing the checklist. A confirmed brief or the committed visual world overrides anything here; your own habit does n"
+        },
+        {
+          "path": "references/critique.md",
+          "title": "Design Critique",
+          "summary": "Resolve one stable target, run two independent assessments, synthesise a design critique, and ask the user what to improve next. The chat response is the deliverable. The report is"
+        },
+        {
+          "path": "references/delight.md",
+          "title": "Delight",
+          "summary": "> Additional context needed: the brand's emotional range."
+        },
+        {
+          "path": "references/distill.md",
+          "title": "distill.md",
+          "summary": "Strip a design to its essence. Remove anything that doesn't earn its place: redundant elements, repeated information, decorative noise, cosmetic complexity."
+        },
+        {
+          "path": "references/document.md",
+          "title": "Document",
+          "summary": "Generate a DESIGN.md file at the project root that captures the current visual design system, so AI agents generating new screens stay on-brand."
+        },
+        {
+          "path": "references/extract.md",
+          "title": "Extract Flow",
+          "summary": "Identify reusable patterns, components, and design tokens, then extract and consolidate them into the design system for systematic reuse."
+        },
+        {
+          "path": "references/harden.md",
+          "title": "Harden",
+          "summary": "Designs that only work with perfect data aren't production-ready. Harden the interface against the inputs, errors, languages, and network conditions that real users will throw at i"
+        },
+        {
+          "path": "references/init.md",
+          "title": "Init: write PRODUCT.md",
+          "summary": "Init captures durable product truth in PRODUCT.md, a plain markdown file in the project root that you write by hand. It does not invent a visual world and does not write DESIGN.md."
+        },
+        {
+          "path": "references/ios.md",
+          "title": "iOS platform",
+          "summary": "For native iOS / iPadOS apps: SwiftUI, UIKit, React Native, Expo, Flutter shipping to Apple hardware."
+        },
+        {
+          "path": "references/layout.md",
+          "title": "layout.md",
+          "summary": "Layout turns product priority into reading order, grouping, rhythm, and usable space. Diagnose the structural problem before moving boxes."
+        },
+        {
+          "path": "references/mode-operate.md",
+          "title": "Operate",
+          "summary": "Read this for Operate surfaces, where the visitor came to get a job done, so the page is first a working product of its category and the world serves it."
+        },
+        {
+          "path": "references/mode-persuade.md",
+          "title": "Persuade and Experience",
+          "summary": "Read this for Persuade and Experience surfaces, where the design is what the visitor judges and the world may own and structure the page."
+        },
+        {
+          "path": "references/mode-read.md",
+          "title": "Read",
+          "summary": "Read this for Read surfaces, where the visitor came to understand something, so the page is first a document of its kind, framed by the world."
+        },
+        {
+          "path": "references/new-work.md",
+          "title": "New visual work",
+          "summary": "Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that k"
+        },
+        {
+          "path": "references/onboard.md",
+          "title": "Onboard",
+          "summary": "> Additional context needed: the \"aha moment\" you want users to reach, and users' experience level."
+        },
+        {
+          "path": "references/operate.md",
+          "title": "Operate mode depth (and Read notes)",
+          "summary": "When design SERVES the product: app UIs, admin dashboards, settings panels, data tables, tools, authenticated surfaces, anything where the user is in a task. The essentials live in"
+        },
+        {
+          "path": "references/optimize.md",
+          "title": "Optimize",
+          "summary": "Performance is a feature. Identify the actual bottleneck for THIS interface, fix it, then measure. Don't optimize what isn't slow."
+        },
+        {
+          "path": "references/overdrive.md",
+          "title": "Overdrive",
+          "summary": "Push an interface past conventional limits. This isn't just about visual effects. It's about using the full power of the browser to make any part of an interface feel extraordinary"
+        },
+        {
+          "path": "references/polish.md",
+          "title": "polish.md",
+          "summary": "> Additional context needed: quality bar and shipping constraints."
+        },
+        {
+          "path": "references/quieter.md",
+          "title": "quieter.md",
+          "summary": "Quiet design is harder than bold design. Subtlety needs precision. Reduce visual intensity in designs that are too loud, aggressive, or overstimulating without losing personality o"
+        },
+        {
+          "path": "references/shape.md",
+          "title": "Shape",
+          "summary": "Discover what should be made and how it should work, then return a confirmed design brief without code."
+        },
+        {
+          "path": "references/typeset.md",
+          "title": "typeset.md",
+          "summary": "Typography carries information, hierarchy, and voice. Improve it inside the established visual world; do not replace the identity unless the user asked to."
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/frontend-skill/SKILL.md",
+      "does": "Designs, critiques, audits, polishes and animates frontends through named playbooks (critique, audit, polish, animate, onboard and more) with a shared craft floor",
+      "when": "Designing, redesigning or reviewing a website, dashboard, app screen, component, form or design system",
+      "category": "Engineering discipline"
+    },
+    "git-commit-hygiene": {
+      "name": "git-commit-hygiene",
+      "description": "How to commit cleanly when the user asks you to commit. Stage only the named files, write a detailed why-and-what message, never add Co-authored-by trailers or \"Generated with\" footers, never touch git config, and verify the author and message before delivering the hash. Includes a last-resort low-level commit method for tools that inject a trailer despite your message. Use for any commit, amend, squash or release-commit request, in any agent.",
+      "lines": 61,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Normal path"
+        },
+        {
+          "level": 2,
+          "title": "Verify before you deliver"
+        },
+        {
+          "level": 2,
+          "title": "Last resort: a tool injects a trailer anyway"
+        },
+        {
+          "level": 2,
+          "title": "Fixing a commit that already has a trailer"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/git-commit-hygiene/SKILL.md",
+      "does": "Named staging, why-and-what messages, no trailers, verify before delivering",
+      "when": "Any commit request",
+      "category": "Agent behaviour and collaboration"
+    },
+    "handoff": {
+      "name": "handoff",
+      "description": "Write a structured handoff.md that transfers work cleanly to a fresh session or another agent without context rot. Use this whenever the user says \"handoff\", \"hand off\", \"write a handoff\", \"pass this to a new session\", \"continue in a fresh chat\", \"my context is getting long\", \"summarise where we are for the next agent\", or \"make a handover doc\", even if they don't name the file. Also use it when a session is getting long and the user wants to carry the work forward cleanly.",
+      "lines": 117,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Git: commit and push"
+        },
+        {
+          "level": 2,
+          "title": "Template for `handoff.md`"
+        },
+        {
+          "level": 2,
+          "title": "Example"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/handoff/SKILL.md",
+      "does": "Writes a structured `handoff.md` so a fresh session or agent can continue without context rot",
+      "when": "Ending a session or passing work on",
+      "category": "Agent behaviour and collaboration"
+    },
+    "keepalive-ping": {
+      "name": "keepalive-ping",
+      "description": "Send exactly one read-only request to a public readiness endpoint so a free-tier database or cache is not paused for inactivity. Use when the user wants a keepalive, heartbeat or \"ping\" for a free-tier dependency that pauses or sleeps after days without traffic, or wants one scheduled with cron or an agent scheduler. Runs a single curl against the readiness URL, then reports one short line: timestamp, HTTP status, and whether the dependency reported healthy. If it fails it says so with the response body. Never signs in, submits forms, sends writes, or prints secrets.",
+      "lines": 66,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Get the URL"
+        },
+        {
+          "level": 2,
+          "title": "Run exactly this and nothing else"
+        },
+        {
+          "level": 2,
+          "title": "Why a readiness endpoint that touches the dependency"
+        },
+        {
+          "level": 2,
+          "title": "Expected response"
+        },
+        {
+          "level": 2,
+          "title": "Report"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Scheduling"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/keepalive-ping/SKILL.md",
+      "does": "One read-only request to a readiness endpoint so a free-tier dependency is not paused",
+      "when": "Scheduling a heartbeat for an idle service",
+      "category": "Operations and reliability"
+    },
+    "lean-engineering": {
+      "name": "lean-engineering",
+      "description": "Simplest-correct-solution mode for coding work. Use whenever you write, change or review code, add a feature, fix a bug, or are tempted to add an abstraction, helper, dependency or config option. Also use when the user asks for a minimal change, a small diff, \"keep it simple\", or pushes back on over-engineering. Climbs a ladder from \"do we need this at all\" to \"write the minimum that works\", fixes bugs at the shared root cause, and leaves one runnable check behind.",
+      "lines": 55,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Understand first, then climb"
+        },
+        {
+          "level": 2,
+          "title": "Bug fixes: root cause, not symptom"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Never lazy about"
+        },
+        {
+          "level": 2,
+          "title": "Leave one check behind"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/lean-engineering/SKILL.md",
+      "does": "Climbs a ladder from \"do we need this?\" to \"write the minimum\", fixes bugs at the shared root cause, leaves one runnable check",
+      "when": "Writing or changing code, or whenever an abstraction or dependency tempts you",
+      "category": "Engineering discipline"
+    },
+    "no-polling-loops": {
+      "name": "no-polling-loops",
+      "description": "Prevents aggressive terminal polling during long-running tasks such as builds, test suites, container starts, live-app validation and slow network requests. Use whenever you start a process that takes more than a few seconds, run something in the background, or are tempted to write a loop that checks status repeatedly. Wait for foreground commands to finish, and for background work check again after a deliberate sleep.",
+      "lines": 33,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Example"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/no-polling-loops/SKILL.md",
+      "does": "Waits instead of hammering the terminal for status",
+      "when": "Builds, tests, container starts, slow requests",
+      "category": "Agent behaviour and collaboration"
+    },
+    "pdf-design": {
+      "name": "pdf-design",
+      "description": "\"Use whenever a PDF must look top-tier and read as a finished, senior document: executive or strategy papers, board and decision briefs, reports, proposals, option papers, market or competitor analyses, scorecards, client documents and reference books. Provides an answer-first strategy-paper standard, a token-driven component library (covers, KPI tiles, callouts, score bars, comparison grids, 2x2 maps, control loops, ladders, UI mocks, layered stacks, source tables), hard production rules, and a render script that prints with headless Chrome and checks font embedding, the 8 pt text floor, footer clearance and margins. Also covers an optional interactive HTML companion. Not for slide decks (.pptx) or spreadsheets (.xlsx), and not for web pages that are not meant to print.\"",
+      "lines": 128,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "1. Workflow"
+        },
+        {
+          "level": 2,
+          "title": "2. Design principles, with reasons"
+        },
+        {
+          "level": 2,
+          "title": "3. Hard production rules"
+        },
+        {
+          "level": 2,
+          "title": "4. Evidence rules"
+        },
+        {
+          "level": 2,
+          "title": "5. Conventions"
+        },
+        {
+          "level": 2,
+          "title": "6. Production"
+        },
+        {
+          "level": 2,
+          "title": "7. Output boundary and the interactive companion"
+        },
+        {
+          "level": 2,
+          "title": "8. Pre-delivery checklist"
+        },
+        {
+          "level": 2,
+          "title": "9. Governance"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/charts-and-diagrams.md",
+          "title": "Charts and diagrams",
+          "summary": "Read when you are building a chart or diagram for a PDF page."
+        },
+        {
+          "path": "references/components.md",
+          "title": "Component library",
+          "summary": "Read when you are building a page and need the markup, rules or limits for a component."
+        },
+        {
+          "path": "references/design-tokens.md",
+          "title": "Design tokens and the placeholder theme",
+          "summary": "Read when you are setting a palette or font for a document, or changing a token's role."
+        },
+        {
+          "path": "references/output-boundary.md",
+          "title": "Output boundary: PDF and HTML companion",
+          "summary": "Read when you are deciding what a PDF can carry, or whether an interactive HTML companion should accompany it."
+        },
+        {
+          "path": "references/visual-analysis.md",
+          "title": "Visual analysis: why the exemplar works",
+          "summary": "Read when you are reviewing a render, deciding whether a page passes, or explaining to someone why the exemplar is built the way it is."
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/pdf-design/SKILL.md",
+      "does": "Designs top-tier PDFs with an answer-first strategy-paper standard, a token-driven component library and a Chrome render script that checks fonts, text size, footer clearance and margins",
+      "when": "Writing an executive paper, board brief, proposal, scorecard or client PDF that must look finished; not for slide decks or spreadsheets",
+      "category": "Discovery"
+    },
+    "pr-review-and-description": {
+      "name": "pr-review-and-description",
+      "description": "Write a pull request description a reviewer can act on, size and split a change into reviewable pull requests, and review someone else's pull request in priority order (correctness, tests, design, style) with clear blocking versus non-blocking comments. Use when the user says write a PR description, PR body, pull request summary, describe this PR, split this PR, is this PR too big, review this PR, review my pull request, or request changes. Includes a PR description template. Do not use for a commit message on its own, changelog or release notes, or a review of uncommitted local code with no pull request.",
+      "lines": 148,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow: write the description"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Sizing and splitting"
+        },
+        {
+          "level": 2,
+          "title": "Workflow: review someone else's pull request"
+        },
+        {
+          "level": 3,
+          "title": "Comment labels"
+        },
+        {
+          "level": 3,
+          "title": "Review actions"
+        },
+        {
+          "level": 3,
+          "title": "Responding as the author"
+        },
+        {
+          "level": 3,
+          "title": "Worked example: review summary"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/template.md",
+          "title": "Pull request description template",
+          "summary": "Copy this file, keep every heading, and replace the angle-bracket placeholders. Write \"Not applicable\" with one reason where a section does not apply. Delete the guidance lines in "
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/pr-review-and-description/SKILL.md",
+      "does": "Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style",
+      "when": "Opening, sizing or reviewing a pull request",
+      "category": "Engineering discipline"
+    },
+    "prd-html": {
+      "name": "prd-html",
+      "description": "Produce client discovery and PRD interview questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a requirements interview, a questionnaire, a PRD intake form, stakeholder research, or an interactive HTML form that collects answers, even if they only say \"ask the client what they need\". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs.",
+      "lines": 129,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "1. Frame the brief"
+        },
+        {
+          "level": 2,
+          "title": "2. Learn the client's design standards first"
+        },
+        {
+          "level": 2,
+          "title": "3. Write the questions"
+        },
+        {
+          "level": 2,
+          "title": "4. Build the HTML file"
+        },
+        {
+          "level": 2,
+          "title": "5. Review before you hand it over"
+        },
+        {
+          "level": 2,
+          "title": "6. After answers come back"
+        },
+        {
+          "level": 2,
+          "title": "Reference index"
+        },
+        {
+          "level": 2,
+          "title": "Common mistakes"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/ethics-privacy-trust.md",
+          "title": "Ethics, privacy and trust",
+          "summary": "A questionnaire asks people for information and, often, for candour about their employer or their own work. Be accurate about what happens to it."
+        },
+        {
+          "path": "references/html-patterns.md",
+          "title": "HTML patterns and build checklist",
+          "summary": "Choose the control from the answer you need, then build with native elements. Every pattern below exists in assets/questionnaire-starter.html, except repeat groups, which you add o"
+        },
+        {
+          "path": "references/learn-client-standards.md",
+          "title": "Learn the client's design standards",
+          "summary": "Do this before writing markup. The aim is a page that looks and sounds like the client's own work, passes accessibility, and carries no marks you have no right to use."
+        },
+        {
+          "path": "references/plain-language-questions.md",
+          "title": "Plain-language questions",
+          "summary": "The respondent is an expert in their own work and probably not in software. Ask about what they do, see and want. Keep technical decisions for the PRD."
+        },
+        {
+          "path": "references/prd-handoff.md",
+          "title": "From answers to PRD inputs",
+          "summary": "After the client returns the file, convert the answers into inputs the PRD can use, with every item traceable to a question id."
+        },
+        {
+          "path": "references/quality-bar.md",
+          "title": "Quality bar",
+          "summary": "Use these checklists before you hand a questionnaire to the host, and when reviewing one written by someone else. A box you cannot tick is a finding. Record findings in the review "
+        },
+        {
+          "path": "references/review-record.md",
+          "title": "Review record",
+          "summary": "Hand the host two things: the HTML file and a short review record. The record says what the file is for, what you checked, what you did not, and what the host must decide. It is no"
+        },
+        {
+          "path": "references/strategic-qa-and-design.md",
+          "title": "Strategic Q&A coupled with design standards",
+          "summary": "One coherent interview, not a business questionnaire followed by a technical design form. The respondent sees one flow in their own language; you get both the strategy and the stan"
+        }
+      ],
+      "assets": [
+        "assets/questionnaire-starter.html"
+      ],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/prd-html/SKILL.md",
+      "does": "Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off",
+      "when": "Gathering requirements, a PRD intake, stakeholder interviews",
+      "category": "Discovery"
+    },
+    "python-module-naming": {
+      "name": "python-module-naming",
+      "description": "Naming convention for new Python production modules - one-word filenames, grouped by directory instead of underscores (write_path.py becomes write/path.py). Use whenever you create, move or split a Python module in application code, or review a change that adds a new .py file. Does not apply to tests, package markers, or renaming existing modules.",
+      "lines": 39,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Rule"
+        },
+        {
+          "level": 2,
+          "title": "Scope"
+        },
+        {
+          "level": 2,
+          "title": "When in doubt"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/python-module-naming/SKILL.md",
+      "does": "One-word module filenames, grouped by directory",
+      "when": "Creating or splitting Python modules",
+      "category": "Engineering discipline"
+    },
+    "qa-tester": {
+      "name": "qa-tester",
+      "description": "Act as a QA specialist that plans, runs and reports broad testing: pressure-testing functions and services, edge cases, property-based, fuzz and mutation testing, accessibility, responsive and cross-browser checks, performance and load, resilience, security and protocol checks, exploratory work, human bug bashes and production smoke checks. Runs a swarm of observe-only tester agents when the runtime supports subagents (sequential role passes otherwise), gates active or production testing behind a written authorisation record, and reports only findings an independent verifier reproduced. Use for requests like \"QA this\", \"test this thoroughly\", \"stress test\", \"find bugs before release\", \"pressure-test\", \"security and load check\", \"bug bash\" or \"release readiness\". Not for writing one unit test or fixing a known bug.",
+      "lines": 113,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Use it for, and skip it for"
+        },
+        {
+          "level": 2,
+          "title": "Rules that never bend"
+        },
+        {
+          "level": 2,
+          "title": "How a run goes"
+        },
+        {
+          "level": 2,
+          "title": "Pick angles by risk, not by habit"
+        },
+        {
+          "level": 2,
+          "title": "Swarm by default, with limits"
+        },
+        {
+          "level": 2,
+          "title": "Helper scripts"
+        },
+        {
+          "level": 2,
+          "title": "Controlled production testing"
+        },
+        {
+          "level": 2,
+          "title": "Reporting"
+        },
+        {
+          "level": 2,
+          "title": "What not to claim"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/angles-functional-and-code.md",
+          "title": "Functional and code-level test angles",
+          "summary": "Read this when the scope includes logic, parsers, concurrency, mutation or fuzz runs, API conformance, or any \"throw inputs at a function\" work."
+        },
+        {
+          "path": "references/angles-network-protocol.md",
+          "title": "Angle: network and protocol testing",
+          "summary": "Read this when the scope includes TLS, HTTP semantics, an API contract (OpenAPI, GraphQL, gRPC, WebSocket, SSE, webhooks), DNS or email authentication, a message broker, or the beh"
+        },
+        {
+          "path": "references/angles-performance-resilience.md",
+          "title": "Performance, resilience and production test angles",
+          "summary": "Read this when the scope includes load or performance tests, chaos or network fault injection, retry and timeout behaviour, or any check that touches a production system."
+        },
+        {
+          "path": "references/angles-security.md",
+          "title": "Angle: security and vulnerability testing",
+          "summary": "Read this when the scope includes security: scanning source or dependencies, checking access control, sessions or input handling on a target, testing an LLM or agent feature, or re"
+        },
+        {
+          "path": "references/angles-web-ux.md",
+          "title": "Web, UX, accessibility and device test angles",
+          "summary": "Read this when the scope includes a browser UI: accessibility, responsive layout, cross-browser runs, visual regression, Core Web Vitals, internationalisation, or exploratory and p"
+        },
+        {
+          "path": "references/human-testing.md",
+          "title": "Testing with many real people",
+          "summary": "Read this when the user wants testing with real people at scale (a bug bash, dogfooding, a beta cohort or a crowd panel), or when agent testing needs human judgement."
+        },
+        {
+          "path": "references/protocol.md",
+          "title": "QA protocol: end-to-end workflow",
+          "summary": "Read this when you start a QA run, need the exact entry and exit criteria for a phase, or must decide what to do with findings."
+        },
+        {
+          "path": "references/reporting-and-evidence.md",
+          "title": "reporting-and-evidence.md",
+          "summary": "Read this when you record findings, capture evidence, redact it, build the report, or decide how to hand results to CI or a ticket system."
+        },
+        {
+          "path": "references/safety-and-authorisation.md",
+          "title": "Safety and authorisation",
+          "summary": "Read this when you classify a test, decide whether you may run it, handle a found secret, or are asked to test production or run load."
+        },
+        {
+          "path": "references/swarm.md",
+          "title": "Swarm protocol for QA runs",
+          "summary": "Read this when you decide between swarm and sequential mode, size a team of testers, brief subagents, merge their findings, or apply the verification gate."
+        },
+        {
+          "path": "references/tool-recipes.md",
+          "title": "Tool recipes",
+          "summary": "Read this when you need to install or run one of the tools the skill names, and want the safe-by-default command, its safety class and its pitfall."
+        },
+        {
+          "path": "references/versions-and-sources.md",
+          "title": "Versions, unverified claims and sources",
+          "summary": "Read this when you are about to rely on a version, date or tool fact in the skill, when a maintainer is preparing a release, or when you need to know which claims the research coul"
+        }
+      ],
+      "assets": [
+        "assets/authorisation-record.md",
+        "assets/charters/area-tester.md",
+        "assets/charters/persona-tester.md",
+        "assets/charters/planner.md",
+        "assets/charters/reporter.md",
+        "assets/charters/scout.md",
+        "assets/charters/specialist-tester.md",
+        "assets/charters/triager.md",
+        "assets/charters/verifier.md",
+        "assets/finding.schema.json",
+        "assets/human/bug-bash-script.md",
+        "assets/human/session-charter.md",
+        "assets/human/tester-briefing.md",
+        "assets/human/triage-sheet.md",
+        "assets/report-template.md"
+      ],
+      "scripts": [
+        "scripts/build_report.py",
+        "scripts/check_ceilings.py",
+        "scripts/dedupe.py",
+        "scripts/redact.py",
+        "scripts/validate_finding.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/qa-tester/SKILL.md",
+      "does": "Runs a risk-based QA pass with a swarm of observe-only testers across functional, edge-case, web, performance, security and protocol angles, gated by a written authorisation record, with verified findings and an honest report",
+      "when": "Testing, a bug hunt, pressure-testing code or a pre-release check, including controlled production checks",
+      "category": "Engineering discipline"
+    },
+    "redeploy-after-rate-limit": {
+      "name": "redeploy-after-rate-limit",
+      "description": "One-time workflow for when a hosting platform refused a production deployment with a \"rate limited, retry later\" or daily deployment limit message and the latest main commit never went live. Use after the limit has reset, or schedule it as a one-off run: it checks what production runs, compares it with the latest main commit, and if production is behind triggers a single production deployment through the platform's own tool or CLI, then waits for it to become ready and reports. Never makes empty commits, never changes code, never pushes. Use it whenever a deploy was blocked by a rate limit and someone says \"redeploy once the limit resets\".",
+      "lines": 44,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Steps"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "When this suits"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/redeploy-after-rate-limit/SKILL.md",
+      "does": "One-time, read-mostly redeploy of the latest main after a hosting platform's deployment limit resets",
+      "when": "A deployment was refused with \"rate limited, retry later\"",
+      "category": "Operations and reliability"
+    },
+    "release-and-changelog": {
+      "name": "release-and-changelog",
+      "description": "Choose the next semantic version from a diff, write Keep a Changelog entries a user can act on, draft release notes, and run the pre-tag checklist (clean tree, validation passing, Unreleased moved to the new version, annotated tag). Use when the user says cut a release, tag a release, bump the version, what version should this be, update the changelog, write the CHANGELOG entry, write release notes, or prepare a release. Includes a changelog entry template and a version bump decision table. Do not use for commit messages, pull request descriptions, or the hosting and rollout steps of a particular platform.",
+      "lines": 104,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Pre-tag checklist"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/changelog-entry-template.md",
+          "title": "Changelog entry template",
+          "summary": "Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Replace the angle-bracket placeholders. Keep the Unreleased heading at the top even when it is empty."
+        },
+        {
+          "path": "references/version-bump-table.md",
+          "title": "Version bump decision table",
+          "summary": "Use this table after you have listed the user-visible changes in the diff. Apply the highest row that matches any change. For example, one breaking change in a release that also ha"
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/release-and-changelog/SKILL.md",
+      "does": "Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist",
+      "when": "Cutting a release, tagging a version, or writing release notes",
+      "category": "Engineering discipline"
+    }
+  }
+}
