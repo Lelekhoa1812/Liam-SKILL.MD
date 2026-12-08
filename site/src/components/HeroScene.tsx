@@ -14,7 +14,7 @@ const LIT_SCALE = 1.28;
 type Palette = { card: string; lit: string; litEmissive: string; line: string; core: string; wire: string };
 
 const DARK: Palette = { card: "#9aa39e", lit: "#f1f4f2", litEmissive: "#f1f4f2", line: "#5b625e", core: "#1d2321", wire: "#f1f4f2" };
-const LIGHT: Palette = { card: "#6f7873", lit: "#161815", litEmissive: "#161815", line: "#8a938e", core: "#2c332f", wire: "#161815" };
+const LIGHT: Palette = { card: "#6f7873", lit: "#161815", litEmissive: "#161815", line: "#8a938e", core: "#e3e8e5", wire: "#161815" };
 
 function usePalette(): Palette {
   const [light, setLight] = useState(false);
@@ -127,7 +127,7 @@ export default function HeroScene() {
 
   return (
     <div className="hero-scene" aria-hidden="true">
-      <Canvas camera={{ position: [0, 1.6, 8.6], fov: 40 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
+      <Canvas camera={{ position: [0, 1.6, 10.2], fov: 40 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
         <ambientLight intensity={0.9} />
         <directionalLight position={[6, 9, 7]} intensity={1.1} />
         <directionalLight position={[-7, -3, -5]} intensity={0.35} />

@@ -1026,6 +1026,8 @@ ul.bullets li {
   flex-direction: column;
   width: min(420px, calc(100vw - 2.5rem));
   /* Keep the panel under the sticky header: its top stays about 6rem from the top of the viewport. */
+  /* The panel is a <section>, so the global section padding must not apply here. */
+  padding: 0;
   height: auto;
   max-height: min(600px, calc(100dvh - 10.5rem));
   background: color-mix(in srgb, var(--void) 92%, transparent);
