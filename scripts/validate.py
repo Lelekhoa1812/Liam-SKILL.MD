@@ -26,6 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 
+GENERATED_DIRS = {"node_modules", ".next", ".vercel", "out"}
+
 ALLOWED_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TEXT_SUFFIXES = {".md", ".mdc", ".html", ".json", ".py", ".sh", ".mjs", ".js", ".txt", ".yml", ".yaml", ".toml"}
@@ -198,12 +200,17 @@ def check_hygiene(paths: list[Path], rep: Report) -> None:
                 break
 
 
+def is_ignored(path: Path) -> bool:
+    """Skip version control and generated or vendored folders (see .gitignore)."""
+    return ".git" in path.parts or bool(GENERATED_DIRS & set(path.parts))
+
+
 def check_denylist(deny_file: Path, rep: Report) -> None:
     terms = [t.strip() for t in deny_file.read_text(encoding="utf-8").splitlines() if t.strip() and not t.startswith("#")]
     patterns = [re.compile(t, re.I) for t in terms]
     skip = {deny_file.resolve(), (ROOT / "THIRD_PARTY_NOTICES.md").resolve()}
     for path in ROOT.rglob("*"):
-        if not path.is_file() or ".git" in path.parts or path.resolve() in skip:
+        if not path.is_file() or is_ignored(path) or path.resolve() in skip:
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -232,7 +239,7 @@ def main() -> int:
     skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir() and not p.name.startswith("."))
     for skill_dir in skill_dirs:
         check_skill(skill_dir, readme, rep)
-    check_hygiene([p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts], rep)
+    check_hygiene([p for p in ROOT.rglob("*") if p.is_file() and not is_ignored(p)], rep)
     if args.deny_file:
         check_denylist(args.deny_file, rep)
 
