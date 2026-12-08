@@ -1231,3 +1231,32 @@ ul.bullets li {
     height: calc(100vh - 6rem);
   }
 }
+
+/* Hero: copy on the left, a turning 3D ring of the skills on the right. */
+.hero-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+.hero-copy {
+  min-width: 0;
+}
+.hero-scene {
+  position: relative;
+  height: 300px;
+  pointer-events: none;
+}
+.hero-scene canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+@media (min-width: 900px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 2rem;
+  }
+  .hero-scene {
+    height: 460px;
+  }
+}

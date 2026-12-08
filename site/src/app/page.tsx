@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Catalogue, { type CatalogueGroup } from "@/components/Catalogue";
+import HeroSceneLoader from "@/components/HeroSceneLoader";
 import { allSkills, categories, explainedSkills, getSkill, totals } from "@/lib/data";
 
 const GITHUB = "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/";
@@ -28,7 +29,8 @@ export default function Home() {
   return (
     <main id="main">
       <section className="hero">
-        <div className="wrap">
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
           <p className="kicker data">Agent skills · {totals.skills} skills</p>
           <h1>Skills that stop coding agents repeating the same mistakes</h1>
           <p className="lede">
@@ -43,6 +45,8 @@ export default function Home() {
               Browse the catalogue
             </a>
           </div>
+          </div>
+          <HeroSceneLoader />
         </div>
       </section>
 
