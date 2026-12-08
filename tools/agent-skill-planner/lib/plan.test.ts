@@ -126,3 +126,33 @@ describe("renderA2aPlan", () => {
     expect(md).toContain("Wave 2");
   });
 });
+
+describe("intake gating", () => {
+  const gated = (steps: Plan["steps"]) => basePlan({ loadout: [{ skill: "qa-tester", when: "S1", stage: "before-start", references: [] }], steps });
+  const intake = { id: "S1", title: "QA intake & authorisation", skills: ["qa-tester"], dependsOn: [], action: "confirm owner and scope; write auth.md", gate: "auth.md exists" };
+
+  it("rejects a test step that does not depend on the intake step", () => {
+    const plan = gated([
+      intake,
+      { id: "S2", title: "Write tests", skills: [], dependsOn: [], action: "write the test file", gate: "tests fail" },
+    ]);
+    const issues = validatePlan(plan, SKILLS, REFS);
+    expect(issues.some((i) => i.path === "steps[1].dependsOn" && i.message.includes("qa-tester"))).toBe(true);
+  });
+
+  it("accepts a test step that depends on the intake step through another step", () => {
+    const plan = gated([
+      intake,
+      { id: "S2", title: "Plan", skills: ["qa-tester"], dependsOn: ["S1"], action: "write plan.md", gate: "plan.md exists" },
+      { id: "S3", title: "Write tests", skills: [], dependsOn: ["S2"], action: "write the test file", gate: "tests fail" },
+    ]);
+    expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.message.includes("intake"))).toEqual([]);
+  });
+
+  it("does not flag a plan with no intake step", () => {
+    const plan = basePlan({
+      steps: [{ id: "S1", title: "Write tests", skills: [], dependsOn: [], action: "write the test file", gate: "tests fail" }],
+    });
+    expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.message.includes("intake"))).toEqual([]);
+  });
+});

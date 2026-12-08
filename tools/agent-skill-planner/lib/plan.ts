@@ -147,6 +147,28 @@ export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, known
     });
   });
 
+  // A skill's intake or authorisation step gates every step that uses that skill, and every step that tests.
+  // The check is generic: it looks at what the steps say, not at which skill they name.
+  const gates = new Map<string, string[]>();
+  plan.steps.forEach((step) => {
+    if (!GATE_PATTERN.test(`${step.title} ${step.action}`)) return;
+    step.skills.forEach((skill) => gates.set(skill, [...(gates.get(skill) ?? []), step.id]));
+  });
+  const ancestors = ancestorMap(plan.steps);
+  plan.steps.forEach((step, i) => {
+    const gated = new Set<string>();
+    if (TEST_PATTERN.test(`${step.title} ${step.action}`)) gates.forEach((_, skill) => gated.add(skill));
+    step.skills.forEach((skill) => {
+      if (gates.has(skill)) gated.add(skill);
+    });
+    gated.forEach((skill) => {
+      const missing = (gates.get(skill) ?? []).filter((id) => id !== step.id && !ancestors.get(step.id)?.has(id));
+      if (missing.length > 0) {
+        add(`steps[${i}].dependsOn`, `runs before the intake or authorisation of "${skill}" (step ${missing.join(", ")}); depend on it, directly or through another step`);
+      }
+    });
+  });
+
   plan.combinations.forEach((combo, i) => {
     combo.skills.forEach((skill) => {
       if (!knownSkills.has(skill)) add(`combinations[${i}].skills`, `unknown skill "${skill}"`);
@@ -160,6 +182,31 @@ export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, known
   if (hasCycle(plan.steps)) add("steps", "dependsOn forms a cycle");
 
   return issues;
+}
+
+const GATE_PATTERN = /\b(intake|authori[sz]\w*)\b/i;
+const TEST_PATTERN = /\btest\w*/i;
+
+/** For each step, the ids of every step it depends on, directly or through others. Unknown ids are ignored. */
+function ancestorMap(steps: readonly PlanStep[]): Map<string, Set<string>> {
+  const direct = new Map(steps.map((step) => [step.id, step.dependsOn]));
+  const result = new Map<string, Set<string>>();
+  const visit = (id: string, path: Set<string>): Set<string> => {
+    const known = result.get(id);
+    if (known) return known;
+    const out = new Set<string>();
+    if (path.has(id)) return out; // a cycle is reported separately
+    path.add(id);
+    for (const dep of direct.get(id) ?? []) {
+      out.add(dep);
+      visit(dep, path).forEach((x) => out.add(x));
+    }
+    path.delete(id);
+    result.set(id, out);
+    return out;
+  };
+  steps.forEach((step) => visit(step.id, new Set()));
+  return result;
 }
 
 export function hasCycle(steps: readonly PlanStep[]): boolean {
