@@ -111,6 +111,12 @@ export function normalisePlan(raw: unknown): Plan {
  * Deterministic checks. A plan that fails these is never returned as final: the planner must repair it.
  * `knownSkills` and `knownReferences` come from the knowledge bundle, so the plan cannot invent skills.
  */
+/**
+ * Bump this whenever the validation rules in this file change. Cached plans are keyed on it, so a plan
+ * checked by older rules is never served after a rule changes.
+ */
+export const PLANNER_BEHAVIOUR_VERSION = "2";
+
 export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, knownReferences: ReadonlySet<string>): PlanIssue[] {
   const issues: PlanIssue[] = [];
   const add = (path: string, message: string) => issues.push({ path, message });

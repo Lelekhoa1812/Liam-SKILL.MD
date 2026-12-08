@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { knowledge } from "./knowledge";
 import { type Caller, digest } from "./auth";
 import { ARCHITECT_REVISE_SYSTEM, ARCHITECT_SYSTEM, REPAIR_SYSTEM, SCOUT_SYSTEM, SKEPTIC_SYSTEM } from "./agents/prompts";
+import { PLANNER_BEHAVIOUR_VERSION } from "./plan";
 import { MAX_REQUEST_TOKENS } from "./tokens";
 import { cancelSession, PipelineError, validateRequest, type PipelineDeps } from "./planner/pipeline";
 import { type SessionDoc, type TaskStatus, expiryFrom, SESSION_TTL_DAYS, StoreUnavailableError } from "./store";
@@ -163,7 +164,7 @@ function normaliseRequest(text: string): string {
 const PROMPTS_FINGERPRINT = digest([SCOUT_SYSTEM, ARCHITECT_SYSTEM, ARCHITECT_REVISE_SYSTEM, SKEPTIC_SYSTEM, REPAIR_SYSTEM].join("\n---\n"));
 
 export function cacheKeyFor(request: string, maxRounds: number): string {
-  return digest(`${knowledge.version}\n${PROMPTS_FINGERPRINT}\n${maxRounds}\n${normaliseRequest(request)}`);
+  return digest(`${knowledge.version}\n${PROMPTS_FINGERPRINT}\n${PLANNER_BEHAVIOUR_VERSION}\n${maxRounds}\n${normaliseRequest(request)}`);
 }
 
 async function createSession(ctx: A2AContext, message: { request: string; maxRounds: number; contextId: string | null }): Promise<SessionDoc> {
