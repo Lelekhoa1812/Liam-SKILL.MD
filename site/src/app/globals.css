@@ -980,7 +980,7 @@ ul.bullets li {
 }
 .planner-launcher {
   position: fixed;
-  right: 1.25rem;
+  right: max(1.25rem, calc(50% - 560px));
   bottom: 1.25rem;
   z-index: 60;
   display: grid;
@@ -1019,13 +1019,15 @@ ul.bullets li {
 }
 .planner-panel {
   position: fixed;
-  right: 1.25rem;
+  right: max(1.25rem, calc(50% - 560px));
   bottom: 4.25rem;
   z-index: 60;
   display: flex;
   flex-direction: column;
   width: min(420px, calc(100vw - 2.5rem));
-  height: min(600px, calc(100vh - 7rem));
+  /* Keep the panel under the sticky header: its top stays about 6rem from the top of the viewport. */
+  height: auto;
+  max-height: min(600px, calc(100dvh - 10.5rem));
   background: rgb(0 0 0 / 0.92);
   backdrop-filter: blur(12px);
   border: 1px solid rgb(255 255 255 / 0.3);
@@ -1067,6 +1069,7 @@ ul.bullets li {
 }
 .planner-log {
   flex: 1;
+  min-height: 0;
   display: grid;
   align-content: start;
   gap: 1.25rem;
@@ -1227,8 +1230,10 @@ ul.bullets li {
   .planner-panel {
     right: 0.75rem;
     left: 0.75rem;
+    top: 9rem;
+    bottom: 4.25rem;
     width: auto;
-    height: calc(100vh - 6rem);
+    max-height: none;
   }
 }
 
