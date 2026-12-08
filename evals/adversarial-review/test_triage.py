@@ -21,6 +21,7 @@ SCRIPT = ROOT / "skills" / "adversarial-review" / "scripts" / "triage.py"
 
 _spec = importlib.util.spec_from_file_location("triage", SCRIPT)
 triage = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = triage
 assert _spec.loader is not None
 _spec.loader.exec_module(triage)
 

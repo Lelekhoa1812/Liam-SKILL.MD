@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import sys
 import io
 import json
 import re
@@ -21,6 +22,7 @@ SCRIPT = SKILL / "scripts" / "plan_check.py"
 
 _spec = importlib.util.spec_from_file_location("plan_check", SCRIPT)
 plan_check = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = plan_check
 assert _spec.loader is not None
 _spec.loader.exec_module(plan_check)
 

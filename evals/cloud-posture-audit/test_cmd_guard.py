@@ -25,6 +25,7 @@ CATALOGUE = SKILL / "references" / "command-catalogue.md"
 
 _spec = importlib.util.spec_from_file_location("cmd_guard", GUARD)
 cmd_guard = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = cmd_guard
 assert _spec.loader is not None
 _spec.loader.exec_module(cmd_guard)
 

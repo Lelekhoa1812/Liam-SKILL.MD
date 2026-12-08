@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import sys
 import json
 import re
 import unittest
@@ -34,6 +35,7 @@ ATTRIBUTION_HEADING = "## Git attribution"
 
 _spec = importlib.util.spec_from_file_location("sink_scan", SKILL / "scripts" / "sink_scan.py")
 sink_scan = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = sink_scan
 assert _spec.loader is not None
 _spec.loader.exec_module(sink_scan)
 

@@ -24,6 +24,7 @@ EVALS = ROOT / "evals" / "skill-authoring"
 
 spec = importlib.util.spec_from_file_location("skill_lint", SCRIPTS / "skill_lint.py")
 lint = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = lint
 spec.loader.exec_module(lint)
 
 # Names of organisations and products that must not appear in the skill folder.

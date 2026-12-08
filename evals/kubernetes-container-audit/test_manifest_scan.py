@@ -26,6 +26,7 @@ SCRIPT = SKILL / "scripts" / "manifest_scan.py"
 
 _spec = importlib.util.spec_from_file_location("manifest_scan", SCRIPT)
 manifest_scan = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = manifest_scan
 assert _spec.loader is not None
 _spec.loader.exec_module(manifest_scan)
 

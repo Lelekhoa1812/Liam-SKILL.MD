@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import sys
 import json
 import re
 import unittest
@@ -23,6 +24,7 @@ TRIGGERS = ROOT / "evals" / "verification-before-completion" / "trigger-queries.
 
 _spec = importlib.util.spec_from_file_location("validate_repo", ROOT / "scripts" / "validate.py")
 validate_repo = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = validate_repo
 assert _spec.loader is not None
 _spec.loader.exec_module(validate_repo)
 

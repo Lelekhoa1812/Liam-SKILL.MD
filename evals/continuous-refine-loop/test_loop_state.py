@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "skills" / "continuous-refine-loop" / "scripts" / "loop_state.py"
 _spec = importlib.util.spec_from_file_location("loop_state", SCRIPT)
 loop = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = loop
 _spec.loader.exec_module(loop)
 
 

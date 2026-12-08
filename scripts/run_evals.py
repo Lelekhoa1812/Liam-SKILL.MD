@@ -59,7 +59,10 @@ def main() -> int:
         try:
             result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=TIMEOUT)
             ok = result.returncode == 0
-            tail = (result.stdout + result.stderr).strip().splitlines()[-3:]
+            lines = (result.stdout + result.stderr).strip().splitlines()
+            # Show the first error and the summary: the first error names the cause, the tail only counts it.
+            first = next((i for i, line in enumerate(lines) if line.startswith(("ERROR:", "FAIL:", "Traceback", "not ok", "✖"))), None)
+            tail = (lines[first:first + 25] if first is not None else []) + lines[-3:]
         except subprocess.TimeoutExpired:
             ok, tail = False, [f"timed out after {TIMEOUT}s"]
         print(f"{'PASS' if ok else 'FAIL'}  {name} ({kind}) {time.time() - started:.1f}s")

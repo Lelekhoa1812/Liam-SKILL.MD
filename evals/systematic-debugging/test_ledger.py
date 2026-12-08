@@ -25,6 +25,7 @@ SCRIPT = ROOT / "skills" / "systematic-debugging" / "scripts" / "ledger.py"
 
 _spec = importlib.util.spec_from_file_location("ledger", SCRIPT)
 ledger = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = ledger
 assert _spec.loader is not None
 _spec.loader.exec_module(ledger)
 

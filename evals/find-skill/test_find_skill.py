@@ -4,12 +4,14 @@ Run from the repository root: python3 -m unittest discover -s evals/find-skill -
 """
 
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("find_skill", ROOT / "skills" / "find-skill" / "scripts" / "find_skill.py")
 fs = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = fs
 spec.loader.exec_module(fs)
 
 SKILLS = fs.load()

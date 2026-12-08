@@ -20,6 +20,7 @@ TEMPLATE = ROOT / "templates" / "SKILL.md"
 
 _spec = importlib.util.spec_from_file_location("validate_repo", ROOT / "scripts" / "validate.py")
 validate_repo = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = validate_repo
 assert _spec.loader is not None
 _spec.loader.exec_module(validate_repo)
 

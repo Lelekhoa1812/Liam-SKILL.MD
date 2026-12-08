@@ -28,6 +28,7 @@ EXAMPLE_PLAN = ROOT / "skills" / "project-planner" / "assets" / "example-plan"
 
 _spec = importlib.util.spec_from_file_location("impact", SCRIPT)
 impact = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = impact
 assert _spec.loader is not None
 _spec.loader.exec_module(impact)
 

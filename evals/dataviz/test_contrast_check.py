@@ -5,6 +5,7 @@ Run from the repository root: python3 -m unittest discover -s evals/dataviz -v
 
 import contextlib
 import importlib.util
+import sys
 import io
 import unittest
 from pathlib import Path
@@ -12,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("contrast_check", ROOT / "skills" / "dataviz" / "scripts" / "contrast_check.py")
 cc = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = cc
 spec.loader.exec_module(cc)
 
 WHITE = (255, 255, 255)

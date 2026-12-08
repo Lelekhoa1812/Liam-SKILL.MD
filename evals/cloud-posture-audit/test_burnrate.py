@@ -22,6 +22,7 @@ SCRIPT = SKILL / "scripts" / "burnrate.py"
 
 _spec = importlib.util.spec_from_file_location("burnrate", SCRIPT)
 burnrate = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = burnrate
 assert _spec.loader is not None
 _spec.loader.exec_module(burnrate)
 

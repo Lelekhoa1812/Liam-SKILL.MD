@@ -21,6 +21,7 @@ SCRIPT = ROOT / "skills" / "test-driven-development" / "scripts" / "redgreen.py"
 
 _spec = importlib.util.spec_from_file_location("redgreen", SCRIPT)
 redgreen = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = redgreen
 assert _spec.loader is not None
 _spec.loader.exec_module(redgreen)
 

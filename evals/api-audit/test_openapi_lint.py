@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import importlib.util
+import sys
 import io
 import json
 import shutil
@@ -22,6 +23,7 @@ SCRIPT = SKILL / "scripts" / "openapi_lint.py"
 
 _spec = importlib.util.spec_from_file_location("openapi_lint", SCRIPT)
 lint = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = lint
 assert _spec.loader is not None
 _spec.loader.exec_module(lint)
 

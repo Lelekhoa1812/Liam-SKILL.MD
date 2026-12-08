@@ -23,6 +23,7 @@ SCRIPT = ROOT / "skills" / "skill-authoring" / "scripts" / "skill_lint.py"
 
 spec = importlib.util.spec_from_file_location("skill_lint", SCRIPT)
 lint = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = lint
 spec.loader.exec_module(lint)
 
 GOOD_DESC = (

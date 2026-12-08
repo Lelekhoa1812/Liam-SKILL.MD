@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import importlib.util
+import sys
 import io
 import json
 import shutil
@@ -22,6 +23,7 @@ SCRIPT = SKILL / "scripts" / "spec_diff.py"
 
 _spec = importlib.util.spec_from_file_location("spec_diff", SCRIPT)
 spec_diff = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = spec_diff
 assert _spec.loader is not None
 _spec.loader.exec_module(spec_diff)
 

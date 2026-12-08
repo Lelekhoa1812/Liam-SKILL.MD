@@ -25,6 +25,7 @@ SCRIPT = ROOT / "skills" / "architecture-audit" / "scripts" / "arch_scan.py"
 
 _spec = importlib.util.spec_from_file_location("arch_scan", SCRIPT)
 arch_scan = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = arch_scan
 assert _spec.loader is not None
 _spec.loader.exec_module(arch_scan)
 

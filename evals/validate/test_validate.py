@@ -1,5 +1,6 @@
 """Tests for the checks added to scripts/validate.py: reference mentions, tables of contents and description overlap."""
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("validate_script", ROOT / "scripts" / "validate.py")
 validate = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = validate
 spec.loader.exec_module(validate)
 
 

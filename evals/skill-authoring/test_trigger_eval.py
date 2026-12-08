@@ -21,6 +21,7 @@ SCRIPT = ROOT / "skills" / "skill-authoring" / "scripts" / "trigger_eval.py"
 
 spec = importlib.util.spec_from_file_location("trigger_eval", SCRIPT)
 te = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = te
 spec.loader.exec_module(te)
 
 DESCRIPTION = (
