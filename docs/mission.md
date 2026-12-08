@@ -52,3 +52,17 @@ Changelog, README catalog, plugin version bump, site listing, push to `origin/ma
 
 ## Stop rules
 Stop and report when the budget is spent, when two consecutive passes change nothing, or when a decision belongs to the owner (for example licensing or credentials).
+
+## Status (2026-12-09)
+
+Done and pushed: the six audit skills, seven process skills, `advanced-browser` (skill, extension, bridge), the library audit fixes, the validator and CI hardening, and the site redeploy (43 skills live).
+
+Open, in priority order:
+
+1. **Run `advanced-browser` in a real Chrome.** Load the unpacked extension, register the host and work through the smoke checklist in `skills/advanced-browser/references/evaluation.md`. The DevTools Protocol calls and the service-worker lifecycle are untested by the automated suite. Needs a person with Chrome; record the result in that file.
+2. **Audit items a fixer skipped:** dataviz `--large` mode; agentic-verifier file-level suppression and the DNS-rebinding case; qa-tester verify-phase and trigger-eval gaps; elicitation-judgement ledger forbidden-word check; description-breadth and extra worked examples for several skills; a frontend-skill trigger test; splitting its critique reference.
+3. **Run with-and-without-skill trials** for the fourteen new skills. Their trigger-query fixtures are only checked by an offline proxy.
+4. **More skills from the gap list:** performance profiling, accessibility audit, observability review, incident response, documentation and ADR writing, MCP server builder, Office and PDF file handling, git worktrees and parallel-agent execution, and spec-to-ticket planning. Check each against the existing skills for overlap first.
+5. **Shared question-tool guidance** is copied into five skills; extract one shared reference, or accept the copies and add a validator check that they match.
+6. **`find-skill` and `agent-skill-planner`** both claim "which skills to use"; sharpen both descriptions.
+7. **Legal check:** the ideas adapted from public skill libraries were re-expressed, and one source is share-alike licensed (not copied). A person should confirm attribution wording in `THIRD_PARTY_NOTICES.md` before a wider release.
