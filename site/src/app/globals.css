@@ -965,65 +965,186 @@ ul.bullets li {
   }
 }
 
-/* Planner chat: a floating launcher and a panel that relays to the Agent Skill Planner. */
-.planner-fab {
+/* Planner chat: matches the profile app's "Ask the record" dock: a square black launcher and a
+   bordered black panel, with quiet type and inverted hover states. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.planner-launcher {
   position: fixed;
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 60;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--ink);
+  background: rgb(0 0 0 / 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.45);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.planner-launcher:hover,
+.planner-launcher.is-open {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+}
+.planner-launcher:focus-visible,
+.planner-icon:focus-visible,
+.planner-starters button:focus-visible,
+.planner-action:focus-visible,
+.planner-form textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.planner-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
 }
 .planner-panel {
   position: fixed;
   right: 1.25rem;
-  bottom: 4.5rem;
+  bottom: 4.25rem;
   z-index: 60;
   display: flex;
   flex-direction: column;
-  width: min(440px, calc(100vw - 2.5rem));
-  height: min(640px, calc(100vh - 7rem));
-  background: var(--void);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  width: min(420px, calc(100vw - 2.5rem));
+  height: min(600px, calc(100vh - 7rem));
+  background: rgb(0 0 0 / 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.3);
 }
 .planner-panel[hidden] {
   display: none;
 }
-.planner-panel-head {
+.planner-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--line);
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem 0 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.15);
+}
+.planner-head h2 {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.planner-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.planner-icon:hover {
+  color: #000;
+  background: #fff;
 }
 .planner-log {
   flex: 1;
-  overflow-y: auto;
   display: grid;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  align-content: start;
+  gap: 1.25rem;
+  overflow-y: auto;
+  padding: 1rem;
 }
-.planner-msg p {
-  margin: 0.25rem 0 0;
-  white-space: pre-wrap;
-  line-height: 1.5;
-}
-.planner-msg-user p {
-  color: var(--ink);
-}
-.planner-msg-error p {
-  color: #ff8a8a;
-}
-.planner-role {
+.planner-intro p {
+  margin: 0 0 1rem;
+  font-weight: 300;
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--muted);
-  font-size: 0.72rem;
 }
-.planner-ready,
-.planner-plan {
+.planner-starters {
   display: grid;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.planner-starters button {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.planner-starters button:hover:not(:disabled) {
+  color: #000;
+  background: #fff;
+}
+.planner-starters button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.planner-turn {
+  display: grid;
+  gap: 0.35rem;
+}
+.planner-turn p {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.planner-turn-user p {
+  color: rgb(255 255 255 / 0.55);
+}
+.planner-turn-assistant p,
+.planner-turn-planner p {
+  font-weight: 300;
+  color: var(--ink);
+}
+.planner-turn.is-error p {
+  color: #ff8a8a;
+}
+.planner-typing {
+  color: var(--muted);
+}
+.planner-role {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.4);
+}
+.planner-ready {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
 }
 .planner-ready pre,
 .planner-plan {
@@ -1033,33 +1154,74 @@ ul.bullets li {
   padding: 0.6rem;
   white-space: pre-wrap;
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   line-height: 1.5;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.12);
+}
+.planner-action {
+  justify-self: start;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.planner-action:hover:not(:disabled) {
+  color: #000;
+  background: #fff;
+}
+.planner-action:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .planner-questions {
   margin: 0;
   padding-left: 1.1rem;
-  color: var(--muted);
   font-size: 0.85rem;
+  color: var(--muted);
 }
 .planner-form {
-  display: grid;
+  display: flex;
+  align-items: flex-end;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--line);
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
 }
 .planner-form textarea {
-  width: 100%;
-  resize: vertical;
-  padding: 0.5rem 0.6rem;
+  flex: 1;
+  min-height: 2.5rem;
+  max-height: 9rem;
+  padding: 0.6rem 0;
   font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
   color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  resize: none;
+}
+.planner-form textarea::placeholder {
+  color: rgb(255 255 255 / 0.35);
+}
+.planner-form textarea:disabled {
+  opacity: 0.5;
+}
+.planner-send {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.planner-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.planner-send:disabled:hover {
+  color: var(--ink);
+  background: transparent;
 }
 @media (max-width: 520px) {
   .planner-panel {
