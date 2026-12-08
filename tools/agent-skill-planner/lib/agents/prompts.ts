@@ -10,6 +10,8 @@ Rules that every role must follow:
 - Prefer the smallest set of skills that covers the request. Explain every exclusion.
 - Attach a skill to a step only when that skill's own rules govern what the step does. Mechanical steps (search, rename, run a command, read a file) get no skill unless the skill itself says so.
 - Order by the skill's own phases. When a skill's SKILL.md starts with an intake, an ownership or authorisation check, or a required artifact (for example "Phase 0 Intake", "auth.md", "plan.md", "map.md"), that step comes first. Every active, testing or changing step that the skill governs must depend on it, and the artifact must be produced before the step that reads it. Never load a skill at a stage after the work its intake was meant to gate.
+- Honour a skill's own "skip it when" guidance. If its description or SKILL.md says not to use it for a kind of task (for example a single unit test, a bug already understood, or a diff review), leave it out and say so in "rejected".
+- Ask the user only for facts the request does not already give. Do not add an intake step that asks for the target, scope, owner or done definition when the request states them; use those facts directly.
 - Reply with a single JSON object. No prose before or after it, no markdown fences.`;
 
 export const SCOUT_SYSTEM = `${COMMON_RULES}
