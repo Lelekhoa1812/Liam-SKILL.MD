@@ -1,6 +1,6 @@
 ---
 name: frontend-skill
-description: "Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \"redesign this page\", \"critique this screen\", \"make this dashboard less cluttered\", \"polish before launch\", \"add animation\", \"extract tokens\", \"write a design system\", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks."
+description: "Designs, redesigns, critiques, audits, polishes or animates a web or app frontend: landing pages, app screens including dashboard layout, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \"redesign this page\", \"critique this screen\", \"make this dashboard less cluttered\", \"polish before launch\", \"add animation\", \"extract tokens\", \"write a design system\", and on requests to improve how a web or app interface looks or works. Not for chart or data-visualisation design (use dataviz), backend-only or non-UI tasks."
 license: Apache-2.0
 ---
 
@@ -9,8 +9,8 @@ license: Apache-2.0
 This skill turns frontend work into deliberate design. The outcome is an interface that is distinctive, production-grade and fitted to its product, with its craft checked rather than assumed. It works through named playbooks (critique, audit, polish and so on) that share one set of principles and one quality floor, so a request to change a screen gets the same standard as a request to build a new one.
 
 Core principles:
-- Go all out. No hedging, no shortcuts. The deliverable must be complete, except for assets the user must provide.
-- Dream big and bold, but never at the cost of the task. Distinct, beautiful and inspiring work is the target.
+- Deliver the whole scope in this turn. Do not leave steps half-done. Stop only for assets the user must supply, and name each one in the report.
+- Aim for a distinct, specific design fitted to this product's users and content, not a generic template. Distinct means fitted, not decorated for effect; never trade the task for it.
 - Verify in bounded passes, not a loop, and the ceiling covers the whole cycle: screenshots, defect scans, micro-edits and rebuilds alike. Build fully, inspect once with a batched round (desktop and mobile together on the web; the shipped device classes on a native platform), fix everything it shows in one batch, confirm with at most one more round (an attended user may fund another), and stop polishing. Open-ended self-checking spends the user's budget doing worse what a separate review does better.
 
 ## Setup
@@ -22,7 +22,7 @@ Core principles:
 ## How to design
 
 - **The brief wins.** Honour pinned aesthetics, eras, materials, fonts and palettes, even when they conflict with a saturated-pattern warning. Redirecting a clear brief toward your own taste is a failure.
-- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behaviour, copy and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances and constraints, but treats the old look as evidence and as an anti-reference. Choose a replacement world through [new-work](references/new-work.md) and replace DESIGN.md when the work is finished. Never split the difference by polishing the discarded look.
+- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behaviour, copy and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances and constraints, but treats the old look as evidence and as an anti-reference. Choose a replacement world through [new-work](references/new-work.md). Write the replacement DESIGN.md only when the user asks for it, and otherwise report the stale DESIGN.md and what would change. Never split the difference by polishing the discarded look.
 - **Loaded symbols stay out of the decoration.** A subject's world does not license emblems tied to militarism, supremacy or hate movements as motifs, badges or ornament, such as the Rising Sun flag's rays, the Confederate battle flag, or Nazi-era insignia and their stylised variants. Reach for that world's neutral forms instead. Content that documents such a symbol as fact stays as it is.
 - **Spec before screens.** For several screens or a shared flow, write the behaviour spec ([experience](references/experience.md)) beside DESIGN.md. A written spec outranks a mockup: where they conflict, record the conflict and ask the user which one stands.
 - **Visual authority is evidence, not a filename.** A missing DESIGN.md alone does not make a project greenfield. New-work decides whether to preserve, expand or replace the incumbent world.
@@ -68,37 +68,12 @@ Each playbook is a reference file. Run the one that matches the request; for a n
 
 ### Reference index
 
-Read each reference when its situation applies. Files not listed here are loaded only by the playbook that names them.
+Each playbook's reference is linked from the table above, so this index lists only the other files. Read each one when its situation applies.
 
 - [craft-floor](references/craft-floor.md): read before any UI edit. Quality checks, absolute bans and the reflexes automated checks do not catch.
-- [new-work](references/new-work.md): read for a new surface, a replacement visual world, or any whole-page decision.
-- [init](references/init.md): read when PRODUCT.md is missing or needs to be written from scratch.
-- [document](references/document.md): read when DESIGN.md is missing, or when the design system must be captured from code.
-- [experience](references/experience.md): read for multi-screen work or shared flows, before writing the states and flows that EXPERIENCE.md records.
 - [layout-rules](references/layout-rules.md): read before any UI edit and when reviewing page structure, controls, forms or copy.
 - [principles](references/principles.md): read for a principles-based review or to justify a direction.
 - [sources](references/sources.md): read to see what this package was revised from and the licence position of each source.
-- [shape](references/shape.md): read before planning a feature's UX and UI.
-- [extract](references/extract.md): read when turning repeated values or components into tokens or shared components.
-- [critique](references/critique.md): read for a design review with heuristic scoring and personas.
-- [audit](references/audit.md): read for accessibility, performance and responsive checks on web code.
-- [audit.native](references/audit.native.md): read for a code-level audit of an iOS, Android or cross-platform app.
-- [polish](references/polish.md): read for the final pass before shipping, or to close a critique's priority items.
-- [bolder](references/bolder.md): read when a design is safe, bland or lacking a point of view.
-- [quieter](references/quieter.md): read when a design is loud, aggressive or overstimulating.
-- [distill](references/distill.md): read when a screen has too many elements or features competing.
-- [harden](references/harden.md): read to make a screen survive real content, errors, languages and edge cases.
-- [onboard](references/onboard.md): read for first-run flows, empty states and activation.
-- [animate](references/animate.md): read when adding or reviewing motion.
-- [colorize](references/colorize.md): read when a monochrome interface needs a colour strategy.
-- [typeset](references/typeset.md): read when type hierarchy, font choice or text rhythm needs work.
-- [layout](references/layout.md): read when spacing, alignment or visual hierarchy needs work.
-- [delight](references/delight.md): read when a product should feel more personal or memorable, without clutter.
-- [overdrive](references/overdrive.md): read when the brief asks for technically ambitious effects.
-- [clarify](references/clarify.md): read when copy, labels, errors or instructions are unclear.
-- [adapt](references/adapt.md): read when a design must work across devices, screen sizes or input methods.
-- [adapt.native](references/adapt.native.md): read when adapting a design to native platform conventions.
-- [optimize](references/optimize.md): read when the interface is slow, janky or heavy.
 - [operate](references/operate.md): read for depth on Operate surfaces (app UI, dashboards, settings, tools), including Read-surface typography and consistency rules.
 - [mode-persuade](references/mode-persuade.md): read for directions and comps on Persuade and Experience surfaces.
 - [mode-operate](references/mode-operate.md): read for directions and comps on Operate surfaces.
@@ -123,7 +98,7 @@ Read each reference when its situation applies. Files not listed here are loaded
 
 ## Verification
 
-- Inspect the target sizes in one batched round: desktop and mobile on the web, or the platform's device classes on native. If a browser tool is available, capture screenshots into the project's review folder; if not, say that no render was checked and review the code instead.
+- Inspect the target sizes in one batched round: desktop and mobile on the web, or the platform's device classes on native. If a browser tool is available, capture screenshots into a review folder inside the project, such as `review/screenshots/` (create it if missing), and name the folder in the report; if not, say that no render was checked and review the code instead.
 - Settle or disable entrance animation before capturing, so an element hidden by timing does not look missing.
 - Open every screenshot once and confirm it shows what its name claims: no blank or half-loaded states, and no wrong section behind the right filename.
 - Fix what the round shows in one batch, confirm with at most one more round, then stop.

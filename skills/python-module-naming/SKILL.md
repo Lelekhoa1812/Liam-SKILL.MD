@@ -10,13 +10,26 @@ New production modules get a **one-word filename**. When a name needs two words,
 ## Rule
 
 ```text
-write_path.py     ->  write/path.py
-cloud_adapter.py  ->  cloud/adapter.py
-eval_real.py      ->  eval/real.py
-adapter.py        ->  adapter.py   (already one word, keep it)
+write_path.py          ->  write/path.py
+cloud_adapter.py       ->  cloud/adapter.py
+eval_real.py           ->  eval/real.py
+write_path_retry.py    ->  write/path/retry.py   (three words: one directory per word before the last)
+adapter.py             ->  adapter.py            (already one word, keep it)
 ```
 
 Every new directory that holds modules needs an `__init__.py` unless the project uses namespace packages.
+
+## Check the first word before you create the directory
+
+The first word becomes a top-level package. If it matches a standard-library module or an installed package, the new directory replaces that module whenever the source root is first on `sys.path`. Demonstrated case: `email_utils.py` became `email/utils.py`, which hid the standard `email` package, and `logging_config.py` became `logging/`, which hid `logging`. Only the first word is a top-level name, so only it needs this check. Run this (`-I` ignores the current directory, so the answer does not depend on where you run it):
+
+```bash
+python3 -I -c 'import importlib.util as u, sys; n = sys.argv[1]; s = getattr(sys, "stdlib_module_names", ()); print("TAKEN" if (n in s or u.find_spec(n)) else "OK")' write
+```
+
+- `TAKEN`: pick a different first word. Choose a single word that is not in use, such as `emailfmt` for `email_utils`, or a different grouping, and check it again.
+- `OK`: the name is free for this interpreter. If the project supports several Python versions, run the check with each one.
+- `sys.stdlib_module_names` exists from Python 3.10. On older versions the `getattr` falls back to an empty tuple, and `find_spec` still finds standard-library modules, so the answer stays correct.
 
 ## Scope
 

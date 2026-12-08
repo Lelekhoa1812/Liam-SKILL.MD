@@ -60,6 +60,8 @@ Why: the new code that runs in your project is the whole lockfile diff, not the 
 
 ## Security advisories
 
+- Find the project's own advisory check first: a script, a CI job, or a dependency-bot alert. Use it.
+- If the project has none, run the ecosystem's audit tool when it is installed. Check that the tool exists before relying on it, and check the tool's own output format. Examples: `npm audit` (npm), `pip-audit` (Python), `cargo audit` (Rust), `govulncheck ./...` (Go). If no tool is available, check the advisory database or the vendor's advisory page by hand, and say in the report that the check was manual.
 - Upgrade now when the advisory affects the version you have and the vulnerable code path is reachable from your project. Read the advisory's affected-version range and compare it with the installed version before acting.
 - A security fix is still a change. Read the notes, keep the change minimal, and run the checks. Urgency is a reason to upgrade promptly, not a reason to skip checks.
 - If the fix exists only in a major version you cannot take yet, look for a patched release on your current major, a published backport, or a documented mitigation. Record which one you chose and why.

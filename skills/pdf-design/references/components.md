@@ -48,7 +48,7 @@ Page 1 of a paper. The only page with full-bleed colour, so the reader knows whe
     <div class="sub">One sentence on what the paper answers.</div>
     <div class="stripe"></div>
     <div class="pill3"><div>Part one</div><div>Part two</div><div>Part three</div></div>
-    <div class="meta"><span>Example Co</span><span>Prepared [date] · Commercial in Confidence</span></div>
+    <div class="meta"><span>Example Co</span><span>Prepared [date] · [classification]</span></div>
   </div>
 </section>
 ```
@@ -58,7 +58,7 @@ For a two-page brief with no cover, use the masthead: a 74 mm bleed band at the 
 ```html
 <section class="page has-masthead">
   <div class="masthead"><div class="glow"></div><div class="inner">
-    <div class="top"><span class="wordmark">[Organisation]</span><span>Decision brief · Commercial in Confidence</span></div>
+    <div class="top"><span class="wordmark">[Organisation]</span><span>Decision brief · [classification]</span></div>
     <div class="eyebrow">Decision brief · Topic</div>
     <h1>Answer-first title</h1><p class="sub">What this decides, who decides, by when.</p>
   </div></div>
@@ -73,7 +73,7 @@ Every page after the cover. Placed inside the fixed-size section, so they never 
 ```html
 <div class="rh"><div class="brand">Example Co · Paper title</div><div class="sec">3 · Where we stand</div></div>
 ...
-<div class="rf"><div class="bar"></div><span>Prepared [date] · Commercial in Confidence</span><span>Page 5 of 15</span></div>
+<div class="rf"><div class="bar"></div><span>Prepared [date] · [classification]</span><span>Page 5 of 15</span></div>
 ```
 
 ## 3. Kicker, answer-first title and lede

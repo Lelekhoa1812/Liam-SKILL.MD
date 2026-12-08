@@ -256,6 +256,9 @@ def self_test():
                    reproductions={"attempts": 3, "reproduced": 3})
         e, _ = validate_record(ver, td)
         expect(not e, "good verified record rejected: %s" % e)
+        # the one verified rule: a flaky finding (1 of 3) is verified; "n of m" is recorded in reproductions
+        e, _ = validate_record(dict(ver, reproductions={"attempts": 3, "reproduced": 1}), td)
+        expect(not e, "flaky 1-of-3 verified record rejected (the verified rule allows it): %s" % e)
         e, _ = validate_record(dict(ver, reproductions={"attempts": 2, "reproduced": 2}), td)
         expect(any("attempts" in x for x in e), "attempts < 3 not caught")
         e, _ = validate_record(dict(ver, reproductions={"attempts": 3, "reproduced": 0}), td)

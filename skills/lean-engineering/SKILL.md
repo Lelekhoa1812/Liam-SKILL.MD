@@ -1,6 +1,6 @@
 ---
 name: lean-engineering
-description: Simplest-correct-solution mode for coding work. Use whenever you write, change or review code, add a feature, fix a bug, or are tempted to add an abstraction, helper, dependency or config option. Also use when the user asks for a minimal change, a small diff, "keep it simple", or pushes back on over-engineering. Climbs a ladder from "do we need this at all" to "write the minimum that works", fixes bugs at the shared root cause, and leaves one runnable check behind.
+description: Simplest-correct-solution mode for the moment you are tempted to add an abstraction, helper, dependency or config option, or the user asks for a minimal change, a small diff, "keep it simple", or pushes back on over-engineering. Climbs a ladder from "do we need this at all" to "write the minimum that works", fixes a bug at the shared root cause when several callers hit it, and leaves one runnable check behind. Not for routine code review or review-then-fix cycles; use pr-review-and-description or code-review-fix-discipline for those.
 ---
 
 # Lean engineering
@@ -42,12 +42,29 @@ A report names a symptom. Find every caller of the function you are about to tou
 - Input validation at trust boundaries.
 - Error handling that prevents data loss.
 - Security and accessibility.
-- Real-world calibration: clocks drift, sensors read off, the platform is never the spec ideal.
+- Real-world calibration: when code depends on a clock, a sensor, a device or an external platform, take its tolerance from the documented spec or from measured data, write that number in the code with its source, and test the edge it allows. Do not code against the ideal value.
 - Anything explicitly requested.
 
 ## Leave one check behind
 
 Lazy code without its check is unfinished. Non-trivial logic leaves exactly one runnable check: the smallest thing that fails if the logic breaks, such as an assert-based self-check or one small test file. No frameworks and no fixtures unless the project already uses them. Trivial one-liners need no test.
+
+## Worked example
+
+Request: "Add retries to the upload call. Keep it simple."
+
+Climbing the ladder: retries are needed, because the logs show transient 503s. The codebase already has `retry_with_backoff()` in `src/net/retry.py`, so reuse it (rung 2). Nothing new is written except a one-line call. The deliberate simplification is in the comment, because retries live in process and a crash mid-backoff loses the upload.
+
+```python
+from net.retry import retry_with_backoff
+
+# simplification: retries run in this process, so a crash during backoff loses the upload.
+# Upgrade path: a durable queue with a dead-letter step, once uploads need to survive restarts.
+def upload(path: str) -> None:
+    retry_with_backoff(lambda: send(path), attempts=3)
+```
+
+The one check is a small test in the project's existing test file: a fake `send` that fails twice and then succeeds, asserting that `upload` returns without error.
 
 ## Git attribution
 

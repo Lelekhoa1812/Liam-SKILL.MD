@@ -22,7 +22,7 @@ False positives after hand review: A 1.0 per run, B 0.0, C 1.0 (max 2). Every ar
 
 ## Trigger test (simulated)
 
-Three blind routing runs of 40 queries, each shown the names and descriptions of the 23 skills in this repository. The skill was selected on 72 of 72 should-trigger decisions and 0 of 48 near-miss decisions (test split 24 of 24 and 0 of 24). This is a routing simulation, not a real runtime with a long skill list, and the queries were written by the same team that wrote the description, so treat it as an upper bound.
+Three blind routing runs of 40 queries, each shown the names and descriptions of the 23 skills in this repository at the time of the run (29 now). The skill was selected on 72 of 72 should-trigger decisions and 0 of 48 near-miss decisions (test split 24 of 24 and 0 of 24). This is a routing simulation, not a real runtime with a long skill list, and the queries were written by the same team that wrote the description, so treat it as an upper bound.
 
 ## What this does and does not show
 

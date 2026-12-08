@@ -12,6 +12,7 @@ import {
   EXIT,
   MAX_REQUEST_TOKENS,
   PlannerError,
+  checkPlannerUrl,
   estimateTokens,
   parseArgs,
   planTask,
@@ -232,6 +233,62 @@ describe("JSON-RPC client", () => {
   test("treats a non-JSON response as a service error", async () => {
     const fetchImpl = async () => new Response("<html>gateway</html>", { status: 502 });
     await assert.rejects(rpc({ baseUrl: "https://p.example", token: TOKEN, method: "GetTask", params: {}, fetchImpl }), (e) => e.code === EXIT.service);
+  });
+});
+
+describe("planner URL and token safety", () => {
+  test("accepts https base URLs and http only for loopback hosts, trimming the trailing slash", () => {
+    assert.equal(checkPlannerUrl("https://planner.example/"), "https://planner.example");
+    assert.equal(checkPlannerUrl("https://planner.example/base/"), "https://planner.example/base");
+    assert.equal(checkPlannerUrl("http://localhost:8080"), "http://localhost:8080");
+    assert.equal(checkPlannerUrl("http://127.0.0.1:9"), "http://127.0.0.1:9");
+    assert.equal(checkPlannerUrl("http://[::1]:9"), "http://[::1]:9");
+    assert.equal(checkPlannerUrl("http://app.localhost:3000"), "http://app.localhost:3000");
+  });
+
+  test("refuses http to any non-loopback host, including private addresses", () => {
+    for (const url of ["http://planner.example", "http://10.0.0.5:8080", "http://192.168.1.20", "http://localhost.example.com"]) {
+      assert.throws(() => checkPlannerUrl(url), (e) => e.code === EXIT.usage && /https:\/\//.test(e.message), url);
+    }
+  });
+
+  test("refuses other schemes, bare hosts, embedded credentials and query strings", () => {
+    for (const url of ["ftp://planner.example", "javascript:alert(1)", "planner.example", "https://user:pw@192.0.2.10", "https://planner.example/?key=1"]) {
+      assert.throws(() => checkPlannerUrl(url), (e) => e.code === EXIT.usage, url);
+    }
+  });
+
+  test("rpc refuses an http URL before any request is made, and the token is not in the error", async () => {
+    let calls = 0;
+    const fetchImpl = async () => { calls += 1; return Response.json({ jsonrpc: "2.0", id: "x", result: {} }); };
+    await assert.rejects(rpc({ baseUrl: "http://planner.example", token: TOKEN, method: "GetTask", params: {}, fetchImpl }), (e) => {
+      assert.equal(e.code, EXIT.usage);
+      assert.ok(!e.message.includes(TOKEN));
+      return true;
+    });
+    assert.equal(calls, 0);
+  });
+
+  test("rpc does not follow a redirect, so the token is never sent to the redirect target", async () => {
+    const seen = [];
+    const fetchImpl = async (url, init) => {
+      seen.push({ url, redirect: init.redirect });
+      return new Response(null, { status: 302, headers: { location: "https://elsewhere.example/a2a" } });
+    };
+    await assert.rejects(rpc({ baseUrl: "https://planner.example", token: TOKEN, method: "GetTask", params: {}, fetchImpl }), (e) => {
+      assert.equal(e.code, EXIT.usage);
+      assert.ok(!e.message.includes(TOKEN));
+      return true;
+    });
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].redirect, "manual");
+  });
+
+  test("the command line refuses a plain http PLANNER_URL before reading the task or contacting anyone", async () => {
+    const result = await runCli(["--task", TASK_TEXT, "--out", caseDir()], { env: { PLANNER_URL: "http://planner.example", PLANNER_TOKEN: TOKEN } });
+    assert.equal(result.code, EXIT.usage);
+    assert.match(result.stderr, /must start with https:\/\//);
+    assert.ok(!result.stderr.includes(TOKEN));
   });
 });
 

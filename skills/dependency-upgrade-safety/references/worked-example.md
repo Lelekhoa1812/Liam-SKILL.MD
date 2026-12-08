@@ -16,7 +16,7 @@ The 3.0.0 migration guide lists three breaking changes:
 
 - `retry()` is renamed `withRetry()`. The old name is removed.
 - The default timeout changes from none to 30 seconds.
-- Node 18 is no longer supported.
+- The minimum Node version rises from `<old-major>` to `<new-major>`. Versions below `<new-major>` are no longer supported.
 
 The patch releases 2.4.2 to 2.4.4 are part of the same jump, so their notes are read too. They are short and contain no breaking changes. If the target had been 3.2.0, the notes for 3.0.0, 3.1.0 and 3.2.0 would each need reading, in order.
 
@@ -58,7 +58,7 @@ Review:
 
 1. Build error: `retry` is not exported. Fix: rename the two call sites to `withRetry`. This is the rename from the notes, not a guess.
 2. Test failure: a timeout test expects a request to hang without limit. Under 3.0.0 the 30-second default applies. Decision: keep the new 30-second default, because the old "no timeout" behaviour was the reason the background job could hang. Set the value explicitly in the client configuration so the behaviour is visible in code, and flag it in the report for reviewer agreement. The test was updated to assert the explicit value, not deleted.
-3. Test failure: the CI image runs Node 18, which 3.0.0 does not support. Fix: update the CI image in a separate commit, outside this change. It is recorded as a prerequisite rather than hidden in the upgrade.
+3. Test failure: the CI image runs Node `<old-major>`, which 3.0.0 does not support. Fix: update the CI image to Node `<new-major>` in a separate commit, outside this change. It is recorded as a prerequisite rather than hidden in the upgrade.
 
 After these changes: `<test-command>` 214 passed, `<lint-command>` clean, `<build-command>` succeeds.
 
@@ -66,7 +66,7 @@ After these changes: `<test-command>` 214 passed, `<lint-command>` clean, `<buil
 
 Commits, in order:
 
-1. CI image update to Node 20 (prerequisite, merged first).
+1. CI image update to Node `<new-major>` (prerequisite, merged first).
 2. Upgrade: manifest, lockfile, the two call-site renames, and the explicit timeout. The build cannot pass without the renames, so they travel with the lockfile change. The commit message says so.
 
 Rollback note in the pull request:

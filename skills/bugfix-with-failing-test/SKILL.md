@@ -1,6 +1,6 @@
 ---
 name: bugfix-with-failing-test
-description: Fix a reported bug by reproducing it, writing a test that fails for the reported reason, finding the root cause, making the smallest fix at that cause, and checking sibling callers. Use when the user says "fix this bug", "it's broken", "this throws", "regression", "wrong output", "write a failing test first", or pastes an error, stack trace or bug report. Also use when a bug cannot be reproduced, so the agent gathers exact steps instead of guessing. Do not use for new features, refactors, style changes, dependency upgrades, or questions about how code works.
+description: Fix a reported bug by reproducing it, writing a test that fails for the reported reason, finding the root cause, making the smallest fix at that cause, and checking sibling callers. Use when the user says "fix this bug", "it's broken", "it doesn't work", "does not work", "not working", "this throws", "it crashes", "regression", "broke after the last change", "wrong output", "returns the wrong value", "fails in CI", "flaky test", "write a failing test first", "add a regression test", or pastes an error, stack trace or bug report. Also use when a bug cannot be reproduced, so the agent gathers exact steps instead of guessing. Do not use for new features, refactors, style changes, dependency upgrades, or questions about how code works.
 ---
 
 # Bugfix with failing test

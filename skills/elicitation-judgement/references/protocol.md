@@ -65,7 +65,7 @@ If your angle has nothing to add, reply with "skipped": true, "skip_reason": "..
 
 ## Round two: pressure, only where hats disagree
 
-Run round two only when the checker reports a disagreement on at least one option. Spawn only the hats involved in a disagreement. Each receives:
+Run round two only when the checker reports a disagreement on at least one option. If you decide not to run it, record why in `frame.json` as `round2_skip_reason`. Without that, the checker halts with `ROUND2_REASON_MISSING`. The reason must be specific, for example "the two hats cite the same load test and no new source exists", not "no time". Spawn only the hats involved in a disagreement. Each receives:
 
 1. its own round-one JSON;
 2. for each option where it disagrees with another hat: that hat's name, its verdict and its claim, but not its reasoning;
@@ -125,13 +125,20 @@ The checker prints `HALT <code> <where>: <message>` and exits 1. Warnings print 
 | `CAPITULATION_NO_EVIDENCE` | a verdict changed with no new source | keep the round-one verdict or ask for the evidence |
 | `HASH_REPEAT`, `CHALLENGE_MISSING`, `CHALLENGE_NOT_CONFLICT`, `CHALLENGE_TARGET`, `CHALLENGE_LIMIT`, `CHALLENGE_IN_ROUND1` | the challenge round did not challenge anything real | ask again |
 | `HAT_LIMIT`, `ROUND_LIMIT`, `HAT_NOT_IN_ROUND1`, `SKIP_CHANGED` | the panel broke a budget or a rule | fix the panel shape |
+| `ROUND2_REASON_MISSING` | round one shows a disagreement, round two did not run, and no reason is recorded | run round two (step 5), or add a non-empty `round2_skip_reason` to `frame.json` that says why not |
+| `FRAME_INVALID` | `frame.json` breaks the frame rules, including a blank `round2_skip_reason` | fix `frame.json` |
+| `PANEL_MISSING`, `NO_ROUND1` | the panel folder or `round1/` is missing or empty | create the folder and run round one |
+| `CLAIM_MISSING`, `OPTION_INVALID`, `FINDING_INVALID`, `CHALLENGE_INVALID` | an option, finding or challenge is malformed (no claim, not an object, empty text, or a bad `option` or `to`) | ask again with the schema quoted |
+| `SKIP_REASON_MISSING`, `SKIPPED_HAS_OUTPUT` | a skipped hat gives no reason, or gives verdicts, findings or challenges anyway | ask again: a skip needs a reason and nothing else |
+| `SOURCE_INVALID` | a source is not an evidence id, a URL, a `file:line` or `UNSUPPORTED`, or a finding or challenge has no source | ask again with valid sources |
+| `DECISION_SECTION`, `DECISION_ACCEPTED`, `RECOMMENDATION_UNLABELLED`, `RECOMMENDATION_MISSING` | the decision file is missing a required section, sets `Accepted:` to a value other than `pending`, `true` or `false`, or does not label and name the recommendation | edit `decision.md` as [consolidation.md](consolidation.md) says |
 | `DECISION_*`, `CONSENSUS_CLAIMED`, `DISSENT_DROPPED`, `RECOMMENDATION_*` | the decision file breaks the consolidation rules | see [consolidation.md](consolidation.md) |
 
 A sub-agent that fails the checker twice is recorded as skipped, with the halt code as its skip reason. That keeps the failure visible in the ledger rather than hiding it.
 
 ## Warnings to read, not to ignore
 
-- `UNCHALLENGED_CONFLICT`: a disagreement exists and round two has not run. Run it, or say in the decision why not.
+- `ROUND2_SKIPPED`: a disagreement exists, round two has not run, and a reason is recorded in `frame.json`. The reason is repeated in the ledger's status line. Read it and decide whether it still holds.
 - `NO_DISSENT`: every hat said `no_issue` on every option. Recheck the falsifiers before trusting that.
 - `SEQUENTIAL_MODE`: the hats shared a context. Say so in the decision.
 - `FEW_HATS`: fewer than three hats. Add one, or say the panel is thin.

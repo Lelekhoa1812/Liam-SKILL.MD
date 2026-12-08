@@ -17,14 +17,14 @@ The Agent Skill Planner is a remote agent that reads a whole skill library and r
 
 The runner reads two environment variables. Set them where the agent runs:
 
-- `PLANNER_URL`: the planner's base URL, for example `https://agent-skill-planner.vercel.app`.
-- `PLANNER_TOKEN`: the caller's bearer token.
+- `PLANNER_URL`: the planner's base URL, `<planner-url>`, as your team gives it to you. It must start with `https://`. Plain `http://` is accepted only for `localhost`, `127.0.0.1` or `[::1]`, and the runner refuses any other URL before it sends the token.
+- `PLANNER_TOKEN`: the caller's bearer token, sent only to `PLANNER_URL`. The runner does not follow redirects, so the token cannot be forwarded to another address.
 
 If either is missing, stop and tell the user which one to set. Do not guess a URL and do not invent a token.
 
 ## Workflow
 
-1. Write the task to a file. Keep the user's words: the goal, constraints, repository, files involved and what done looks like. Do not summarise constraints away. If a missing detail would change the plan, ask one question with your structured question tool (for example `AskUserQuestion` in Claude Code, or one consolidated question in chat if none exists) before sending.
+1. Write the task to a file. Keep the user's words: the goal, constraints, repository, files involved and what done looks like. Do not summarise constraints away. If a missing detail would change the plan, ask one question with your structured question tool (for example `AskUserQuestion` in Claude Code, or one consolidated question in chat if none exists) before sending. Before sending, check the task for client-confidential, personal or classified material; if there is any, ask the user first and send only what they approve (see the data note in Rules).
 2. Run the planner from the folder that holds this file:
    `node "<skill-dir>/scripts/plan.mjs" --task-file <task file> --out <plan folder>`
    `<skill-dir>` is the folder that contains this SKILL.md. Add `--max-rounds 1` to `3` only when the user asks; the default is 2 review rounds.
@@ -53,6 +53,7 @@ The runner writes three files: `agent-skill-plan.md` (the plan a person reads), 
 - A plan the skeptic did not approve is still returned, with lower confidence and the open issues listed. Never present such a plan as approved.
 - The token is read from the environment and never printed or saved. Do not echo it, paste it into the task, or put it in a file in the repository.
 - Only text is sent. Do not attach files or links to the planner; paste the relevant text into the task.
+- The task leaves this machine. The text goes to the hosted planner service, which runs model agents on it. Treat it as data sent to a third party: do not include secrets, credentials, personal data or client-confidential material unless the user has approved sending it. Remove or summarise those parts first.
 - Planning changes no code and no skill. It only writes the plan folder.
 
 ## References

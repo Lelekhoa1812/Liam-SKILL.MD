@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Audit and challenge skills, each read-only with a standard-library scanner and tests: `architecture-audit` (34 tests), `api-audit` (73), `iac-audit` (65), `kubernetes-container-audit` (38), `cicd-supply-chain-audit` (46) and `cloud-posture-audit` (70, including a read-only command guard and an SLO burn-rate calculator). Commands and standards that could not be checked against primary sources are marked unverified inside each skill.
+- `docs/mission.md`: the durable goal, with definitions of done, that tracks the audit of existing skills, the new-skill workstreams and the browser skill.
+- Eval suites for `find-skill` and `dataviz`.
+
 - Walkthrough site: a "Ask the planner" button on every page opens a chat panel that relays to the Agent Skill Planner. Server routes under `/api/planner/` forward chat turns and plan requests to the planner, so the browser never holds a planner token. Checked by `site/scripts/check-planner-proxy.mjs` against a running site.
 
 - `elicitation-judgement` skill: pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view. Round one gives independent verdicts (`issue`, `needs_evidence`, `no_issue`) with cited sources; one bounded round lets hats challenge the ones they disagree with; the ledger keeps every disagreement visible, and the recommendation is labelled as the orchestrator's. `scripts/panel.py` (standard library) checks a panel folder and halts on invented consensus, votes, scores, uncited verdicts and dropped dissent. Includes an elicitation-pass menu, and a three-hat trial run by real sub-agents and checked unedited. Tested with `python3 -m unittest discover -s evals/elicitation-judgement` (55 tests).
@@ -29,6 +33,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 - Agent Skill Planner: the request limit is now 200,000 estimated tokens (was 20,000), matching the smallest model window in the pipeline. The skill runner uses the same limit.
+
+### Fixed
+- `continuous-refine-loop`: a passing Revalidate is refused when Execute or Test failed and no Repair completed, and `decide` applies the same rule, so the loop can no longer report `complete` after an unrepaired failure.
+- `find-skill` no longer matches on question words; `dataviz` no longer prints a failing contrast ratio as 3.00; `agent-skill-planner` refuses non-https URLs and redirects so the token cannot leak; `agentic-verifier` reports skipped files, supports fixture allowlists and refuses private hosts by default.
+- `qa-tester` uses one definition of a verified finding and refuses runs without a host list; `elicitation-judgement` halts when round two is skipped without a written reason.
+- `handoff` no longer pushes unless asked; `redeploy-after-rate-limit` waits once instead of polling; `keepalive-ping` can print the status it requires; `python-module-naming` checks for standard-library shadowing; `concurrent-agent-safety` now covers pull, rebase, merge and switch; plus wording and fallback fixes across ten more skills.
 
 ## [0.1.0] - 2026-12-07
 

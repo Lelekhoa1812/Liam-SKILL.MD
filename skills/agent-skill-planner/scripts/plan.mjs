@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Sends a task to the Agent Skill Planner over A2A, waits for the plan, and writes its artifacts to disk.
 // Zero dependencies: Node 18 or later. Reads PLANNER_URL (the service's base URL) and PLANNER_TOKEN (a caller
-// bearer token) from the environment. The token is never printed, written to disk or included in an error.
+// bearer token) from the environment. PLANNER_URL must be https (http only for a loopback host), and redirects are
+// not followed, so the token goes nowhere else. The token is never printed, written to disk or included in an error.
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -68,19 +69,48 @@ export function validateTask(text) {
   return trimmed;
 }
 
+const LOOPBACK_HOST = /^(localhost|127(\.\d{1,3}){3}|\[::1\]|[a-z0-9-]+\.localhost)$/;
+
+/**
+ * Checks PLANNER_URL before the bearer token is sent. It must be https. Plain http is allowed only for a
+ * loopback host (localhost, 127.x.x.x, [::1] or *.localhost), so the token never travels in clear text to
+ * another machine. Embedded credentials, query strings and fragments are refused. Returns the base URL
+ * without a trailing slash. The error names the rule, never the URL, so a mistyped secret is not echoed.
+ */
+export function checkPlannerUrl(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new PlannerError(EXIT.usage, "PLANNER_URL is not a valid URL. Use the planner's base URL, starting with https://. The token was not sent.");
+  }
+  const loopback = LOOPBACK_HOST.test(url.hostname);
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) {
+    throw new PlannerError(EXIT.usage, "PLANNER_URL must start with https:// (http:// is allowed only for localhost, 127.0.0.1 or [::1]). The token was not sent.");
+  }
+  if (url.username || url.password) throw new PlannerError(EXIT.usage, "PLANNER_URL must not contain a username or password. Put the token in PLANNER_TOKEN. The token was not sent.");
+  if (url.search || url.hash) throw new PlannerError(EXIT.usage, "PLANNER_URL must be a base URL with no query string or fragment. The token was not sent.");
+  return url.toString().replace(/\/+$/, "");
+}
+
 /** One JSON-RPC call to the service. Errors carry an exit code and never the token. */
 export async function rpc({ baseUrl, token, method, params, fetchImpl = fetch }) {
-  const url = `${baseUrl.replace(/\/+$/, "")}/a2a`;
+  const url = `${checkPlannerUrl(baseUrl)}/a2a`;
   let response;
   try {
     response = await fetchImpl(url, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "A2A-Version": "1.0" },
       body: JSON.stringify({ jsonrpc: "2.0", id: randomUUID(), method, params }),
+      // Redirects are not followed: a redirect could send the bearer token to another address.
+      redirect: "manual",
       signal: AbortSignal.timeout(60_000),
     });
   } catch (error) {
     throw new PlannerError(EXIT.network, `could not reach the planner at ${baseUrl} (${error?.name ?? "error"}). Check PLANNER_URL and the network.`);
+  }
+  if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
+    throw new PlannerError(EXIT.usage, "the planner answered with a redirect. The script does not follow redirects, so the token is not sent elsewhere. Set PLANNER_URL to the final address.");
   }
   if (response.status === 401) throw new PlannerError(EXIT.auth, "the planner refused the token (HTTP 401). Check PLANNER_TOKEN.");
   let body;
@@ -197,9 +227,10 @@ async function main(args, env = process.env) {
     process.stdout.write(USAGE);
     return EXIT.ok;
   }
-  const baseUrl = env.PLANNER_URL?.trim();
+  const rawUrl = env.PLANNER_URL?.trim();
   const token = env.PLANNER_TOKEN?.trim();
-  if (!baseUrl || !token) throw new PlannerError(EXIT.usage, "PLANNER_URL and PLANNER_TOKEN must both be set");
+  if (!rawUrl || !token) throw new PlannerError(EXIT.usage, "PLANNER_URL and PLANNER_TOKEN must both be set");
+  const baseUrl = checkPlannerUrl(rawUrl);
   const text = opts.resume ? "" : validateTask(await readTask(opts));
   const log = (line) => process.stderr.write(`[planner] ${line}\n`);
   const summary = await planTask({ baseUrl, token, text, opts, outDir: opts.out, log });

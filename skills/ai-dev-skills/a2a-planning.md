@@ -134,7 +134,7 @@ Ask the user recursively before locking high-risk choices:
 
 Blast-radius HIGH/CRITICAL, or auth/persistence/contracts touched:
 
-→ Run project auditor skill → `A2A_EXECUTION_MANIFEST` or `A2A_HALT_SIGNAL` before coding.
+→ If a project auditor skill is installed, run it and wait for its go or stop before coding. If none is installed, say so in the plan and get the user's go-ahead before coding.
 
 ## Handoff to implementation
 

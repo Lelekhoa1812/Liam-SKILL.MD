@@ -2,7 +2,7 @@
 
 Autonomous continuous improvement until gates pass or iteration cap yields a non-promotion report.
 
-Continuous loop from extended plan: **Run Test → Audit Response → Diagnose Root-cause → Refine Architecture** — repeat until deep, multi-layered comprehension and surgical domain-accurate outputs for complex requests.
+Continuous loop: **Run Test → Audit Response → Diagnose Root-cause → Refine Architecture** — repeat until deep, multi-layered comprehension and surgical domain-accurate outputs for complex requests.
 
 ## Core loop
 

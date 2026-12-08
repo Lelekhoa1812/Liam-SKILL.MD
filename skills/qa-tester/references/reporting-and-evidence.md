@@ -160,7 +160,7 @@ These are common practice and this skill's synthesis. They are not standards, an
 
 - Gate on new results, not totals. A baseline that records known issues lets CI fail only on new ones (gitleaks supports `--baseline-path` for this; GitHub matches alerts by fingerprint).
 - Quarantine flaky tests off the blocking gate but keep running them, with an owner and an expiry date. One public description (Gradle's engineering blog, 2022) reruns a failing test once, flags it flaky if it then passes, and quarantines tests that still fail after more reruns, with a separate job that keeps running quarantined tests. Retries and quarantine hide problems rather than fix them, so review the list on a schedule.
-- A flaky finding is not a verified finding. If a failure reproduces only 1 of 3 times, report "1 of 3", keep it a candidate unless a deterministic artefact exists, and say so.
+- A flaky finding follows the same verified rule as every other finding (at least 3 attempts and at least 1 reproduction). If a failure reproduces only 1 of 3 times, record "1 of 3", flag it as flaky in `notes`, and say so in the report so readers can weigh it. Prefer a deterministic artefact (a failing command, test or HTTP exchange) as evidence.
 - A ratchet on coverage or mutation score (never allow it to drop below the current value) is this skill's suggestion. Do not use a single global coverage threshold, and compare at equal test counts, because coverage and mutation score track real fault detection only weakly once suite size is controlled.
 
 ## 10. Running the scripts in order

@@ -60,7 +60,9 @@ Rank areas by likelihood of failure times impact, then spend effort there. Do no
 
 For a function or library, start with the code-level angles. For a web app, add the interface and security angles. For a service going live, add load and resilience on staging first. Tool commands with safe defaults are in [references/tool-recipes.md](references/tool-recipes.md).
 
-## Swarm by default, with limits
+## Swarm only when the conditions hold, with limits
+
+A swarm is not the default. The repository's baseline (`evals/qa-tester/RESULTS.md`) found no recall gain from a swarm over sequential passes, and more false positives on a clean build, so a swarm buys speed and costs tokens, not better results. Choose sequential passes unless the user wants the speed and accepts the cost.
 
 Run a swarm when all three hold: the runtime supports subagents (try one trivial spawn and read its summary back; fall back if it fails), the scope has three or more areas, and the work is independent by area or persona. Otherwise run the same roles as sequential passes, resetting between passes by re-reading only the charter and `map.md`.
 
@@ -91,7 +93,7 @@ Production gets read-only or synthetic smoke checks at about one virtual user an
 
 ## Reporting
 
-Findings follow one record format. A finding is `verified` only with at least three attempts, at least one reproduction (report "n of m"), evidence, a named oracle (the requirement or heuristic it violates) and, for security or high severity, a human review. Persona and simulated-user findings are hypotheses and are never verified on their own. The report states the release recommendation with its limits, residual risk and what was not tested. Details, severity rubric and formats: [references/reporting-and-evidence.md](references/reporting-and-evidence.md).
+Findings follow one record format. A finding is `verified` only with all of these: at least three attempts, at least one reproduction reported as "n of m", evidence paths, a named oracle (the requirement or heuristic it violates) and, for security or high severity, a human review. This is the one verified rule; [swarm.md](references/swarm.md) and [reporting-and-evidence.md](references/reporting-and-evidence.md) repeat it and do not add to it. A finding that reproduces in some attempts but not all still meets the rule, but its record and report must say "n of m" and flag it as flaky. Persona and simulated-user findings are hypotheses and are never verified on their own. The report states the release recommendation with its limits, residual risk and what was not tested. Details, severity rubric and formats: [references/reporting-and-evidence.md](references/reporting-and-evidence.md).
 
 ## What not to claim
 

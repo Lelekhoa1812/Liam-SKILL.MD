@@ -15,6 +15,8 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -134,7 +136,8 @@ class ReadinessTests(unittest.TestCase):
         return url, seen
 
     def report(self, url, *extra):
-        result = run_script(SKILL / "scripts" / "readiness_check.py", url, "--json", *extra)
+        # The test servers run on 127.0.0.1, which the private-host guard refuses unless --allow-private is given.
+        result = run_script(SKILL / "scripts" / "readiness_check.py", url, "--json", "--allow-private", *extra)
         return result, (json.loads(result.stdout) if result.stdout.strip() else None)
 
     def test_good_site_scores_as_the_rubric_predicts(self):
@@ -199,6 +202,31 @@ class ReadinessTests(unittest.TestCase):
     def test_rejects_non_http_urls(self):
         result = run_script(SKILL / "scripts" / "readiness_check.py", "ftp://example.test/")
         self.assertEqual(result.returncode, 1)
+
+    def test_refuses_loopback_and_private_hosts_without_sending_anything(self):
+        url, seen = self.site(good_site)
+        result = run_script(SKILL / "scripts" / "readiness_check.py", url, "--json")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("non-public address", result.stderr)
+        self.assertEqual(seen, [], "no request is sent to a refused host")
+        for host in ("http://10.0.0.1", "http://192.168.1.1", "http://169.254.169.254", "http://[::1]:9"):
+            with self.subTest(host=host):
+                self.assertEqual(run_script(SKILL / "scripts" / "readiness_check.py", host).returncode, 1)
+
+    def test_public_literal_addresses_are_allowed_without_a_lookup(self):
+        self.assertIsNone(ready.non_public_reason("8.8.8.8"))
+        self.assertIsNotNone(ready.non_public_reason("100.64.0.1"), "carrier-grade NAT is not public")
+        self.assertIsNotNone(ready.non_public_reason("::1"))
+        self.assertIsNotNone(ready.non_public_reason("127.0.0.1"))
+
+    def test_redirect_to_a_private_address_is_refused_unless_allowed(self):
+        request = urllib.request.Request("https://example.test/")
+        guarded = ready._GuardedRedirects(allow_private=False)
+        with self.assertRaises(urllib.error.URLError) as caught:
+            guarded.redirect_request(request, None, 302, "Found", {}, "http://127.0.0.1:1/")
+        self.assertIn("redirect refused", str(caught.exception))
+        self.assertIsNotNone(ready._GuardedRedirects(allow_private=True).redirect_request(
+            request, None, 302, "Found", {}, "http://127.0.0.1:1/"))
 
     def test_score_arithmetic(self):
         full = [ready.Check("a", "essential", "pass", ""), ready.Check("b", "recommended", "pass", ""),
@@ -359,6 +387,67 @@ class CodeScanTests(unittest.TestCase):
         self.assertEqual(result.returncode, 4)
         self.assertGreaterEqual(json.loads(result.stdout)["failing"], 1)
         self.assertEqual(run_script(script, str(self.root / "missing")).returncode, 1)
+
+
+class CodeScanAllowlistTests(unittest.TestCase):
+    """Fixture allowlist, visible skip reporting, and the size limit."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.script = SKILL / "scripts" / "code_scan.py"
+        self.fixture = "TOKEN = \"caller-token-for-tests-only-0000\"\n"
+
+    def test_fixture_is_an_error_by_default(self):
+        tree = write_tree(self.root / "default", {"plan.test.mjs": self.fixture})
+        self.assertEqual({f.rule for f in scan.scan([tree]) if f.severity == "error"}, {"hardcoded-credential"})
+
+    def test_allow_regex_turns_a_fixture_into_info(self):
+        tree = write_tree(self.root / "allow", {"plan.test.mjs": self.fixture})
+        allow = (re.compile("for-tests-only"),)
+        findings = scan.scan([tree], allow=allow)
+        self.assertEqual([f.rule for f in findings], ["allowed-fixture"])
+        self.assertEqual(findings[0].severity, "info")
+        self.assertNotIn("0000", findings[0].message[:80], "the value is still redacted")
+
+    def test_allow_does_not_hide_a_real_looking_key(self):
+        real = "API_KEY = \"" + "q" * 30 + "\"\n"
+        tree = write_tree(self.root / "real", {"settings.py": real})
+        findings = scan.scan([tree], allow=(re.compile("for-tests-only"),))
+        self.assertEqual({f.rule for f in findings}, {"hardcoded-credential"})
+
+    def test_inline_fixture_marker_allows_one_line(self):
+        line = "TOKEN = \"caller-token-for-tests-only-0000\"  # scan: fixture\n"
+        tree = write_tree(self.root / "marker", {"fixture.py": line})
+        self.assertEqual({f.rule for f in scan.scan([tree])}, {"allowed-fixture"})
+
+    def test_cli_allow_file_and_flags(self):
+        tree = write_tree(self.root / "cli", {"plan.test.mjs": self.fixture})
+        allow_file = self.root / "allow.txt"
+        allow_file.write_text("# test fixtures\nfor-tests-only\n\n", encoding="utf-8")
+        result = run_script(self.script, str(tree), "--allow-file", str(allow_file), "--json")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)["failing"], 0)
+        result = run_script(self.script, str(tree), "--allow", "for-tests-only", "--strict")
+        self.assertEqual(result.returncode, 0)
+
+    def test_cli_rejects_a_bad_regex_and_a_missing_allow_file(self):
+        tree = write_tree(self.root / "bad", {"plan.test.mjs": self.fixture})
+        self.assertEqual(run_script(self.script, str(tree), "--allow", "(").returncode, 1)
+        self.assertEqual(run_script(self.script, str(tree), "--allow-file", str(self.root / "none.txt")).returncode, 1)
+
+    def test_files_over_the_limit_are_reported_not_skipped_silently(self):
+        big = "x = 1\n" * 300 + "TOKEN = \"" + "q" * 30 + "\"\n"
+        tree = write_tree(self.root / "big", {"generated.py": big})
+        findings = scan.scan([tree], max_bytes=1000)
+        self.assertEqual([f.rule for f in findings], ["skipped-large-file"])
+        self.assertEqual(findings[0].severity, "warning")
+        self.assertIn("NOT scanned", findings[0].message)
+        result = run_script(self.script, str(tree), "--max-bytes", "1000", "--strict", "--json")
+        self.assertEqual(result.returncode, 4, "a skipped file fails --strict")
+        self.assertEqual(json.loads(result.stdout)["findings"][0]["rule"], "skipped-large-file")
+        self.assertEqual(run_script(self.script, str(tree), "--max-bytes", "0").returncode, 1)
 
 
 class SkillHygieneTests(unittest.TestCase):

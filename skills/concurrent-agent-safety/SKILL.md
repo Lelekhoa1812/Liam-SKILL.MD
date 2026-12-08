@@ -1,6 +1,6 @@
 ---
 name: concurrent-agent-safety
-description: Never revert, overwrite or "clean up" other agents' or people's uncommitted work on a shared dirty branch. Use whenever a git working tree has changes you did not make, before running checkout, restore, reset, clean or stash, when git status shows unrelated files, or when several agents or humans may be working in the same checkout at once. Touch only your own files and ask before editing a file someone else may own.
+description: Never revert, overwrite or "clean up" other agents' or people's uncommitted work on a shared dirty branch. Use whenever a git working tree has changes you did not make, before running checkout, switch, restore, reset, clean, stash, pull, rebase or merge, when git status shows unrelated files, or when several agents or humans may be working in the same checkout at once. Touch only your own files and ask before editing a file someone else may own.
 ---
 
 # Concurrent agent safety
@@ -10,6 +10,7 @@ Several agents and people can work on the same dirty branch at the same time. Un
 ## Strict prohibitions
 
 - Do not run `git checkout --`, `git restore`, `git reset --hard`, `git clean`, `git stash`, or any command that discards, hides or overwrites working-tree changes for files you did not create or edit in this session.
+- Do not run `git pull`, `git rebase`, `git merge`, `git switch`, `git checkout <branch>` or `git stash pop` while the tree holds changes you did not make. They rewrite or conflict with files in place, and a failed merge leaves other people's edits mixed with markers. Fetch instead, and ask the user before integrating.
 - Do not "tidy" the branch by reverting unrelated diffs, even when they look out of scope for your task.
 - Do not stage, unstage or rewrite files owned by someone else to make your `git status` look cleaner.
 - Do not assume modified files outside your task are accidental, stale or safe to delete.
@@ -20,6 +21,10 @@ Several agents and people can work on the same dirty branch at the same time. Un
 - If an unrelated file appears in `git status`, leave it alone.
 - If your change truly must edit a file another agent is likely working on, stop and ask the user before you proceed.
 - When you commit, stage only your own paths by name.
+
+## When your task needs a clean tree
+
+Do not clean the shared tree. Create a separate working copy (`git worktree add <path> <branch>` or a fresh clone), do the work there, and bring the result back as a commit of named paths. If you cannot, stop and ask the user, because a clean tree is their decision.
 
 ## Examples
 

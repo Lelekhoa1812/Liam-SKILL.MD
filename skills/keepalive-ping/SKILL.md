@@ -15,10 +15,17 @@ The target is `<READINESS_URL>`: the full address of the application's public re
 ## Run exactly this and nothing else
 
 ```bash
-curl -sS --max-time 30 "<READINESS_URL>"
+curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' "<READINESS_URL>"
 ```
 
-Substitute the real URL and change nothing else. One request. No retries, no extra flags, no follow-up calls. This command prints only the response body, so the HTTP status is not shown. Report it as "status not shown" and judge success from the body (an error page or empty body is a failure). Do not guess a status code.
+Substitute the real URL and change nothing else. One request. No retries and no follow-up calls. The `-w` option is the one extra flag allowed: it prints the response body, then a last line with the status code, such as `HTTP 200`. Read the status from that last line and judge success from both the status and the body (an error page or empty body is a failure). If the request times out or cannot connect, there is no `HTTP` line; curl prints its error text instead, and that is the failure to report. Do not guess a status code.
+
+Sample run (the body is abridged):
+
+```text
+{"ok": true, "services": {"cache": {"ok": true, "detail": "reachable"}}}
+HTTP 200
+```
 
 ## Why a readiness endpoint that touches the dependency
 
@@ -38,6 +45,8 @@ Generic shape: a JSON object with an overall flag, and a list or map of dependen
 
 Field names vary. Read the response to find the overall flag and the entry for the dependency the user wants kept alive. If the user did not say which one, report the overall flag and list any entry that is not healthy.
 
+If the body is HTML rather than JSON, there is no health flag to read. Report the status and the first line of the body, and say that the dependency's health was not reported. A 200 HTML page shows that the web server answered; it does not prove that the database or cache was touched or is healthy.
+
 ## Report
 
 Output one short line: the timestamp (with time zone), the HTTP status, and whether the dependency reported healthy. Example form: `2000-01-01 09:00 UTC, HTTP 200, cache reported healthy`.
@@ -55,7 +64,7 @@ If the request fails (timeout, connection error, non-2xx status, or the dependen
 
 Pick an interval comfortably shorter than the provider's inactivity window; a daily run is usually plenty and a few times a week is the minimum worth considering. Read the window from the provider's documentation, not from memory.
 
-- Cron: a line such as `0 9 * * * curl -sS --max-time 30 "<READINESS_URL>" >> /path/to/keepalive.log 2>&1` runs it daily at 09:00 on the machine's clock. Keep the log somewhere the user chooses.
+- Cron: a line such as `0 9 * * * curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' "<READINESS_URL>" >> /path/to/keepalive.log 2>&1` runs it daily at 09:00 on the machine's clock. Keep the log somewhere the user chooses. Each run adds about two lines, so rotate or truncate the log (for example monthly) rather than letting it grow.
 - Agent scheduler: create a scheduled task with this skill and `<READINESS_URL>` as its only input, at the same interval. Scheduled runs have no one to ask, so the URL must be in the task text.
 
 A scheduled keepalive that starts failing should be noticed: check the log or report now and then. Pings do not help if the application itself is down or the dependency has already been paused (resuming it is done by the user in the provider's console).

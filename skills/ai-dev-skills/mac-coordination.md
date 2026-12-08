@@ -1,4 +1,4 @@
-# MAC Coordination
+# MAC Coordination (multi-agent coordination)
 
 Multi-agent coordination for context-heavy AI systems. Prefer flexible LLM resolver networks over rigid deterministic pipelines.
 

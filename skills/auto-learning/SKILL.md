@@ -6,7 +6,7 @@ description: >-
 
 # Auto-learning
 
-Agents forget everything between sessions, and users end up repeating themselves. The fix is not a bigger memory. Evidence from vendors and studies says the opposite: long instruction files make agents follow them worse, auto-generated ones often add cost without improving results, and anything an agent writes into a file that is loaded every session is a persistence channel for mistakes and attacks. So this skill behaves like a careful editor: capture cheaply, promote slowly, write only what is approved.
+Agents forget everything between sessions, and users end up repeating themselves. The fix is not a bigger memory. Some vendor documentation and a few studies report that long instruction files are followed less well, and that auto-generated ones often add cost without clearly better results. Those sources are mixed and some are anecdotal, so [references/evidence.md](references/evidence.md) grades each rule. Anything an agent writes into a file that is loaded every session is also a persistence channel for mistakes and attacks. So this skill behaves like a careful editor: capture cheaply, promote slowly, write only what is approved.
 
 Details live in `references/`. Read them when the situation calls for it; the core loop below is enough for most turns.
 
@@ -60,7 +60,7 @@ Keep them separate. Mixing them is the main cause of bloated instruction files.
 
 | Kind | Example | Home |
 | --- | --- | --- |
-| Personal style | "Short answers, Australian English, no emoji" | A personal, gitignored instruction file (for example `AGENTS.local.md` or `CLAUDE.local.md`) or the agent's user-level file |
+| Personal style | "Short answers, Australian English, no emoji" | A personal instruction file (for example `AGENTS.local.md` or `CLAUDE.local.md`) or the agent's user-level file. Before you create a project-level one, add its exact file name to the project's `.gitignore`, then confirm with `git check-ignore -v <file>`. Do not assume it is ignored: a pattern such as `*.local` does not match `.local.md`. |
 | Project convention | "Run `make check` before committing" | The project instruction file (`AGENTS.md`; `CLAUDE.md` can import it), or a path-scoped rule if it applies to one area |
 | Strategic decision | "We use queue X, not cron, because retries must survive deploys" | A decision record under `.learning/decisions/` with an index line in the instruction file |
 | Procedure | "How we cut a release" | A skill or a runbook, linked from the instruction file |

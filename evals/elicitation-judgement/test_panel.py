@@ -213,11 +213,39 @@ class HappyPath(PanelCase):
         self.assertEqual(halts, set())
         self.assertIn("NO_DISSENT", warns)
 
-    def test_disagreement_without_round2_warns_only(self):
+    def test_disagreement_without_round2_or_reason_halts(self):
         folder = self.make()
         halts, warns = self.codes(folder)
+        self.assertIn("ROUND2_REASON_MISSING", halts)
+        self.assertNotIn("ROUND2_SKIPPED", warns)
+
+    def test_disagreement_without_round2_passes_with_recorded_reason(self):
+        folder = self.make(frame=frame_obj(round2_skip_reason="both hats cite the same unexplored load test; no new source exists"))
+        halts, warns = self.codes(folder)
         self.assertEqual(halts, set())
-        self.assertIn("UNCHALLENGED_CONFLICT", warns)
+        self.assertIn("ROUND2_SKIPPED", warns)
+        self.assertNotIn("ROUND2_REASON_MISSING", warns)
+
+    def test_blank_round2_reason_is_refused_as_frame_error(self):
+        folder = self.make(frame=frame_obj(round2_skip_reason="   "))
+        halts, _ = self.codes(folder)
+        self.assertIn("FRAME_INVALID", halts)
+
+    def test_round2_reason_shows_in_ledger_status(self):
+        folder = self.make(frame=frame_obj(round2_skip_reason="no time before the release freeze"))
+        result = subprocess.run([sys.executable, str(SCRIPT), "ledger", str(folder)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        ledger = (folder / "ledger.md").read_text(encoding="utf-8")
+        self.assertIn("reason recorded: no time before the release freeze", ledger)
+
+    def test_ledger_refuses_disagreement_without_round2_or_reason(self):
+        folder = self.make()
+        result = subprocess.run([sys.executable, str(SCRIPT), "ledger", str(folder)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ROUND2_REASON_MISSING", result.stdout)
+        self.assertFalse((folder / "ledger.md").exists())
 
     def test_skipped_hat_is_allowed_with_reason(self):
         r1 = valid_round1()
@@ -476,11 +504,20 @@ class CommandLine(PanelCase):
         self.assertIn("HALT DECISION_ACCEPTED", result.stdout)
 
     def test_check_json_output(self):
-        folder = self.make()
+        folder = self.make(frame=frame_obj(round2_skip_reason="recorded for the test"))
         result = self.run_cli("check", str(folder), "--json")
         data = json.loads(result.stdout)
         self.assertEqual(data["result"], "ok")
-        self.assertTrue(any(w["code"] == "UNCHALLENGED_CONFLICT" for w in data["warnings"]))
+        self.assertEqual(data["halts"], [])
+        self.assertTrue(any(w["code"] == "ROUND2_SKIPPED" for w in data["warnings"]))
+
+    def test_check_json_halts_on_unchallenged_disagreement(self):
+        folder = self.make()
+        result = self.run_cli("check", str(folder), "--json")
+        self.assertEqual(result.returncode, 1)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["result"], "halted")
+        self.assertTrue(any(h["code"] == "ROUND2_REASON_MISSING" for h in data["halts"]))
 
     def test_ledger_refuses_to_write_when_halted(self):
         r1 = valid_round1()

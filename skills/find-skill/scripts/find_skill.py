@@ -31,8 +31,22 @@ STOP = {
     "any", "are", "not", "but", "its", "their", "they", "them", "can", "will", "has", "have",
     "a", "an", "of", "to", "in", "on", "or", "by", "as", "is", "it", "be", "at", "if", "so",
     "all", "use", "uses", "such", "more", "than", "also", "only", "each", "every", "about",
+    # Question words and generic verbs appear in almost every request and in many
+    # descriptions, so on their own they say nothing about which skill fits.
+    "what", "which", "who", "whom", "whose", "where", "when", "why", "how", "does", "did",
+    "do", "done", "doing", "should", "would", "could", "might", "may", "shall", "must",
+    "write", "make", "explain", "help", "need", "needs", "want", "wants", "get", "got",
+    "let", "lets", "please", "show", "tell", "give", "find", "look", "take", "put", "like",
+    "just", "some", "something", "anything", "everything", "one", "next", "new", "good",
+    "best", "way", "thing", "things", "work", "works", "working", "here", "there", "our",
+    "my", "me", "we", "us", "he", "she", "him", "her", "his", "out", "over", "very", "much",
+    "many", "other", "another", "first", "last", "now", "still", "then", "than", "yet",
 }
 WORD = re.compile(r"[a-z][a-z0-9]+")
+# A skill must reach this much evidence before it is listed. One name hit scores 3,
+# a shared phrase 2, a description-only term 1, so a single generic word is never
+# enough to suggest a skill. Normalised scores stay for display only.
+MIN_EVIDENCE = 2
 
 
 def tokens(text: str) -> set[str]:
@@ -127,6 +141,8 @@ def rank(query: str, skills: dict[str, dict], top: int) -> list[dict]:
         # Name hits count three times, description hits once, a shared phrase twice;
         # the total is normalised by the size of the request so scores compare across queries.
         raw = 3 * len(in_name) + len(in_desc - in_name) + 2 * len(phrases)
+        if raw < MIN_EVIDENCE:
+            continue
         scored.append({
             "name": s["name"],
             "score": round(raw / (len(q) * 3), 3),
@@ -202,6 +218,12 @@ def self_test() -> int:
     top = rank("write a handoff for a fresh session", skills, 3)
     expect(bool(top) and top[0]["name"] == "handoff", f"handoff query ranked {top[:1]}")
     expect(rank("", skills, 3) == [], "empty query should match nothing")
+    # Near misses: generic words alone must not suggest a skill (the "no skill fits" branch).
+    for query in ("what is the weather in Sydney tomorrow", "write a poem about autumn",
+                  "explain how this function works", "what should I do next"):
+        expect(rank(query, skills, 3) == [], f"near miss matched a skill: {query!r} -> {[r['name'] for r in rank(query, skills, 3)]}")
+    top = rank("release a new version and write the changelog", skills, 3)
+    expect(bool(top) and top[0]["name"] == "release-and-changelog", f"release query ranked {top[:1]}")
     unknown, _ = check_pipeline(["bugfix-with-failing-test", "no-such-skill"], skills)
     expect(unknown == ["no-such-skill"], "unknown pipeline name not reported")
     _, problems = check_pipeline(["handoff", "handoff"], skills)

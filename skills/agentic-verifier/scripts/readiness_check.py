@@ -4,16 +4,20 @@
 Makes a small number of read-only HTTP GET requests to one base URL (and one JSON-RPC probe only when
 --probe-mcp is given). It sends no credentials and tries no logins. Standard library only.
 
+It checks public sites. A host that resolves to a loopback, private, link-local or otherwise non-public address
+is refused, and so is a redirect to one, unless --allow-private is given for a site on your own network.
+
 Scoring (this skill's own rubric, not an external score): each check is pass (full credit), partial (half),
 fail (none) or na (left out). Essential checks are worth 60 points, recommended 30, and bonus adds up to 10.
 
-Usage: readiness_check.py https://example.com [--json] [--timeout 10] [--probe-mcp]
-Exit codes: 0 scored, 1 usage, 3 target unreachable.
+Usage: readiness_check.py https://example.com [--json] [--timeout 10] [--probe-mcp] [--allow-private]
+Exit codes: 0 scored, 1 usage (including a non-public address), 3 target unreachable.
 """
 
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import math
 import re
@@ -59,22 +63,59 @@ class Unreachable(Exception):
     pass
 
 
+def non_public_reason(host: str) -> str | None:
+    """Why a host is not a public address, or None when every address it resolves to is public.
+
+    A name that does not resolve returns None: the request itself then reports it as unreachable.
+    Literal IP addresses are checked without a DNS lookup.
+    """
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (socket.gaierror, UnicodeError, ValueError):
+        return None
+    for info in infos:
+        address = info[4][0].split("%")[0]
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            continue
+        if not ip.is_global or ip.is_multicast:
+            return f"{host} resolves to {address}, which is not a public address"
+    return None
+
+
+class _GuardedRedirects(urllib.request.HTTPRedirectHandler):
+    """Refuses a redirect to a non-public address, so a public URL cannot bounce the check onto a private host."""
+
+    def __init__(self, allow_private: bool):
+        self.allow_private = allow_private
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not self.allow_private:
+            reason = non_public_reason(urllib.parse.urlsplit(newurl).hostname or "")
+            if reason:
+                raise urllib.error.URLError(f"redirect refused: {reason}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 class Client:
     """Read-only HTTP client with a request budget, so a check can never crawl a site."""
 
-    def __init__(self, base: str, timeout: float = 10.0, max_bytes: int = 300_000, budget: int = 16):
+    def __init__(self, base: str, timeout: float = 10.0, max_bytes: int = 300_000, budget: int = 16,
+                 allow_private: bool = False):
         self.base = base.rstrip("/") + "/"
         self.timeout = timeout
         self.max_bytes = max_bytes
         self.budget = budget
         self.sent = 0
+        self.opener = urllib.request.build_opener(_GuardedRedirects(allow_private))
 
     def _send(self, request: urllib.request.Request) -> Response:
         if self.sent >= self.budget:
             raise RuntimeError("request budget exhausted")
         self.sent += 1
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as reply:
+            with self.opener.open(request, timeout=self.timeout) as reply:
                 return Response(reply.status, {k.lower(): v for k, v in reply.headers.items()}, reply.read(self.max_bytes))
         except urllib.error.HTTPError as exc:
             body = exc.read(self.max_bytes) if exc.fp else b""
@@ -270,13 +311,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     parser.add_argument("--timeout", type=float, default=10.0, help="seconds per request")
     parser.add_argument("--probe-mcp", action="store_true", help="send one JSON-RPC initialize to /mcp")
+    parser.add_argument("--allow-private", action="store_true",
+                        help="allow loopback and private addresses, for a site on your own network only")
     args = parser.parse_args(argv)
     parts = urllib.parse.urlsplit(args.url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
         print("usage: give a public http or https URL", file=sys.stderr)
         return EXIT_USAGE
+    if not args.allow_private:
+        reason = non_public_reason(parts.hostname or "")
+        if reason:
+            print(f"usage: refusing to check a non-public address ({reason}). "
+                  "Use --allow-private only for a site on your own network.", file=sys.stderr)
+            return EXIT_USAGE
     base = f"{parts.scheme}://{parts.netloc}{parts.path}".rstrip("/")
-    client = Client(base, timeout=args.timeout)
+    client = Client(base, timeout=args.timeout, allow_private=args.allow_private)
     try:
         checks = run_checks(client, base, probe_mcp=args.probe_mcp)
     except Unreachable as exc:

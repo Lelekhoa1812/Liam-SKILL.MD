@@ -88,7 +88,7 @@ Status pills (`.pill.p-claim`, `.p-none`, `.p-part`, `.p-deep`) classify cells i
 ## 5. Changing the palette, font or theme
 
 1. **Palette.** Edit the hex values and their `-rgb` triplets in the `:root` block of `components.css`. Keep the role names. Check that `--on-dark` text is legible on `--brand-dark`, and that `--gap-ink` passes contrast on `--gap-tint`.
-2. **Font.** Put the font files in `templates/fonts/` only if your licence allows embedding. Declare them with `@font-face` in `components.css`, set `--font` to the family name, and re-check the type scale. Then render with `--fonts "Your Font"`. The check fails if the face is not embedded or a fallback face is used.
+2. **Font.** Put the font files in a `fonts/` folder you create beside the HTML, only if your licence allows embedding. No font files ship with this skill. Declare them with `@font-face` in `components.css`, set `--font` to the family name, and re-check the type scale. Then render with `--fonts "Your Font"`. The check fails if the face is not embedded or a fallback face is used.
 3. **Logo.** Use a text wordmark (`<span class="wordmark">Your Organisation</span>`) or add an image in the same slot. Keep the logo file out of the skill folder unless you own it.
 4. **A second theme.** Add a block such as `[data-theme="dark-print"] { ... }` that redefines the same token names, and set the attribute on `<html>`. Every component then restyles.
 

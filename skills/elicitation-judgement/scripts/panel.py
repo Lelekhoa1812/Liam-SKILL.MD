@@ -146,6 +146,8 @@ def validate_frame(frame: Any, rep: Report) -> dict | None:
     mode = frame.get("mode", "parallel")
     if mode not in MODES:
         rep.halt("FRAME_INVALID", where, "'mode' must be parallel or sequential")
+    if "round2_skip_reason" in frame and not _text(frame["round2_skip_reason"]):
+        rep.halt("FRAME_INVALID", where, "'round2_skip_reason', when present, must be a non-empty string")
     if len(rep.halts()) > before:
         return None
     if mode == "sequential":
@@ -347,9 +349,6 @@ def analyse(panel: Path) -> tuple[Report, dict | None]:
         if hat is not None:
             r1[hat["hat"]] = hat
 
-    for hat_name, hat in r1.items():
-        if not hat["skipped"]:
-            continue
     for oid in frame["options"]:
         seen: dict[str, str] = {}
         for hat_name, hat in r1.items():
@@ -371,10 +370,16 @@ def analyse(panel: Path) -> tuple[Report, dict | None]:
 
     r2: dict[str, dict] = {}
     r2_files = sorted(r2_dir.glob("*.json")) if r2_dir.is_dir() else []
+    skip_reason = frame["raw"].get("round2_skip_reason")
     if not r2_files:
-        if conflicts1:
-            rep.warn("UNCHALLENGED_CONFLICT", "round2/",
-                     f"disagreement on {', '.join(conflicts1)} was not challenged")
+        if conflicts1 and not _text(skip_reason):
+            rep.halt("ROUND2_REASON_MISSING", "frame.json",
+                     f"disagreement on {', '.join(conflicts1)} was not challenged: run round two, "
+                     "or record why not as a non-empty 'round2_skip_reason' in frame.json")
+        elif conflicts1:
+            rep.warn("ROUND2_SKIPPED", "frame.json",
+                     f"disagreement on {', '.join(conflicts1)} was not challenged; recorded reason: "
+                     f"{_one_line(skip_reason)}")
     else:
         if not conflicts1:
             rep.warn("ROUND2_UNNEEDED", "round2/", "round 2 ran but round 1 showed no disagreement")
@@ -439,6 +444,8 @@ def analyse(panel: Path) -> tuple[Report, dict | None]:
         status = f"ran for {', '.join(sorted(r2))}"
     elif conflicts1:
         status = "not run; the disagreement stands unchallenged"
+        if _text(skip_reason):
+            status += f"; reason recorded: {_one_line(skip_reason)}"
     else:
         status = "not needed; round 1 showed no disagreement"
 

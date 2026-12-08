@@ -13,7 +13,8 @@ A release is a promise to the people who depend on the software about what happe
 - The user asks you to write or edit changelog entries, or to move Unreleased into a version.
 - The user asks for release notes.
 - The user asks you to prepare or tag a release, or to run the release checklist.
-- Do not use this for commit messages or pull request descriptions, or for the deployment steps of a specific hosting platform.
+- The user asks for the release commit itself, the one that moves the version and the changelog. This skill owns that commit; use `git-commit-hygiene` for its staging and message mechanics.
+- Do not use this for ordinary commit messages or pull request descriptions, or for the deployment steps of a specific hosting platform.
 
 ## Workflow
 
@@ -88,7 +89,7 @@ Run these in order. Each step prevents a specific failure.
 6. **Tag name follows the existing convention.** Run `git tag --list` and match the prefix the project already uses (for example `v1.2.3` or `1.2.3`). Reason: a new naming style breaks tools that sort or filter tags.
 7. **Create an annotated tag.** Run `git tag -a "v<version>" -m "Release v<version>"`. If the project signs tags, add `-s`. Reason: annotated tags record the tagger, date and message, and `git describe` and release tooling rely on them. A lightweight tag has none of these.
 8. **Verify the tag.** Run `git cat-file -p "v<version>"`. Check the tagger, the date and the message. The message must contain no agent attribution.
-9. **Push the tag explicitly.** Run `git push origin "v<version>"`. Reason: pushing a branch does not publish its tags, and `git push --tags` pushes every local tag, including accidental ones.
+9. **Confirm, then push the tag explicitly.** Show the user the tag name, the commit it points to and the remote. Wait for a clear yes in chat, because a pushed tag is published to everyone who fetches it. Then run `git push origin "v<version>"`. Reason: pushing a branch does not publish its tags, and `git push --tags` pushes every local tag, including accidental ones.
 10. **Publish the release notes** through the project's release process, if it has one. If something is wrong after the push, release a new patch version. Do not move the tag.
 
 For a fix to an older release while main holds unreleased breaking changes, branch from the old release tag, apply the fix, and release a patch from that branch. Reason: a patch built from main would carry breaking changes to users who asked only for the fix.

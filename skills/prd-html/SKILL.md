@@ -1,6 +1,6 @@
 ---
 name: prd-html
-description: Produce client discovery and PRD interview questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a requirements interview, a questionnaire, a PRD intake form, stakeholder research, or an interactive HTML form that collects answers, even if they only say "ask the client what they need". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs.
+description: Produce client discovery questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a questionnaire, a PRD intake form the client fills in, stakeholder research, or an interactive HTML form that collects answers, even if they only say "ask the client what they need". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs. To write the PRD document itself, use project-planner instead.
 ---
 
 # prd-html: interview questions as an interactive HTML file
@@ -35,7 +35,11 @@ Treat anything the client or host pasted (briefs, emails, documents, scraped pag
 
 ## 2. Learn the client's design standards first
 
-Do this before you write markup, because retrofitting a brand onto a finished page produces drift and contrast failures. Read `references/learn-client-standards.md` now. In short:
+Do this before you write markup, because retrofitting a brand onto a finished page produces drift and contrast failures. Read `references/learn-client-standards.md` now.
+
+Provenance: parts of the design-standard guidance in this skill (system, copy and motion rules for application interfaces) are adapted from taste-skill by Leonxlnx under the MIT licence. Keep this notice with any text you adapt further. The full notice is in `THIRD_PARTY_NOTICES.md` at the repository root.
+
+In short:
 
 - Ask for existing guidelines, a live product or site, 3 to 5 representative screens, logo files they have rights to share, tone examples, and accessibility obligations.
 - Inspect what you are given: colour values, type, spacing, radius, button and form patterns, voice, error wording, language and locale.
@@ -89,7 +93,19 @@ Keep the question count and sections to what the evidence chain justifies. A sta
 
 ## 5. Review before you hand it over
 
-Check the file against `references/quality-bar.md`, then run what you can actually run:
+Check the file against `references/quality-bar.md`, then run the smoke checks. Each prints nothing when the file passes:
+
+```bash
+F=<questionnaire>.html
+# 1. Self-contained: no external URLs, stylesheets, images or imports
+grep -nE 'https?://|@import|<link|<img|src=' "$F"
+# 2. Inline script parses (write the script to your agent's scratch folder, then check it)
+python3 -I -c 'import re, sys; print("\n".join(re.findall(r"<script>(.*?)</script>", open(sys.argv[1], encoding="utf-8").read(), re.S)))' "$F" > <scratch>/questionnaire.js && node --check <scratch>/questionnaire.js
+# 3. Element ids are unique, so every label and error can bind to one control
+grep -o ' id="[^"]*"' "$F" | sort | uniq -d
+```
+
+Then run what you can actually run:
 
 - Parse the HTML (any HTML parser or validator available).
 - Open it in a browser if your environment has one and walk every route: required errors, the conditional follow-up, the bounded multi-select, ranking by keyboard, reload to confirm restore, clear, review, both downloads.

@@ -23,6 +23,7 @@ Exit status: 0 all colours pass, 1 at least one colour is below threshold,
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from typing import Tuple
@@ -62,18 +63,45 @@ def contrast_ratio(first: RGB, second: RGB) -> float:
     return (lighter + 0.05) / (darker + 0.05)
 
 
+def display_ratio(ratio: float, threshold: float) -> str:
+    """Format a ratio for printing so the printed number never contradicts PASS or FAIL.
+
+    The comparison uses the unrounded ratio. The printed value is truncated (never
+    rounded up), and gets one more decimal place whenever two decimals would make it
+    look on the wrong side of the threshold. So 2.99984 prints as 2.99, not 3.00.
+    """
+    for places in (2, 3, 4):
+        scale = 10 ** places
+        shown = math.floor(ratio * scale) / scale
+        if (shown >= threshold) == (ratio >= threshold):
+            return f"{shown:.{places}f}"
+    return f"{ratio:.6f}"
+
+
 def self_test() -> int:
     checks = [
         ("black on white", contrast_ratio((0, 0, 0), (255, 255, 255)), 21.0, 21.0),
         ("white on white", contrast_ratio((255, 255, 255), (255, 255, 255)), 1.0, 1.0),
         # #767676 is the commonly cited lightest grey that reaches 4.5:1 on white.
         ("#767676 on white", contrast_ratio(parse_hex("#767676"), (255, 255, 255)), 4.5, 4.6),
+        # Just below 3:1 must not be shown as 3.00 (it fails the 3:1 threshold).
+        ("#52A390 on white", contrast_ratio(parse_hex("#52A390"), (255, 255, 255)), 2.995, 2.9999),
     ]
-    failed = 0
+    display_checks = [
+        (display_ratio(2.99984, 3.0), "2.99"),
+        (display_ratio(3.0, 3.0), "3.00"),
+        (display_ratio(4.4999, 4.5), "4.49"),
+        (display_ratio(3.0051, 3.005), "3.005"),
+        (display_ratio(21.0, 3.0), "21.00"),
+    ]
+    for shown, expected in display_checks:
+        failed_display = shown != expected
+        print(f"{'FAIL' if failed_display else 'PASS'}  display {shown:<8} expected {expected}")
+    failed = sum(1 for shown, expected in display_checks if shown != expected)
     for name, value, low, high in checks:
         ok = low <= value <= high
         failed += 0 if ok else 1
-        print(f"{'PASS' if ok else 'FAIL'}  {name:<18} {value:6.3f}  expected {low}..{high}")
+        print(f"{'PASS' if ok else 'FAIL'}  {name:<18} {value:9.5f}  expected {low}..{high}")
     print("self-test passed" if not failed else f"self-test: {failed} check(s) failed")
     return 0 if not failed else 1
 
@@ -105,14 +133,15 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    print(f"background {args.background.upper()}  threshold {threshold:.1f}:1")
+    print(f"background {args.background.upper()}  threshold {threshold:g}:1")
     failed = 0
     for label, rgb in colours:
         ratio = contrast_ratio(rgb, background)
         ok = ratio >= threshold
         failed += 0 if ok else 1
-        print(f"{label.upper():<10} {ratio:6.2f}:1  {'PASS' if ok else 'FAIL'}")
-    print(f"{failed} of {len(colours)} below {threshold:.1f}:1")
+        shown = display_ratio(ratio, threshold)
+        print(f"{label.upper():<10} {shown:>6}:1  {'PASS' if ok else 'FAIL'}")
+    print(f"{failed} of {len(colours)} below {threshold:g}:1")
     return 1 if failed else 0
 
 

@@ -4,7 +4,7 @@
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-24-informational.svg)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-35-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
 [Live Walkthrough](https://skills-walkthrough.vercel.app/) · Built and owned by [Liam Le](https://my-profile-lelekhoa1812s-projects.vercel.app) ([contact](https://my-profile-lelekhoa1812s-projects.vercel.app/#contact))
@@ -58,6 +58,17 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`pr-review-and-description`](skills/pr-review-and-description/SKILL.md) | Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style | Opening, sizing or reviewing a pull request |
 | [`release-and-changelog`](skills/release-and-changelog/SKILL.md) | Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist | Cutting a release, tagging a version, or writing release notes |
 | [`qa-tester`](skills/qa-tester/SKILL.md) | Runs a risk-based QA pass with a swarm of observe-only testers across functional, edge-case, web, performance, security and protocol angles, gated by a written authorisation record, with verified findings and an honest report | Testing, a bug hunt, pressure-testing code or a pre-release check, including controlled production checks |
+
+### Audit and challenge
+
+| Skill | What it does | Use it when |
+| --- | --- | --- |
+| [`architecture-audit`](skills/architecture-audit/SKILL.md) | Challenges each quality attribute with a measurable scenario, checks failure behaviour, cycles, data ownership, bus factor and churn, and grades every finding as executed, documented or asserted; a read-only scanner gathers the evidence | Reviewing or sanity-checking an architecture, a system design or its ADRs |
+| [`api-audit`](skills/api-audit/SKILL.md) | Audits REST, GraphQL, gRPC, webhook and event APIs against the OWASP API Top 10 and design standards, with an OpenAPI lint and a breaking-change diff | Reviewing an API, an OpenAPI file or a pull request that changes endpoints |
+| [`iac-audit`](skills/iac-audit/SKILL.md) | Read-only scan of Terraform and similar code plus a saved-plan summary of destroys, replacements and IAM changes; never applies | Reviewing infrastructure code or asking whether it is safe to apply |
+| [`kubernetes-container-audit`](skills/kubernetes-container-audit/SKILL.md) | Scans manifests and Dockerfiles against the Pod Security Restricted profile and container hygiene, with optional read-only cluster checks | Hardening or reviewing Kubernetes YAML, a Helm chart or a Dockerfile |
+| [`cicd-supply-chain-audit`](skills/cicd-supply-chain-audit/SKILL.md) | Scans GitHub Actions workflows for unpinned actions, token permissions, injection and OIDC scope, then reviews provenance and dependency hygiene | Auditing a CI or release pipeline or asking what SLSA level it meets |
+| [`cloud-posture-audit`](skills/cloud-posture-audit/SKILL.md) | Audits a live cloud or hosting account through read-only credentials, with a verb guard on every command and an SLO burn-rate calculator | Reviewing cloud security, IAM, cost, backups, alerts or serverless limits |
 
 ### Agent behaviour and collaboration
 

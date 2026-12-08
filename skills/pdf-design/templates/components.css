@@ -7,8 +7,9 @@
 
 /* ---------- Fonts ----------
    The default face is Arial, a system font that Chrome embeds in the PDF.
-   To use another font: place its files in templates/fonts/ (only if your
-   licence allows embedding), declare them here, and set --font below.
+   To use another font: create a fonts/ folder beside the HTML, place its
+   files there (only if your licence allows embedding; no font files ship
+   with this skill), declare them here, and set --font below.
 
    @font-face { font-family: "Your Font"; font-weight: 400; src: url("fonts/YourFont-Regular.ttf"); }
    @font-face { font-family: "Your Font"; font-weight: 700; src: url("fonts/YourFont-Bold.ttf"); }

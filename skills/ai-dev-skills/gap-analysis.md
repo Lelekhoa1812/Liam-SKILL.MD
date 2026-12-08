@@ -2,17 +2,17 @@
 
 Pressure-test plans and implementations against codebase reality. Iterate until grounded or blocked.
 
-Mirrors extended-plan Tasks 3–4: plan review, gap analysis, risk assessment, further improvements.
+Covers plan review, gap analysis, risk assessment and further improvements. The four tasks below are run in order.
 
 ## When to run
 
 - After deep scan, before implementation starts
 - After initial A2A plan is drafted
 - After each major DAG phase completes
-- When user reprompts: review, gaps, what's missing, extended-plan tasks
+- When the user asks for a review, gaps, or what is missing
 - Before declaring work complete
 
-## Four-task extended-plan protocol
+## Four-task review protocol
 
 ### Task A — Baseline refactor review
 - Schema/prompt/migration version hygiene

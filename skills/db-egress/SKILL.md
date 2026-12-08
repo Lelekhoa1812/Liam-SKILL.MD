@@ -8,7 +8,7 @@ description: >-
 
 Egress is the bytes the database server sends to clients over the network. It is not compute, not buffer-cache hits, and not ingress (data sent to the database). Managed Postgres providers typically meter it per project or per month, include an allowance, and bill the excess per GB. The exact plan terms vary, so read them from the provider, never from memory.
 
-The cost pattern is always the same: a column that is wide (tens of KB to MB) or that grows with the job gets selected or rewritten whole, inside something that repeats (a per-item loop, a poll, a schedule, a page click). Size multiplied by repeat count is the bill. Example numbers only: an 80 KB document read 60 times a minute across 50 items is about 4.8 MB a minute per poller, about 288 MB an hour, before a second poller or a restart loop is counted.
+The cost pattern is always the same: a column that is wide (tens of KB to MB) or that grows with the job gets selected or rewritten whole, inside something that repeats (a per-item loop, a poll, a schedule, a page click). Size multiplied by repeat count is the bill. Example numbers only (decimal units). Case A: one 80 KB document read 60 times a minute in total, shared by all 50 items. That is 80 KB × 60 = 4.8 MB a minute, about 288 MB an hour. Case B: each of the 50 items reads its own 80 KB document 60 times a minute. That is 50 × 4.8 MB = 240 MB a minute, about 14.4 GB an hour, per poller. Which case applies is a question for the measurement, not an assumption. Neither figure counts a second poller or a restart loop, which multiply it.
 
 ## Before you write the feature
 

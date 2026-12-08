@@ -7,12 +7,18 @@ description: Keeps review and fix loops short and convergent. Maximum three revi
 
 Open-ended review loops waste effort: each pass finds a little more, fixes one symptom at a time, and re-reports things already settled. Bound the loop, group the findings by cause, and fix classes of defect instead of single lines.
 
+**Batch** means the set of changes that one review covers: one diff, one pull request, or the commits for one task. Rounds are counted per batch. A new batch, such as the next task's diff, starts again at round one.
+
 ## Rules
 
-1. **Three rounds at most per batch.** If findings remain after round three, stop patching. Reassess the root causes and change the approach instead of adding a fourth patch.
+1. **Three rounds at most per batch.** A round is one review followed by one fix pass over the batch. If findings remain after round three, stop patching. Reassess the root causes and change the approach instead of adding a fourth patch.
 2. **Review the whole batch once.** In round one, read the batch diff and the dependencies it touches. In later rounds, review only the new changes and the findings still open.
 3. **Cluster by root cause.** Group defects by type. Fix the entire class, not individual symptoms, then verify every affected instance (search the codebase for siblings of each defect).
 4. **Do not re-report.** Never repeat a resolved or already-identified finding unless new evidence shows the fix was insufficient.
+
+## Inside a goal loop
+
+When the review-fix cycle runs inside a [`continuous-refine-loop`](../continuous-refine-loop/SKILL.md) goal, each round here also uses one iteration of that loop, and the loop's own rules apply: its iteration budget (5 by default) and its stall rule (stop when the same failure signature repeats in consecutive iterations). The two limits do not extend each other. Stop at whichever comes first, and report which one stopped the work. A loop's Revalidate stage still has to pass on a fresh run before the goal is called met; a clean review round is not enough on its own.
 
 ## Worked loop
 

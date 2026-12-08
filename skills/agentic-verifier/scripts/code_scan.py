@@ -6,6 +6,9 @@ Covers Python, JavaScript, TypeScript, Go, Rust, Java, Kotlin, C#, Ruby, PHP and
 
 Rules:
   hardcoded-credential      error    a key-shaped literal in source (the value is redacted in the output)
+  allowed-fixture           info     a key-shaped literal that is allowed on purpose (--allow, --allow-file, or a
+                                     "scan: fixture" comment on the line), so it is listed but does not fail
+  skipped-large-file        warning  a file over --max-bytes was not scanned at all
   unbounded-loop            warning  an open loop in a file that calls a model, with no step or turn limit
   model-call-without-timeout warning a model call in a file with no timeout or deadline
   tool-without-schema       warning  a tool definition in a file with no input schema
@@ -15,7 +18,13 @@ Rules:
   no-eval-coverage          info     model-calling code in a tree with no eval or test file
 
 Usage: code_scan.py PATH [PATH ...] [--json] [--strict]
+       [--allow REGEX ...] [--allow-file FILE] [--max-bytes N]
 Exit codes: 0 no errors (or only warnings and info), 1 usage, 4 errors found (or warnings with --strict).
+
+Allowing test fixtures: a credential-shaped value that matches an --allow regex (searched anywhere in the
+value), a line in --allow-file, or a line with a "scan: fixture" comment is reported as allowed-fixture (info).
+Nothing is allowed by default, so a real key is never hidden by a name such as "test". Allowed values are still
+listed, so a reviewer can check them.
 """
 
 from __future__ import annotations
@@ -34,6 +43,7 @@ CODE_SUFFIXES = {
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "env", "dist", "build", "target", "vendor", "__pycache__", ".next"}
 MAX_FILE_BYTES = 1_000_000
 EXIT_OK, EXIT_USAGE, EXIT_FINDINGS = 0, 1, 4
+FIXTURE_MARKER = re.compile(r"scan:\s*fixture", re.IGNORECASE)
 
 MODEL_CALL = re.compile(
     r"chat\.completions\.create|messages\.create|responses\.create|generate_content|generateContent|"
@@ -82,6 +92,18 @@ class Finding:
     message: str
 
 
+def credential_value(match: str) -> str:
+    """The quoted value of a credential match, or the whole match when it is not quoted."""
+    quoted = re.search(r"[\"']([^\"']+)[\"']", match)
+    return quoted.group(1) if quoted else match
+
+
+def load_allow_file(path: Path) -> list[str]:
+    """One regex per line; blank lines and lines starting with # are ignored."""
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+
+
 def redact(match: str) -> str:
     """Show only the first four characters of a credential-shaped value."""
     quoted = re.search(r"[\"']([^\"']+)[\"']", match)
@@ -104,7 +126,7 @@ def iter_files(paths: list[Path]):
                 yield candidate
 
 
-def scan_file(path: Path, text: str) -> list[Finding]:
+def scan_file(path: Path, text: str, allow: tuple[re.Pattern, ...] = ()) -> list[Finding]:
     findings: list[Finding] = []
     lines = text.splitlines()
     name = str(path)
@@ -116,6 +138,11 @@ def scan_file(path: Path, text: str) -> list[Finding]:
     has_base_url = bool(BASE_URL.search(text))
     for number, line in enumerate(lines, start=1):
         for match in CREDENTIAL.finditer(line):
+            value = credential_value(match.group(0))
+            if FIXTURE_MARKER.search(line) or any(p.search(value) for p in allow):
+                findings.append(Finding("allowed-fixture", "info", name, number,
+                                        f"credential-shaped fixture allowed by configuration: {redact(match.group(0))}; check it is not a live key"))
+                continue
             findings.append(Finding("hardcoded-credential", "error", name, number,
                                     f"credential-shaped literal: {redact(match.group(0))}; move it to the environment or a secret store"))
         if calls_model and LOOP.search(line) and not has_limit:
@@ -139,15 +166,19 @@ def scan_file(path: Path, text: str) -> list[Finding]:
     return findings
 
 
-def scan(paths: list[Path]) -> list[Finding]:
+def scan(paths: list[Path], allow: tuple[re.Pattern, ...] = (), max_bytes: int = MAX_FILE_BYTES) -> list[Finding]:
     findings: list[Finding] = []
     files = list(iter_files(paths))
     model_files = []
     for path in files:
-        if path.stat().st_size > MAX_FILE_BYTES:
+        size = path.stat().st_size
+        if size > max_bytes:
+            # Reported, never silently skipped: a credential in an unscanned file is unseen.
+            findings.append(Finding("skipped-large-file", "warning", str(path), 0,
+                                    f"{size} bytes is over the {max_bytes}-byte limit, so the file was NOT scanned; split or exclude it, or raise --max-bytes"))
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        findings.extend(scan_file(path, text))
+        findings.extend(scan_file(path, text, allow))
         if MODEL_CALL.search(text):
             model_files.append(path)
     if model_files and not any(re.search(r"eval|test|spec", p.name, re.I) for p in files):
@@ -161,12 +192,31 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="+", type=Path)
     parser.add_argument("--json", action="store_true", help="print findings as JSON")
     parser.add_argument("--strict", action="store_true", help="fail on warnings as well as errors")
+    parser.add_argument("--allow", action="append", default=[], metavar="REGEX",
+                        help="credential values matching this regex are fixtures (repeatable)")
+    parser.add_argument("--allow-file", type=Path, metavar="FILE", help="file of allowed-fixture regexes, one per line")
+    parser.add_argument("--max-bytes", type=int, default=MAX_FILE_BYTES,
+                        help=f"files larger than this are reported as not scanned (default {MAX_FILE_BYTES})")
     args = parser.parse_args(argv)
     missing = [str(p) for p in args.paths if not p.exists()]
     if missing:
         print(f"usage: no such path: {', '.join(missing)}", file=sys.stderr)
         return EXIT_USAGE
-    findings = scan(args.paths)
+    patterns = list(args.allow)
+    if args.allow_file is not None:
+        if not args.allow_file.is_file():
+            print(f"usage: no such allow file: {args.allow_file}", file=sys.stderr)
+            return EXIT_USAGE
+        patterns += load_allow_file(args.allow_file)
+    try:
+        allow = tuple(re.compile(p) for p in patterns)
+    except re.error as exc:
+        print(f"usage: invalid --allow regex: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    if args.max_bytes < 1:
+        print("usage: --max-bytes must be at least 1", file=sys.stderr)
+        return EXIT_USAGE
+    findings = scan(args.paths, allow=allow, max_bytes=args.max_bytes)
     failing = [f for f in findings if f.severity == "error" or (args.strict and f.severity == "warning")]
     if args.json:
         print(json.dumps({"findings": [asdict(f) for f in findings], "failing": len(failing)}, indent=2))

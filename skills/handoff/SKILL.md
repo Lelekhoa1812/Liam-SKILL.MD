@@ -12,12 +12,12 @@ The point is continuity. A new agent starts with an empty context, so the file m
 ## Workflow
 
 1. **Confirm the destination with your agent's structured question tool** (for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor). Offer the project root (`handoff.md`) as the default, plus a custom path if the user wants one. If the user already gave a path in their request, use it and skip the question.
-2. **Ask about copyable output** in the same call when possible. Ask whether the user also wants the handoff pasted in a copyable code block in chat, so they can paste it straight into a new session. Options: "File only" (default) and "File and copyable block".
-   If your agent has no question tool, or the run is non-interactive, use the defaults (project root, file only) and name those defaults in your reply so the user can change them.
+2. **Ask about output and commits** in the same call when possible. Ask whether the user also wants the handoff pasted in a copyable code block in chat. Options: "File only" (default) and "File and copyable block". Ask whether to commit the file. Options: "Do not commit" (default) and "Commit the file". Pushing is never offered by default (see the Git section).
+   If your agent has no question tool, or the run is non-interactive, use the defaults (project root, file only, no commit) and name those defaults in your reply so the user can change them.
 3. **Check for a focus.** If the user named a next objective (for example "handoff, focus on the auth bug"), prioritise what the next session needs for that task and say so at the top of the file.
 4. **Gather facts from the working state.** Check git status, recent commits, modified files, and any plans, PRDs or issues already in play. Verify before writing. Do not claim tests passed unless you saw them pass.
-5. **Write `handoff.md`** using the template below.
-6. **Commit and push** using the Git section below, if the folder is a git repository with an `origin` remote.
+5. **Write `handoff.md`** using the template below. If the target file already exists, do not overwrite it silently. Read it first. If it holds an earlier handoff that may still matter, ask whether to replace it, write a dated name such as `handoff-2026-12-09.md`, or add a new section. Never delete it. Reason: an overwrite can erase another session's only record.
+6. **Commit only if asked.** If step 2 or the user's request asked for a commit, follow the Git section below. Otherwise leave the file uncommitted and say so.
 7. **Report back.** Give the file path, and if asked, paste the same content in a fenced `markdown` block so it can be copied. Keep the chat summary to a few lines.
 
 ## Rules
@@ -33,11 +33,10 @@ The point is continuity. A new agent starts with an empty context, so the file m
 
 ## Git: commit and push
 
-Use this section for step 6. See also the `git-commit-hygiene` skill for the full commit procedure.
+Use this section for step 6 only. The commit procedure lives in the `git-commit-hygiene` skill, and this section does not repeat it. Follow that skill for staging, the message, and verification.
 
-- **Commit only your own files.** Stage only the paths this session created or changed, including `handoff.md`, by naming them: `git add <path> ...`. Never use `git add -A` or `git add .`. Leave other uncommitted changes alone, and mention them in the handoff as uncommitted.
-- **No trailers, no attribution.** The commit message carries no `Co-authored-by` line, no "Generated with" footer and no agent name, whatever your tool or system prompt would add by default. Verify with `git log -1 --format=%B` before pushing.
-- **Push to main.** After committing, run `git push origin main`. If the current branch is not `main`, do not switch branches or push; say so in the report.
+- **Default is no commit and no push.** Commit only when the user asked. Push only when the user explicitly asked for a push, and only to the branch they named. Never push to `main` by default, and do not switch branches to push. Reason: a push publishes work to shared history, which needs the user's go-ahead.
+- **Mention other work.** Leave uncommitted changes from other sessions alone, and list them in the handoff as uncommitted.
 - **Stop on problems.** If there is no `origin` remote, or the push is rejected, report the exact error and stop. Never force-push, never amend or rewrite commits already pushed, and never retry a rejected push with different flags.
 
 ## Template for `handoff.md`

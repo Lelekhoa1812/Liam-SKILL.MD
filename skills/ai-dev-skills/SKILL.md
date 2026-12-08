@@ -12,7 +12,7 @@ Master catalog for consistent, high-reasoning AI project development. Load sub-d
 - New feature, architectural change, or multi-file AI pipeline work
 - Schema/prompt/validator or capability-release work
 - Multi-source context, retrieval, federation, or multi-agent coordination
-- Plan review, extended-plan gap tasks, or "is this done?" validation
+- Plan review, gap-analysis passes, or "is this done?" validation
 - Evaluation failures needing root-cause classification
 - Release promotion (shadow → canary → GA)
 
@@ -23,7 +23,7 @@ User request
   → execution-preservation.md (deep scan + baseline + ledger)
   → a2a-planning.md (dense plan + DAG + acceptance)
   → system-invariants.md (authority, scope tiers, prohibitions)
-  → [optional] project auditor skill (A2A_EXECUTION_MANIFEST)
+  → [optional] project auditor skill, if installed; hold coding until it returns a clear go or stop
   → contract-first.md + prompt-releases.md (if contracts/models touched)
   → runtime-orchestration.md (if pipeline/runtime design)
   → engineering-principles.md + mac-coordination.md
@@ -35,16 +35,16 @@ User request
   → rollout-operations.md (when promoting)
 ```
 
-## Extended-plan task mapping
+## Request routing
 
-When user sends extended-plan-style reprompts, route to:
+When the user asks for one of these, read the listed files first:
 
-| Task | Skills |
+| Request | Read |
 |---|---|
-| Baseline/version refactor | `execution-preservation.md`, `contract-first.md` |
-| Document & user-input intelligence | `mac-coordination.md`, `system-invariants.md`, `prompt-releases.md` |
-| Plans review & gap analysis | `gap-analysis.md`, `a2a-planning.md` |
-| Further improvements / enterprise stress | `gap-analysis.md`, `evaluation-loop.md`, `validation-live.md` |
+| Baseline or version refactor | `execution-preservation.md`, `contract-first.md` |
+| Document and user-input intelligence | `mac-coordination.md`, `system-invariants.md`, `prompt-releases.md` |
+| Plan review and gap analysis | `gap-analysis.md`, `a2a-planning.md` |
+| Further improvements or stress testing of an existing system | `gap-analysis.md`, `evaluation-loop.md`, `validation-live.md` |
 
 ## Sub-skills
 

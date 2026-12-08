@@ -29,9 +29,9 @@ This skill turns one design decision into a record that shows each option tested
 1. **Frame.** Copy `assets/frame.json`. Fill in the question, the owner, the reversibility of each option, the criteria, two to five options (`O1`, `O2`, ...) and the evidence list (`E1`, `E2`, ...). Cite only what is in the evidence list.
 2. **Choose the panel.** Pick three to six hats from [references/hats.md](references/hats.md), favouring the angles where the decision is weakest.
 3. **Round one.** Start every sub-agent in one batch with the brief in [references/protocol.md](references/protocol.md). Save each returned JSON object unchanged as `round1/<hat>.json`. Do not edit a verdict.
-4. **Check.** Run `python3 scripts/panel.py check <panel>`. On a halt, ask that one sub-agent again and quote the halt message back to it. Do not correct its verdict yourself. A hat that fails twice is recorded as skipped, with the halt code as its reason.
-5. **Round two, only if there is a disagreement.** Spawn only the hats in the disagreement. Give each its own round-one output and the claims, not the reasoning, of the hats it disagrees with. Each writes `round2/<hat>.json` with one or two challenges, and holds its verdict unless new evidence arrives.
-6. **Ledger.** Run `python3 scripts/panel.py ledger <panel>`. It writes `ledger.md` and refuses to write while halts remain.
+4. **Check.** Run `python3 <skill-dir>/scripts/panel.py check <panel>`. On a halt, ask that one sub-agent again and quote the halt message back to it. Do not correct its verdict yourself. A hat that fails twice is recorded as skipped, with the halt code as its reason. A disagreement halts with `ROUND2_REASON_MISSING` until step 5 runs or a reason is recorded. That halt is not a fault in any hat, so do not ask a sub-agent to redo its round one for it.
+5. **Round two, when there is a disagreement.** Spawn only the hats in the disagreement. Give each its own round-one output and the claims, not the reasoning, of the hats it disagrees with. Each writes `round2/<hat>.json` with one or two challenges, and holds its verdict unless new evidence arrives. If you will not run round two, add `"round2_skip_reason"` to `frame.json` with a specific reason. The checker refuses a disagreement that has neither.
+6. **Ledger.** Run `python3 <skill-dir>/scripts/panel.py ledger <panel>`. It writes `ledger.md` and refuses to write while halts remain.
 7. **Decision.** Copy `assets/decision.md` to `<panel>/decision.md`. Copy every disagreement into *Open disagreements* with what would settle it. Recommend one option, stating the criteria it meets, and label it as the orchestrator's. Leave `Accepted: pending`, then run `check` again.
 8. **Elicitation passes (optional).** Offer the five-method menu in [references/methods.md](references/methods.md). Run one method per pick on the current draft, show what it changed, and apply the change only on a yes. Re-offer the menu after each pass.
 9. **Report.** Say what was checked, which halts occurred and how each was resolved, what remains unverified, and which decision waits for a human.
@@ -47,7 +47,7 @@ If sub-agents are unavailable, run the hats one after another, each in a fresh c
 - [references/consolidation.md](references/consolidation.md): the ledger, the disagreement block, and what consolidation may not do. Read before writing the decision.
 - [references/methods.md](references/methods.md): the elicitation-pass menu. Read when challenging a draft.
 - [references/sources.md](references/sources.md): where each part of the design comes from and what was rejected. Read when asked why the rules are what they are.
-- `scripts/panel.py`: `check` and `ledger`, standard library only.
+- `scripts/panel.py`: `check` and `ledger`, standard library only. Every halt code is listed in [protocol.md](references/protocol.md#halt-codes-and-what-to-do).
 - `assets/frame.json` and `assets/decision.md`: starting templates.
 
 ## Git attribution

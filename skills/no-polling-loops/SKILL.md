@@ -9,11 +9,13 @@ Tight polling floods the terminal with output, burns tokens and time on identica
 
 ## Rules
 
-1. **No polling loops.** Do not repeatedly read the terminal and do not write loops that check status over and over.
+The rule is one wait, then one check. Waiting is cheap; a loop of checks spends tokens on the same answer and can hammer the service being waited on.
+
+1. **No polling loops.** Do not repeatedly read the terminal, and do not write a loop that checks status over and over.
 2. **Foreground tasks.** For an ordinary foreground command, wait for it to print a ready signal or exit. Do not start the next step before it has.
-3. **Background tasks.** If you must check a background or detached task, estimate how long it should take and sleep for about that long before one check. Use your agent's own background-task or notification feature if it has one, and let it tell you when the task finishes.
-4. **Default pause.** For an unknown task, sleep 15 to 60 seconds between checks, and lengthen the pause when the last check showed little progress.
-5. **Bound it.** Decide in advance how many checks you will allow. If the task is still not done, report what you saw instead of looping forever.
+3. **Background tasks: notify first.** If your agent can run a task in the background or notify you when it finishes, use that and do not check by hand.
+4. **Otherwise: one wait, one check.** If there is no notification, estimate how long the task takes, wait once for about that long, then read the status once. Where the shell blocks long foreground sleeps, use your agent's background-run option for the wait.
+5. **Still running? Ask.** If the one check shows the task is not done, report what you saw and ask the user whether to check again. Do not start a series of checks on your own. A check that repeats until the task ends is a polling loop.
 6. **Read less.** When you do check, read only the tail of the log or the one status line you need.
 
 ## Example
@@ -21,9 +23,11 @@ Tight polling floods the terminal with output, burns tokens and time on identica
 ```bash
 # start in the background, writing to a log
 (npm run build > build.log 2>&1 &)
+```
 
-# wait deliberately, then read once
-sleep 30
+Wait once, using the notification if you have one, or a single bounded pause of about the expected build time. Then read once:
+
+```bash
 tail -n 20 build.log
 ```
 

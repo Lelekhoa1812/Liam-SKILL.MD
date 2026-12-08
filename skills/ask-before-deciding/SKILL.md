@@ -25,13 +25,17 @@ Ask when you would otherwise request that the user pick, confirm or choose among
 6. Make each question stand on its own: the user may see only the dialog, so name the items you are asking about.
 7. Read the answers carefully. They may add conditions, ask for a change, or tell you not to proceed. Follow what they actually say.
 
+## One exception: a single low-risk yes or no
+
+A one-line chat echo with a yes or no answer is allowed for one low-risk, reversible item that another skill already routes that way. The main case is saving a clearly low-risk personal preference under [auto-learning](../auto-learning/SKILL.md), which says "Rule: ... Scope: ... Why: ... Save it?" The line must state exactly what will be recorded and must offer no alternatives. Everything else goes through the tool, including any choice between two or more real options, any destructive or shared-file action, and any item that auto-learning marks high-risk or ambiguous. Where the two skills disagree, auto-learning decides which items qualify for the echo.
+
 ## Failures to avoid
 
 These are mistakes and must be replaced by the tool call:
 
 - "Reply with 1, 2 or 3" or "Answer A, B or C".
 - A bulleted or numbered menu of choices in the message.
-- "Confirm and I'll continue" or "Which do you prefer?"
+- "Confirm and I'll continue" or "Which do you prefer?", except the single low-risk yes or no above.
 - Assuming the answer and mentioning it only as an aside.
 
 ## Git attribution

@@ -29,9 +29,15 @@ Ceilings (module constants):
                                rps <= 100, vus <= 50, duration <= 3600 s.
                                The record must also name a window, and at
                                least one --hosts value that appears in it.
+Hosts (every environment, including --smoke): --hosts must name every host the
+run will hit, and each one must be listed. When --allow-host is given, each
+host must be in it. Without --allow-host, each host must be named in the
+--auth record. A run with no --hosts is refused, because an unnamed host cannot
+be checked against the list.
+
 Always refused: rps or vus of 0, negative, nan, inf, unbounded, unlimited or
-missing; missing or unbounded duration; wildcard hosts; hosts outside
---allow-host when it is given; production without --auth (except --smoke).
+missing; missing or unbounded duration; wildcard hosts; hosts that are not
+listed as above; no --hosts at all; production without --auth (except --smoke).
 
 Record format read from the markdown (one per line, bullets and bold are
 fine): max_rps: 20, max_vus: 10, max_duration_s: 600,
@@ -125,6 +131,11 @@ def parse_auth(text):
     return out
 
 
+def host_named(host, text):
+    """True when host appears as a whole host name in text (not as part of a longer name)."""
+    return re.search(r"(?<![a-z0-9.-])" + re.escape(host.lower()) + r"(?![a-z0-9.-])", text.lower()) is not None
+
+
 def parse_window(val):
     parts = re.split(r"\s*(?:/|\bto\b|\buntil\b|\s[-–]\s)\s*", val.strip())
     if len(parts) != 2:
@@ -153,18 +164,21 @@ def check(args_env, rps, vus, duration, auth_text=None, hosts=(), allow_hosts=()
     d, e = parse_number(duration, "duration", suffixes=True)
     problems += [e] if e else []
 
-    # hosts
+    # hosts: every host the run hits must be named and listed
+    rec = parse_auth(auth_text) if auth_text is not None else {}
+    if not hosts:
+        problems.append("no --hosts given: name every host the run will hit, because an unnamed host cannot be checked")
     for h in list(hosts) + list(allow_hosts):
         if is_wildcard(norm_host(h)):
             problems.append("host %r is a wildcard or not a single host name; name each host explicitly" % h)
-    if allow_hosts:
-        allowed = {norm_host(h) for h in allow_hosts}
-        for h in hosts:
-            if norm_host(h) not in allowed:
+    allowed = {norm_host(h) for h in allow_hosts}
+    for h in hosts:
+        n = norm_host(h)
+        if allowed:
+            if n not in allowed:
                 problems.append("host %r is not in --allow-host" % h)
-    elif not hosts:
-        notes.append("no --hosts given: the host check was not performed")
-    rec = parse_auth(auth_text) if auth_text is not None else {}
+        elif not (auth_text is not None and host_named(n, auth_text)):
+            problems.append("host %r is not listed: pass --allow-host or name the host in the auth record" % h)
     caps = None
 
     if args_env == "staging":
@@ -219,18 +233,14 @@ def check(args_env, rps, vus, duration, auth_text=None, hosts=(), allow_hosts=()
                     caps[key] = min(float(rec[flag]), PROD_HARD[key])
                     if float(rec[flag]) > PROD_HARD[key]:
                         notes.append("record allows %s %s but the skill's own production hard cap %s applies (not a provider rule)" % (flag, rec[flag], PROD_HARD[key]))
+            for h in hosts:
+                if not host_named(norm_host(h), auth_text):
+                    problems.append("host %r is not named in the auth record" % h)
             if rec.get("max_duration_s"):
                 caps["duration"] = min(float(rec["max_duration_s"]), PROD_HARD["duration"])
             else:
                 caps["duration"] = PROD_SMOKE["duration"]
                 notes.append("record states no max_duration_s: using %ss" % int(PROD_SMOKE["duration"]))
-            if not hosts:
-                problems.append("production with a record needs --hosts naming each target")
-            else:
-                low = auth_text.lower()
-                for h in hosts:
-                    if norm_host(h) not in low:
-                        problems.append("host %r is not named in the auth record" % h)
     if caps:
         for key, val, unit in (("rps", r, "rps"), ("vus", v, "vus"), ("duration", d, "s")):
             if val is not None and val > caps[key]:
@@ -244,9 +254,11 @@ def _fmt(x):
 
 def self_test():
     ok = True
+    n_checks = 0
 
     def expect(c, m):
-        nonlocal ok
+        nonlocal ok, n_checks
+        n_checks += 1
         if not c:
             ok = False
             print("SELF-TEST FAIL: " + m)
@@ -254,10 +266,15 @@ def self_test():
     now = datetime.datetime(2026, 12, 10, 2, 30, tzinfo=datetime.timezone.utc)
     auth = ("# Authorisation\n- Targets: staging.example.test, api.example.test\n- window: 2026-12-10T02:00Z/2026-12-10T03:00Z\n"
             "- max_rps: 20\n- **max_vus**: 10\n- max_duration_s: 600\n")
+    STG = ["staging.example.test"]
 
     def p(env, rps, vus, dur, **kw):
+        # every case names its hosts explicitly unless the case is about host handling
+        kw.setdefault("hosts", STG)
+        kw.setdefault("allow_hosts", STG)
         return check(env, rps, vus, dur, now=now, **kw)[0]
 
+    # ----- load and duration bounds (staging)
     expect(not p("staging", "10", "5", "300"), "staging in range refused")
     expect(p("staging", "51", "5", "300"), "staging rps over ceiling accepted")
     expect(p("staging", "10", "21", "300"), "staging vus over ceiling accepted")
@@ -271,26 +288,54 @@ def self_test():
     expect(not p("staging", "100", "5", "300", overrides={"max_rps": "100"}, auth_text="- max_rps: 100\n"), "backed override refused")
     expect(p("staging", "100", "5", "300", overrides={"max_rps": "100"}, auth_text="- max_rps: 60\n"), "unbacked override accepted")
     expect(p("staging", "30", "5", "300", auth_text="- max_rps: 20\n"), "record lowering staging cap ignored")
+
+    # ----- production and smoke
     expect(p("production", "1", "1", "60"), "production without record accepted")
     expect(not p("production", "5", "1", "300", smoke=True), "smoke within caps refused")
     expect(p("production", "6", "1", "300", smoke=True), "smoke over rps accepted")
     expect(p("production", "5", "2", "300", smoke=True), "smoke over vus accepted")
-    expect(not p("production", "20", "10", "600", auth_text=auth, hosts=["https://api.example.test/x"]), "production within record refused")
-    expect(p("production", "21", "10", "600", auth_text=auth, hosts=["api.example.test"]), "production over record rps accepted")
-    expect(p("production", "20", "10", "601", auth_text=auth, hosts=["api.example.test"]), "production over record duration accepted")
-    expect(p("production", "20", "10", "600", auth_text=auth, hosts=["other.example.test"]), "host outside record accepted")
-    expect(p("production", "20", "10", "600", auth_text=auth), "production without hosts accepted")
-    expect(p("production", "20", "10", "600", auth_text=auth.replace("- max_vus", "- x").replace("**max_vus**", "x"), hosts=["api.example.test"]), "record without max_vus accepted")
-    expect(check("production", "20", "10", "600", auth_text=auth, hosts=["api.example.test"],
+    expect(not p("production", "20", "10", "600", auth_text=auth, hosts=["api.example.test"], allow_hosts=["api.example.test"]),
+           "production within record refused")
+    expect(p("production", "21", "10", "600", auth_text=auth, hosts=["api.example.test"], allow_hosts=["api.example.test"]),
+           "production over record rps accepted")
+    expect(p("production", "20", "10", "601", auth_text=auth, hosts=["api.example.test"], allow_hosts=["api.example.test"]),
+           "production over record duration accepted")
+    expect(p("production", "20", "10", "600", auth_text=auth, hosts=["other.example.test"], allow_hosts=["other.example.test"]),
+           "host outside record accepted")
+    expect(p("production", "20", "10", "600", auth_text=auth.replace("- max_vus", "- x").replace("**max_vus**", "x"),
+             hosts=["api.example.test"], allow_hosts=["api.example.test"]), "record without max_vus accepted")
+    expect(check("production", "20", "10", "600", auth_text=auth, hosts=["api.example.test"], allow_hosts=["api.example.test"],
                  now=now + datetime.timedelta(hours=2))[0], "outside window accepted")
     big = "- window: 2026-12-10T00:00Z/2026-12-11T00:00Z\n- max_rps: 500\n- max_vus: 500\n- max_duration_s: 600\n- targets: a.example.test\n"
-    expect(p("production", "101", "10", "60", auth_text=big, hosts=["a.example.test"]), "production hard cap rps not enforced")
-    expect(p("production", "10", "51", "60", auth_text=big, hosts=["a.example.test"]), "production hard cap vus not enforced")
+    expect(p("production", "101", "10", "60", auth_text=big, hosts=["a.example.test"], allow_hosts=["a.example.test"]),
+           "production hard cap rps not enforced")
+    expect(p("production", "10", "51", "60", auth_text=big, hosts=["a.example.test"], allow_hosts=["a.example.test"]),
+           "production hard cap vus not enforced")
+
+    # ----- hosts: a run must name its hosts, and each host must be listed
+    expect(p("staging", "10", "5", "300", hosts=[], allow_hosts=[]), "run with no --hosts accepted (the unnamed-host gap)")
+    expect(p("staging", "10", "5", "300", hosts=[], allow_hosts=STG), "run with --allow-host but no --hosts accepted")
+    expect(p("staging", "10", "5", "300", hosts=[], auth_text=auth), "run with auth record but no --hosts accepted")
+    expect(p("production", "5", "1", "300", smoke=True, hosts=[], allow_hosts=[]), "smoke with no --hosts accepted")
     expect(p("staging", "10", "5", "300", hosts=["*.example.test"]), "wildcard host accepted")
     expect(p("staging", "10", "5", "300", hosts=["a.example.test"], allow_hosts=["b.example.test"]), "unlisted host accepted")
     expect(not p("staging", "10", "5", "300", hosts=["https://a.example.test:8443/x"], allow_hosts=["a.example.test"]), "listed host refused")
+    expect(p("staging", "10", "5", "300", hosts=["a.example.test"], allow_hosts=[]),
+           "host not in --allow-host or record accepted when no allowlist is given")
+    expect(not p("staging", "10", "5", "300", hosts=["a.example.test"], allow_hosts=[], auth_text="- Targets: a.example.test\n"),
+           "host named in the auth record refused when no --allow-host")
+    expect(p("staging", "10", "5", "300", hosts=["a.example.test"], allow_hosts=[], auth_text="- Targets: a.example.test.evil.test\n"),
+           "host matched as a prefix of a longer name in the record")
+    expect(p("staging", "10", "5", "300", hosts=["example.test"], allow_hosts=[], auth_text="- Targets: staging.example.test\n"),
+           "host matched as a suffix of a longer name in the record")
+    expect(not p("staging", "10", "5", "300", hosts=["a.example.test", "b.example.test"], allow_hosts=["a.example.test", "b.example.test"]),
+           "two listed hosts refused")
+    expect(p("staging", "10", "5", "300", hosts=["a.example.test", "c.example.test"], allow_hosts=["a.example.test", "b.example.test"]),
+           "second unlisted host accepted")
+
+    # ----- parsing and windows
     expect(parse_window("2026-12-10T02:00Z to 2026-12-10T03:00Z") is not None, "window 'to' form")
-    print("self-test %s" % ("ok" if ok else "FAILED"))
+    print("self-test %s (%d checks)" % ("ok" if ok else "FAILED", n_checks))
     return 0 if ok else 1
 
 
