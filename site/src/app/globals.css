@@ -988,17 +988,17 @@ ul.bullets li {
   width: 2.5rem;
   height: 2.5rem;
   color: var(--ink);
-  background: rgb(0 0 0 / 0.85);
+  background: color-mix(in srgb, var(--void) 85%, transparent);
   backdrop-filter: blur(8px);
-  border: 1px solid rgb(255 255 255 / 0.45);
+  border: 1px solid rgb(var(--chalk-rgb) / 0.45);
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 .planner-launcher:hover,
 .planner-launcher.is-open {
-  color: #000;
-  background: #fff;
-  border-color: #fff;
+  color: var(--void);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .planner-launcher:focus-visible,
 .planner-icon:focus-visible,
@@ -1028,9 +1028,9 @@ ul.bullets li {
   /* Keep the panel under the sticky header: its top stays about 6rem from the top of the viewport. */
   height: auto;
   max-height: min(600px, calc(100dvh - 10.5rem));
-  background: rgb(0 0 0 / 0.92);
+  background: color-mix(in srgb, var(--void) 92%, transparent);
   backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.3);
+  border: 1px solid rgb(var(--chalk-rgb) / 0.3);
 }
 .planner-panel[hidden] {
   display: none;
@@ -1042,7 +1042,7 @@ ul.bullets li {
   gap: 1rem;
   min-height: 2.75rem;
   padding: 0 0.5rem 0 1rem;
-  border-bottom: 1px solid rgb(255 255 255 / 0.15);
+  border-bottom: 1px solid rgb(var(--chalk-rgb) / 0.15);
 }
 .planner-head h2 {
   margin: 0;
@@ -1064,8 +1064,8 @@ ul.bullets li {
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 .planner-icon:hover {
-  color: #000;
-  background: #fff;
+  color: var(--void);
+  background: var(--ink);
 }
 .planner-log {
   flex: 1;
@@ -1099,13 +1099,13 @@ ul.bullets li {
   line-height: 1.4;
   color: var(--ink);
   background: transparent;
-  border: 1px solid rgb(255 255 255 / 0.18);
+  border: 1px solid rgb(var(--chalk-rgb) / 0.18);
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease;
 }
 .planner-starters button:hover:not(:disabled) {
-  color: #000;
-  background: #fff;
+  color: var(--void);
+  background: var(--ink);
 }
 .planner-starters button:disabled {
   opacity: 0.45;
@@ -1122,7 +1122,7 @@ ul.bullets li {
   line-height: 1.6;
 }
 .planner-turn-user p {
-  color: rgb(255 255 255 / 0.55);
+  color: rgb(var(--chalk-rgb) / 0.55);
 }
 .planner-turn-assistant p,
 .planner-turn-planner p {
@@ -1140,14 +1140,14 @@ ul.bullets li {
   font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.4);
+  color: rgb(var(--chalk-rgb) / 0.4);
 }
 .planner-ready {
   display: grid;
   gap: 0.6rem;
   margin-top: 0.25rem;
   padding: 0.75rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
+  border: 1px solid rgb(var(--chalk-rgb) / 0.18);
 }
 .planner-ready pre,
 .planner-plan {
@@ -1160,8 +1160,8 @@ ul.bullets li {
   font-size: 0.76rem;
   line-height: 1.5;
   color: var(--ink);
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(var(--chalk-rgb) / 0.04);
+  border: 1px solid rgb(var(--chalk-rgb) / 0.12);
 }
 .planner-action {
   justify-self: start;
@@ -1170,13 +1170,13 @@ ul.bullets li {
   font-size: 0.8rem;
   color: var(--ink);
   background: transparent;
-  border: 1px solid rgb(255 255 255 / 0.45);
+  border: 1px solid rgb(var(--chalk-rgb) / 0.45);
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease;
 }
 .planner-action:hover:not(:disabled) {
-  color: #000;
-  background: #fff;
+  color: var(--void);
+  background: var(--ink);
 }
 .planner-action:disabled {
   opacity: 0.45;
@@ -1193,7 +1193,7 @@ ul.bullets li {
   align-items: flex-end;
   gap: 0.5rem;
   padding: 0.75rem 0.75rem 0.75rem 1rem;
-  border-top: 1px solid rgb(255 255 255 / 0.15);
+  border-top: 1px solid rgb(var(--chalk-rgb) / 0.15);
 }
 .planner-form textarea {
   flex: 1;
@@ -1210,13 +1210,13 @@ ul.bullets li {
   resize: none;
 }
 .planner-form textarea::placeholder {
-  color: rgb(255 255 255 / 0.35);
+  color: rgb(var(--chalk-rgb) / 0.35);
 }
 .planner-form textarea:disabled {
   opacity: 0.5;
 }
 .planner-send {
-  border-color: rgb(255 255 255 / 0.3);
+  border-color: rgb(var(--chalk-rgb) / 0.3);
 }
 .planner-send:disabled {
   opacity: 0.35;
