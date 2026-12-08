@@ -45,7 +45,7 @@ Deviation is allowed and sometimes right (a bug in the plan); record it with `am
 
 - Run at least the preregistered number of seeds per arm; three is a floor for cheap experiments, five or more where variance is high.
 - Run the baseline under the same conditions and the same commit as the candidate, never against a number from an older run.
-- Use `stats.py compare` and read the confidence interval of the difference. `no_detectable_difference` means exactly that: do not keep the change as an improvement. Rerun with more seeds if the effect matters.
+- Use `stats.py compare` and read the confidence interval of the difference. `no_detectable_difference` means exactly that: do not keep the change as an improvement. Rerun with more seeds if the effect matters. Preregister a smallest effect of interest and pass it as `--sesoi`: then an interval inside ±sesoi is `equivalent`, which refutes a predicted effect instead of leaving it inconclusive forever, and a significant but smaller-than-sesoi difference is not mistaken for an improvement.
 - For keep-or-discard loops (optimising a metric over many trials), require the improvement to clear the noise floor measured by repeated baseline runs, and retest a "kept" change before building on it.
 - Report effect sizes (`hedges_g`, `cliffs_delta`) with intervals, not only p-values.
 

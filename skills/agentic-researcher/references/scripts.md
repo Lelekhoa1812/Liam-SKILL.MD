@@ -28,7 +28,7 @@ Workspace: `--root` (default `.research`, or `$RESEARCH_ROOT`). Exit codes: 0 ok
 | `claim audit C-n --verdict pass\|fail --notes N [--by who] [--independent]` | record an adversarial audit; established needs a passing `--independent` one | notes under 12 characters |
 | `ask --question Q --options "A\|B\|C" [--blocking --branch H-n,...]` | register a question for the human | fewer than two options |
 | `answer Q-n --choice C` | record the human's answer | already answered |
-| `criterion add --text T` / `criterion met K-n --evidence C-n` | success criteria | evidence claim below supported |
+| `criterion add --text T` / `criterion met K-n --evidence C-n` / `criterion drop K-n --reason R (--duplicate-of K-m \| --approved Q-n)` | success criteria; drop withdraws one, and the record stays | evidence claim below supported; drop without a duplicate or an answered human question; dropping the last live criterion |
 | `digest [--write] [--text]` | summarise since the last digest; `--write` saves `digests/D-n.md` | |
 | `stop --reason R` / `resume [--reason R]` | the human pauses or resumes | |
 | `note --text T [--kind note\|pivot\|dead-end\|insight\|risk]` | free log entry | |
@@ -47,12 +47,12 @@ Writes `<out>/seed-<seed>-<timestamp>/run.json`, `stdout.txt` and `stderr.txt` p
 
 ```bash
 stats.py summary --values 1,2,3 | --file data.csv --column x | --runs run.json ... --metric m
-stats.py compare (--a-values|--a-file|--a-runs) ... (--b-values|--b-file|--b-runs) ... --direction higher|lower [--paired] [--metric m]
+stats.py compare (--a-values|--a-file|--a-runs) ... (--b-values|--b-file|--b-runs) ... --direction higher|lower [--paired] [--metric m] [--sesoi d]
 stats.py adjust --p 0.01,0.04 --method holm|bh|bonferroni [--alpha 0.05]
 stats.py runs --runs run.json ... --metric m
 ```
 
-`compare` returns the difference, its bootstrap confidence interval, a permutation p-value, Hedges' g, Cliff's delta and a verdict: `better`, `worse` or `no_detectable_difference` (the interval contains zero). It refuses fewer than two values per arm and failed runs. `--seed` (default 0) makes resampling reproducible; `--reps` (default 10000) and `--level` (default 0.95) are adjustable.
+`compare` returns the difference, its bootstrap confidence interval, a permutation p-value, Hedges' g, Cliff's delta and a verdict: `better`, `worse` or `no_detectable_difference` (the interval contains zero). With `--sesoi d` (the smallest effect of interest, in metric units) it adds `meaningful` (the interval clears `d` in the better direction), the verdict `equivalent` when the whole interval lies within ±`d`, and a `runs_hint` estimating the runs per arm needed when the interval is still too wide. It refuses fewer than two values per arm and failed runs. `--seed` (default 0) makes resampling reproducible; `--reps` (default 10000) and `--level` (default 0.95) are adjustable.
 
 ## scholar.py: citation checks
 

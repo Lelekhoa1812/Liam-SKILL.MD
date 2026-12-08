@@ -32,9 +32,11 @@ Generate several candidate hypotheses for the gap, not one. For each: statement,
 
 ```bash
 lab.py prereg --hypothesis H-3 --metric "val_loss" --prediction "smoothing 0.1 lowers val_loss by >= 0.02" \
-  --analysis "stats.py compare --direction lower, 95% bootstrap CI excludes 0; Holm across 2 metrics" \
+  --analysis "stats.py compare --direction lower --sesoi 0.02, 95% bootstrap CI; Holm across 2 metrics" \
   --seeds 5 --controls "smoothing 0 baseline; shuffled-label negative control" --command "python train.py"
 ```
+
+State the smallest effect of interest (the difference that would matter) in the prediction and pass it to `stats.py compare --sesoi`. Without it, a true null can never be refuted, only left inconclusive.
 
 The plan file is hash-locked. Any later change voids the experiment unless recorded with `lab.py amend --reason`, and amended experiments cannot support a claim above `suggested` until re-run.
 
@@ -75,7 +77,7 @@ lab.py result E-4 --outcome confirmed --metric-key val_loss \
   --summary "val_loss -0.031 (95% CI -0.045 to -0.017), 5 seeds per arm" --run .research/experiments/E-4/runs/*/run.json
 ```
 
-Outcomes: `confirmed` (prediction met by the preregistered rule), `refuted` (falsifier met), `inconclusive` (neither, for example a CI that spans zero), `invalid` (the instrument failed). Record `--findings N`: the number of problems found, such as an analysis that could not be applied as planned.
+Outcomes: `confirmed` (prediction met by the preregistered rule), `refuted` (falsifier met), `inconclusive` (neither, for example a CI that spans zero but is wider than ±sesoi: preregister more seeds as a new experiment, using `runs_hint`). A verdict of `equivalent` (the whole CI inside ±sesoi) meets the falsifier of a hypothesis that predicted an effect of at least sesoi, so record it as `refuted`, `invalid` (the instrument failed). Record `--findings N`: the number of problems found, such as an analysis that could not be applied as planned.
 
 ### Audit
 

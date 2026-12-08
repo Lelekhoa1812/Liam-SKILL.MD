@@ -411,6 +411,19 @@ class Claims(LabCase):
         self.ok("claim", "add", "--statement", "maybe", "--grade", "speculative")
         self.refused("criterion", "met", "K-1", "--evidence", "C-1", contains="supported or higher")
 
+    def test_criterion_drop_needs_duplicate_or_human_approval(self):
+        self.init("--success", "second criterion")
+        self.refused("criterion", "drop", "K-2", "--reason", "too hard", contains="changes what done means")
+        self.refused("criterion", "drop", "K-2", "--reason", "dup", "--duplicate-of", "K-2", contains="another live")
+        q = self.ok("ask", "--question", "Drop K-2?", "--options", "Yes|No")["id"]
+        self.refused("criterion", "drop", "K-2", "--reason", "agreed", "--approved", q, contains="not an answered")
+        self.ok("criterion", "drop", "K-2", "--reason", "duplicates K-1", "--duplicate-of", "K-1")
+        self.refused("criterion", "drop", "K-2", "--reason", "again", "--duplicate-of", "K-1", contains="already dropped")
+        self.refused("criterion", "drop", "K-1", "--reason", "last one", "--approved", q, contains="not an answered")
+        self.ok("answer", q, "--choice", "Yes")
+        self.refused("criterion", "drop", "K-1", "--reason", "last one", "--approved", q, contains="last live")
+        self.refused("criterion", "met", "K-2", "--evidence", "C-1", contains="unknown claim")
+
 
 class Questions(LabCase):
     def test_blocking_question_blocks_only_its_branch(self):

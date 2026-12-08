@@ -182,6 +182,8 @@ class State:
             self.criteria[e["id"]] = {"id": e["id"], "text": e["text"], "met": False, "evidence": None}
         elif kind == "criterion_met":
             self.criteria[e["id"]].update({"met": True, "evidence": e["evidence"]})
+        elif kind == "criterion_drop":
+            self.criteria[e["id"]].update({"dropped": True, "drop_reason": e["reason"]})
         elif kind == "stage":
             self.stages.append(e)
         elif kind == "digest":
@@ -666,8 +668,32 @@ def cmd_criterion(ws: Workspace, st: State, args) -> dict:
         grade = st.claims[args.evidence]["grade"]
         if GRADES.index(grade) < GRADES.index("supported"):
             raise Refused(f"{args.evidence} is only '{grade}'; a success criterion needs a claim graded supported or higher")
+        if st.criteria[args.id].get("dropped"):
+            raise Refused(f"{args.id} was dropped")
         return ws.append({"type": "criterion_met", "id": args.id, "evidence": args.evidence})
-    raise Refused("use criterion add or criterion met")
+    if args.crit_cmd == "drop":
+        if args.id not in st.criteria:
+            raise Refused(f"unknown criterion {args.id}")
+        crit = st.criteria[args.id]
+        if crit.get("dropped"):
+            raise Refused(f"{args.id} is already dropped")
+        live = [c for c in st.criteria.values() if not c.get("dropped") and c["id"] != args.id]
+        duplicate_of = args.duplicate_of
+        if duplicate_of is not None and (duplicate_of not in st.criteria or duplicate_of == args.id
+                                         or st.criteria[duplicate_of].get("dropped")):
+            raise Refused("--duplicate-of must name another live criterion")
+        if duplicate_of is None and args.approved is None:
+            raise Refused("dropping a success criterion changes what done means: pass --duplicate-of K-n for a "
+                          "duplicate, or --approved Q-n naming the human's answered question")
+        if args.approved is not None:
+            q = st.questions.get(args.approved)
+            if q is None or q["answer"] is None:
+                raise Refused(f"{args.approved} is not an answered question")
+        if not live:
+            raise Refused("cannot drop the last live success criterion; add its replacement first")
+        return ws.append({"type": "criterion_drop", "id": args.id, "reason": args.reason.strip(),
+                          "duplicate_of": duplicate_of, "approved": args.approved})
+    raise Refused("use criterion add, met or drop")
 
 
 def decide(st: State) -> dict:
@@ -693,7 +719,7 @@ def decide(st: State) -> dict:
         hours = (dt.datetime.now(dt.timezone.utc) - since).total_seconds() / 3600
         digest_due = hours >= st.init.get("digest_hours", DEFAULT_DIGEST_HOURS)
     stall_after = st.init.get("stall_after", DEFAULT_STALL_AFTER)
-    criteria = list(st.criteria.values())
+    criteria = [c for c in st.criteria.values() if not c.get("dropped")]
     all_met = bool(criteria) and all(c["met"] for c in criteria)
     base = {"cycle": cycle, "next_stage": "Investigate", "pending_questions": [q["id"] for q in pending],
             "digest_due": digest_due}
@@ -986,6 +1012,11 @@ def build_parser() -> argparse.ArgumentParser:
     a = ks.add_parser("met")
     a.add_argument("id")
     a.add_argument("--evidence", required=True, help="a claim id graded supported or higher")
+    a = ks.add_parser("drop", help="withdraw a criterion (append-only: the record stays)")
+    a.add_argument("id")
+    a.add_argument("--reason", required=True)
+    a.add_argument("--duplicate-of", help="the live criterion this one duplicates")
+    a.add_argument("--approved", help="an answered question Q-n in which the human agreed to drop it")
 
     s = sub.add_parser("digest", help="summarise progress since the last digest")
     s.add_argument("--write", action="store_true", help="save to digests/ and record it")

@@ -187,6 +187,52 @@ class Compare(StatsTestCase):
         self.assertIn("has no metric 'val_acc'", err)
 
 
+class SmallestEffectOfInterest(StatsTestCase):
+    def test_tight_interval_inside_sesoi_is_equivalent(self) -> None:
+        a = ",".join(str(0.700 + 0.0001 * (i % 3)) for i in range(30))
+        b = ",".join(str(0.700 + 0.0001 * ((i + 1) % 3)) for i in range(30))
+        code, out, _ = run("compare", "--a-values", a, "--b-values", b, "--direction", "higher",
+                           "--sesoi", "0.01", "--reps", REPS)
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["verdict"], "equivalent")
+        self.assertFalse(data["meaningful"])
+
+    def test_significant_but_tiny_difference_is_equivalent_not_better(self) -> None:
+        a = ",".join(str(1.002 + 0.0001 * (i % 2)) for i in range(20))
+        b = ",".join(str(1.000 + 0.0001 * (i % 2)) for i in range(20))
+        code, out, _ = run("compare", "--a-values", a, "--b-values", b, "--direction", "higher",
+                           "--sesoi", "0.05", "--reps", REPS)
+        self.assertEqual(json.loads(out)["verdict"], "equivalent")
+
+    def test_large_effect_is_better_and_meaningful(self) -> None:
+        code, out, _ = run("compare", "--a-values", Compare.HIGH, "--b-values", Compare.LOW,
+                           "--direction", "higher", "--sesoi", "1", "--reps", REPS)
+        data = json.loads(out)
+        self.assertEqual(data["verdict"], "better")
+        self.assertTrue(data["meaningful"])
+
+    def test_meaningful_respects_lower_direction(self) -> None:
+        code, out, _ = run("compare", "--a-values", Compare.LOW, "--b-values", Compare.HIGH,
+                           "--direction", "lower", "--sesoi", "1", "--reps", REPS)
+        data = json.loads(out)
+        self.assertEqual(data["verdict"], "better")
+        self.assertTrue(data["meaningful"])
+
+    def test_wide_interval_gets_a_runs_hint(self) -> None:
+        code, out, _ = run("compare", "--a-values", "0.68,0.72,0.70", "--b-values", "0.71,0.69,0.70",
+                           "--direction", "higher", "--sesoi", "0.001", "--reps", REPS)
+        data = json.loads(out)
+        self.assertEqual(data["verdict"], "no_detectable_difference")
+        self.assertIn("runs per arm", data["runs_hint"])
+
+    def test_non_positive_sesoi_is_refused(self) -> None:
+        code, _, err = run("compare", "--a-values", Compare.HIGH, "--b-values", Compare.LOW,
+                           "--direction", "higher", "--sesoi", "0", "--reps", REPS)
+        self.assertEqual(code, 1)
+        self.assertIn("positive", err)
+
+
 class RunsCommand(StatsTestCase):
     def test_runs_collects_one_metric_in_file_order(self) -> None:
         paths = [write_run(self.tmp / f"seed-{i}" / "run.json", "loss", v)

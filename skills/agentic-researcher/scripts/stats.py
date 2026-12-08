@@ -5,7 +5,8 @@ Commands:
   summary   n, mean, standard deviation, median, min, max and a bootstrap CI of the mean
   compare   two samples (candidate vs baseline): difference, bootstrap CI, permutation p-value,
             Hedges' g, Cliff's delta, and a verdict (better, worse, no_detectable_difference) for
-            the stated direction
+            the stated direction; with --sesoi (smallest effect of interest) the verdict becomes
+            'equivalent' when the whole CI lies within +/-sesoi, even if it excludes zero
   adjust    multiple-comparison correction of p-values (Holm or Benjamini-Hochberg)
   runs      collect one metric from run.json files written by runner.py
 
@@ -132,7 +133,7 @@ def permutation_p(a: list[float], b: list[float], rng: random.Random, reps: int)
 
 
 def compare(a: list[float], b: list[float], direction: str, rng: random.Random, reps: int, level: float,
-            paired: bool) -> dict:
+            paired: bool, sesoi: float | None = None) -> dict:
     if len(a) < 2 or len(b) < 2:
         raise InputError("compare needs at least 2 values per sample; one run per arm cannot separate signal from noise")
     if paired:
@@ -158,7 +159,23 @@ def compare(a: list[float], b: list[float], direction: str, rng: random.Random, 
         verdict = "better" if (diff * sign) > 0 else "worse"
     else:
         verdict = "no_detectable_difference"
-    return {
+    extra: dict = {}
+    if sesoi is not None:
+        if sesoi <= 0:
+            raise InputError("--sesoi must be positive (the smallest difference that would matter, in metric units)")
+        better_lo, better_hi = sorted((lo * sign, hi * sign))
+        extra["sesoi"] = sesoi
+        extra["meaningful"] = better_lo >= sesoi
+        if -sesoi < lo and hi < sesoi:
+            # the whole interval sits inside the region that would not matter: an equivalence result
+            verdict = "equivalent"
+        n = len(a)
+        half = (hi - lo) / 2
+        if verdict == "no_detectable_difference" and half > 0:
+            extra["runs_hint"] = ("the interval is wider than the smallest effect of interest; roughly "
+                                  f"{math.ceil(n * (half / sesoi) ** 2)} runs per arm would narrow it to +/-sesoi "
+                                  "(preregister them as a new experiment)")
+    return {**extra,
         "a": describe(a), "b": describe(b), "difference_a_minus_b": diff,
         "ci": [lo, hi], "ci_level": level, "permutation_p": p, "paired": paired,
         "hedges_g": hedges_g(a, b), "cliffs_delta": cliffs_delta(a, b),
@@ -226,6 +243,8 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument(f"--{side}-runs", dest=f"{side}_runs", nargs="*")
     s.add_argument("--direction", choices=("higher", "lower"), required=True, help="which direction counts as better for a")
     s.add_argument("--paired", action="store_true", help="a[i] and b[i] share seed i")
+    s.add_argument("--sesoi", type=float, help="smallest effect size of interest, in metric units; adds the "
+                   "'equivalent' verdict when the whole CI lies within +/-sesoi")
 
     s = sub.add_parser("adjust")
     s.add_argument("--p", required=True, help="comma-separated p-values")
@@ -263,7 +282,8 @@ def main(argv: list[str] | None = None) -> int:
                     raise InputError("--metric is required")
                 out = {"values": xs, **describe(xs)}
             else:
-                out = compare(sample(args, "a_"), sample(args, "b_"), args.direction, rng, args.reps, args.level, args.paired)
+                out = compare(sample(args, "a_"), sample(args, "b_"), args.direction, rng, args.reps, args.level, args.paired,
+                              args.sesoi)
     except (InputError, json.JSONDecodeError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
