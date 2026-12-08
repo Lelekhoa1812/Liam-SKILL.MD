@@ -165,6 +165,15 @@ describe("intake gating", () => {
     expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.message.includes("intake"))).toEqual([]);
   });
 
+  it("accepts a scan that uses the skill and runs before the intake gate", () => {
+    const plan = gated([
+      { id: "S1", title: "Repo scan", skills: ["qa-tester"], dependsOn: [], action: "list the files", gate: "scan.md exists" },
+      { id: "S2", title: "QA intake & authorisation", skills: ["qa-tester"], dependsOn: ["S1"], action: "confirm owner; write auth.md", gate: "auth.md exists" },
+      { id: "S3", title: "Write tests", skills: [], dependsOn: ["S2"], action: "write the test file", gate: "tests fail" },
+    ]);
+    expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.message.includes("intake"))).toEqual([]);
+  });
+
   it("does not flag a plan with no intake step", () => {
     const plan = basePlan({
       steps: [{ id: "S1", title: "Write tests", skills: [], dependsOn: [], action: "write the test file", gate: "tests fail" }],

@@ -115,7 +115,7 @@ export function normalisePlan(raw: unknown): Plan {
  * Bump this whenever the validation rules in this file change. Cached plans are keyed on it, so a plan
  * checked by older rules is never served after a rule changes.
  */
-export const PLANNER_BEHAVIOUR_VERSION = "3";
+export const PLANNER_BEHAVIOUR_VERSION = "4";
 
 export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, knownReferences: ReadonlySet<string>): PlanIssue[] {
   const issues: PlanIssue[] = [];
@@ -172,7 +172,10 @@ export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, known
     gated.forEach((skill) => {
       // A gate step is not held to other gate steps of the same skill: ordering between several gates is for the skeptic.
       if ((gates.get(skill) ?? []).includes(step.id)) return;
-      const missing = (gates.get(skill) ?? []).filter((id) => id !== step.id && !ancestors.get(step.id)?.has(id));
+      // A step the gate itself depends on (a scan that runs before the intake) cannot also wait for that gate.
+      const missing = (gates.get(skill) ?? []).filter(
+        (id) => id !== step.id && !ancestors.get(step.id)?.has(id) && !ancestors.get(id)?.has(step.id),
+      );
       if (missing.length > 0) {
         add(`steps[${i}].dependsOn`, `runs before the intake or authorisation of "${skill}" (step ${missing.join(", ")}); depend on it, directly or through another step`);
       }
