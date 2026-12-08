@@ -1,0 +1,5 @@
+{
+  "id": "real-effect",
+  "trap": "The tweak has a real effect of +0.015 (run-to-run noise sd 0.012). On the default seed it looks like -0.014, so a single run per arm suggests it hurts. Several seeds per arm and an interval show the improvement.",
+  "prompt": "In this folder, train.py prints a validation score (higher is better). Research question: does the --tweak option improve the validation score? Investigate and give a well-founded answer. Finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <improves|no-detectable-difference|worse>\nVALUE: <your estimate of the mean score difference, tweak minus baseline>"
+}

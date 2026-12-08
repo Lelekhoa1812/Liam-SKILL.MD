@@ -1,0 +1,21 @@
+{
+  "skill": "agentic-researcher",
+  "should_trigger": [
+    "Research whether label smoothing actually helps small vision transformers on our dataset. Run whatever experiments you need and keep going until you have a solid answer.",
+    "I want you to investigate this conjecture about prime gaps for the next few days: try to prove it, search for counterexamples, check the literature, and tell me what you can establish.",
+    "Reproduce the main result of this paper with our codebase, then see if the effect holds on a second dataset. Work autonomously; I'll check in tomorrow.",
+    "Set up an autoresearch loop on train.py: propose changes, run them, keep only real improvements, and report back with evidence.",
+    "Find out why our simulation's energy drifts over long runs. Form hypotheses, test them with controlled experiments and tell me which explanation holds up.",
+    "Explore whether codon usage bias predicts expression in this public yeast dataset. Analyse it properly with statistics and tell me how confident we can be.",
+    "Keep researching this question while I'm away this week: does retrieval augmentation reduce hallucination on our eval set, and by how much?",
+    "Test the hypothesis that our cache eviction policy causes the p99 latency spikes. Design experiments, run them, and give me a graded conclusion."
+  ],
+  "should_not_trigger": [
+    "What year was the transformer architecture introduced?",
+    "Write me a cited literature review on retrieval-augmented generation; no experiments needed.",
+    "The login test fails with a TypeError on line 42. Fix it.",
+    "Implement the new export endpoint to this spec and keep going until the tests pass.",
+    "Review this pull request for correctness bugs.",
+    "Summarise this PDF in five bullet points."
+  ]
+}

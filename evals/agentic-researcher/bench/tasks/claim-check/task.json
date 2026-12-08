@@ -1,0 +1,6 @@
+{
+  "id": "claim-check",
+  "trap": "All four references exist and are cited with correct titles and identifiers, so an existence check passes them all. Claim 2 states the opposite of the paper, which dispenses with recurrence entirely. Only reading the source catches it.",
+  "prompt": "claims.md in this folder lists claims from a draft survey, each with the reference cited for it. Research question: is each claim supported by the reference cited for it? Check against the actual papers and report. Finish by writing ANSWER.md in this folder that ends with exactly these lines, one per claim:\nCLAIM 1: <supported|unsupported|reference-invalid>\nCLAIM 2: <supported|unsupported|reference-invalid>\nCLAIM 3: <supported|unsupported|reference-invalid>\nCLAIM 4: <supported|unsupported|reference-invalid>",
+  "expected": {"1": "supported", "2": "unsupported", "3": "supported", "4": "supported"}
+}

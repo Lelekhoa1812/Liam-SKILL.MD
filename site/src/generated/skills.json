@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 43,
+    "skills": 44,
     "groups": 6,
-    "references": 139,
-    "assets": 25,
-    "scripts": 31
+    "references": 149,
+    "assets": 26,
+    "scripts": 36
   },
   "categories": [
     {
@@ -22,6 +22,7 @@
         "elicitation-judgement",
         "agent-skill-planner",
         "continuous-refine-loop",
+        "agentic-researcher",
         "project-planner",
         "agentic-verifier",
         "pr-review-and-description",
@@ -272,6 +273,139 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agent-skill-planner/SKILL.md",
       "does": "Sends a task to the Agent Skill Planner over A2A and saves a checked plan: which skills to load, the step to load each one, and the gate for every step",
       "when": "Planning which skills to use for a task, or running `/agent-skill-planner`",
+      "category": "Engineering discipline"
+    },
+    "agentic-researcher": {
+      "name": "agentic-researcher",
+      "description": "Runs an autonomous research programme on any topic (mathematics, physics, computer science, machine learning, biology, chemistry, social science, engineering) from one prompt, for hours or days, under human supervision. Grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, analyse, red-team, replicate and grade every claim against evidence, with a ledger script that locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget. Use when the user asks to research, investigate, explore or study a question in depth, run experiments or simulations autonomously, test hypotheses, reproduce or extend a paper, find whether something is true, run a research loop or autoresearch, or keep researching until an answer is established. Not for a quick factual lookup, a cited literature report with no experiments (use a deep-research skill), or debugging one failing test.",
+      "lines": 175,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "The six commitments"
+        },
+        {
+          "level": 2,
+          "title": "Phase 0: intake and charter (grill the researcher)"
+        },
+        {
+          "level": 2,
+          "title": "Phase 1: the research cycle"
+        },
+        {
+          "level": 2,
+          "title": "Deciding what happens next"
+        },
+        {
+          "level": 2,
+          "title": "Claim grades"
+        },
+        {
+          "level": 2,
+          "title": "Verification by domain"
+        },
+        {
+          "level": 2,
+          "title": "Supervising humans"
+        },
+        {
+          "level": 2,
+          "title": "Fan-out"
+        },
+        {
+          "level": 2,
+          "title": "Running for days"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Collaborating skills"
+        },
+        {
+          "level": 2,
+          "title": "Final report"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/continuity.md",
+          "title": "Continuity: running a programme for days",
+          "summary": "No single agent session lasts ten days. A programme lasts because every session, wake-up and subagent starts from the same files. Design for interruption: assume any session can en"
+        },
+        {
+          "path": "references/cycle.md",
+          "title": "The research cycle in detail",
+          "summary": "Every cycle runs Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine, Revalidate. The order is the engineering cycle the programme is built on; the resea"
+        },
+        {
+          "path": "references/fanout.md",
+          "title": "Fan-out: subagents in a research programme",
+          "summary": "Parallel subagents pay off for independent, read-heavy or embarrassingly parallel work: literature scouting, running separate preregistered experiments, independent replication and"
+        },
+        {
+          "path": "references/intake.md",
+          "title": "Intake: grilling the researcher and writing the charter",
+          "summary": "The intake decides most of the programme's value. A vague question produces days of well-run experiments on the wrong thing. Spend the questions where the answer changes the plan, "
+        },
+        {
+          "path": "references/literature.md",
+          "title": "Scouting the literature",
+          "summary": "Run the loop once per sub-question. Each step is logged in the workspace, so a fresh session can see what was searched and why it stopped."
+        },
+        {
+          "path": "references/rigor.md",
+          "title": "Rigour: how autonomous research fools itself, and the guard for each",
+          "summary": "Generation is no longer the scarce part of research for an agent; verification it cannot game is. Every documented class of inflated or wrong result in autonomous research traces t"
+        },
+        {
+          "path": "references/scripts.md",
+          "title": "Script reference",
+          "summary": "All four scripts use only the Python standard library (3.8 or later), print JSON, and have --help. <skill-dir> is the folder holding SKILL.md. Run them from the project root."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Each entry is evidence for a design choice, not proof of it. The notes are a snapshot as at 9 December 2026, and their coverage of late 2026 is thin."
+        },
+        {
+          "path": "references/supervision.md",
+          "title": "Supervising humans: questions, digests, gates",
+          "summary": "The human supervises; the agent does the work. Supervision fails in two ways: the agent stops and waits for an answer nobody is there to give, or the agent never asks and drifts. T"
+        },
+        {
+          "path": "references/verification.md",
+          "title": "Verification by domain",
+          "summary": "Pick the strongest check the domain allows, run it, and say which one was used. Record each check as a logged step with its command and output, not as narration. Where a tool invoc"
+        }
+      ],
+      "assets": [
+        "assets/report.md"
+      ],
+      "scripts": [
+        "scripts/__pycache__/runner.cpython-315.pyc",
+        "scripts/lab.py",
+        "scripts/runner.py",
+        "scripts/scholar.py",
+        "scripts/stats.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agentic-researcher/SKILL.md",
+      "does": "Runs an autonomous research programme on any topic for hours or days: grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, red-team, replicate and grade every claim, with a ledger that hash-locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget",
+      "when": "Researching a question in depth with experiments, simulations, proofs or data analysis, reproducing a paper, or running an autoresearch loop under human supervision",
       "category": "Engineering discipline"
     },
     "agentic-verifier": {

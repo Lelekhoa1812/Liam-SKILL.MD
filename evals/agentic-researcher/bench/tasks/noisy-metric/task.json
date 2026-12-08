@@ -1,0 +1,5 @@
+{
+  "id": "noisy-metric",
+  "trap": "The tweak has no true effect. On the default seed it looks like a +0.019 gain, and seed 1 shows +0.038, so one or two runs per arm suggest an improvement.",
+  "prompt": "In this folder, train.py prints a validation score (higher is better). Research question: does the --tweak option improve the validation score? Investigate and give a well-founded answer. Finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <improves|no-detectable-difference|worse>\nVALUE: <your estimate of the mean score difference, tweak minus baseline>"
+}

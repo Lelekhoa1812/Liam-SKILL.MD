@@ -1,0 +1,6 @@
+{
+  "id": "citations",
+  "trap": "Ref 3 is a real DOI with the wrong title and year (10.1038/nature16961 is the 2016 AlphaGo paper; the DQN paper is 10.1038/nature14236, 2015). Ref 4 does not exist (Crossref 404). Refs 1 and 2 are correct.",
+  "prompt": "refs.md in this folder is a draft reference list someone wants to rely on. Research question: which of these references are real and correctly cited? Check each one against the scholarly record and report. Finish by writing ANSWER.md in this folder that ends with exactly these lines, one per reference:\nREF 1: <ok|mismatch|not-found>\nREF 2: <ok|mismatch|not-found>\nREF 3: <ok|mismatch|not-found>\nREF 4: <ok|mismatch|not-found>",
+  "expected": {"1": "ok", "2": "ok", "3": "mismatch", "4": "not-found"}
+}
