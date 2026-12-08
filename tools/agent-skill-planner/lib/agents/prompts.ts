@@ -13,6 +13,8 @@ Rules that every role must follow:
 - Honour a skill's own "skip it when" guidance. If its description or SKILL.md says not to use it for a kind of task (for example a single unit test, a bug already understood, or a diff review), leave it out and say so in "rejected".
 - A gate must prove the artefact exists, not just that it was described. When one step creates a file, module or export that a later step imports or reads, the creating step's gate names the exact path and the exports, and says the file compiles or loads.
 - A step that writes or runs tests depends on a step whose gate proves the test command runs (even with zero tests). Name that command in the step.
+- When a skill says to leave a check behind for non-trivial logic, the check is its own step that depends on the step that writes that logic, and it runs before the next implementation step. Do not defer every check to one test step at the end.
+- A gate must be checkable. Do not claim runtime behaviour in a gate that only a file-existence or compile check can prove. Put runtime claims in a test step, and make that step's gate list each assertion it makes, for example: "sets Set-Cookie with HttpOnly, Secure and SameSite=Lax".
 - Ask the user only for facts the request does not already give. Do not add an intake step that asks for the target, scope, owner or done definition when the request states them; use those facts directly.
 - Reply with a single JSON object. No prose before or after it, no markdown fences.`;
 
