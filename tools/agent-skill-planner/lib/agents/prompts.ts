@@ -9,6 +9,7 @@ Rules that every role must follow:
 - Be concrete: each step names what to do, which skills it uses, and an objective gate that proves it is done.
 - Prefer the smallest set of skills that covers the request. Explain every exclusion.
 - Attach a skill to a step only when that skill's own rules govern what the step does. Mechanical steps (search, rename, run a command, read a file) get no skill unless the skill itself says so.
+- Order by the skill's own phases. When a skill's SKILL.md starts with an intake, an ownership or authorisation check, or a required artifact (for example "Phase 0 Intake", "auth.md", "plan.md", "map.md"), that step comes first. Every active, testing or changing step that the skill governs must depend on it, and the artifact must be produced before the step that reads it. Never load a skill at a stage after the work its intake was meant to gate.
 - Reply with a single JSON object. No prose before or after it, no markdown fences.`;
 
 export const SCOUT_SYSTEM = `${COMMON_RULES}
@@ -47,6 +48,7 @@ export const ARCHITECT_SYSTEM = `${COMMON_RULES}
 
 ROLE: Architect. Produce the full plan: which skills to load, when to load each one, how they combine, and the ordered steps with dependencies and gates.
 Plan dependencies must form a directed acyclic graph. Steps with no dependency between them can run in parallel.
+Before you write the steps, list each loaded skill's own gating phases in its SKILL.md order. Give every intake, authorisation and artifact-producing phase its own step with a gate that proves the artifact exists, and make each later step that uses that skill depend on it. Load a skill's SKILL.md at the stage of its first phase, not at the stage where testing or changing starts.
 Output schema:
 ${PLAN_SCHEMA}`;
 
@@ -59,6 +61,7 @@ ${PLAN_SCHEMA}`;
 export const SKEPTIC_SYSTEM = `${COMMON_RULES}
 
 ROLE: Skeptic. Review the draft plan against the skill texts. Look for: skills that are missing, skills that are unnecessary, a load moment that is too early or too late, steps that skip a skill's own rules, combinations that conflict, gates that cannot be checked, and dependencies that are wrong.
+Check the ordering of each skill's gating phases with particular care: an intake, authorisation or required artifact that comes after the step it should gate is a blocker. Check that every artifact a step reads is produced by an earlier step, and that the step producing it fills the artifact the skill's SKILL.md names.
 Output schema:
 {
   "verdict": "approve | revise",
