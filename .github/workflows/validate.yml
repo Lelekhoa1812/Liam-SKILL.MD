@@ -23,6 +23,13 @@ jobs:
       - name: Validate skills
         run: python3 scripts/validate.py --strict
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run skill evaluation suites
+        run: python3 scripts/run_evals.py
+
       - name: Lint shell scripts
         run: shellcheck -S warning scripts/install.sh .githooks/commit-msg
 

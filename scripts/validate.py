@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -168,6 +169,7 @@ def check_skill(skill_dir: Path, readme: str, rep: Report) -> None:
     if f"skills/{skill_dir.name}" not in readme:
         rep.error("README.md", f"skill '{skill_dir.name}' is not listed in the catalog")
 
+    check_references(skill_dir, body, rep)
     for md in skill_dir.rglob("*.md"):
         content = FENCE_RE.sub("", md.read_text(encoding="utf-8"))
         for target in LINK_RE.findall(content):
@@ -175,6 +177,43 @@ def check_skill(skill_dir: Path, readme: str, rep: Report) -> None:
                 continue
             if not (md.parent / target).resolve().exists():
                 rep.error(md, f"broken relative link: {target}")
+
+
+TOC_RE = re.compile(r"^(#{1,3}\s+)?(table of contents|contents)\s*$", re.I | re.M)
+
+
+def check_references(skill_dir: Path, body: str, rep: Report) -> None:
+    """References must be linked from SKILL.md, and long ones need a table of contents."""
+    refs = skill_dir / "references"
+    if not refs.is_dir():
+        return
+    for md in sorted(refs.rglob("*.md")):
+        rel = md.relative_to(skill_dir).as_posix()
+        if rel not in body:
+            rep.warn(md, "reference file is never mentioned in SKILL.md, so an agent will not know to read it")
+        lines = md.read_text(encoding="utf-8").splitlines()
+        if len(lines) > 150:
+            head = "\n".join(lines[:40])
+            if not TOC_RE.search(head) and head.count("](#") < 3:
+                rep.warn(md, f"{len(lines)} lines with no table of contents near the top (the authoring guide asks for one over 150)")
+
+
+def description_words(desc: str) -> set[str]:
+    stop = {"the", "a", "an", "and", "or", "of", "to", "for", "in", "on", "with", "is", "it", "that", "this", "use", "when", "user", "asks", "skill", "not", "from", "by", "as", "at", "be", "are", "any", "all", "into", "than", "then", "so"}
+    return {w for w in re.findall(r"[a-z][a-z0-9-]{2,}", desc.lower()) if w not in stop}
+
+
+def check_description_overlap(descriptions: dict[str, str], rep: Report) -> None:
+    """Skills whose descriptions are near-identical compete for the same requests."""
+    names = sorted(descriptions)
+    words = {n: description_words(descriptions[n]) for n in names}
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if not words[a] or not words[b]:
+                continue
+            jaccard = len(words[a] & words[b]) / len(words[a] | words[b])
+            if jaccard >= 0.6:
+                rep.warn(SKILLS_DIR / a, f"description overlaps '{b}' ({jaccard:.0%} shared words); say when to use each")
 
 
 def is_canary_fixture(path: Path) -> bool:
@@ -200,6 +239,19 @@ def check_hygiene(paths: list[Path], rep: Report) -> None:
                 break
 
 
+def repo_files() -> list[Path]:
+    """Files git would track: tracked plus untracked-but-not-ignored. Falls back to a plain walk."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            capture_output=True, check=True, timeout=60,
+        ).stdout.decode("utf-8", "replace")
+        files = [ROOT / name for name in out.split("\0") if name]
+        return [f for f in files if f.is_file()]
+    except (OSError, subprocess.SubprocessError):
+        return [p for p in ROOT.rglob("*") if p.is_file()]
+
+
 def is_ignored(path: Path) -> bool:
     """Skip version control and generated or vendored folders (see .gitignore)."""
     return ".git" in path.parts or bool(GENERATED_DIRS & set(path.parts))
@@ -209,8 +261,8 @@ def check_denylist(deny_file: Path, rep: Report) -> None:
     terms = [t.strip() for t in deny_file.read_text(encoding="utf-8").splitlines() if t.strip() and not t.startswith("#")]
     patterns = [re.compile(t, re.I) for t in terms]
     skip = {deny_file.resolve(), (ROOT / "THIRD_PARTY_NOTICES.md").resolve()}
-    for path in ROOT.rglob("*"):
-        if not path.is_file() or is_ignored(path) or path.resolve() in skip:
+    for path in repo_files():
+        if is_ignored(path) or path.resolve() in skip:
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -237,9 +289,16 @@ def main() -> int:
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
     skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir() and not p.name.startswith("."))
+    descriptions: dict[str, str] = {}
     for skill_dir in skill_dirs:
         check_skill(skill_dir, readme, rep)
-    check_hygiene([p for p in ROOT.rglob("*") if p.is_file() and not is_ignored(p)], rep)
+        skill_md = skill_dir / "SKILL.md"
+        if skill_md.is_file():
+            fm, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8"))
+            if fm and fm.get("description"):
+                descriptions[skill_dir.name] = fm["description"]
+    check_description_overlap(descriptions, rep)
+    check_hygiene([p for p in repo_files() if not is_ignored(p)], rep)
     if args.deny_file:
         check_denylist(args.deny_file, rep)
 

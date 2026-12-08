@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Audit and challenge skills, each read-only with a standard-library scanner and tests: `architecture-audit` (34 tests), `api-audit` (73), `iac-audit` (65), `kubernetes-container-audit` (38), `cicd-supply-chain-audit` (46) and `cloud-posture-audit` (70, including a read-only command guard and an SLO burn-rate calculator). Commands and standards that could not be checked against primary sources are marked unverified inside each skill.
+- `scripts/run_evals.py` discovers and runs every suite under `evals/` (Python and Node), and CI now runs it, so skill scripts are tested on every push (23 suites). The validator also reads git's own file list instead of walking the disk, flags reference files that `SKILL.md` never mentions and long references without a table of contents, and warns when two skills have near-identical descriptions; `evals/validate` tests each check.
 - `docs/mission.md`: the durable goal, with definitions of done, that tracks the audit of existing skills, the new-skill workstreams and the browser skill.
 - Eval suites for `find-skill` and `dataviz`.
 - Process skills: `systematic-debugging` (32 tests), `test-driven-development` (32), `verification-before-completion` (32), `security-review` (46), `adversarial-review` (46), `course-correction` (42) and `skill-authoring` (67, with a skill linter and an offline trigger proxy).
