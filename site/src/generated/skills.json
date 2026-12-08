@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 29,
-    "groups": 4,
-    "references": 92,
-    "assets": 24,
-    "scripts": 13
+    "skills": 35,
+    "groups": 5,
+    "references": 114,
+    "assets": 25,
+    "scripts": 23
   },
   "categories": [
     {
@@ -27,6 +27,17 @@
         "pr-review-and-description",
         "release-and-changelog",
         "qa-tester"
+      ]
+    },
+    {
+      "name": "Audit and challenge",
+      "skills": [
+        "architecture-audit",
+        "api-audit",
+        "iac-audit",
+        "kubernetes-container-audit",
+        "cicd-supply-chain-audit",
+        "cloud-posture-audit"
       ]
     },
     {
@@ -62,7 +73,7 @@
     "agent-skill-planner": {
       "name": "agent-skill-planner",
       "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, asks which skills to use for a task, wants a skill loadout or a sequence for combining skills, or asks for a plan that says when to load each skill.",
-      "lines": 65,
+      "lines": 66,
       "outline": [
         {
           "level": 2,
@@ -112,7 +123,7 @@
     "agentic-verifier": {
       "name": "agentic-verifier",
       "description": "Verifies and builds agentic systems in any programming language. Scores how ready a public website or API is for AI agents (discovery files, markdown content, honest errors, structured data, agent and MCP endpoints), scans agent and LLM code for unbounded loops, missing timeouts, unvalidated model output, untyped tools, leaked credentials and unsandboxed execution, and guides building durable agents and routing model calls through a gateway with fallbacks and budgets. Use when asked to check agent readiness, review or build an AI agent or tool-calling loop, verify LLM SDK usage, or set up model routing.",
-      "lines": 54,
+      "lines": 55,
       "outline": [
         {
           "level": 2,
@@ -181,7 +192,7 @@
         },
         {
           "level": 2,
-          "title": "Extended-plan task mapping"
+          "title": "Request routing"
         },
         {
           "level": 2,
@@ -208,10 +219,170 @@
       "when": "Planning or building AI and LLM pipelines",
       "category": "Engineering discipline"
     },
+    "api-audit": {
+      "name": "api-audit",
+      "description": "\"Audits and challenges REST, GraphQL, gRPC, webhook and async (event) API designs and changes against the OWASP API Security Top 10 2023 and against design, versioning, auth, rate-limit and error standards. Runs an OpenAPI lint and an OpenAPI breaking-change diff with stdlib scripts, names the evidence commands to run for each format, and reports findings with severity and evidence. Read-only: it never edits or applies changes to the API. Use whenever the user asks to review, audit, critique, challenge or sign off an API, an OpenAPI or Swagger file, a GraphQL schema, a .proto service, a webhook or event contract, or a pull request that changes endpoints; asks whether a change is breaking, or whether a spec can ship without a version bump; or asks about versioning, deprecation, Sunset headers, pagination, idempotency keys, rate limits, 429 responses, RFC 9457 error bodies, JWT or OAuth on an API, or OWASP API Top 10 risks such as BOLA, BFLA, mass assignment or SSRF.\"",
+      "lines": 147,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Ground rules"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Severity scheme"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "When to stop and escalate"
+        },
+        {
+          "level": 2,
+          "title": "Scripts"
+        },
+        {
+          "level": 2,
+          "title": "Report template"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/auth-webhooks-graphql-grpc.md",
+          "title": "Auth, GraphQL, gRPC, webhooks and event APIs",
+          "summary": "Read this when the API uses OAuth or JWT, exposes GraphQL or gRPC, sends or receives webhooks, or publishes events."
+        },
+        {
+          "path": "references/breaking-change.md",
+          "title": "Breaking-change analysis",
+          "summary": "Read this before judging whether an API change breaks consumers, or before choosing a diff tool for OpenAPI, Protobuf or GraphQL."
+        },
+        {
+          "path": "references/owasp-api-top10.md",
+          "title": "OWASP API Security Top 10 (2023): challenge and test approach",
+          "summary": "Read this when mapping an API design or endpoint to the OWASP API risks, or when planning a runtime security test."
+        },
+        {
+          "path": "references/rest-standards.md",
+          "title": "REST design, errors, pagination, rate limits and idempotency",
+          "summary": "Read this when checking a REST design against a named standard, or when writing a finding that cites a rule."
+        },
+        {
+          "path": "references/tool-commands.md",
+          "title": "Tool commands and evidence",
+          "summary": "Read this before running any external tool, or before quoting a command in a report."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/openapi_lint.py",
+        "scripts/spec_diff.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/api-audit/SKILL.md",
+      "does": "Audits REST, GraphQL, gRPC, webhook and event APIs against the OWASP API Top 10 and design standards, with an OpenAPI lint and a breaking-change diff",
+      "when": "Reviewing an API, an OpenAPI file or a pull request that changes endpoints",
+      "category": "Audit and challenge"
+    },
+    "architecture-audit": {
+      "name": "architecture-audit",
+      "description": "\"Audits a software system's architecture against evidence rather than opinion. Challenges each priority quality attribute with a measurable scenario, checks the failure behaviour of remote calls (timeouts, retries, idempotency, overload), dependency cycles and layering, data ownership, trust boundaries, bus factor and churn hotspots, and ADR hygiene, then grades each finding as executed, documented or asserted. Use this whenever the user asks to review, challenge, audit or sanity-check an architecture, system design or service design; to check whether a design is ready, scalable or resilient; to find circular dependencies, hotspots or single-owner code; to review ADRs or C4 diagrams against the code; or to run a well-architected or architecture decision review. Read-only: it reports and never changes the repository.\"",
+      "lines": 96,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Safety rules for the audited repo"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Scanner"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "When not to finish every phase"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/challenge-questions.md",
+          "title": "Challenge questions per quality attribute",
+          "summary": "Read this in phase 2 of an audit, once per priority attribute. Each question is answered with evidence (a file, a command output, a metric, a document). A question with no answer i"
+        },
+        {
+          "path": "references/procedure.md",
+          "title": "Audit procedure: phases 0 to 9",
+          "summary": "Read this before starting an audit, and again before writing the synthesis. Phase 0 sets scope; phases 1 to 9 do the work. No phase may be skipped silently: if a phase cannot be do"
+        },
+        {
+          "path": "references/rating-and-report.md",
+          "title": "Rating scheme and report template",
+          "summary": "Read this in phase 9, before writing findings or the verdict. It defines how each finding is graded, how each attribute is judged, and the report layout."
+        },
+        {
+          "path": "references/tools-and-sources.md",
+          "title": "Tools, deterministic checks and sources",
+          "summary": "Read this when you need a check beyond the scanner, want to cite a framework, or must know how well a claim is supported. Items marked check with --help were not confirmed against "
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/arch_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/architecture-audit/SKILL.md",
+      "does": "Challenges each quality attribute with a measurable scenario, checks failure behaviour, cycles, data ownership, bus factor and churn, and grades every finding as executed, documented or asserted; a read-only scanner gathers the evidence",
+      "when": "Reviewing or sanity-checking an architecture, a system design or its ADRs",
+      "category": "Audit and challenge"
+    },
     "ask-before-deciding": {
       "name": "ask-before-deciding",
       "description": "Route every decision that belongs to the user through the agent's structured question or choice tool instead of asking in chat text. Use whenever you would otherwise ask the user to pick, confirm or choose between real alternatives, such as scope, approach, naming, destructive actions, or which of several found items to include. Batches all open decisions into one call, puts the recommended option first, and stops until the answer returns.",
-      "lines": 40,
+      "lines": 44,
       "outline": [
         {
           "level": 2,
@@ -224,6 +395,10 @@
         {
           "level": 2,
           "title": "How to ask"
+        },
+        {
+          "level": 2,
+          "title": "One exception: a single low-risk yes or no"
         },
         {
           "level": 2,
@@ -328,7 +503,7 @@
     },
     "bugfix-with-failing-test": {
       "name": "bugfix-with-failing-test",
-      "description": "Fix a reported bug by reproducing it, writing a test that fails for the reported reason, finding the root cause, making the smallest fix at that cause, and checking sibling callers. Use when the user says \"fix this bug\", \"it's broken\", \"this throws\", \"regression\", \"wrong output\", \"write a failing test first\", or pastes an error, stack trace or bug report. Also use when a bug cannot be reproduced, so the agent gathers exact steps instead of guessing. Do not use for new features, refactors, style changes, dependency upgrades, or questions about how code works.",
+      "description": "Fix a reported bug by reproducing it, writing a test that fails for the reported reason, finding the root cause, making the smallest fix at that cause, and checking sibling callers. Use when the user says \"fix this bug\", \"it's broken\", \"it doesn't work\", \"does not work\", \"not working\", \"this throws\", \"it crashes\", \"regression\", \"broke after the last change\", \"wrong output\", \"returns the wrong value\", \"fails in CI\", \"flaky test\", \"write a failing test first\", \"add a regression test\", or pastes an error, stack trace or bug report. Also use when a bug cannot be reproduced, so the agent gathers exact steps instead of guessing. Do not use for new features, refactors, style changes, dependency upgrades, or questions about how code works.",
       "lines": 83,
       "outline": [
         {
@@ -368,14 +543,154 @@
       "when": "Fixing any reported bug",
       "category": "Engineering discipline"
     },
+    "cicd-supply-chain-audit": {
+      "name": "cicd-supply-chain-audit",
+      "description": "\"Read-only audit of CI/CD pipelines and the software supply chain. Checks GitHub Actions workflows for unpinned actions, GITHUB_TOKEN permissions, pull_request_target and workflow_run risks, script injection from event fields, secrets echoed in logs, long-lived cloud keys versus OIDC trust scoping and self-hosted runners, then reviews release provenance (SLSA v1.2 Build levels), OpenSSF Scorecard results and dependency hygiene. Includes a standard-library scanner, workflow_scan.py. Use whenever the user asks to audit, review, harden or threat-model a CI pipeline, GitHub Actions, a release or deploy pipeline, build provenance or supply-chain security, or asks 'is our pipeline secure', 'check our workflows', 'pin our actions', 'why is pull_request_target risky', 'set up OIDC for AWS, Azure or GCP deploys' or 'what SLSA level are we'. Reports only: it never edits workflows, settings, secrets or cloud accounts.\"",
+      "lines": 83,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Safety rules (apply before anything else)"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "When the scanner and the file disagree"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/checks.md",
+          "title": "Check catalogue for CI/CD audits",
+          "summary": "Read this when you run the scanner, interpret one of its rule IDs, or plan the manual checks it cannot do."
+        },
+        {
+          "path": "references/provenance-and-scorecard.md",
+          "title": "Provenance, OIDC trust and Scorecard",
+          "summary": "Read this when the audit covers how releases are built and signed, when it reviews OIDC trust for cloud deploys, or when it cites an OpenSSF Scorecard result or a SLSA level."
+        },
+        {
+          "path": "references/severity-and-template.md",
+          "title": "Severity scheme and audit output template",
+          "summary": "Read this before you assign a severity to a finding or write up the audit output."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/workflow_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/cicd-supply-chain-audit/SKILL.md",
+      "does": "Scans GitHub Actions workflows for unpinned actions, token permissions, injection and OIDC scope, then reviews provenance and dependency hygiene",
+      "when": "Auditing a CI or release pipeline or asking what SLSA level it meets",
+      "category": "Audit and challenge"
+    },
+    "cloud-posture-audit": {
+      "name": "cloud-posture-audit",
+      "description": "\"Audits a live cloud account or hosting setup (AWS, Azure, GCP, Vercel, Cloudflare) using read-only credentials and exported configuration. Covers security posture, IAM least privilege, cost waste (FinOps), reliability (RPO and RTO, restore tests, Multi-AZ), SLO burn-rate and alert quality, observability, and serverless or edge limits. Use when the user asks to audit, review or assess a cloud account, subscription, project or Vercel or Cloudflare setup; for a cloud security or IAM or least-privilege review; for wasted spend or FinOps; to check whether backups restore or DR meets an RTO; to review alert or SLO thresholds; or to check Lambda, Vercel or Workers limits. Every CLI command passes a read-only verb guard first, secrets are never printed, and nothing is changed. Do not use to change infrastructure, fix findings, or review manifests, Dockerfiles or CI pipelines on their own.\"",
+      "lines": 101,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Severity and confidence"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/audit-areas.md",
+          "title": "Audit areas",
+          "summary": "Read this when planning which checks to run, or when rating a finding in posture, cost, reliability, observability, serverless or managed data. Each area lists the questions to ask"
+        },
+        {
+          "path": "references/command-catalogue.md",
+          "title": "Read-only command catalogue",
+          "summary": "Read this before choosing any command for AWS, Azure, GCP, Kubernetes, Terraform or Vercel. Every command here is read-only. Run each one through cmdguard.py before use, even when "
+        },
+        {
+          "path": "references/safety-and-evidence.md",
+          "title": "Safety, credentials and evidence",
+          "summary": "Read this before the first command of any audit. It covers how to confirm the credential is read-only, which verbs are forbidden, how secrets stay out of the output, how to treat t"
+        },
+        {
+          "path": "references/tools.md",
+          "title": "Tools and standards to cite",
+          "summary": "Read this when choosing a scanner or benchmark for a cloud audit, or before citing a tool, a benchmark version or a framework in a finding. Check each tool's own documentation befo"
+        }
+      ],
+      "assets": [
+        "assets/output-template.md"
+      ],
+      "scripts": [
+        "scripts/burnrate.py",
+        "scripts/cmd_guard.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/cloud-posture-audit/SKILL.md",
+      "does": "Audits a live cloud or hosting account through read-only credentials, with a verb guard on every command and an SLO burn-rate calculator",
+      "when": "Reviewing cloud security, IAM, cost, backups, alerts or serverless limits",
+      "category": "Audit and challenge"
+    },
     "code-review-fix-discipline": {
       "name": "code-review-fix-discipline",
       "description": "Keeps review and fix loops short and convergent. Maximum three review-fix rounds per batch, later rounds review only new changes and open findings, defects are clustered by root cause and fixed as a class, and resolved findings are never re-reported. Use whenever you review a diff or batch of changes and then fix what you found, run a self-review pass, or are stuck in a loop of patch, re-review, patch again.",
-      "lines": 32,
+      "lines": 38,
       "outline": [
         {
           "level": 2,
           "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Inside a goal loop"
         },
         {
           "level": 2,
@@ -401,7 +716,7 @@
     "comment-insight": {
       "name": "comment-insight",
       "description": "Commenting rules for code generation and modification. Feature additions get a \"Motivation vs Logic\" block comment; bug fixes get a \"Bugs vs Fixes\" block comment naming the root cause and the mechanical fix. Use whenever you add a non-trivial feature or fix a bug in any language, so reviewers and future agents can see why the code exists without reading the whole diff. Skip it for small changes.",
-      "lines": 55,
+      "lines": 56,
       "outline": [
         {
           "level": 2,
@@ -434,8 +749,8 @@
     },
     "concurrent-agent-safety": {
       "name": "concurrent-agent-safety",
-      "description": "Never revert, overwrite or \"clean up\" other agents' or people's uncommitted work on a shared dirty branch. Use whenever a git working tree has changes you did not make, before running checkout, restore, reset, clean or stash, when git status shows unrelated files, or when several agents or humans may be working in the same checkout at once. Touch only your own files and ask before editing a file someone else may own.",
-      "lines": 44,
+      "description": "Never revert, overwrite or \"clean up\" other agents' or people's uncommitted work on a shared dirty branch. Use whenever a git working tree has changes you did not make, before running checkout, switch, restore, reset, clean, stash, pull, rebase or merge, when git status shows unrelated files, or when several agents or humans may be working in the same checkout at once. Touch only your own files and ask before editing a file someone else may own.",
+      "lines": 49,
       "outline": [
         {
           "level": 2,
@@ -444,6 +759,10 @@
         {
           "level": 2,
           "title": "What you may touch"
+        },
+        {
+          "level": 2,
+          "title": "When your task needs a clean tree"
         },
         {
           "level": 2,
@@ -648,7 +967,7 @@
     "dependency-upgrade-safety": {
       "name": "dependency-upgrade-safety",
       "description": "Upgrade one dependency safely by reading the changelog and breaking-change notes between the current and target versions, moving one package or one major at a time, isolating lockfile changes, running the project's checks before and after, reviewing transitive changes, and writing a rollback plan. Use when the user says \"upgrade\", \"bump\", \"update this package\", \"new major version\", \"lockfile changed\", \"automated update PR\", or \"security advisory in a library\". Do not use to fix an unrelated bug by upgrading, to add a new dependency (use lean-engineering first), or for runtime or language version migrations, which need their own plan.",
-      "lines": 93,
+      "lines": 95,
       "outline": [
         {
           "level": 2,
@@ -831,8 +1150,8 @@
     },
     "frontend-skill": {
       "name": "frontend-skill",
-      "description": "\"Designs, redesigns, critiques, audits, polishes or animates a frontend: websites, landing pages, dashboards, app UI, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \\\"redesign this page\\\", \\\"critique this screen\\\", \\\"make this dashboard less cluttered\\\", \\\"polish before launch\\\", \\\"add animation\\\", \\\"extract tokens\\\", \\\"write a design system\\\", and on any request to improve how a web or app interface looks or works. Not for backend-only or non-UI tasks.\"",
-      "lines": 134,
+      "description": "\"Designs, redesigns, critiques, audits, polishes or animates a web or app frontend: landing pages, app screens including dashboard layout, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \\\"redesign this page\\\", \\\"critique this screen\\\", \\\"make this dashboard less cluttered\\\", \\\"polish before launch\\\", \\\"add animation\\\", \\\"extract tokens\\\", \\\"write a design system\\\", and on requests to improve how a web or app interface looks or works. Not for chart or data-visualisation design (use dataviz), backend-only or non-UI tasks.\"",
+      "lines": 109,
       "outline": [
         {
           "level": 2,
@@ -1057,8 +1376,8 @@
     },
     "git-commit-hygiene": {
       "name": "git-commit-hygiene",
-      "description": "How to commit cleanly when the user asks you to commit. Stage only the named files, write a detailed why-and-what message, never add Co-authored-by trailers or \"Generated with\" footers, never touch git config, and verify the author and message before delivering the hash. Includes a last-resort low-level commit method for tools that inject a trailer despite your message. Use for any commit, amend, squash or release-commit request, in any agent.",
-      "lines": 61,
+      "description": "How to commit cleanly when the user asks you to commit. Stage only the named files, write a detailed why-and-what message, never add Co-authored-by trailers or \"Generated with\" footers, never change git identity or settings, and verify the author and message before delivering the hash. Includes a last-resort low-level commit method for tools that inject a trailer despite your message. Use for any commit, amend or squash request, in any agent. Release commits, version bumps and tags belong to release-and-changelog.",
+      "lines": 80,
       "outline": [
         {
           "level": 2,
@@ -1067,6 +1386,10 @@
         {
           "level": 2,
           "title": "Normal path"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
         },
         {
           "level": 2,
@@ -1096,7 +1419,7 @@
     "handoff": {
       "name": "handoff",
       "description": "Write a structured handoff.md that transfers work cleanly to a fresh session or another agent without context rot. Use this whenever the user says \"handoff\", \"hand off\", \"write a handoff\", \"pass this to a new session\", \"continue in a fresh chat\", \"my context is getting long\", \"summarise where we are for the next agent\", or \"make a handover doc\", even if they don't name the file. Also use it when a session is getting long and the user wants to carry the work forward cleanly.",
-      "lines": 117,
+      "lines": 116,
       "outline": [
         {
           "level": 2,
@@ -1131,10 +1454,88 @@
       "when": "Ending a session or passing work on",
       "category": "Agent behaviour and collaboration"
     },
+    "iac-audit": {
+      "name": "iac-audit",
+      "description": "\"Read-only audit of infrastructure-as-code: Terraform, OpenTofu, CloudFormation and Pulumi source, and saved Terraform plans. Runs a static scan for wildcard IAM, public ingress and storage, unencrypted storage, hardcoded secrets, unpinned modules and providers, missing state locking and code-running provisioners, and summarises a plan's destroys, replacements and IAM changes. Use when the user asks to review, audit, scan or check Terraform, tofu, HCL, CloudFormation or Pulumi code, a tfplan or terraform show JSON, infrastructure drift, IaC security, or whether infrastructure code is safe to apply. Never applies, deploys or changes anything.\"",
+      "lines": 145,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Safety rules (read before any command)"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Severity scheme"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Report format"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/checks-by-area.md",
+          "title": "Area checks: IaC, drift, secrets, networking, IAM",
+          "summary": "Read this when a review needs more than the static scan: the questions to ask, the evidence to collect, and the read-only commands. Each area lists challenge questions, evidence, a"
+        },
+        {
+          "path": "references/pitfalls.md",
+          "title": "Pitfalls in IaC audits",
+          "summary": "Read this before you write conclusions, and whenever a result looks too clean or too noisy. Each entry states the mistake and the fix."
+        },
+        {
+          "path": "references/rules.md",
+          "title": "tf_scan rule catalogue",
+          "summary": "Read this when you are interpreting a scripts/tfscan.py finding, or deciding whether a rule fits the repository in front of you."
+        },
+        {
+          "path": "references/tools.md",
+          "title": "Tools for IaC review: status and commands",
+          "summary": "Read this when choosing a second scanner, when a tool's status (deprecated, archived, maintained) changes the advice, or when you need a command. Tag meanings: [P] checked against "
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/plan_summary.py",
+        "scripts/tf_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/iac-audit/SKILL.md",
+      "does": "Read-only scan of Terraform and similar code plus a saved-plan summary of destroys, replacements and IAM changes; never applies",
+      "when": "Reviewing infrastructure code or asking whether it is safe to apply",
+      "category": "Audit and challenge"
+    },
     "keepalive-ping": {
       "name": "keepalive-ping",
       "description": "Send exactly one read-only request to a public readiness endpoint so a free-tier database or cache is not paused for inactivity. Use when the user wants a keepalive, heartbeat or \"ping\" for a free-tier dependency that pauses or sleeps after days without traffic, or wants one scheduled with cron or an agent scheduler. Runs a single curl against the readiness URL, then reports one short line: timestamp, HTTP status, and whether the dependency reported healthy. If it fails it says so with the response body. Never signs in, submits forms, sends writes, or prints secrets.",
-      "lines": 66,
+      "lines": 75,
       "outline": [
         {
           "level": 2,
@@ -1177,10 +1578,78 @@
       "when": "Scheduling a heartbeat for an idle service",
       "category": "Operations and reliability"
     },
+    "kubernetes-container-audit": {
+      "name": "kubernetes-container-audit",
+      "description": "\"Read-only audit of Kubernetes manifests, Helm or Kustomize output and Dockerfiles against the Pod Security Standards Restricted profile and container hygiene: privileged containers, runAsNonRoot, seccomp, dropped capabilities, hostNetwork, hostPath, probes, requests and limits, digest-pinned images, PodDisruptionBudgets, NetworkPolicy, Dockerfile root user, remote ADD and secrets in ENV. Use when the user asks to audit, review, harden or check Kubernetes YAML, a Deployment, StatefulSet or Helm chart, a Dockerfile or container image, or whether a manifest meets Pod Security, restricted policy or container best practice. Runs a standard-library scan and optional read-only kubectl checks. Never applies, patches, builds or prints secrets.\"",
+      "lines": 98,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Safety rules"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Severity and confidence"
+        },
+        {
+          "level": 2,
+          "title": "Rules that carry the judgement"
+        },
+        {
+          "level": 2,
+          "title": "Parser limits"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/checks.md",
+          "title": "Checks reference",
+          "summary": "Read this when you need a check's severity, its source, the reason for a judgement call, or the status of a companion tool. The IDs below are the ones scripts/manifestscan.py print"
+        },
+        {
+          "path": "references/safety-and-cluster-checks.md",
+          "title": "Safety, cluster checks and output template",
+          "summary": "Read this before any cluster command, before writing the output, or when credentials or data egress are unclear."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/__pycache__/manifest_scan.cpython-315.pyc",
+        "scripts/manifest_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/kubernetes-container-audit/SKILL.md",
+      "does": "Scans manifests and Dockerfiles against the Pod Security Restricted profile and container hygiene, with optional read-only cluster checks",
+      "when": "Hardening or reviewing Kubernetes YAML, a Helm chart or a Dockerfile",
+      "category": "Audit and challenge"
+    },
     "lean-engineering": {
       "name": "lean-engineering",
-      "description": "Simplest-correct-solution mode for coding work. Use whenever you write, change or review code, add a feature, fix a bug, or are tempted to add an abstraction, helper, dependency or config option. Also use when the user asks for a minimal change, a small diff, \"keep it simple\", or pushes back on over-engineering. Climbs a ladder from \"do we need this at all\" to \"write the minimum that works\", fixes bugs at the shared root cause, and leaves one runnable check behind.",
-      "lines": 55,
+      "description": "Simplest-correct-solution mode for the moment you are tempted to add an abstraction, helper, dependency or config option, or the user asks for a minimal change, a small diff, \"keep it simple\", or pushes back on over-engineering. Climbs a ladder from \"do we need this at all\" to \"write the minimum that works\", fixes a bug at the shared root cause when several callers hit it, and leaves one runnable check behind. Not for routine code review or review-then-fix cycles; use pr-review-and-description or code-review-fix-discipline for those.",
+      "lines": 72,
       "outline": [
         {
           "level": 2,
@@ -1204,6 +1673,10 @@
         },
         {
           "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
           "title": "Git attribution"
         }
       ],
@@ -1218,7 +1691,7 @@
     "no-polling-loops": {
       "name": "no-polling-loops",
       "description": "Prevents aggressive terminal polling during long-running tasks such as builds, test suites, container starts, live-app validation and slow network requests. Use whenever you start a process that takes more than a few seconds, run something in the background, or are tempted to write a loop that checks status repeatedly. Wait for foreground commands to finish, and for background work check again after a deliberate sleep.",
-      "lines": 33,
+      "lines": 37,
       "outline": [
         {
           "level": 2,
@@ -1243,7 +1716,7 @@
     },
     "pdf-design": {
       "name": "pdf-design",
-      "description": "\"Use whenever a PDF must look top-tier and read as a finished, senior document: executive or strategy papers, board and decision briefs, reports, proposals, option papers, market or competitor analyses, scorecards, client documents and reference books. Provides an answer-first strategy-paper standard, a token-driven component library (covers, KPI tiles, callouts, score bars, comparison grids, 2x2 maps, control loops, ladders, UI mocks, layered stacks, source tables), hard production rules, and a render script that prints with headless Chrome and checks font embedding, the 8 pt text floor, footer clearance and margins. Also covers an optional interactive HTML companion. Not for slide decks (.pptx) or spreadsheets (.xlsx), and not for web pages that are not meant to print.\"",
+      "description": "\"Use only to design and check the final look of a PDF deliverable that will be printed or sent to a senior or external reader: executive or strategy papers, board and decision briefs, option papers, proposals and client documents. Provides an answer-first strategy-paper standard, a token-driven component library (covers, KPI tiles, callouts, score bars, comparison grids, 2x2 maps, control loops, ladders, UI mocks, layered stacks, source tables), hard production rules, and a render script that prints with headless Chrome and checks font embedding, the 8 pt text floor, footer clearance and margins. Not for extracting, merging, splitting, filling or converting existing PDFs (use the pdf skill), not for slide decks (.pptx) or spreadsheets (.xlsx), and not for web pages that are not meant to print.\"",
       "lines": 128,
       "outline": [
         {
@@ -1332,7 +1805,7 @@
     "pr-review-and-description": {
       "name": "pr-review-and-description",
       "description": "Write a pull request description a reviewer can act on, size and split a change into reviewable pull requests, and review someone else's pull request in priority order (correctness, tests, design, style) with clear blocking versus non-blocking comments. Use when the user says write a PR description, PR body, pull request summary, describe this PR, split this PR, is this PR too big, review this PR, review my pull request, or request changes. Includes a PR description template. Do not use for a commit message on its own, changelog or release notes, or a review of uncommitted local code with no pull request.",
-      "lines": 148,
+      "lines": 150,
       "outline": [
         {
           "level": 2,
@@ -1399,8 +1872,8 @@
     },
     "prd-html": {
       "name": "prd-html",
-      "description": "Produce client discovery and PRD interview questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a requirements interview, a questionnaire, a PRD intake form, stakeholder research, or an interactive HTML form that collects answers, even if they only say \"ask the client what they need\". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs.",
-      "lines": 129,
+      "description": "Produce client discovery questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a questionnaire, a PRD intake form the client fills in, stakeholder research, or an interactive HTML form that collects answers, even if they only say \"ask the client what they need\". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs. To write the PRD document itself, use project-planner instead.",
+      "lines": 145,
       "outline": [
         {
           "level": 2,
@@ -1551,11 +2024,15 @@
     "python-module-naming": {
       "name": "python-module-naming",
       "description": "Naming convention for new Python production modules - one-word filenames, grouped by directory instead of underscores (write_path.py becomes write/path.py). Use whenever you create, move or split a Python module in application code, or review a change that adds a new .py file. Does not apply to tests, package markers, or renaming existing modules.",
-      "lines": 39,
+      "lines": 52,
       "outline": [
         {
           "level": 2,
           "title": "Rule"
+        },
+        {
+          "level": 2,
+          "title": "Check the first word before you create the directory"
         },
         {
           "level": 2,
@@ -1581,7 +2058,7 @@
     "qa-tester": {
       "name": "qa-tester",
       "description": "Act as a QA specialist that plans, runs and reports broad testing: pressure-testing functions and services, edge cases, property-based, fuzz and mutation testing, accessibility, responsive and cross-browser checks, performance and load, resilience, security and protocol checks, exploratory work, human bug bashes and production smoke checks. Runs a swarm of observe-only tester agents when the runtime supports subagents (sequential role passes otherwise), gates active or production testing behind a written authorisation record, and reports only findings an independent verifier reproduced. Use for requests like \"QA this\", \"test this thoroughly\", \"stress test\", \"find bugs before release\", \"pressure-test\", \"security and load check\", \"bug bash\" or \"release readiness\". Not for writing one unit test or fixing a known bug.",
-      "lines": 113,
+      "lines": 115,
       "outline": [
         {
           "level": 2,
@@ -1601,7 +2078,7 @@
         },
         {
           "level": 2,
-          "title": "Swarm by default, with limits"
+          "title": "Swarm only when the conditions hold, with limits"
         },
         {
           "level": 2,
@@ -1752,7 +2229,7 @@
     "release-and-changelog": {
       "name": "release-and-changelog",
       "description": "Choose the next semantic version from a diff, write Keep a Changelog entries a user can act on, draft release notes, and run the pre-tag checklist (clean tree, validation passing, Unreleased moved to the new version, annotated tag). Use when the user says cut a release, tag a release, bump the version, what version should this be, update the changelog, write the CHANGELOG entry, write release notes, or prepare a release. Includes a changelog entry template and a version bump decision table. Do not use for commit messages, pull request descriptions, or the hosting and rollout steps of a particular platform.",
-      "lines": 104,
+      "lines": 105,
       "outline": [
         {
           "level": 2,
