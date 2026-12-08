@@ -130,6 +130,43 @@ class LoopTests(unittest.TestCase):
         with self.assertRaisesRegex(loop.LoopError, "open-findings"):
             loop.record(self.journal, "Revalidate", "done", summary="green", acceptance="pass")
 
+    def test_a_failed_test_without_repair_cannot_pass_revalidate(self):
+        for stage, extra in (("Execute", {}), ("Test", {})):
+            with self.subTest(stage=stage):
+                self.setUp()
+                order = ["Investigate", "Design", "Implement", "Execute", "Test"]
+                for name in order[: order.index(stage)]:
+                    loop.record(self.journal, name, "done", summary="ran and returned ok")
+                loop.record(self.journal, stage, "failed", summary="exited 1")
+                rest = order[order.index(stage) + 1:]
+                for name in rest:
+                    loop.record(self.journal, name, "done", summary="ran")
+                loop.record(self.journal, "Evaluate", "done", summary="compared", findings=0)
+                loop.record(self.journal, "Audit", "done", summary="reviewed", findings=0)
+                loop.record(self.journal, "Repair", "skipped", summary="nothing found")
+                loop.record(self.journal, "Refine", "skipped", summary="nothing")
+                with self.assertRaisesRegex(loop.LoopError, "no Repair was completed"):
+                    loop.record(self.journal, "Revalidate", "done", summary="green",
+                                acceptance="pass", open_findings=0)
+
+    def test_decide_does_not_complete_a_hand_edited_unrepaired_pass(self):
+        run_iteration(self.journal, acceptance="pass", open_findings=0)
+        lines = self.journal.read_text().splitlines()
+        edited = [l.replace('"stage": "Test", "status": "done"', '"stage": "Test", "status": "failed"') for l in lines]
+        self.journal.write_text("\n".join(edited) + "\n")
+        self.assertNotEqual(loop.decide(self.journal)["decision"], "complete")
+
+    def test_a_failed_test_that_was_repaired_can_pass(self):
+        run_until(self.journal, "Test")
+        loop.record(self.journal, "Test", "failed", summary="pytest: 1 failed")
+        loop.record(self.journal, "Evaluate", "done", summary="compared", findings=1)
+        loop.record(self.journal, "Audit", "done", summary="reviewed", findings=0)
+        loop.record(self.journal, "Repair", "done", summary="fixed the failing case")
+        loop.record(self.journal, "Refine", "skipped", summary="nothing")
+        loop.record(self.journal, "Revalidate", "done", summary="pytest: 13 passed",
+                    acceptance="pass", open_findings=0)
+        self.assertEqual(loop.decide(self.journal)["decision"], "complete")
+
     def test_a_passing_iteration_completes_the_goal(self):
         run_iteration(self.journal, acceptance="pass", open_findings=0)
         verdict = loop.decide(self.journal)

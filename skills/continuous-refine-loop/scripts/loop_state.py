@@ -91,6 +91,17 @@ def latest(records: list[dict], stage: str) -> dict | None:
     return matches[-1] if matches else None
 
 
+def unrepaired_failure(records: list[dict]) -> str | None:
+    """Name a stage that failed in this iteration when no completed Repair followed it, else None."""
+    repair = latest(records, "Repair")
+    repaired = repair is not None and repair["status"] == "done"
+    for stage in ("Execute", "Test"):
+        found = latest(records, stage)
+        if found is not None and found["status"] == "failed" and not repaired:
+            return stage
+    return None
+
+
 def position(entries: list[dict]) -> tuple[int, str]:
     """Return the iteration number and the stage that the next record must carry."""
     if not entries:
@@ -157,6 +168,11 @@ def record(
             raise LoopError("Revalidate needs --acceptance pass or fail")
         if open_findings is None or open_findings < 0:
             raise LoopError("Revalidate needs --open-findings: the number of problems still open (0 if none)")
+        if acceptance == "pass":
+            failed = unrepaired_failure(iteration_records(entries, iteration))
+            if failed:
+                raise LoopError(f"{failed} failed in iteration {iteration} and no Repair was completed; "
+                                "record --acceptance fail, or repair and re-run the checks first")
 
     if status == "skipped":
         if stage not in SKIPPABLE:
@@ -207,7 +223,10 @@ def decide(path: Path) -> dict:
     stops = [e for e in entries if e.get("type") == "stop"]
     if stops:
         return verdict("stop_requested", len(done), None, f"stopped: {stops[-1]['reason']}")
-    if done and done[-1]["acceptance"] == "pass" and done[-1]["open_findings"] == 0:
+    last_pass = bool(done) and done[-1]["acceptance"] == "pass" and done[-1]["open_findings"] == 0
+    if last_pass and unrepaired_failure(iteration_records(entries, done[-1]["iteration"])):
+        last_pass = False
+    if last_pass:
         return verdict("complete", len(done), None, "the last Revalidate passed with no open findings")
     if len(done) >= goal["max_iterations"]:
         return verdict("stop_budget", len(done), None,

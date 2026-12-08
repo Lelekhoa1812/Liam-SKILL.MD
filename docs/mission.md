@@ -1,0 +1,54 @@
+# Mission: mature the skill library
+
+A durable goal for `continuous-refine-loop`. Each item has a Definition of Done (DoD) that a fresh run can check. Work the loop Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine, Revalidate until every DoD below holds or a stop rule applies. Research notes live outside the repo; every claim a skill makes must trace to a source that was read, and unverified items are labelled as such in the skill.
+
+## Standing DoD for every skill
+
+- `python3 scripts/validate.py --strict` passes.
+- `SKILL.md` under 500 lines; detail in `references/`; ends with the canonical `## Git attribution` section.
+- Brand-neutral: no company, client, product or personal names, no absolute paths.
+- A script, if present, uses only the standard library, has `--help`, and is covered by tests in `evals/<name>/` that run with `python3 -m unittest`.
+- Listed in the README catalog, the plugin metadata and the changelog.
+- Every tool command in the skill was checked against that tool's own `--help` or documentation, or is marked unverified.
+- Tested with at least one realistic prompt and one near miss.
+
+## Workstreams
+
+### A. Audit existing skills (29)
+Fix defects found by the two audits (descriptions, missing fallbacks, unsafe steps, broken scripts, missing evals). DoD: every skill graded B or better in a re-audit; no open Critical or High defect.
+
+### B. Validator hardening
+Check what the validator misses: YAML validity, link anchors, reference files over 150 lines without a table of contents, script executability, near-duplicate descriptions, README and plugin parity. DoD: each new check has a failing fixture and a passing fixture in `evals/`.
+
+### C. New skills from the gap analysis
+Ordered by value and by how widely top public repositories ship an equivalent.
+
+| Skill | Source of ideas | DoD |
+| --- | --- | --- |
+| `architecture-audit` | arc42, well-architected frameworks, ATAM, fitness functions | Evidence-graded procedure, churn and cycle script with tests, report template |
+| `api-audit` | OWASP API Top 10, Spectral, oasdiff, buf, Schemathesis | Procedure with checked commands, severity scheme, breaking-change script |
+| `iac-audit` | Trivy config, Checkov, OPA, plan review | Read-only safety rules, untrusted-repo handling, report template |
+| `cicd-supply-chain-audit` | SLSA 1.2, Actions hardening, OIDC scoping | Workflow scanner script with tests |
+| `kubernetes-container-audit` | Pod Security Standards, kube-linter, hadolint | Manifest checker with tests |
+| `cloud-posture-audit` | CIS benchmarks, FinOps, SRE burn-rate alerts | Read-only command catalogue per cloud |
+| `systematic-debugging` | public debugging skills | Hypothesis ledger, test-first reproduction |
+| `test-driven-development` | public TDD skills | Red-green-refactor gates, near-miss cases |
+| `verification-before-completion` | public skills, BMAD verification-gap rules | Evidence-before-claims rule with examples |
+| `security-review` | OWASP, public security skills | Checklist by data flow, secret-safe output |
+| `readiness-gate` | BMAD readiness check, re-expressed | PASS, CONCERNS, FAIL gate before building |
+| `adversarial-review` | BMAD multi-lens review | Triage verdicts, lens isolation, routing |
+| `course-correction` | BMAD course-correct | Change proposal with impact and rollback |
+| `skill-authoring` | skill-creator, BMAD eval harness | Eval harness script, retire-if-bare-model-wins rule |
+
+### D. `advanced-browser`
+A skill plus a Manifest V3 Chrome extension and a native-messaging bridge, so any agent can drive the user's own Chrome: tabs, DOM snapshots with stable refs, click, type, forms, uploads, screenshots, console and network capture, downloads, iframes and shadow DOM, per-origin permission grants, and confirmation for irreversible actions.
+
+Scope boundary: the skill honours robots.txt, uses a truthful user agent and rate limits, and hands a CAPTCHA, bot challenge or credential entry to the human. It does not solve or evade them. Reason: it would breach site terms and, shipped publicly, would be a bot-evasion tool.
+
+DoD: protocol and tool schemas documented; bridge and extension tested against a local fixture page; an eval that measures task success, stale-ref handling and prompt-injection resistance; a security review passing.
+
+### E. Release
+Changelog, README catalog, plugin version bump, site listing, push to `origin/main`, and a Vercel deploy of the walkthrough site once the project is linked. Remove superseded scratch material as each piece lands.
+
+## Stop rules
+Stop and report when the budget is spent, when two consecutive passes change nothing, or when a decision belongs to the owner (for example licensing or credentials).
