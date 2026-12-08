@@ -35,7 +35,7 @@ Ordered by value and by how widely top public repositories ship an equivalent.
 | `test-driven-development` | public TDD skills | Red-green-refactor gates, near-miss cases |
 | `verification-before-completion` | public skills, BMAD verification-gap rules | Evidence-before-claims rule with examples |
 | `security-review` | OWASP, public security skills | Checklist by data flow, secret-safe output |
-| `readiness-gate` | BMAD readiness check, re-expressed | PASS, CONCERNS, FAIL gate before building |
+| ~~`readiness-gate`~~ | BMAD readiness check | Dropped: `project-planner` already ships a PASS, CONCERNS, FAIL check; extend it instead if gaps appear |
 | `adversarial-review` | BMAD multi-lens review | Triage verdicts, lens isolation, routing |
 | `course-correction` | BMAD course-correct | Change proposal with impact and rollback |
 | `skill-authoring` | skill-creator, BMAD eval harness | Eval harness script, retire-if-bare-model-wins rule |

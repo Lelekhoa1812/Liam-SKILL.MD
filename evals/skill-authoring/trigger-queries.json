@@ -1,0 +1,11 @@
+{
+  "should_trigger": [
+    "my skill for cutting release notes never fires even though the description looks fine to me, can you work out why and fix it",
+    "I want a new skill that makes you check the lockfile before adding any dependency, can you help me draft the SKILL.md",
+    "is our code review skill still earning its place? nobody has used it in months and I suspect you do the same without it"
+  ],
+  "should_not": [
+    "which skill in our library should I use to fix a failing CI pipeline?",
+    "review my pull request diff for bugs before I merge it"
+  ]
+}

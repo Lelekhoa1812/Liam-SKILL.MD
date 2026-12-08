@@ -1,0 +1,12 @@
+{
+  "skill": "systematic-debugging",
+  "should_trigger": [
+    "Our checkout test passes on my laptop but fails about one run in five in CI. I don't know why. Find the cause before we change any code.",
+    "I've tried two fixes for the slow dashboard since the last release and it's still slow. Work out what changed and why it's slow.",
+    "Why does the importer drop rows? It only happens with big files, and I can't reproduce it with the small sample."
+  ],
+  "should_not_trigger": [
+    "The login button throws a TypeError on click. Here is the stack trace and a failing test I already wrote. Fix it.",
+    "Review this diff for correctness bugs before I merge it."
+  ]
+}

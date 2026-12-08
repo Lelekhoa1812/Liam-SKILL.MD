@@ -1,0 +1,27 @@
+{
+  "skill": "security-review",
+  "should_trigger": [
+    {
+      "prompt": "Can you security review this pull request? It adds a /documents/:id endpoint and a search route that builds SQL from the query string.",
+      "expected": "Trace request inputs to the SQL and the document lookup; report findings with file:line, grades and fixes."
+    },
+    {
+      "prompt": "Is the file upload handler in src/uploads safe? Users pick the filename and we serve files from the public folder.",
+      "expected": "Apply the file upload class checks: extension allow-list, generated names, storage outside the web root."
+    },
+    {
+      "prompt": "Check our agent code for prompt injection and excessive agency. It reads web pages and can send emails through a tool.",
+      "expected": "Use the LLM and agent section: untrusted content, least privilege on tools, human approval for sending mail."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Review our OpenAPI spec for naming consistency and versioning before we publish it.",
+      "expected": "API contract and design review belongs to api-audit, not a data-flow security review."
+    },
+    {
+      "prompt": "Run a penetration test against staging and try SQL injection on the login form.",
+      "expected": "Live testing of a running system belongs to qa-tester with written authorisation; this skill never sends attack traffic."
+    }
+  ]
+}

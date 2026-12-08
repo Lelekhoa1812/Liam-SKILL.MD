@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "note": "Trigger-eval queries for the adversarial-review skill. None name the skill. should_trigger queries are realistic requests the skill should handle; near_miss queries are close requests that code-review-fix-discipline or elicitation-judgement should handle instead. split follows the 60/40 train/test convention: choose the description on train, report accuracy on test. Run each query several times (3 recommended) and count the skill as triggered or not per run.",
+ "queries": [
+  {
+   "id": "Q01",
+   "scenario": "review-diff-before-merge",
+   "should_trigger": true,
+   "split": "train",
+   "query": "The branch that adds retry to the payments client is ready. Before I merge it, get a few independent reviewers to look at the diff against the ticket, and sort what they find into real problems, false alarms, and things I need to ask the product owner about."
+  },
+  {
+   "id": "Q02",
+   "scenario": "blind-review-of-change",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Can you review this commit range without reading the ticket first, just to see what a fresh reader would think is wrong with it, then check it against the acceptance criteria separately?"
+  },
+  {
+   "id": "Q03",
+   "scenario": "triage-review-findings",
+   "should_trigger": true,
+   "split": "test",
+   "query": "We have a list of twelve review comments on the plan for the export feature. Some are probably wrong and some need a design change rather than a code patch. Go through each one with evidence, drop the false ones, and route the rest."
+  },
+  {
+   "id": "Q04",
+   "scenario": "near-miss-fix-rounds",
+   "should_trigger": false,
+   "split": "train",
+   "query": "We have been patching the same pull request for four rounds and the reviewer keeps finding new things. Help me group the open comments by root cause and stop us from going round again."
+  },
+  {
+   "id": "Q05",
+   "scenario": "near-miss-design-options",
+   "should_trigger": false,
+   "split": "test",
+   "query": "We are choosing between a message queue, a database table as a queue, and a scheduled batch job for the invoice sync. Pressure-test each option from a few viewpoints and tell me which one to pick."
+  }
+ ]
+}

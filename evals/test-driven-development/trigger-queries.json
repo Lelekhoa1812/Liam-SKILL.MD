@@ -1,0 +1,27 @@
+[
+  {
+    "prompt": "Add a discount code field to the checkout total. Do it TDD style, tests first, one behaviour at a time.",
+    "should_trigger": true,
+    "why": "New behaviour requested with an explicit test-first instruction."
+  },
+  {
+    "prompt": "We need a function that returns the next free invoice number for a customer. Write a failing test for it before you write the code.",
+    "should_trigger": true,
+    "why": "New function, explicit request for a failing test before production code."
+  },
+  {
+    "prompt": "Let's do red-green-refactor on the new export endpoint. Start with the empty-export case.",
+    "should_trigger": true,
+    "why": "Names the cycle directly and gives a first slice."
+  },
+  {
+    "prompt": "Checkout total shows -$2.00 when a $5 coupon is applied to a $3 cart. Fix it.",
+    "should_trigger": false,
+    "why": "Reported bug. bugfix-with-failing-test owns this, including its reproduce-first steps."
+  },
+  {
+    "prompt": "This module has no tests and I just changed how it parses dates. Can you add tests that pin down what it does now?",
+    "should_trigger": false,
+    "why": "Characterisation tests for existing code, not red-green for new behaviour. Use qa-tester or a plain test-writing pass."
+  }
+]

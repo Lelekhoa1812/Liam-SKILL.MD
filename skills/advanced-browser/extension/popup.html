@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Browser</title>
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1a1a1a; --muted: #5a5a5a; --line: #d6d6d6; --accent: #0b57d0; --danger: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1b1b; --fg: #ececec; --muted: #a8a8a8; --line: #3a3a3a; --accent: #8ab4f8; --danger: #f2b8b5; } }
+  body { margin: 0; width: 360px; padding: 12px 16px 16px; background: var(--bg); color: var(--fg); font: 13px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .row span { overflow-wrap: anywhere; }
+  button, select { font: inherit; padding: 4px 8px; }
+  button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 4px; }
+  button.danger { background: var(--danger); color: #fff; border: 0; border-radius: 4px; }
+  .status { color: var(--muted); }
+  .empty { color: var(--muted); }
+  pre { white-space: pre-wrap; max-height: 120px; overflow: auto; margin: 0; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>Advanced Browser</h1>
+<div id="status" class="status" role="status">Loading…</div>
+<h2>Needs you</h2>
+<div id="needs"></div>
+<h2>Sites the agent may use</h2>
+<div id="grants"></div>
+<div class="row">
+  <select id="level" aria-label="Permission level">
+    <option value="read">read</option>
+    <option value="interact" selected>interact</option>
+    <option value="upload">upload</option>
+    <option value="evaluate">evaluate</option>
+  </select>
+  <label><input id="remember" type="checkbox"> remember</label>
+  <button id="grant" class="primary">Grant this tab's site</button>
+</div>
+<h2>Control</h2>
+<div class="row"><button id="kill" class="danger">Stop agent now</button><button id="reconnect">Reconnect</button></div>
+<h2>Recent activity</h2>
+<pre id="audit" aria-label="Recent activity"></pre>
+<script src="popup.js" type="module"></script>
+</body>
+</html>

@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 35,
-    "groups": 5,
-    "references": 114,
+    "skills": 43,
+    "groups": 6,
+    "references": 139,
     "assets": 25,
-    "scripts": 23
+    "scripts": 31
   },
   "categories": [
     {
@@ -26,7 +26,14 @@
         "agentic-verifier",
         "pr-review-and-description",
         "release-and-changelog",
-        "qa-tester"
+        "qa-tester",
+        "systematic-debugging",
+        "test-driven-development",
+        "verification-before-completion",
+        "security-review",
+        "adversarial-review",
+        "course-correction",
+        "skill-authoring"
       ]
     },
     {
@@ -38,6 +45,12 @@
         "kubernetes-container-audit",
         "cicd-supply-chain-audit",
         "cloud-posture-audit"
+      ]
+    },
+    {
+      "name": "Browser control",
+      "skills": [
+        "advanced-browser"
       ]
     },
     {
@@ -70,6 +83,147 @@
     }
   ],
   "skills": {
+    "advanced-browser": {
+      "name": "advanced-browser",
+      "description": "\"Lets any coding agent drive the user's own Chrome through a Manifest V3 extension and a local MCP bridge: list and open tabs, take accessibility snapshots with stable refs, click, type, select, upload, screenshot, read console and network, wait, and use the user's already signed-in sessions. Every site is granted by the person, irreversible actions need their approval, and CAPTCHAs, sign-ins, one-time codes and payments are handed to them. Honours robots.txt through a built-in check. Use when the user asks an agent to browse, research, fill a form, test a web app, scrape a page they may access, or 'use my browser' or 'my logged-in Chrome', or to set up browser control for an agent. It does not solve CAPTCHAs, evade bot detection or work around robots.txt.\"",
+      "lines": 88,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Parts"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Error codes"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Limits to state honestly"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/architecture.md",
+          "title": "Architecture",
+          "summary": "Read this before changing the extension, the bridge or the protocol."
+        },
+        {
+          "path": "references/evaluation.md",
+          "title": "Evaluation",
+          "summary": "Read this to judge whether the skill works, and to run the manual checks that automated tests cannot."
+        },
+        {
+          "path": "references/security.md",
+          "title": "Security",
+          "summary": "Read this to understand what the skill protects, what it does not, and why there is no bypass code."
+        },
+        {
+          "path": "references/setup.md",
+          "title": "Setup",
+          "summary": "Read this to install the extension, register the native host and connect an agent. Needs Node 18 or later, and Chrome (or another Chromium browser) on macOS or Linux. Windows needs"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources and confidence",
+          "summary": "What each decision rests on. \"Verified\" means a primary page was read during this work; \"unverified\" means from a search result or reasoning, to be checked before relying on it."
+        },
+        {
+          "path": "references/tools.md",
+          "title": "Tools",
+          "summary": "Every tool carries a level. The person grants a level per site; a higher level includes the lower ones. \"Asks\" means the call returns CONFIRMATIONREQUIRED first."
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/advanced-browser/SKILL.md",
+      "does": "A Manifest V3 Chrome extension and a dependency-free MCP bridge that let any agent drive the user's own Chrome: snapshots with stable refs, clicks, typing, uploads, console and network, with per-site grants, approval for irreversible actions, human hand-off for CAPTCHAs, sign-ins and payments, and a robots.txt check. It does not solve CAPTCHAs or evade bot detection",
+      "when": "Browsing, researching, filling forms or testing a web app in the user's signed-in browser, or setting up browser control for an agent",
+      "category": "Browser control"
+    },
+    "adversarial-review": {
+      "name": "adversarial-review",
+      "description": "\"Reviews a concrete change (a diff, pull request, commit range or written plan) through several isolated lenses such as a blind reader of the diff, an edge-case hunter, an acceptance check against the spec and a maintainer view. Triages every finding with one verdict (real, probably-real, probably-false or false), ignores each reviewer's own severity, refuses findings without evidence, and routes kept findings to a question, a plan fix, a patch or a deferral with a five-loop cap. Works with or without sub-agents. Use when the user asks for an adversarial review, a blind or multi-angle review, an edge-case hunt, an acceptance audit of a change against its spec, a maintainer-eyes review, or to triage review findings into fix, ask, redesign or defer. Not for limiting review-fix rounds already in progress (use code-review-fix-discipline) and not for choosing between design options (use elicitation-judgement).\"",
+      "lines": 65,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 3,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Running without sub-agents"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/lenses.md",
+          "title": "Review lenses",
+          "summary": "Read this when you are about to run the lenses. Each lens is a separate reviewer with its own inputs. A lens that is given more than its inputs stops being an independent check."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this when you need to know where a rule in this skill came from, or whether it has been checked."
+        },
+        {
+          "path": "references/triage-and-routing.md",
+          "title": "Triage, routing and the loop",
+          "summary": "Read this when you triage findings, run scripts/triage.py, or decide where a kept finding goes."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/triage.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/adversarial-review/SKILL.md",
+      "does": "Reviews a concrete change through isolated lenses, triages every finding to one verdict, discards reviewers' own severity, routes what is kept",
+      "when": "A blind or multi-angle review of a diff, pull request or plan",
+      "category": "Engineering discipline"
+    },
     "agent-skill-planner": {
       "name": "agent-skill-planner",
       "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, asks which skills to use for a task, wants a skill loadout or a sequence for combining skills, or asks for a plan that says when to load each skill.",
@@ -829,6 +983,67 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/continuous-refine-loop/SKILL.md",
       "does": "Runs a goal loop from any agent through Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, with a journal that decides when the goal is met",
       "when": "Keeping a goal going until tests, audit and acceptance checks pass, or running a `/goal` loop",
+      "category": "Engineering discipline"
+    },
+    "course-correction": {
+      "name": "course-correction",
+      "description": "\"Stops a build when the plan turns out wrong and turns the problem into a change proposal before anything else changes. Use it when a requirement changes or is added mid-build, an assumption in decisions.md or design.md proves false, a dependency is blocked, scope creeps past its epic, or a story's Verify line cannot prove the story. Also use when the user says change the plan, replan, what does this affect, write a change proposal, run a retro, or should we keep going. It finds every affected requirement, epic and story with a script instead of memory, sets out options with cost and risk, names the rollback, lists what the user must re-approve, updates the planning files, and records a retrospective verdict of keep going, replan or stop. Works on a project-planner folder. Do not use for a bug in code the plan already covers, review findings on a diff, or first-time planning.\"",
+      "lines": 85,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 3,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/change-proposal.md",
+          "title": "Change proposal",
+          "summary": "Read this when you write a proposal. It holds the template, the trigger types, the options table, the size routing and the re-approval list. The proposal is one file under the plan"
+        },
+        {
+          "path": "references/planning-record.md",
+          "title": "Recording a change in the planning folder",
+          "summary": "Read this before you edit any file in a project-planner folder. It explains how to record a decision, a question, a status change and a retired requirement so that project-planner'"
+        },
+        {
+          "path": "references/retrospective.md",
+          "title": "Retrospective record",
+          "summary": "Read this at the end of every change proposal, and whenever the user asks for a retro or asks whether to keep going. It holds the record template, the evidence rule for each findin"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this when you are asked why a rule exists, or before you change a rule. Each entry says what it supported. Anything not listed here is this skill's own design and has no outsi"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/impact.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/course-correction/SKILL.md",
+      "does": "Stops a build when the plan turns out wrong and writes a change proposal with a script-found impact list, options, rollback and what to re-approve",
+      "when": "A requirement changes mid-build, an assumption fails, or scope creeps",
       "category": "Engineering discipline"
     },
     "dataviz": {
@@ -2277,6 +2492,316 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/release-and-changelog/SKILL.md",
       "does": "Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist",
       "when": "Cutting a release, tagging a version, or writing release notes",
+      "category": "Engineering discipline"
+    },
+    "security-review": {
+      "name": "security-review",
+      "description": "\"Security review of application code by data flow: traces untrusted inputs (sources) to dangerous operations (sinks) across trust boundaries. Checks injection (SQL, OS command, template, path traversal), authorisation (IDOR/BOLA, missing checks, sessions), secrets, SSRF, unsafe deserialisation, XSS, CSRF, file upload, crypto misuse, sensitive logs and LLM-agent risks (prompt injection, excessive agency, untrusted tool output). Read-only: reports only findings traced source-to-sink with file:line, a confidence grade and a minimal fix, cites OWASP, never prints secrets or runs exploits. Includes sink_scan.py to list candidate sinks. Use when asked to security review, audit or threat-model a diff, PR, module or service, or to answer 'is this secure', 'any security issues', 'check for injection, XSS, SSRF or IDOR', or review auth, upload or session code. Not for API design (api-audit), live testing (qa-tester), CI pipelines (cicd-supply-chain-audit) or infrastructure code (iac-audit).\"",
+      "lines": 70,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Output"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/method.md",
+          "title": "Data-flow review method",
+          "summary": "Read this before starting a review. It explains how to find untrusted input, the operations it can reach, and the boundaries it crosses. A review organised this way finds issues th"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "The sources this skill relies on, what each one supported, and when it was read. Read this when you need to cite a rule, or when a claim in a finding is not on a page you have read"
+        },
+        {
+          "path": "references/vulnerability-classes.md",
+          "title": "Vulnerability classes: what to trace, the safe pattern, the minimal fix",
+          "summary": "Read this when a traced path needs a class-specific check, or when you want the checks for a class you have not reviewed before. Each class gives the sink shapes to look for, the c"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/sink_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/security-review/SKILL.md",
+      "does": "Reviews application code by data flow from untrusted source to dangerous sink, reports only what is traced with file and line, never prints secrets; a scanner lists candidate sinks",
+      "when": "Security review of a diff, pull request or module, including agent code",
+      "category": "Engineering discipline"
+    },
+    "skill-authoring": {
+      "name": "skill-authoring",
+      "description": "Create, revise, test, lint and retire agent skills (a SKILL.md folder) for any agent. Use when the user asks to write, draft, create, improve, review or fix a skill, says \"make this a skill\", \"turn this into a skill\", \"the skill never fires\" or \"it loads at the wrong time\", asks how to write a skill description or frontmatter, wants trigger queries or evals for a skill, asks whether a skill is still worth keeping, or wants a skill checked for portability. Covers the description as the trigger, progressive disclosure into references, rules with reasons, checkable rules turned into lint or test checks, with and without tests, and cutting a skill whose rules do not change outcomes. Not for choosing which existing skill fits a task (use find-skill), for the repository's own add-a-skill checklist (docs/authoring.md), for writing a plan (project-planner) or for reviewing code (code-review-fix-discipline).",
+      "lines": 77,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Versus the repository's authoring guide"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Writing the description"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/evaluation.md",
+          "title": "Evaluating a skill",
+          "summary": "Read this when you run the trigger test, the with-and-without outcome test, grade assertions, or decide whether to keep a rule."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this when you need the basis for a rule in SKILL.md, or when you re-check a claim about the portable format. Each entry gives the URL and what it supported. Ideas from public "
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/skill_lint.py",
+        "scripts/trigger_eval.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/skill-authoring/SKILL.md",
+      "does": "Creates, lints, tests and retires skills for any agent, with a linter and an offline trigger proxy",
+      "when": "Writing or fixing a skill, or asking whether one is worth keeping",
+      "category": "Engineering discipline"
+    },
+    "systematic-debugging": {
+      "name": "systematic-debugging",
+      "description": "Finds the root cause of a failure that is not yet a reproduced bug with a clear test. Covers flaky or intermittent failures, works on my machine, CI-only failures, unexplained slowdowns, and bugs where earlier fixes failed. Builds a reproduction command first, observes before theorising, keeps a hypothesis ledger (each hypothesis has a prediction, a falsifier and a cheapest experiment), narrows with git bisect and input minimisation, changes one variable at a time, instruments instead of guessing, stops after three failed fixes to question assumptions, and records the confirmed cause. Use when the user says \"why is this failing\", \"I can't work out the cause\", \"it's intermittent\", \"flaky test\", \"only fails in CI\", \"works locally\", \"it got slow after\", \"root cause this\", \"debug this\", or \"I tried several fixes and none worked\". Hand off to bugfix-with-failing-test once the cause is known. Not for a bug already reproduced with a failing test, a known fix, a diff review, or a release test campaign.",
+      "lines": 79,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "When this skill is not enough"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/feedback-loop.md",
+          "title": "Feedback loop, observation, bisect and instrumentation",
+          "summary": "Read this when you are building the reproduction command, cutting the input down, searching history with git bisect, or adding temporary instrumentation."
+        },
+        {
+          "path": "references/hypothesis-ledger.md",
+          "title": "Hypothesis ledger: format, commands and a worked session",
+          "summary": "Read this when you open the ledger, log an experiment, mark a hypothesis, or hit a refusal from scripts/ledger.py."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this when you need to check where a rule in this skill came from. Each source was fetched on 2026-12-09 and used for the idea named below. Wording was re-expressed; no text wa"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/ledger.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/systematic-debugging/SKILL.md",
+      "does": "Finds the root cause of a failure that is not yet a reproduced bug: a reproduction command first, a hypothesis ledger with falsifiers, bisecting, and a stop after three failed fixes",
+      "when": "Intermittent or \"works on my machine\" failures, CI-only failures, or a bug that earlier fixes did not cure",
+      "category": "Engineering discipline"
+    },
+    "test-driven-development": {
+      "name": "test-driven-development",
+      "description": "\"Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code.\"",
+      "lines": 100,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Before you start: find the test runner"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Rationalisations"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Recording evidence with the script"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this when you need the basis for a claim in the skill, or want to check one. Each entry says what the source supported. Wording in the skill is the author's own; nothing here "
+        },
+        {
+          "path": "references/worked-example.md",
+          "title": "Worked example: a cart total, one slice at a time",
+          "summary": "Read this when you want to see one full red-green cycle with real output, or to check how a slice should be sized. The commands and output below were run against a small Python pro"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/redgreen.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/test-driven-development/SKILL.md",
+      "does": "Red-green-refactor in vertical slices: one failing test for one behaviour, proof it fails for the right reason, the minimum code to pass, refactor on green",
+      "when": "Building new behaviour test-first; not for a reported bug, which `bugfix-with-failing-test` owns",
+      "category": "Engineering discipline"
+    },
+    "verification-before-completion": {
+      "name": "verification-before-completion",
+      "description": "Stops an agent from claiming work is done, fixed, passing, deployed, migrated or ready until a command run in this session proves it. Before any completion claim, name the command that proves it, run it in full, read the whole output and exit code, compare the result with the claim, then report the claim with the evidence and what was not verified. Use when you are about to say \"done\", \"fixed\", \"all tests pass\", \"it builds\", \"should work\", \"looks good\", \"ready to merge\" or \"deployed\", when a sub-agent or an earlier run reports success, or when the user asks \"did it actually work\", \"prove it\" or \"verify before we ship\". Not for a broad QA or stress pass (use qa-tester), for scoring an agent's code or site readiness (use agentic-verifier), or for reproducing and fixing a reported bug (use bugfix-with-failing-test).",
+      "lines": 78,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "The gate"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "When not to use this skill"
+        },
+        {
+          "level": 2,
+          "title": "Optional evidence log"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/claim-evidence-map.md",
+          "title": "Claim to evidence map",
+          "summary": "Use this table to choose the proof for a completion claim. Each row gives the proof to run, what does not count, and what to report when no proof is possible. Commands are placehol"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources and confidence",
+          "summary": "This file records where each rule in SKILL.md came from, so a reviewer can check the basis. It describes what each source supported, not the text of the source. The rules were writ"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/evidence.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/verification-before-completion/SKILL.md",
+      "does": "No \"done\", \"fixed\" or \"passing\" without a command run in this session that proves it; an evidence log refuses a verified claim without a recorded run",
+      "when": "About to claim completion, or a sub-agent reports success",
       "category": "Engineering discipline"
     }
   }

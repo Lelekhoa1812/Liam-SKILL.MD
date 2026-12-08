@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "note": "Trigger-eval queries for the course-correction skill. None name the skill. should_trigger queries are realistic requests the skill should handle; near_miss queries (should_trigger false) are close requests that other skills or plain chat should handle. split follows the 60/40 train/test convention: choose the description on train, report accuracy on test. Run each query several times (3 recommended) and count the skill as triggered or not per run.",
+ "queries": [
+  {
+   "id": "Q01",
+   "scenario": "mid-build-requirement-change",
+   "should_trigger": true,
+   "split": "train",
+   "query": "We're halfway through the scope register build and the project lead just messaged that the list has to show newest changes first, not oldest. CAP-02 in our planning folder says oldest first. Before anyone touches code, can you work out what that change hits and write up options?"
+  },
+  {
+   "id": "Q02",
+   "scenario": "failed-assumption",
+   "should_trigger": true,
+   "split": "train",
+   "query": "Stop for a second. Our decisions log says the payments API accepts batches of 500, but the sandbox just rejected a batch of 120 with a size error. Several stories assume batching. Can we replan before we build more of them?"
+  },
+  {
+   "id": "Q03",
+   "scenario": "unverifiable-story",
+   "should_trigger": true,
+   "split": "test",
+   "query": "S-export-2 says the verify step is 'the CSV looks right', which nobody can check. I've built it and I don't think the story can be proven as written. Should we keep going on the export epic or change the plan? Give me a change proposal I can approve."
+  },
+  {
+   "id": "Q04",
+   "scenario": "near-miss-single-bug",
+   "should_trigger": false,
+   "split": "train",
+   "query": "The CSV export drops the last row when the file is empty. It's a one-line off-by-one in the writer. Fix it and add a test that fails first."
+  },
+  {
+   "id": "Q05",
+   "scenario": "near-miss-first-plan",
+   "should_trigger": false,
+   "split": "test",
+   "query": "We have a rough brief for a new onboarding flow. Turn it into requirements, epics and stories with a check for each story, and run the planning checker when you're done."
+  }
+ ]
+}

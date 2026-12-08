@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "note": "Trigger-eval queries for the verification-before-completion skill. None name the skill. should_trigger queries are realistic requests the skill should handle; near_miss queries are close requests another skill or plain chat should handle. Run each query several times and count the skill as triggered or not per run.",
+  "queries": [
+    {
+      "id": "Q01",
+      "scenario": "completion-claim",
+      "should_trigger": true,
+      "query": "I think the date fix is in. Before I tell the client it's done, can you confirm the whole test suite really passes now?"
+    },
+    {
+      "id": "Q02",
+      "scenario": "subagent-report",
+      "should_trigger": true,
+      "query": "The sub-agent says the migration ran and the schema is updated. Is that true, or can we just take its word for it?"
+    },
+    {
+      "id": "Q03",
+      "scenario": "deploy-claim",
+      "should_trigger": true,
+      "query": "Did the release actually go live on production? Show me proof, not a 'should be fine'."
+    },
+    {
+      "id": "Q04",
+      "scenario": "near-miss-broad-qa",
+      "should_trigger": false,
+      "query": "Run a full QA pass on the booking site: load testing, cross-browser checks, and a security sweep before the release."
+    },
+    {
+      "id": "Q05",
+      "scenario": "near-miss-explain-only",
+      "should_trigger": false,
+      "query": "Explain how I would structure unit tests for a payment module. I am not asking you to change anything yet."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Advanced Browser Bridge",
+  "version": "0.1.0",
+  "description": "Lets a coding agent on this computer drive tabs you grant, one site at a time, with your approval for anything irreversible.",
+  "minimum_chrome_version": "116",
+  "permissions": ["debugger", "tabs", "tabGroups", "storage", "nativeMessaging", "alarms", "downloads"],
+  "background": { "service_worker": "service-worker.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Advanced Browser" },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}
