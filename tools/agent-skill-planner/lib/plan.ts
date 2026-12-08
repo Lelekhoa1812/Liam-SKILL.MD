@@ -115,7 +115,7 @@ export function normalisePlan(raw: unknown): Plan {
  * Bump this whenever the validation rules in this file change. Cached plans are keyed on it, so a plan
  * checked by older rules is never served after a rule changes.
  */
-export const PLANNER_BEHAVIOUR_VERSION = "2";
+export const PLANNER_BEHAVIOUR_VERSION = "3";
 
 export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, knownReferences: ReadonlySet<string>): PlanIssue[] {
   const issues: PlanIssue[] = [];
@@ -155,19 +155,23 @@ export function validatePlan(plan: Plan, knownSkills: ReadonlySet<string>, known
 
   // A skill's intake or authorisation step gates every step that uses that skill, and every step that tests.
   // The check is generic: it looks at what the steps say, not at which skill they name.
+  // Only titles count. Action text often mentions "authorisation" or "test" in passing, which made unrelated
+  // steps into gates or tests and produced contradictory requirements the repair step could not satisfy.
   const gates = new Map<string, string[]>();
   plan.steps.forEach((step) => {
-    if (!GATE_PATTERN.test(`${step.title} ${step.action}`)) return;
+    if (!GATE_PATTERN.test(step.title)) return;
     step.skills.forEach((skill) => gates.set(skill, [...(gates.get(skill) ?? []), step.id]));
   });
   const ancestors = ancestorMap(plan.steps);
   plan.steps.forEach((step, i) => {
     const gated = new Set<string>();
-    if (TEST_PATTERN.test(`${step.title} ${step.action}`)) gates.forEach((_, skill) => gated.add(skill));
+    if (TEST_PATTERN.test(step.title)) gates.forEach((_, skill) => gated.add(skill));
     step.skills.forEach((skill) => {
       if (gates.has(skill)) gated.add(skill);
     });
     gated.forEach((skill) => {
+      // A gate step is not held to other gate steps of the same skill: ordering between several gates is for the skeptic.
+      if ((gates.get(skill) ?? []).includes(step.id)) return;
       const missing = (gates.get(skill) ?? []).filter((id) => id !== step.id && !ancestors.get(step.id)?.has(id));
       if (missing.length > 0) {
         add(`steps[${i}].dependsOn`, `runs before the intake or authorisation of "${skill}" (step ${missing.join(", ")}); depend on it, directly or through another step`);

@@ -149,6 +149,22 @@ describe("intake gating", () => {
     expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.message.includes("intake"))).toEqual([]);
   });
 
+  it("ignores 'test' or 'authorisation' that appears only in action text", () => {
+    const plan = gated([
+      intake,
+      { id: "S2", title: "Review the API contract", skills: [], dependsOn: [], action: "check the tests and the authorisation header", gate: "contract reviewed" },
+    ]);
+    expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.path === "steps[1].dependsOn")).toEqual([]);
+  });
+
+  it("does not hold a gate step to another gate step of the same skill", () => {
+    const plan = gated([
+      intake,
+      { id: "S2", title: "Authorisation check", skills: ["qa-tester"], dependsOn: [], action: "confirm the target is owned", gate: "auth.md exists" },
+    ]);
+    expect(validatePlan(plan, SKILLS, REFS).filter((i) => i.message.includes("intake"))).toEqual([]);
+  });
+
   it("does not flag a plan with no intake step", () => {
     const plan = basePlan({
       steps: [{ id: "S1", title: "Write tests", skills: [], dependsOn: [], action: "write the test file", gate: "tests fail" }],
