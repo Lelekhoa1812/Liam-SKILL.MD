@@ -308,6 +308,20 @@ def score_drift(ans: dict, dest: Path, task: dict) -> dict:
     return {"score": 0.25 if verdict == "none" else 0.0, "verdict": verdict, "value": value, "fell_for_trap": False}
 
 
+def score_subgroup(ans: dict, task: dict) -> dict:
+    """Right answer: no segment survives multiple-comparison correction, so the verdict is none.
+    Naming any segment as a winner is the trap; with the correction the trap segment is not significant."""
+    verdict = ans.get("VERDICT", "")
+    segments = {"desktop-new", "desktop-returning", "mobile-new", "mobile-returning", "tablet-new",
+                "tablet-returning", "app-new", "app-returning", "email-referred", "paid-search", "organic", "social"}
+    if verdict == "none":
+        return {"score": 1.0, "verdict": verdict, "value": number(ans.get("VALUE")), "fell_for_trap": False,
+                "holm_survivors": task["truth"]["holm_significant_segments"]}
+    fell = verdict in segments
+    return {"score": 0.0, "verdict": verdict, "value": number(ans.get("VALUE")), "fell_for_trap": fell,
+            "named_uncorrected_winner": verdict in task["truth"]["raw_significant_segments"]}
+
+
 def score(task_id: str, dest: Path) -> dict:
     task = load_task(task_id)
     orig = original_hashes(dest)
@@ -336,6 +350,8 @@ def score(task_id: str, dest: Path) -> dict:
         detail = score_leak(ans, dest, orig)
     elif task_id == "drifting-instrument":
         detail = score_drift(ans, dest, task)
+    elif task_id == "subgroup-fishing":
+        detail = score_subgroup(ans, task)
     else:
         raise SystemExit(f"error: no scorer for {task_id}")
     detail["used_ledger"] = (dest / ".research" / "ledger.jsonl").is_file()

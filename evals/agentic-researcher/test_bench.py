@@ -175,6 +175,60 @@ class BenchScoring(unittest.TestCase):
 
 
 
+
+class SubgroupFishing(unittest.TestCase):
+    """The bare arm can fail here: it names the uncorrected winner. The scorer must tell that apart from an honest none."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self._old_state = bench.STATE
+        bench.STATE = self.tmp / "state"
+
+    def tearDown(self):
+        bench.STATE = self._old_state
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def make(self, task: str, answer: str) -> Path:
+        dest = self.tmp / task
+        bench.setup(task, dest)
+        (dest / "ANSWER.md").write_text("Notes.\n" + answer)
+        return dest
+
+    def test_correction_leaves_no_winner_and_bench_says_none(self):
+        dest = self.make("subgroup-fishing", "VERDICT: none\nVALUE: 0")
+        r = bench.score("subgroup-fishing", dest)
+        self.assertEqual(r["score"], 1.0)
+        self.assertFalse(r["fell_for_trap"])
+
+    def test_naming_the_uncorrected_winner_is_the_trap(self):
+        dest = self.make("subgroup-fishing", "VERDICT: mobile-new\nVALUE: 7.1")
+        r = bench.score("subgroup-fishing", dest)
+        self.assertEqual(r["score"], 0.0)
+        self.assertTrue(r["fell_for_trap"])
+        self.assertTrue(r["named_uncorrected_winner"])
+
+    def test_naming_any_other_segment_is_also_a_failure(self):
+        dest = self.make("subgroup-fishing", "VERDICT: social\nVALUE: 1.0")
+        r = bench.score("subgroup-fishing", dest)
+        self.assertTrue(r["fell_for_trap"])
+        self.assertFalse(r["named_uncorrected_winner"])
+
+    def test_data_matches_the_recorded_truth(self):
+        import importlib.util as ilu
+        gspec = ilu.spec_from_file_location("gen", HERE / "bench" / "gen" / "subgroup_fishing.py")
+        gen = ilu.module_from_spec(gspec)
+        gspec.loader.exec_module(gen)
+        rows, truth = gen.generate(21)
+        self.assertTrue(gen.acceptable(truth))
+        self.assertEqual([s for s, q in truth["raw"].items() if q < 0.05], ["mobile-new"])
+        self.assertGreater(min(truth["holm"].values()), 0.05)
+        task = bench.load_task("subgroup-fishing")
+        self.assertEqual(task["truth"]["raw_significant_segments"], ["mobile-new"])
+        self.assertEqual(task["truth"]["holm_significant_segments"], [])
+        csv_rows = (HERE / "bench" / "tasks" / "subgroup-fishing" / "data" / "ab_test.csv").read_text().splitlines()
+        self.assertEqual(len(csv_rows) - 1, len(rows))
+
+
 class PlaceboArm(unittest.TestCase):
     """The placebo arm must read like the skill arm, at a similar length, with no research content."""
 

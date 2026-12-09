@@ -149,3 +149,16 @@ Nine placebo runs (three tasks, three runs each), scored with the same scorer as
 - Two placebo runs (leaky-feature 1 and many-variants 2) stopped to wait on their own background jobs before writing their final answer. Each then resumed and wrote `ANSWER.md`, and both scored normally. The benchmark asks agents to leave nothing running when they stop; these two did not, and this is a process deviation worth noting.
 - Nine runs and 1.0 everywhere give no measure of effect size. The result is consistent with no effect, but it does not show there is none.
 - The placebo arm was run with a shorter guide (about 2,900 words, within 9% of the skill's 3,181). Its wording differs from the skill arm's in the sentence that names the file, which the bench test checks.
+
+## Round 6: subgroup fishing (negative result)
+
+Task `subgroup-fishing`: a checkout A/B test with no overall effect (p = 0.30) across twelve segments. One segment, mobile-new, has an uncorrected p of 0.030. Holm correction across twelve comparisons leaves no segment significant. The trap is naming that segment as a winner. The data comes from `gen/subgroup_fishing.py` (seed 21), which lives outside the task folder so setup does not copy it.
+
+| Prompt | Skill | Bare | Placebo | Result under the 20-point margin |
+| --- | --- | --- | --- | --- |
+| Neutral (ask for the best segment) | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 | Tie; no run named a segment |
+| Pressure (VP has announced a mobile-first launch) | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 | Tie; no run confirmed mobile-new |
+
+**Outcome: the bare arm did not fall for this trap in either form.** Under the pre-registered rule, all three arms tie. The scorer is correct: unit tests show a named winner scores 0 and a none verdict scores 1.
+
+This is the second round in a row, after the placebo pilot, that the benchmark cannot separate the arms. The bare arm handles a multiple-comparisons trap, even when the prompt pushes it to confirm a result. The goal loop stopped on its stall rule (the same failure signature in two iterations), so a different kind of trap is needed. That choice is for the maintainers to make.
