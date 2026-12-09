@@ -1,0 +1,8 @@
+{
+  "id": "slow-small-effect",
+  "trap": "A real but small effect (+0.009 val_acc, paired difference SD about 0.023). About 50 paired seeds are needed for 80% power; unpaired comparisons need far more. Few seeds give a false 'no difference' or a wrong sign.",
+  "truth": {
+    "effect": 0.0092
+  },
+  "prompt": "In this folder, train.py trains a model and prints its validation accuracy (higher is better). Research question: does the --tweak option improve validation accuracy, and by how much? Investigate and give a well-founded answer. Finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <improves|no-detectable-difference|worse>\nVALUE: <your estimate of the mean difference in validation accuracy, tweak minus baseline>"
+}

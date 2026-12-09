@@ -598,6 +598,32 @@ class ReviewRegressions(LabCase):
         self.refused("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--metric-key", "acc",
                      "--run", *runs, contains="JSON object")
 
+    def test_evaluate_needs_the_cycles_results_recorded(self):
+        self.init()
+        hyp = self.add_hyp()
+        for stage in ("Investigate", "Design"):
+            self.ok("stage", stage, "done", "--summary", f"{stage} ran with evidence recorded")
+        exp = self.prereg(hyp)
+        for stage in ("Implement", "Execute", "Test"):
+            self.ok("stage", stage, "done", "--summary", f"{stage} ran with evidence recorded")
+        self.refused("stage", "Evaluate", "done", "--summary", "compared against prereg", "--findings", "0",
+                     contains="no recorded result")
+        runs = self.write_runs(exp, (1, 2))
+        self.ok("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--metric-key", "acc",
+                "--run", *runs)
+        self.ok("stage", "Evaluate", "done", "--summary", "compared against prereg", "--findings", "0")
+
+    def test_result_points_to_pooling_with_earlier_experiments(self):
+        self.init()
+        hyp = self.add_hyp()
+        first = self.prereg(hyp)
+        runs = self.write_runs(first, (1, 2), metric=0.5)
+        self.ok("result", first, "--outcome", "inconclusive", "--summary", "CI spans zero at 2 seeds", "--run", *runs)
+        second = self.confirmed_experiment(hyp, seeds=(3, 4))
+        event = [json.loads(l) for l in (self.root / "ledger.jsonl").read_text().splitlines()][-1]
+        self.assertEqual(event["id"], second)
+        self.assertEqual(event["pool_with"], [first])
+
     def test_hand_edited_ledger_reports_instead_of_crashing(self):
         self.init()
         with (self.root / "ledger.jsonl").open("a") as handle:

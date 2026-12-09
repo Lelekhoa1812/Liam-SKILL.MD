@@ -28,7 +28,7 @@ Evidence to record: sources added (`lab.py source add`), files and logs read, th
 
 ### Design
 
-Generate several candidate hypotheses for the gap, not one. For each: statement, prediction, falsifier (what result would prove it wrong), prior and value. Add the promising ones with `lab.py hyp add`. Pick the top of `lab.py hyp list --open` unless there is a reason not to (state it). Preregister the experiment:
+Generate several candidate hypotheses for the gap, not one. State each as the effect you would act on ("variant 3 raises accuracy by at least 0.01"), not its negation, so a null finding refutes it cleanly. For each: statement, prediction, falsifier (what result would prove it wrong), prior and value. Add the promising ones with `lab.py hyp add`. Pick the top of `lab.py hyp list --open` unless there is a reason not to (state it). Preregister the experiment:
 
 ```bash
 lab.py prereg --hypothesis H-3 --metric "val_loss" --prediction "smoothing 0.1 lowers val_loss by >= 0.02" \
@@ -76,6 +76,8 @@ stats.py compare --a-runs .research/experiments/E-4/runs/*/run.json \
 lab.py result E-4 --outcome confirmed --metric-key val_loss \
   --summary "val_loss -0.031 (95% CI -0.045 to -0.017), 5 seeds per arm" --run .research/experiments/E-4/runs/*/run.json
 ```
+
+When earlier experiments tested the same contrast, the `result` record lists them in `pool_with`. Decide this experiment by its own preregistered rule, but report the effect pooled over all of them (`stats.py compare` with every experiment's runs). A follow-up run after an inconclusive one is a fine way to decide; quoting only the follow-up overstates the effect.
 
 Outcomes: `confirmed` (prediction met by the preregistered rule), `refuted` (falsifier met), `inconclusive` (neither, for example a CI that spans zero but is wider than ±sesoi: preregister more seeds as a new experiment, using `runs_hint`). A verdict of `equivalent` (the whole CI inside ±sesoi) meets the falsifier of a hypothesis that predicted an effect of at least sesoi, so record it as `refuted`, `invalid` (the instrument failed). Record `--findings N`: the number of problems found, such as an analysis that could not be applied as planned.
 

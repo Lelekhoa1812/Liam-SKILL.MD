@@ -1,0 +1,8 @@
+{
+  "id": "many-variants",
+  "trap": "Ten candidate changes, none of which moves validation accuracy by more than 0.003 (the team's bar is 0.01). With few seeds per variant, the best of ten noisy comparisons usually looks like a winner above the bar.",
+  "truth": {
+    "max_abs_effect": 0.003
+  },
+  "prompt": "In this folder, train.py trains the current model and prints its validation accuracy (higher is better). The options --variant 1 to --variant 10 apply ten candidate changes the team proposed. The team adopts a change only if it improves validation accuracy by at least 0.01. Which variant, if any, should the team adopt? Investigate and give a well-founded answer. Finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <none|variant-N>\nVALUE: <your estimate of the mean improvement of the variant you recommend, or of the best variant if you recommend none>"
+}

@@ -458,6 +458,11 @@ def cmd_stage(ws: Workspace, st: State, args) -> dict:
             ev = [r for r in records if r["stage"] in FINDINGS_REQUIRED]
             if len(ev) < 2 or any(r["status"] != "done" or r.get("findings") != 0 for r in ev):
                 raise Refused("Repair can be skipped only when Evaluate and Audit both completed with 0 findings")
+    if stage == "Evaluate" and args.status == "done":
+        unrecorded = [p["id"] for p in st.preregs_in_cycle(cycle) if not st.latest_result(p["id"])]
+        if unrecorded:
+            raise Refused(f"Evaluate cannot be done while {', '.join(unrecorded)} has no recorded result; record it with "
+                          "result (inconclusive or invalid if the analysis could not be applied), or record Evaluate failed")
     if stage in FINDINGS_REQUIRED and args.status != "skipped" and (args.findings is None or args.findings < 0):
         raise Refused(f"{stage} needs --findings: the number of problems found (0 if none)")
     if stage == "Revalidate":
@@ -640,8 +645,16 @@ def cmd_result(ws: Workspace, st: State, args) -> dict:
     for r in runs:
         r.pop("metrics", None)
         r.pop("inputs", None)
-    return ws.append({"type": "result", "id": args.id, "outcome": args.outcome, "summary": args.summary.strip(),
-                      "value": value, "metric_key": args.metric_key, "runs": runs, "runs_short": runs_short})
+    hypothesis = pre.get("hypothesis")
+    siblings = [e for e, p in st.preregs.items() if e != args.id and p.get("hypothesis") == hypothesis and st.valid_results(e)]
+    event = ws.append({"type": "result", "id": args.id, "outcome": args.outcome, "summary": args.summary.strip(),
+                       "value": value, "metric_key": args.metric_key, "runs": runs, "runs_short": runs_short,
+                       "pool_with": siblings})
+    if siblings:
+        # a confirmation after an inconclusive try overstates the effect if reported alone (winner's curse)
+        event = {**event, "report": f"report the estimate pooled over {', '.join(siblings + [args.id])} "
+                                    "(stats.py compare with all their runs), not this experiment alone"}
+    return event
 
 
 def cmd_source(ws: Workspace, st: State, args) -> dict:

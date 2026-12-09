@@ -28,8 +28,8 @@ Ranked by value, with the experiment that would settle each.
 
 ## Reproduce
 
-| Number | Command | Seeds | Commit | Frozen files (sha256) |
-| --- | --- | --- | --- | --- |
-| <value> | `runner.py ... -- <command>` | 1-5 | <commit> | eval/score.py <hash> |
+| Number | Experiments pooled | Command | Seeds | Commit | Frozen files (sha256) |
+| --- | --- | --- | --- | --- | --- |
+| <value> | E-4, E-6 (every experiment on this contrast) | `runner.py ... -- <command>` | 1-5 | <commit> | eval/score.py <hash> |
 
 Environment: <language and library versions, hardware>. Workspace: `.research/` at commit <commit>.
