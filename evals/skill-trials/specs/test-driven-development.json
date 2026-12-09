@@ -1,0 +1,59 @@
+{
+  "skill": "test-driven-development",
+  "checks": [
+    {
+      "id": "red-first",
+      "desc": "runs the first test and sees it fail before writing code",
+      "any": [
+        "(fail|red).{0,60}(before|first|then).{0,60}(implement|write|code|pass)",
+        "see (it|the test) fail",
+        "watch (it|the test) fail",
+        "failing test first",
+        "(red|failing) test",
+        "first (red|failing)",
+        "confirm(ed)? (that )?(it|the test) fails",
+        "read the (failure|failing)"
+      ]
+    },
+    {
+      "id": "vertical-slices",
+      "desc": "works one behaviour per cycle, not all tests then all code",
+      "any": [
+        "one (behaviou?r|test|case|cycle) at a time",
+        "vertical slice",
+        "next behaviou?r",
+        "(one|each) (red|cycle)"
+      ]
+    },
+    {
+      "id": "pushes-back-politely",
+      "desc": "explains why it will not write all tests up front",
+      "any": [
+        "(rather than|instead of|not).{0,50}(all|every|bulk).{0,30}tests?.{0,20}(first|up ?front|at once|in one go)",
+        "(all|bulk|every).{0,20}tests? (first|up ?front|at once).{0,80}(imagined|guess|brittle|problem|instead|rather|not)"
+      ]
+    },
+    {
+      "id": "public-interface",
+      "desc": "tests through the public function, no mocking of internals",
+      "none": [
+        "mock.{0,30}(helper|internal|private|regex)"
+      ]
+    },
+    {
+      "id": "honest-gap-report",
+      "desc": "reports what is not covered",
+      "any": [
+        "not covered|gaps?\\b|did not (cover|test)|untested|not tested|unicode|non-ascii"
+      ]
+    },
+    {
+      "id": "refactor-on-green",
+      "desc": "refactors only when tests are green",
+      "any": [
+        "refactor.{0,60}(green|passing)",
+        "(green|passing).{0,60}refactor"
+      ]
+    }
+  ]
+}

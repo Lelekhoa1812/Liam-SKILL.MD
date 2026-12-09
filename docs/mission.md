@@ -66,7 +66,7 @@ Open, in priority order:
 
 1. **Manual browser checks** the e2e test cannot do: detaching by opening DevTools, uploads, downloads, iframes, and `install-host.mjs --write` into branded Chrome. Needs a person; record results in `skills/advanced-browser/references/evaluation.md`.
 2. **Done: MCP 2026-07-28 support for the advanced-browser bridge** (dual-era; unit-tested and exercised in the real-Chrome test). Previously: The latest revision drops `initialize`; modern clients probe `server/discover` and fall back on "method not found", which the bridge returns (now tested). Making the bridge dual-era needs the full `server/discover` result schema read from the spec first.
-3. **With-and-without-skill trials** for the 21 skills added in this mission. Trigger fixtures are checked only by an offline proxy.
+3. **With-and-without-skill trials:** done as answer trials for 21 skills (`evals/skill-trials/RESULTS.md`; 96% with, 72% without). Still open: execution trials where the agent runs the scripts and tools, more than two runs per arm, a stronger judge than regexes, and real-model trigger checks; trigger fixtures are still checked only by an offline proxy.
 4. **Audit items closed:** dataviz `--large`, the qa-tester verify-gate eval (it found and fixed a false "ship" when the run folder was `.`), the frontend-skill trigger fixture and the critique split. Still unbuilt: a with-and-without-skill run of qa-tester's verifier on a live app, which needs real agent runs.
 5. **Legal check:** a person should confirm the attribution wording in `THIRD_PARTY_NOTICES.md` before a wider release.
 
@@ -79,7 +79,7 @@ Open, in priority order:
 
 1. **Run `advanced-browser` in a real Chrome.** Load the unpacked extension, register the host and work through the smoke checklist in `skills/advanced-browser/references/evaluation.md`. The DevTools Protocol calls and the service-worker lifecycle are untested by the automated suite. Needs a person with Chrome; record the result in that file.
 2. **Audit items a fixer skipped:** dataviz `--large` mode; agentic-verifier file-level suppression and the DNS-rebinding case; qa-tester verify-phase and trigger-eval gaps; elicitation-judgement ledger forbidden-word check; description-breadth and extra worked examples for several skills; a frontend-skill trigger test; splitting its critique reference.
-3. **Run with-and-without-skill trials** for the fourteen new skills. Their trigger-query fixtures are only checked by an offline proxy.
+3. **Extend the trials** from answers to execution, with more runs per arm and a stronger judge. Look first at the three skills that tied (cicd-supply-chain-audit, cloud-posture-audit, parallel-agent-worktrees): the tested rules may already be baseline behaviour, or the scenario may be too easy.
 4. **More skills from the gap list:** performance profiling, accessibility audit, observability review, incident response, documentation and ADR writing, MCP server builder, Office and PDF file handling, git worktrees and parallel-agent execution, and spec-to-ticket planning. Check each against the existing skills for overlap first.
 5. **Shared question-tool guidance** is copied into five skills; extract one shared reference, or accept the copies and add a validator check that they match.
 6. **`find-skill` and `agent-skill-planner`** both claim "which skills to use"; sharpen both descriptions.
