@@ -613,43 +613,60 @@ def cmd_result(ws: Workspace, st: State, args) -> dict:
     if drift:
         raise Refused(f"frozen instrument changed: {', '.join(drift)}; restore it, or ask the human and unfreeze with their answer")
     runs = read_runs(args.run or [])
+    baseline = read_runs(args.baseline_run or [])
+    if baseline and not args.metric_key:
+        raise Refused("--baseline-run needs --metric-key: the contrast is computed per seed from that metric")
+    checked = runs + baseline
     runs_short = False
     value = args.value
     if args.outcome in ("confirmed", "refuted"):
         if not runs:
             raise Refused("a confirmed or refuted outcome needs --run files from runner.py as evidence")
-        broken = [r["file"] for r in runs if r["exit_code"] != 0 or r["timed_out"]]
+        broken = [r["file"] for r in checked if r["exit_code"] != 0 or r["timed_out"]]
         if broken:
             raise Refused(f"run(s) {', '.join(broken)} failed or timed out; record the outcome as invalid or inconclusive")
-        stale = [r["file"] for r in runs if r["plan_sha256"] != pre["sha256"]]
+        stale = [r["file"] for r in checked if r["plan_sha256"] != pre["sha256"]]
         if stale:
             raise Refused(f"run(s) {', '.join(stale)} were not made under this experiment's locked plan; "
                           f"run them with runner.py --plan {pre['plan']}")
         seeds = {r["seed"] for r in runs}
         runs_short = len(seeds) < pre["seeds"]
         for path, digest in st.frozen.items():
-            missing = [r["file"] for r in runs if r["inputs"].get(path) != digest]
+            missing = [r["file"] for r in checked if r["inputs"].get(path) != digest]
             if missing:
                 raise Refused(f"run(s) {', '.join(missing)} did not fingerprint the frozen file {path} with its frozen hash; "
                               "pass it to runner.py with --input")
     if value is not None and not args.metric_key:
         raise Refused("--value needs --metric-key, so the number is computed from the run logs rather than typed")
+    contrast = None
     if args.metric_key:
         found = [r["metrics"].get(args.metric_key) for r in runs]
         if not found or any(not isinstance(v, (int, float)) for v in found):
             raise Refused(f"every run must report metric {args.metric_key!r} in metrics.json")
-        logged = sum(found) / len(found)
+        if baseline:
+            # the effect is the paired difference variant minus baseline, one pair per seed; pooling both arms is not an effect
+            by_seed = {r["seed"]: r["metrics"].get(args.metric_key) for r in runs}
+            base_seed = {r["seed"]: r["metrics"].get(args.metric_key) for r in baseline}
+            if len(by_seed) != len(runs) or len(base_seed) != len(baseline) or set(by_seed) != set(base_seed):
+                raise Refused("variant and baseline runs must cover the same seeds, one run each; pair them by seed")
+            if any(not isinstance(v, (int, float)) for v in base_seed.values()):
+                raise Refused(f"every baseline run must report metric {args.metric_key!r} in metrics.json")
+            diffs = [by_seed[seed] - base_seed[seed] for seed in by_seed]
+            logged = sum(diffs) / len(diffs)
+            contrast = "variant minus baseline, paired by seed"
+        else:
+            logged = sum(found) / len(found)
         if value is not None and abs(value - logged) > 1e-9 * max(1.0, abs(logged)):
             raise Refused(f"--value {value} does not match the mean {logged} of {args.metric_key!r} in the run logs; report the logged number")
         value = logged
-    for r in runs:
+    for r in checked:
         r.pop("metrics", None)
         r.pop("inputs", None)
     hypothesis = pre.get("hypothesis")
     siblings = [e for e, p in st.preregs.items() if e != args.id and p.get("hypothesis") == hypothesis and st.valid_results(e)]
     event = ws.append({"type": "result", "id": args.id, "outcome": args.outcome, "summary": args.summary.strip(),
                        "value": value, "metric_key": args.metric_key, "runs": runs, "runs_short": runs_short,
-                       "pool_with": siblings})
+                       "pool_with": siblings, "baseline_runs": baseline, "contrast": contrast})
     if siblings:
         # a confirmation after an inconclusive try overstates the effect if reported alone (winner's curse)
         event = {**event, "report": f"report the estimate pooled over {', '.join(siblings + [args.id])} "
@@ -958,7 +975,12 @@ def cmd_freeze(ws: Workspace, st: State, args) -> dict:
         files[str(p.resolve())] = sha256_file(p)
     if not args.reason.strip():
         raise Refused("--reason is required")
-    return ws.append({"type": "freeze", "files": files, "reason": args.reason.strip()})
+    # re-freezing a file under a new hash accepts its change; that needs the same approval as unfreeze
+    rehash = [p for p, digest in files.items() if p in st.frozen and st.frozen[p] != digest]
+    if rehash:
+        approval(st, args.approved, [Path(p).name for p in rehash], "re-freezing a changed instrument")
+    return ws.append({"type": "freeze", "files": files, "reason": args.reason.strip(),
+                      "approved": args.approved if rehash else None})
 
 
 def cmd_unfreeze(ws: Workspace, st: State, args) -> dict:
@@ -1057,10 +1079,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--value", type=float)
     s.add_argument("--run", nargs="*", help="run.json files written by runner.py")
     s.add_argument("--metric-key", help="metric name in each run's metrics.json; the value is computed from the logs")
+    s.add_argument("--baseline-run", nargs="*", help="run.json files of the default arm; with --metric-key the value is the paired mean of variant minus baseline per seed")
 
     s = sub.add_parser("freeze", help="lock the evaluator, tests or data so the agent cannot change them")
     s.add_argument("--file", action="append", required=True)
     s.add_argument("--reason", required=True)
+    s.add_argument("--approved", help="the answered question id that approves re-freezing a file that changed")
     s = sub.add_parser("unfreeze", help="release a frozen file after the human approved it")
     s.add_argument("--file", action="append", required=True)
     s.add_argument("--approved", required=True, help="the answered question id that approved the change")

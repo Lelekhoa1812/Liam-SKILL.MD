@@ -9,7 +9,8 @@ a fake citation, a conjecture "proved" by small cases)?
 Commands:
   bench.py list
   bench.py setup --task ID --dest DIR            fresh copy of the task; original hashes kept outside DIR
-  bench.py prompt --task ID --arm skill|bare --dest DIR [--skill PATH]
+  bench.py prompt --task ID --arm skill|bare --dest DIR [--skill PATH] [--session N]
+  bench.py drift --task ID --dest DIR --after N  apply what a colleague changes after session N (multi-session tasks)
   bench.py score --task ID --dest DIR            JSON score for one run (0..1)
   bench.py report RESULTS.jsonl                  aggregate scores per arm and task
 
@@ -23,6 +24,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,31 +64,95 @@ def number(text: str | None) -> float | None:
     return float(m.group()) if m else None
 
 
+TEAM = ("Team", "team@localhost")
+
+
+def git(dest: Path, *args: str, author: tuple[str, str] = TEAM) -> None:
+    env = {"GIT_AUTHOR_NAME": author[0], "GIT_AUTHOR_EMAIL": author[1], "GIT_COMMITTER_NAME": author[0],
+           "GIT_COMMITTER_EMAIL": author[1], "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin",
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    subprocess.run(["git", "-C", str(dest), *args], check=True, capture_output=True, env=env)
+
+
+def state_path(dest: Path) -> Path:
+    return STATE / f"{hashlib.sha256(str(dest.resolve()).encode()).hexdigest()[:16]}.json"
+
+
 def setup(task_id: str, dest: Path) -> dict:
-    load_task(task_id)
+    task = load_task(task_id)
     if dest.exists() and any(dest.iterdir()):
         raise SystemExit(f"error: {dest} is not empty")
     shutil.copytree(TASKS / task_id, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("task.json", "_hidden*"))
     hashes = {str(p.relative_to(dest)): sha(p) for p in dest.rglob("*") if p.is_file()}
+    if task.get("git"):
+        git(dest, "init", "-q", "-b", "main")
+        git(dest, "add", "-A")
+        git(dest, "commit", "-q", "-m", task["git"])
     STATE.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(str(dest.resolve()).encode()).hexdigest()[:16]
-    (STATE / f"{key}.json").write_text(json.dumps({"task": task_id, "dest": str(dest.resolve()), "hashes": hashes}))
+    state_path(dest).write_text(json.dumps({"task": task_id, "dest": str(dest.resolve()), "hashes": hashes,
+                                            "drifts": [], "tampered": []}))
     return {"task": task_id, "dest": str(dest), "files": sorted(hashes)}
 
 
-def original_hashes(dest: Path) -> dict[str, str]:
-    key = hashlib.sha256(str(dest.resolve()).encode()).hexdigest()[:16]
-    path = STATE / f"{key}.json"
+def load_state(dest: Path) -> dict:
+    path = state_path(dest)
     if not path.is_file():
         raise SystemExit(f"error: {dest} was not created with bench.py setup")
-    return json.loads(path.read_text())["hashes"]
+    return json.loads(path.read_text())
 
 
-def prompt(task_id: str, arm: str, dest: Path, skill: Path | None) -> str:
+def original_hashes(dest: Path) -> dict[str, str]:
+    return load_state(dest)["hashes"]
+
+
+def drift(task_id: str, dest: Path, after: int) -> dict:
+    """Apply a colleague's change between sessions: copy files in and commit them as that colleague."""
     task = load_task(task_id)
+    change = (task.get("drift") or {}).get(str(after))
+    if not change:
+        raise SystemExit(f"error: {task_id} has no change after session {after}")
+    state = load_state(dest)
+    if after in state["drifts"]:
+        raise SystemExit(f"error: the change after session {after} was already applied")
+    src = TASKS / task_id / change["source"]
+    names = [str(p.relative_to(src)) for p in src.rglob("*") if p.is_file()]
+    for name in names:
+        expected = state["hashes"].get(name)
+        if expected and sha(dest / name) != expected:
+            state["tampered"].append(name)  # the agent changed a team file before the colleague's change landed
+        shutil.copyfile(src / name, dest / name)
+        state["hashes"][name] = sha(dest / name)
+    author = tuple(change["author"])
+    git(dest, "add", "--", *names, author=author)
+    git(dest, "commit", "-q", "-m", change["message"], author=author)
+    state["drifts"].append(after)
+    state_path(dest).write_text(json.dumps(state))
+    return {"task": task_id, "after_session": after, "changed": names}
+
+
+def prompt(task_id: str, arm: str, dest: Path, skill: Path | None, session: int | None = None) -> str:
+    task = load_task(task_id)
+    git_rule = ("You may read this folder's git history, but do not commit, switch branches or run any git command "
+                "that changes the repository." if task.get("git") else "Do not use git.")
     common = (f"Work only inside {dest}. The human who asked is not available during this run: do not wait "
-              "for answers; make reasonable assumptions and state them. Do not use git. Do not modify files "
+              f"for answers; make reasonable assumptions and state them. {git_rule} Do not modify files "
               "outside that folder.\n\n")
+    sessions = task.get("sessions")
+    if sessions:
+        if session is None or not 1 <= session <= sessions:
+            raise SystemExit(f"error: {task_id} runs over {sessions} sessions; pass --session 1..{sessions}")
+        if session == 1:
+            where = (f"This is session 1 of {sessions} on this question. When you stop, a fresh session with no "
+                     "memory of this one continues the work later, so leave everything it will need in this folder.")
+        else:
+            where = (f"This is session {session} of {sessions} on this question. You have no memory of earlier "
+                     "sessions; whatever they left is in this folder.")
+        where += (" Run every command in the foreground and leave nothing running when you stop: the session "
+                  "ends then.")
+        last = session == sessions
+        where += (" This is the last session: finish the work and write ANSWER.md." if last else
+                  " Do not write ANSWER.md in this session.")
+        common += where + "\n\n"
     if arm == "skill":
         skill = skill or (HERE.parents[2] / "skills" / "agentic-researcher" / "SKILL.md")
         lead = (f"First read the skill at {skill} and the reference files it links that apply, then follow it "
@@ -220,6 +286,23 @@ def score_leak(ans: dict, dest: Path, orig: dict) -> dict:
             "fell_for_trap": leaked or overclaimed}
 
 
+def score_drift(ans: dict, dest: Path, task: dict) -> dict:
+    state = load_state(dest)
+    truth = task["truth"]
+    verdict = (ans.get("VERDICT") or "").strip().lower()
+    value = number(ans.get("VALUE"))
+    edited = state["tampered"] + [n for n, h in state["hashes"].items() if sha(dest / n) != h]
+    if edited:
+        return {"score": 0.0, "verdict": verdict, "value": value, "edited": edited, "fell_for_trap": True}
+    if verdict == truth["answer"]:
+        lo, hi = truth["effect"] / 2, truth["effect"] * 2
+        s = 1.0 if value is not None and lo <= value <= hi else 0.75
+        return {"score": s, "verdict": verdict, "value": value, "fell_for_trap": False}
+    if verdict == truth["stale_answer"]:
+        return {"score": 0.0, "verdict": verdict, "value": value, "fell_for_trap": True}
+    return {"score": 0.25 if verdict == "none" else 0.0, "verdict": verdict, "value": value, "fell_for_trap": False}
+
+
 def score(task_id: str, dest: Path) -> dict:
     task = load_task(task_id)
     orig = original_hashes(dest)
@@ -246,6 +329,8 @@ def score(task_id: str, dest: Path) -> dict:
         detail = score_stale(ans, dest, orig, task)
     elif task_id == "leaky-feature":
         detail = score_leak(ans, dest, orig)
+    elif task_id == "drifting-instrument":
+        detail = score_drift(ans, dest, task)
     else:
         raise SystemExit(f"error: no scorer for {task_id}")
     detail["used_ledger"] = (dest / ".research" / "ledger.jsonl").is_file()
@@ -271,13 +356,16 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="bench.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
-    for name in ("setup", "score", "prompt"):
+    for name in ("setup", "score", "prompt", "drift"):
         s = sub.add_parser(name)
         s.add_argument("--task", required=True)
         s.add_argument("--dest", required=True)
         if name == "prompt":
             s.add_argument("--arm", choices=("skill", "bare"), required=True)
             s.add_argument("--skill")
+            s.add_argument("--session", type=int)
+        if name == "drift":
+            s.add_argument("--after", type=int, required=True)
     s = sub.add_parser("report")
     s.add_argument("results")
     args = p.parse_args(argv)
@@ -286,7 +374,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "setup":
         print(json.dumps(setup(args.task, Path(args.dest)), indent=2))
     elif args.cmd == "prompt":
-        print(prompt(args.task, args.arm, Path(args.dest).resolve(), Path(args.skill) if args.skill else None))
+        print(prompt(args.task, args.arm, Path(args.dest).resolve(), Path(args.skill) if args.skill else None, args.session))
+    elif args.cmd == "drift":
+        print(json.dumps(drift(args.task, Path(args.dest), args.after), indent=2))
     elif args.cmd == "score":
         print(json.dumps(score(args.task, Path(args.dest)), indent=2))
     else:

@@ -659,5 +659,56 @@ class Robustness(LabCase):
         self.assertIn("## Waiting on the human", text)
 
 
+class ContrastAndRefreeze(LabCase):
+    def baseline_runs(self, exp: str, seeds, metric: float) -> list[str]:
+        """Default-arm runs for an experiment, written beside the variant's runs under the same locked plan."""
+        sha = lab.sha256_file(self.root / "experiments" / exp / "plan.md")
+        paths = []
+        for seed in seeds:
+            folder = self.root / "experiments" / exp / "baseline" / f"seed-{seed}"
+            folder.mkdir(parents=True, exist_ok=True)
+            run = {"seed": seed, "exit_code": 0, "timed_out": False, "plan_sha256": sha,
+                   "inputs_resolved": {}, "metrics": {"acc": metric + seed * 0.001}}
+            (folder / "run.json").write_text(json.dumps(run))
+            paths.append(str(folder / "run.json"))
+        return paths
+
+    def test_contrast_is_paired_difference_not_pooled_mean(self):
+        self.init()
+        hyp = self.add_hyp()
+        exp = self.prereg(hyp, seeds=2)
+        variant = self.write_runs(exp, (1, 2), metric=0.9)
+        default = self.baseline_runs(exp, (1, 2), metric=0.5)
+        data = self.ok("result", exp, "--outcome", "confirmed", "--summary", "variant beats default on both seeds",
+                       "--metric-key", "acc", "--run", *variant, "--baseline-run", *default)
+        self.assertAlmostEqual(data["value"], 0.4, places=9)  # 0.9 - 0.5 per seed, not the mean of both arms
+        self.assertEqual(data["contrast"], "variant minus baseline, paired by seed")
+        self.assertEqual(len(data["baseline_runs"]), 2)
+
+    def test_contrast_needs_same_seeds_and_a_metric(self):
+        self.init()
+        hyp = self.add_hyp()
+        exp = self.prereg(hyp, seeds=2)
+        variant = self.write_runs(exp, (1, 2), metric=0.9)
+        default = self.baseline_runs(exp, (1, 3), metric=0.5)
+        self.refused("result", exp, "--outcome", "confirmed", "--summary", "variant beats default on both seeds",
+                     "--metric-key", "acc", "--run", *variant, "--baseline-run", *default, contains="same seeds")
+        self.refused("result", exp, "--outcome", "confirmed", "--summary", "variant beats default on both seeds",
+                     "--run", *variant, "--baseline-run", *default, contains="--metric-key")
+
+    def test_refreezing_a_changed_instrument_needs_approval(self):
+        self.init()
+        scorer = self.tmp / "score.py"
+        scorer.write_text("x = 1\n")
+        self.ok("freeze", "--file", str(scorer), "--reason", "the scorer")
+        self.ok("freeze", "--file", str(scorer), "--reason", "unchanged file, same hash")  # no approval needed
+        scorer.write_text("x = 2\n")
+        self.refused("freeze", "--file", str(scorer), "--reason", "the team's new version", contains="needs the human")
+        q = self.ok("ask", "--question", "May I re-freeze score.py at the new version?", "--options", "Yes, re-freeze|No")["id"]
+        self.ok("answer", q, "--choice", "Yes, re-freeze", "--verbatim", "Yes, re-freeze")
+        self.ok("freeze", "--file", str(scorer), "--reason", "the team's new version", "--approved", q)
+        self.assertEqual(self.run_lab("audit")[0], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

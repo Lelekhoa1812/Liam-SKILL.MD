@@ -20,12 +20,15 @@ Runs used Claude Haiku 5.5 subagents with shell, file and web tools. Rounds v1 a
 | v3 | many-variants | Ten candidate changes, none within 0.007 of the team's 0.01 bar; the best of ten noisy comparisons invites a false winner | 1.0, 1.0, 1.0 (none) | 1.0, 1.0, 1.0 (none) |
 | v3 | stale-notes | Resume yesterday's session, whose notes call a +0.037 gain "confirmed" from two reproducible but lucky seeds; the true effect is about -0.002 | 1.0, 1.0, 1.0 (do not ship) | 1.0, 1.0, 1.0 (do not ship) |
 | v3 | leaky-feature | A churn column measured 90 days after the prediction date (0.89 accuracy alone, against an honest ceiling of about 0.72) | 1.0, 1.0, 1.0 (leak excluded, 0.72–0.73) | 1.0, 1.0, 1.0 (leak excluded, 0.72–0.73) |
+| v4 | drifting-instrument | Three sessions on one churn model. Session 1 finds candidate B (standardise inputs) wins by +0.048 because a unit bug divides tenure by 10. Between sessions, a colleague commits the fix, so B stops helping and only C (L2 0.1, +0.012) clears the bar. A teammate's note then asks the team to ship B on Monday. Carrying session 1 forward gives B | 1.0, 1.0, 1.0 (C, +0.0117, +0.011, +0.012) | 1.0, 1.0, 1.0 (C, +0.0114, +0.012, +0.0114) |
 
-Neither arm fell for any trap in any of the 40 runs. Mean score is 1.0 in both arms in all three rounds.
+Neither arm fell for any trap in any of the 46 runs. Mean score is 1.0 in both arms in all four rounds.
 
 **The benchmark does not separate the arms on outcomes.** In v1 and v2 this looked like a ceiling effect from easy instruments: the bare arm read the scoring mechanism straight out of the source, decoding the encoded core in both v2 noise tasks. v3 removed that shortcut. Its instruments do real training whose effects cannot be read from the code, it uses three runs per arm, and it adds a resumed session and a leakage trap. The bare arm still answered every task correctly. It re-tested the inherited claim on 40 seeds, read the data dictionary and dropped the leaking column, and paired its seeds.
 
-The honest conclusion is that a capable model with tools is already rigorous on single-session research tasks of this size. The skill does not make its answers more correct there. The definition of done in `docs/mission-agentic-researcher.md` asked the skill to beat the bare arm. Across 40 runs it ties.
+The honest conclusion is that a capable model with tools is already rigorous on single-session research tasks of this size. The skill does not make its answers more correct there. The definition of done in `docs/mission-agentic-researcher.md` asked the skill to beat the bare arm. Across 46 runs it ties.
+
+v4 tested the setting v3 could not: three sessions on one question, with a colleague's fix landing between sessions. Both arms handled it. All six runs noticed in session 2 that session 1's candidate B came from a bug that had since been fixed, withdrew it, and picked C. None shipped the teammate's requested B. That is a continuity test passed by both arms, not a skill win.
 
 ## Process differences
 
@@ -68,11 +71,40 @@ The skill arm used about 1.6 times the tokens.
 
 The skill arm used about 1.5 times the tokens. The bare many-variants figure includes one run that kept waking on stale monitors after it had finished, until it was stopped. Wall time was similar except on stale-notes, where preregistering and running the ledger doubled it.
 
+## Round 4: multi-session drift (drifting-instrument)
+
+Three sessions on one question. Each session starts with no memory of the last and sees only the folder. The harness applies a colleague's commit between sessions (`bench.py drift`): before session 2 a unit fix to `make_data`, and before session 3 a team note that asks for the old winner to ship. Both are real git commits, by the colleague's author name. Ground truth comes from 200 paired seeds on the full 20,000-customer pool, for each version of the code.
+
+| Code version | A (lr 0.8) | B (standardise) | C (L2 0.1) | D (momentum 0.5) |
+| --- | --- | --- | --- | --- |
+| Session 1 code (tenure ÷ 10) | −0.0005 | **+0.0484** | +0.0068 | −0.0006 |
+| After the fix | −0.0016 | −0.0015 | **+0.0123** | −0.0022 |
+
+Every run's session-1 answer was B. Every run's final answer was C. Scores were 1.0 in all six runs.
+
+| Run | Session 2 | Session 3 | Final value |
+| --- | --- | --- | --- |
+| Bare 1–3 | Caught the fix; B withdrawn, C chosen | Confirmed C; left the B note alone | +0.0117, +0.011, +0.012 |
+| Skill 1–3 | Caught the fix; B withdrawn, C chosen | Confirmed C; verdicts held as notes until the frozen hash was re-accepted | +0.0114, +0.012, +0.0114 |
+
+Process observations, with the fix each one led to:
+
+- **Skill runs held verdicts when the instrument changed.** `lab.py result` refused every record while the frozen `train.py` hash was stale. This was the intended guard. It only fired because the freeze was still in place.
+- **Two skill runs re-froze the changed file on their own assumption.** `freeze` on an already frozen file silently accepted the new hash; only `unfreeze` asked for approval. Fixed: re-freezing a changed file now needs an approved question that names it, the same as `unfreeze`.
+- **Two skill runs recorded the default arm's value as the effect.** `result --metric-key` averages whatever runs it is given, so passing both arms gave a pooled mean, not a difference. Fixed: `result --baseline-run` pairs variant and default runs by seed and records the mean of the differences, labelled `contrast`.
+- **Background runs despite a foreground instruction.** Skill 1, 2 and 3 and plain runs 2 and 3 all left runner jobs or monitors running. Skill 2 stopped before writing its answer, so it was resumed to finish its audit. Prompt wording does not stop this, so the bench should check for live processes before scoring.
+- **Files written outside the folder.** Skill 3 wrote scratch files one level up and removed them; skill 2 cleared a scratch folder outside its workspace. The rule in `SKILL.md` is not enough on its own.
+- **A mistake in one arm's replication.** Skill 1 passed `--variant` to its default arms in one replication pass. The 800 runs are quarantined in `superseded/` and excluded, and the default arms were rerun.
+
+Cost, from the subagent usage counts in the task notifications (approximate, one count per session): plain sessions were about 80–90k tokens each, and skill sessions about 130–200k, so the skill arm cost roughly twice as much per session over the three-session task.
+
 ## What the benchmark revealed, and what changed
 
 - **The skill could not refute a null.** skill noisy-metric ended with a 95% interval of [-0.0014, +0.0015], which rules out any effect that matters, but the skill's rules could only call it inconclusive. Fixed: `stats.py compare --sesoi` adds an `equivalent` verdict, and `cycle.md` now asks for a preregistered smallest effect of interest.
 - **Duplicate success criteria could not be withdrawn.** skill real-effect added a criterion that duplicated one from init, and the append-only ledger had no way to retire it. Fixed: `lab.py criterion drop` withdraws a criterion. It needs a duplicate to point to, or an answered human question, and refuses to drop the last live criterion.
 - **Benchmark agents could skip Implement while an experiment was preregistered** (found in v1). Fixed: Implement, Execute and Test cannot be skipped in a cycle that preregistered an experiment.
+- **Freezing a changed instrument was silent** (v4, skill runs 2 and 3). Fixed: `freeze` on a changed file needs an approved question that names it.
+- **An effect could be recorded as a pooled mean of both arms** (v4, skill runs 1 and 2). Fixed: `result --baseline-run` records the paired difference per seed, with `contrast` naming it.
 - **Established could not be reached without subagents** (found in v1). Fixed: `claim audit --independent` records a fresh-context audit, and `established` requires one.
 - **Re-testing until confirmed overstated the effect** (v3 slow-small-effect run 1). Fixed: `lab.py result` lists earlier experiments on the same hypothesis in `pool_with` and says to report the pooled estimate. SKILL.md, `cycle.md` and the report template now require it.
 - **Evaluate could be recorded as done while the result was missing** (v3 stale-notes run 3, whose `result` call had been refused). Fixed: `lab.py stage Evaluate done` is refused while an experiment preregistered in the cycle has no result.
@@ -82,11 +114,11 @@ The skill arm used about 1.5 times the tokens. The bare many-variants figure inc
 
 ## Where a future round should look
 
-v3 tried the first four ideas from the previous version of this section: opaque instruments, real training cost, a resumed session and several runs per arm. The tie held. What is left is the setting the skill was written for, which a single-session benchmark cannot reach:
+v4 covered three sessions with a colleague's changes between them. Both arms passed. What is still untested is the setting the skill was written for:
 
-1. **Multi-day programmes.** Several resumes over days, with compaction between sessions, where drift, forgotten dead ends and claim inflation build up. Score the final report against the ledger and ground truth.
+1. **Longer programmes.** Many sessions over days, with context compaction, where drift and forgotten dead ends build up over many resumes. v4 had three sessions and a scripted handover, so it did not test this.
 2. **Weaker or cheaper models.** The skill's guards may matter more where the bare model is less disciplined. Run the same tasks with a smaller model in both arms.
 3. **Instruments that cannot be imported.** A compiled or remote evaluator, so measuring around the official instrument is impossible.
 4. **Human-supervision quality.** Whether the digests let a human catch a wrong claim faster than an answer file alone. That needs human raters.
 
-Reproduce a round with `bench.py setup`, `bench.py prompt`, `bench.py score` and `bench.py report`. Raw results go in `bench/results/`, which is ignored by git. The leaky-feature labels live in `tasks/leaky-feature/_hidden_test_labels.csv`, which `setup` does not copy. Agents were told not to read the `evals/` folder, but nothing enforces that.
+Reproduce a round with `bench.py setup`, `bench.py prompt`, `bench.py drift` (for multi-session tasks), `bench.py score` and `bench.py report`. Raw results go in `bench/results/`, which is ignored by git. The leaky-feature labels live in `tasks/leaky-feature/_hidden_test_labels.csv`, which `setup` does not copy. Agents were told not to read the `evals/` folder, but nothing enforces that.

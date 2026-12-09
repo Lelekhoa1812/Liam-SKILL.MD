@@ -58,7 +58,7 @@ Stop and ask the owner through the structured question tool when a decision is t
 | --- | --- | --- |
 | D1 Skill content | Met | `skills/agentic-researcher/` (SKILL.md 174 lines, 10 references, report template) |
 | D2 Scripts | Met | `lab.py`, `runner.py`, `stats.py`, `scholar.py`, standard library only |
-| D3 Evaluation | Met as worded, not as hoped | 131 unit tests pass; 8 should-trigger and 6 near-miss queries; three benchmark rounds (40 runs, v3 with opaque instruments, a resumed session, a leakage trap and 3 runs per arm) tie on outcomes, with no traps fallen in either arm (`evals/agentic-researcher/bench/RESULTS.md`). The gap is recorded, and the skill was revised from what each round exposed |
+| D3 Evaluation | Met as worded, not as hoped | 136 unit tests pass; 8 should-trigger and 6 near-miss queries; four benchmark rounds (46 runs: v3 with opaque instruments, a leakage trap and 3 runs per arm; v4 with three sessions and a colleague's changes between them) tie on outcomes, with no traps fallen in either arm (`evals/agentic-researcher/bench/RESULTS.md`). The skill costs about twice the tokens per session in v4. The gaps each round exposed are recorded and fixed (freeze without approval, pooled effects, pooled ledger values) |
 | D4 Quality gates | Met | `validate.py --strict` clean; adversarial review found 17 issues; 16 fixed with regression tests, and the one by-design item (`equivalent` relabelling) now also reports `ci_excludes_zero`; identity limits documented in `references/rigor.md` |
 | D5 Release | Met | Pushed to `origin/main`; walkthrough site redeployed |
 
