@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 51,
+    "skills": 57,
     "groups": 6,
-    "references": 178,
+    "references": 216,
     "assets": 26,
-    "scripts": 43
+    "scripts": 88
   },
   "categories": [
     {
@@ -37,7 +37,12 @@
         "skill-authoring",
         "performance-investigation",
         "decision-records",
-        "mcp-server-builder"
+        "mcp-server-builder",
+        "data-migration",
+        "ci-pipeline-design",
+        "plain-technical-writing",
+        "chrome-extension-builder",
+        "stack-diagram"
       ]
     },
     {
@@ -50,7 +55,8 @@
         "cicd-supply-chain-audit",
         "cloud-posture-audit",
         "observability-audit",
-        "accessibility-audit"
+        "accessibility-audit",
+        "seo-audit"
       ]
     },
     {
@@ -93,7 +99,7 @@
   "skills": {
     "accessibility-audit": {
       "name": "accessibility-audit",
-      "description": "Audits a web page, site or app for WCAG 2.2 Level AA conformance, with evidence for every finding. Runs a static HTML scan, then the manual checks a scan cannot do (keyboard-only pass, screen-reader spot check, 320 CSS px reflow, contrast, target size, motion, forms and accessible sign-in, media). Each finding names the success criterion, element, user impact, fix and how it was found, graded blocker to minor. Read-only: reports, never rewrites the app. Use when asked to audit accessibility, check WCAG 2.2 AA, or find a11y failures in keyboard access, focus visibility, screen-reader names, form labels, zoom or contrast. Use this INSTEAD OF frontend-skill when the goal is proof of conformance, since frontend-skill designs and polishes UI. Not for live attack or load testing (qa-tester), native apps or a single colour pick.",
+      "description": "Audits a web page, site or app for WCAG 2.2 Level AA conformance, with evidence for every finding. Runs a static HTML scan, then the manual checks a scan cannot do (keyboard-only pass, screen-reader spot check, 320 CSS px reflow, contrast, target size, motion, forms and accessible sign-in, media). Each finding names the success criterion, element, user impact, fix and how it was found, graded blocker to minor. Read-only; reports, never rewrites the app. Use when asked to audit accessibility, check WCAG 2.2 AA, or find a11y failures in keyboard access, focus visibility, screen-reader names, form labels, zoom or contrast. Use this INSTEAD OF frontend-skill when the goal is proof of conformance, since frontend-skill designs and polishes UI. Not for live attack or load testing (qa-tester), native apps or a single colour pick.",
       "lines": 96,
       "outline": [
         {
@@ -148,7 +154,9 @@
       ],
       "assets": [],
       "scripts": [
-        "scripts/a11y_scan.py"
+        "scripts/__pycache__/a11y_scan.cpython-315.pyc",
+        "scripts/a11y_scan.py",
+        "scripts/flash_check.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/accessibility-audit/SKILL.md",
       "does": "Audits a web UI for WCAG 2.2 AA with a static HTML scan, then the keyboard, screen-reader, reflow, contrast and form checks a scan cannot do; every finding names its criterion and evidence",
@@ -239,7 +247,7 @@
     "adversarial-review": {
       "name": "adversarial-review",
       "description": "\"Reviews a concrete change (a diff, pull request, commit range or written plan) through several isolated lenses such as a blind reader of the diff, an edge-case hunter, an acceptance check against the spec and a maintainer view. Triages every finding with one verdict (real, probably-real, probably-false or false), ignores each reviewer's own severity, refuses findings without evidence, and routes kept findings to a question, a plan fix, a patch or a deferral with a five-loop cap. Works with or without sub-agents. Use when the user asks for an adversarial review, a blind or multi-angle review, an edge-case hunt, an acceptance audit of a change against its spec, a maintainer-eyes review, or to triage review findings into fix, ask, redesign or defer. Not for limiting review-fix rounds already in progress (use code-review-fix-discipline) and not for choosing between design options (use elicitation-judgement).\"",
-      "lines": 65,
+      "lines": 67,
       "outline": [
         {
           "level": 2,
@@ -272,6 +280,11 @@
       ],
       "references": [
         {
+          "path": "references/diff-file-ledger.md",
+          "title": "Diff file ledger, behaviour changes and the fact check",
+          "summary": "Read this when the target is a diff, pull request or commit range that touches more than one file, before any lens starts and again when you write the report. Read the last section"
+        },
+        {
           "path": "references/lenses.md",
           "title": "Review lenses",
           "summary": "Read this when you are about to run the lenses. Each lens is a separate reviewer with its own inputs. A lens that is given more than its inputs stops being an independent check."
@@ -289,6 +302,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/triage.cpython-315.pyc",
         "scripts/triage.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/adversarial-review/SKILL.md",
@@ -348,7 +362,7 @@
     },
     "agentic-researcher": {
       "name": "agentic-researcher",
-      "description": "Runs an autonomous research programme on any topic (mathematics, physics, computer science, machine learning, biology, chemistry, social science, engineering) from one prompt, for hours or days, under human supervision. Grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, analyse, red-team, replicate and grade every claim against evidence, with a ledger script that locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget. Use when the user asks to research, investigate, explore or study a question in depth, run experiments or simulations autonomously, test hypotheses, reproduce or extend a paper, find whether something is true, run a research loop or autoresearch, or keep researching until an answer is established. Not for a quick factual lookup, a cited literature report with no experiments (use a deep-research skill), or debugging one failing test.",
+      "description": "Runs an autonomous research programme on any topic (mathematics, physics, computer science, machine learning, biology, chemistry, social science, engineering) from one prompt, for hours or days, under human supervision. Grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, analyse, red-team, replicate and grade every claim against evidence, with a ledger script that locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget. Use when the user asks to research, investigate, explore or study a question in depth, run experiments or simulations autonomously, test hypotheses, reproduce or extend a paper, find whether something is true, run an autonomous research loop, or keep researching until an answer is established. Not for a quick factual lookup, a cited literature report with no experiments (use a deep-research skill), or debugging one failing test.",
       "lines": 178,
       "outline": [
         {
@@ -468,7 +482,10 @@
         "assets/report.md"
       ],
       "scripts": [
+        "scripts/__pycache__/lab.cpython-315.pyc",
         "scripts/__pycache__/runner.cpython-315.pyc",
+        "scripts/__pycache__/scholar.cpython-315.pyc",
+        "scripts/__pycache__/stats.cpython-315.pyc",
         "scripts/lab.py",
         "scripts/runner.py",
         "scripts/scholar.py",
@@ -476,7 +493,7 @@
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agentic-researcher/SKILL.md",
       "does": "Runs an autonomous research programme on any topic for hours or days: grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, red-team, replicate and grade every claim, with a ledger that hash-locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget",
-      "when": "Researching a question in depth with experiments, simulations, proofs or data analysis, reproducing a paper, or running an autoresearch loop under human supervision",
+      "when": "Researching a question in depth with experiments, simulations, proofs or data analysis, reproducing a paper, or running an autonomous research loop under human supervision",
       "category": "Engineering discipline"
     },
     "agentic-verifier": {
@@ -528,6 +545,8 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/code_scan.cpython-315.pyc",
+        "scripts/__pycache__/readiness_check.cpython-315.pyc",
         "scripts/code_scan.py",
         "scripts/readiness_check.py"
       ],
@@ -539,7 +558,7 @@
     "ai-dev-skills": {
       "name": "ai-dev-skills",
       "description": "Orchestrates AI feature development — deep scan, A2A planning, system invariants, contract-first implementation, prompt releases, MAC coordination, runtime orchestration, gap analysis, layered validation, evaluation loops, and rollout discipline. Use when planning features, implementing AI/LLM pipelines, writing schemas/prompts, designing retrieval/orchestration, pressure-testing designs, running eval iterations, or declaring work complete.",
-      "lines": 93,
+      "lines": 95,
       "outline": [
         {
           "level": 2,
@@ -581,7 +600,7 @@
     "api-audit": {
       "name": "api-audit",
       "description": "\"Audits and challenges REST, GraphQL, gRPC, webhook and async (event) API designs and changes against the OWASP API Security Top 10 2023 and against design, versioning, auth, rate-limit and error standards. Runs an OpenAPI lint and an OpenAPI breaking-change diff with stdlib scripts, names the evidence commands to run for each format, and reports findings with severity and evidence. Read-only: it never edits or applies changes to the API. Use whenever the user asks to review, audit, critique, challenge or sign off an API, an OpenAPI or Swagger file, a GraphQL schema, a .proto service, a webhook or event contract, or a pull request that changes endpoints; asks whether a change is breaking, or whether a spec can ship without a version bump; or asks about versioning, deprecation, Sunset headers, pagination, idempotency keys, rate limits, 429 responses, RFC 9457 error bodies, JWT or OAuth on an API, or OWASP API Top 10 risks such as BOLA, BFLA, mass assignment or SSRF.\"",
-      "lines": 147,
+      "lines": 148,
       "outline": [
         {
           "level": 2,
@@ -653,10 +672,17 @@
           "path": "references/tool-commands.md",
           "title": "Tool commands and evidence",
           "summary": "Read this before running any external tool, or before quoting a command in a report."
+        },
+        {
+          "path": "references/write-safety.md",
+          "title": "Write safety: partial reads, partial failures, retries",
+          "summary": "Read this when an endpoint replaces a whole resource or list (PUT, a full-body PATCH, \"set members\"), when a list or batch endpoint can succeed for some items and not others, when "
         }
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/openapi_lint.cpython-315.pyc",
+        "scripts/__pycache__/spec_diff.cpython-315.pyc",
         "scripts/openapi_lint.py",
         "scripts/spec_diff.py"
       ],
@@ -731,6 +757,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/arch_scan.cpython-315.pyc",
         "scripts/arch_scan.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/architecture-audit/SKILL.md",
@@ -863,7 +890,7 @@
     "bugfix-with-failing-test": {
       "name": "bugfix-with-failing-test",
       "description": "Fix a reported bug by reproducing it, writing a test that fails for the reported reason, finding the root cause, making the smallest fix at that cause, and checking sibling callers. Use when the user says \"fix this bug\", \"it's broken\", \"it doesn't work\", \"does not work\", \"not working\", \"this throws\", \"it crashes\", \"regression\", \"broke after the last change\", \"wrong output\", \"returns the wrong value\", \"fails in CI\", \"flaky test\", \"write a failing test first\", \"add a regression test\", or pastes an error, stack trace or bug report. Also use when a bug cannot be reproduced, so the agent gathers exact steps instead of guessing. Do not use for new features, refactors, style changes, dependency upgrades, or questions about how code works.",
-      "lines": 83,
+      "lines": 85,
       "outline": [
         {
           "level": 2,
@@ -900,6 +927,168 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/bugfix-with-failing-test/SKILL.md",
       "does": "Reproduce the bug, write a test that fails for the reported reason, find the root cause, make the smallest fix, then prove it",
       "when": "Fixing any reported bug",
+      "category": "Engineering discipline"
+    },
+    "chrome-extension-builder": {
+      "name": "chrome-extension-builder",
+      "description": "Builds, debugs and prepares Manifest V3 browser extensions for Chrome and Chromium browsers. Covers manifest.json and least-privilege permissions (activeTab, optional and host permissions), the service worker that stops when idle (state in chrome.storage, listeners registered at top level, chrome.alarms instead of timers), content scripts and isolated worlds, messaging, popup, options page, side panel opening, CSP with no remote code, offscreen documents, testing in a separate browser profile, and Web Store preparation (single purpose, permission justifications, privacy disclosures, rejection fixes). Ships a manifest linter. Use when the user writes or fixes an extension, edits manifest.json, a content script or extension service worker, adds a side panel or popup, or answers a store rejection. Use advanced-browser instead to drive the user's own browser, security-review for a full security audit of extension code, and frontend-skill for the look of the popup or panel UI.",
+      "lines": 67,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked failure"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/contexts-and-lifecycle.md",
+          "title": "Contexts and lifecycle",
+          "summary": "Read this when writing the service worker, content scripts, messaging, popup, options page, side panel or an offscreen document. An extension is several separate programs that only"
+        },
+        {
+          "path": "references/manifest-and-permissions.md",
+          "title": "Manifest and permissions",
+          "summary": "Read this when writing or reviewing manifest.json, choosing permissions, or acting on a manifestcheck.py finding."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to check a rule against the official documentation. Facts marked \"checked\" were read on the official page while writing this skill; re-check version numbers before relyin"
+        },
+        {
+          "path": "references/testing-and-debugging.md",
+          "title": "Testing and debugging",
+          "summary": "Read this before loading the extension anywhere, and when something works once and then stops."
+        },
+        {
+          "path": "references/web-store.md",
+          "title": "Web Store preparation",
+          "summary": "Read this when preparing a listing, writing permission justifications or a privacy policy, or answering a rejection. Prepare the material; the owner signs in, pays any fee, uploads"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/manifest_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/chrome-extension-builder/SKILL.md",
+      "does": "Builds and debugs Manifest V3 extensions: least-privilege permissions, a service worker that survives being stopped, messaging, side panels, store preparation; a manifest linter flags risky or broken settings",
+      "when": "Creating, fixing or preparing a browser extension for the Web Store",
+      "category": "Engineering discipline"
+    },
+    "ci-pipeline-design": {
+      "name": "ci-pipeline-design",
+      "description": "\"Designs, speeds up and repairs CI pipelines without false greens: one required aggregate job that always runs and fails on failed, cancelled or unexpectedly skipped jobs; path-based fast lanes that fall back to full on unknown paths, a missing base or a classifier error; test shards that fail on zero tests and add up to the unsharded count; flaky tests quarantined with owner and expiry, never re-run until green; bulk-failure triage over the full matrix, judged on the newest attempt; event waits instead of fixed sleeps; parallel runs when swapping a linter or scanner; lockfile-keyed caches; artifact readiness apart from deployed health. Includes lane, gate and shard scripts. Use when asked to design or restructure CI, speed it up, add path filters or sharding, fix flaky tests or a wall of red jobs, or asks why a PR merged with a check skipped. Not for pipeline security (cicd-supply-chain-audit), versions and release notes (release-and-changelog), or one failing test's root cause (systematic-debugging).\"",
+      "lines": 104,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "The required aggregate gate"
+        },
+        {
+          "level": 2,
+          "title": "Fast lanes, conservatively"
+        },
+        {
+          "level": 2,
+          "title": "Shards, flakes and waits"
+        },
+        {
+          "level": 2,
+          "title": "Triage a wide failure"
+        },
+        {
+          "level": 2,
+          "title": "Caching and delivery"
+        },
+        {
+          "level": 2,
+          "title": "Scripts"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/failure-triage.md",
+          "title": "Triage a wide failure",
+          "summary": "Read this when a run has many failing jobs or retries."
+        },
+        {
+          "path": "references/gate-and-lanes.md",
+          "title": "The aggregate gate and fast lanes",
+          "summary": "Read this when writing the aggregate job, the lane map or the lane-jobs map, or adapting them to a host other than GitHub Actions."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which host documentation backs a rule. Rules not listed here are the skill's own practice."
+        },
+        {
+          "path": "references/speed-and-delivery.md",
+          "title": "Speed and delivery",
+          "summary": "Read this when tuning caches, reusing artifacts or writing a deploy step."
+        },
+        {
+          "path": "references/tests-shards-flakes.md",
+          "title": "Shards, flaky tests, waits and tool swaps",
+          "summary": "Read this when sharding, handling a flaky test, replacing sleeps, or swapping a tool."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/ci_gate.py",
+        "scripts/ci_scope.py",
+        "scripts/junit_summary.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/ci-pipeline-design/SKILL.md",
+      "does": "Designs, speeds up and repairs CI: one always-run aggregate gate, conservative path-based lanes, shard-count checks, no rerun-until-green, bulk-failure triage; scripts pick lanes, summarise JUnit shards and decide the gate",
+      "when": "Building or fixing a pipeline, making CI faster, sharding tests or triaging many red jobs",
       "category": "Engineering discipline"
     },
     "cicd-supply-chain-audit": {
@@ -959,6 +1148,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/workflow_scan.cpython-315.pyc",
         "scripts/workflow_scan.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/cicd-supply-chain-audit/SKILL.md",
@@ -1030,6 +1220,8 @@
         "assets/output-template.md"
       ],
       "scripts": [
+        "scripts/__pycache__/burnrate.cpython-315.pyc",
+        "scripts/__pycache__/cmd_guard.cpython-315.pyc",
         "scripts/burnrate.py",
         "scripts/cmd_guard.py"
       ],
@@ -1183,6 +1375,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/loop_state.cpython-315.pyc",
         "scripts/loop_state.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/continuous-refine-loop/SKILL.md",
@@ -1244,11 +1437,98 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/impact.cpython-315.pyc",
         "scripts/impact.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/course-correction/SKILL.md",
       "does": "Stops a build when the plan turns out wrong and writes a change proposal with a script-found impact list, options, rollback and what to re-approve",
       "when": "A requirement changes mid-build, an assumption fails, or scope creeps",
+      "category": "Engineering discipline"
+    },
+    "data-migration": {
+      "name": "data-migration",
+      "description": "\"Plans and carries out migrations of stored data, schemas and the services that write them, as checkable gates: a cutover table per phase (who may write, what, what enforces it, readiness evidence, failure plan), writer fencing checked atomically at the write, a rehearsal where a paused old writer resumes and is rejected, expand-migrate-contract order, idempotent resumable backfill with a checkpoint, count and checksum verification per partition, and a rollback or forward-fix decision recorded first. Includes plan and migration-number checkers. Use when the user changes a column, table, document shape, file or event format that already holds data, backfills, moves writers to a new service or format, numbers a new migration, or plans a cutover. Never runs a production migration without the user's explicit yes. Not for in-memory refactors, query transfer costs (db-egress), engine or library upgrades (dependency-upgrade-safety), or writing up the chosen approach (decision-records).\"",
+      "lines": 100,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "The cutover table"
+        },
+        {
+          "level": 2,
+          "title": "Fencing at the write"
+        },
+        {
+          "level": 2,
+          "title": "Rehearse the dangerous case"
+        },
+        {
+          "level": 2,
+          "title": "Migration numbers"
+        },
+        {
+          "level": 2,
+          "title": "Recovery"
+        },
+        {
+          "level": 2,
+          "title": "Check the plan"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/cutover-and-fencing.md",
+          "title": "Cutover and fencing",
+          "summary": "Read this when choosing what enforces a phase, writing a fencing condition for a particular store, or designing the rehearsal."
+        },
+        {
+          "path": "references/phases-and-backfill.md",
+          "title": "Phases, backfill, verification and numbering",
+          "summary": "Read this when ordering phases, designing a backfill, writing verification queries, choosing rollback or forward-fix, or numbering a migration."
+        },
+        {
+          "path": "references/plan-format.md",
+          "title": "Plan file format",
+          "summary": "Read this when writing or fixing the plan file that scripts/migrationplancheck.py checks."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which documentation backs a rule. Rules not listed here are the skill's own practice."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/migration_numbers.py",
+        "scripts/migration_plan_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/data-migration/SKILL.md",
+      "does": "Plans and runs schema, stored-data and writer migrations with a five-question cutover table, writer fencing checked at the write, a paused-old-writer rehearsal, expand–migrate–contract backfills and branch-aware migration numbers; scripts check the plan and the numbering",
+      "when": "Changing a schema, a stored format or which service writes the data, or planning a backfill or cutover",
       "category": "Engineering discipline"
     },
     "dataviz": {
@@ -1314,6 +1594,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/contrast_check.cpython-315.pyc",
         "scripts/contrast_check.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/dataviz/SKILL.md",
@@ -1387,7 +1668,7 @@
     "decision-records": {
       "name": "decision-records",
       "description": "\"Writes and maintains architecture decision records (ADRs): one numbered, dated record per costly-to-reverse decision that changes structure, a quality attribute, a dependency or an interface. Each record holds context, the decision, options considered, good and bad consequences, who decided and links to evidence. Keeps the status honest (proposed, accepted, rejected, deprecated, superseded): an accepted decision is never edited, only superseded with links both ways. Uses scripts to create, lint and index the records folder. Use when the user asks to write, record, draft or update an ADR, decision record or design decision log; to supersede or deprecate an old decision; to lint or index a decisions folder; or to turn a design discussion, benchmark or incident into a record. Use this INSTEAD OF architecture-audit, which challenges an architecture and reads records without writing them, and INSTEAD OF project-planner, which plans work and records design decisions only inside a plan.\"",
-      "lines": 58,
+      "lines": 60,
       "outline": [
         {
           "level": 2,
@@ -1412,6 +1693,11 @@
       ],
       "references": [
         {
+          "path": "references/comparing-options.md",
+          "title": "Comparing options and planning past the decision",
+          "summary": "Read this when a record compares two or more options, especially a technology, vendor or platform choice, or when the user asks for a scored comparison or a recommendation in the r"
+        },
+        {
           "path": "references/formats.md",
           "title": "Record formats, headings and lifecycle",
           "summary": "Read this before writing a record by hand, before changing a record's status, or when adr.py lint reports a heading or status it does not recognise."
@@ -1422,6 +1708,11 @@
           "summary": "Read this when deciding whether a choice needs a record, when writing the Context and Consequences of one, or when a new change may make an old record wrong."
         },
         {
+          "path": "references/recover-rationale.md",
+          "title": "Recovering the rationale for an old decision",
+          "summary": "Read this when the user wants a record for a decision that was made in the past and never written down (\"why do we use a lease here?\", \"backfill an ADR for the event queue\"), or wh"
+        },
+        {
           "path": "references/sources.md",
           "title": "Sources",
           "summary": "Each claim in the skill traces to one of these. Checked on 2026-12-09."
@@ -1429,6 +1720,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/adr.cpython-315.pyc",
         "scripts/adr.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/decision-records/SKILL.md",
@@ -1562,6 +1854,7 @@
         "assets/frame.json"
       ],
       "scripts": [
+        "scripts/__pycache__/panel.cpython-315.pyc",
         "scripts/panel.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/elicitation-judgement/SKILL.md",
@@ -1613,6 +1906,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/find_skill.cpython-315.pyc",
         "scripts/find_skill.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/find-skill/SKILL.md",
@@ -1622,40 +1916,52 @@
     },
     "frontend-skill": {
       "name": "frontend-skill",
-      "description": "\"Designs, redesigns, critiques, audits, polishes or animates a web or app frontend: landing pages, app screens including dashboard layout, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \\\"redesign this page\\\", \\\"critique this screen\\\", \\\"make this dashboard less cluttered\\\", \\\"polish before launch\\\", \\\"add animation\\\", \\\"extract tokens\\\", \\\"write a design system\\\", and on requests to improve how a web or app interface looks or works. Not for chart or data-visualisation design (use dataviz), backend-only or non-UI tasks.\"",
-      "lines": 109,
+      "description": "\"Designs, redesigns, critiques, audits, polishes, hardens or animates a web or native app interface: landing pages, app screens and dashboards, components, forms, settings, onboarding and empty states, plus design tokens and design-system documents (PRODUCT.md, DESIGN.md). Covers hierarchy, layout, spacing, typography, colour, motion, responsive and right-to-left behaviour, keyboard and focus, UX copy, loading and error states, and behaviour specs for multi-screen flows, with a static lint for focus, motion, image-size and token-drift defects. Use when someone asks to redesign or critique a screen, declutter a dashboard, polish before launch, make a page bolder or calmer, add animation, extract tokens, write a design system, or otherwise improve how an interface looks or behaves. Not for charts or data visualisation (use dataviz), formal WCAG conformance evidence (use accessibility-audit), server or database slowness (use performance-investigation), or backend-only work.\"",
+      "lines": 124,
       "outline": [
         {
           "level": 2,
-          "title": "Setup"
+          "title": "When to use"
         },
         {
           "level": 2,
-          "title": "How to design"
+          "title": "When not to use"
         },
         {
           "level": 2,
-          "title": "Modes"
+          "title": "Three commitments"
+        },
+        {
+          "level": 2,
+          "title": "Before the first edit"
+        },
+        {
+          "level": 2,
+          "title": "Decisions that outrank taste"
+        },
+        {
+          "level": 2,
+          "title": "Pick the surface mode"
         },
         {
           "level": 2,
           "title": "Playbooks"
         },
         {
-          "level": 3,
-          "title": "Reference index"
+          "level": 2,
+          "title": "Other references"
         },
         {
           "level": 2,
-          "title": "Routing"
+          "title": "Routing a request"
         },
         {
           "level": 2,
-          "title": "Working with the user"
+          "title": "Asking the user"
         },
         {
           "level": 2,
-          "title": "Verification"
+          "title": "Checking the work"
         },
         {
           "level": 2,
@@ -1665,88 +1971,88 @@
       "references": [
         {
           "path": "references/adapt.md",
-          "title": "Adapt",
-          "summary": "> Additional context needed: target platforms/devices and usage contexts."
+          "title": "Adapt (web)",
+          "summary": "Use this to make an existing web interface work in a context it was not designed for: a narrower or wider screen, touch instead of a mouse, a printed page, an email. Mobile web cou"
         },
         {
           "path": "references/adapt.native.md",
-          "title": "Adapt (Native)",
-          "summary": "> Additional context needed: target platforms/devices and usage contexts."
+          "title": "Adapt (native)",
+          "summary": "Use this to carry a native design (iOS, Android, or one app on both) into a context it was not built for: a larger device, another orientation, a folding screen, the other platform"
         },
         {
           "path": "references/android.md",
-          "title": "Android platform",
-          "summary": "For native Android apps: Android's declarative UI toolkit, the classic Android view system, React Native, Expo, Flutter shipping to Android hardware."
+          "title": "Android",
+          "summary": "Read this whenever the target runs on Android, whatever the toolkit: Compose, the classic view system, React Native, Expo or Flutter."
         },
         {
           "path": "references/animate.md",
-          "title": "animate.md",
-          "summary": "> Additional context needed: performance constraints."
+          "title": "Animate",
+          "summary": "Ask first, if the code does not answer it: which devices must stay smooth, and is there a performance budget? Motion that stutters on the slowest supported phone does more harm tha"
         },
         {
           "path": "references/audit.md",
-          "title": "audit.md",
-          "summary": "Run systematic technical quality checks and generate a comprehensive report. Don't fix issues; document them for other playbooks to address."
+          "title": "Audit (web)",
+          "summary": "An audit measures the implementation: what can be checked in code, in the rendered page and with tools. It produces a scored, prioritised report and changes nothing; fixes belong t"
         },
         {
           "path": "references/audit.native.md",
-          "title": "audit.native.md",
-          "summary": "Run systematic technical quality checks on a native app (ios / android / adaptive) and generate a comprehensive report. Don't fix issues; document them for other playbooks to addre"
+          "title": "Audit (native)",
+          "summary": "The native audit measures an iOS, Android or adaptive app from its source (SwiftUI, UIKit, Compose, the view system, React Native or Flutter) and, where possible, from simulator or"
         },
         {
           "path": "references/bolder.md",
-          "title": "bolder.md",
-          "summary": "> Additional context needed: which section is the target, and what must stay untouched."
+          "title": "Bolder",
+          "summary": "Ask first, if the request does not say: which section or component is the target, and what must not change? A bolder request nearly always concerns one part of a surface that alrea"
         },
         {
           "path": "references/clarify.md",
-          "title": "clarify.md",
-          "summary": "> Additional context needed: audience knowledge and emotional state."
+          "title": "Clarify",
+          "summary": "Ask first, if the product does not make it obvious: who reads this text, what do they already know, and how are they likely to feel at this point (rushed, worried, curious)? The sa"
         },
         {
           "path": "references/colorize.md",
-          "title": "colorize.md",
-          "summary": "> Additional context needed: existing brand colors."
+          "title": "Colorize",
+          "summary": "Ask first, if no tokens or brand guide answer it: which colours are fixed brand commitments? Those are inputs, not suggestions."
         },
         {
           "path": "references/craft-floor.md",
           "title": "Craft floor",
-          "summary": "Load this after the direction is settled, and build without announcing the checklist. A confirmed brief or the committed visual world overrides anything here; your own habit does n"
+          "summary": "Read this once the direction is chosen and before you touch UI code. It sets the minimum every built surface must meet. It does not choose a look: a confirmed brief or the committe"
         },
         {
           "path": "references/critique-cognitive-load.md",
-          "title": "Cognitive Load Assessment",
-          "summary": "Supporting reference for [critique](critique.md): the cognitive load assessment."
+          "title": "Cognitive load check",
+          "summary": "Supporting reference for [critique](critique.md). Use it in Pass A to judge how much thinking a screen demands beyond the task itself, and to report the specific places where that "
         },
         {
           "path": "references/critique-heuristics.md",
-          "title": "Heuristics Scoring Guide",
-          "summary": "Supporting reference for [critique](critique.md): the heuristics scoring guide and the P0 to P3 issue severity scale."
+          "title": "Heuristic scorecard and severity scale",
+          "summary": "Supporting reference for [critique](critique.md). It holds the scorecard used in Pass A and the P0 to P3 scale that every critique, audit and polish finding is tagged with."
         },
         {
           "path": "references/critique-personas.md",
-          "title": "Persona-Based Design Testing",
-          "summary": "Supporting reference for [critique](critique.md): persona-based design testing."
+          "title": "Walk-through lenses",
+          "summary": "Supporting reference for [critique](critique.md). A lens is a specific person in a specific situation. Walking the primary task through two or three lenses finds problems a neutral"
         },
         {
           "path": "references/critique.md",
-          "title": "Design Critique",
-          "summary": "Resolve one stable target, run two independent assessments, synthesise a design critique, and ask the user what to improve next. The chat response is the deliverable. The report is"
+          "title": "Critique",
+          "summary": "A critique is a structured design review of one surface. It judges whether the design serves its people and its product, backs every judgement with evidence, and ends by asking the"
         },
         {
           "path": "references/delight.md",
           "title": "Delight",
-          "summary": "> Additional context needed: the brand's emotional range."
+          "summary": "Ask first, if the brand material does not show it: how playful is this brand allowed to be? A children's learning app and a tax tool have very different ranges."
         },
         {
           "path": "references/distill.md",
-          "title": "distill.md",
-          "summary": "Strip a design to its essence. Remove anything that doesn't earn its place: redundant elements, repeated information, decorative noise, cosmetic complexity."
+          "title": "Distill",
+          "summary": "This playbook removes what stands between users and the job they came to do. It is editing, not feature removal: the result does the same job with fewer things to read, choose and "
         },
         {
           "path": "references/document.md",
           "title": "Document",
-          "summary": "Generate a DESIGN.md file at the project root that captures the current visual design system, so AI agents generating new screens stay on-brand."
+          "summary": "This playbook writes DESIGN.md at the project root: a record of the project's visual system that other agents and people read before they build a new screen. Its value is consisten"
         },
         {
           "path": "references/experience.md",
@@ -1755,23 +2061,23 @@
         },
         {
           "path": "references/extract.md",
-          "title": "Extract Flow",
-          "summary": "Identify reusable patterns, components, and design tokens, then extract and consolidate them into the design system for systematic reuse."
+          "title": "Extract",
+          "summary": "This playbook turns repeated styling and markup into shared tokens and components, then moves existing code onto them. The aim is less drift between screens, not a bigger library."
         },
         {
           "path": "references/harden.md",
-          "title": "Harden",
-          "summary": "Designs that only work with perfect data aren't production-ready. Harden the interface against the inputs, errors, languages, and network conditions that real users will throw at i"
+          "title": "Harden: make the interface survive real data and real failure",
+          "summary": "A screen that only works with tidy demo data is unfinished. This playbook finds where the interface breaks under hostile content, slow or failing networks, other languages and impa"
         },
         {
           "path": "references/init.md",
           "title": "Init: write PRODUCT.md",
-          "summary": "Init captures durable product truth in PRODUCT.md, a plain markdown file in the project root that you write by hand. It does not invent a visual world and does not write DESIGN.md."
+          "summary": "PRODUCT.md is a hand-written markdown file in the project root that records durable facts about the product: who it serves, what it does, what it must keep, and what nobody may inv"
         },
         {
           "path": "references/ios.md",
-          "title": "iOS platform",
-          "summary": "For native iOS / iPadOS apps: SwiftUI, UIKit, React Native, Expo, Flutter shipping to iOS phones and iPadOS tablets."
+          "title": "iOS and iPadOS",
+          "summary": "Read this whenever the target runs on iOS or iPadOS, whatever the toolkit: SwiftUI, UIKit, React Native, Expo or Flutter."
         },
         {
           "path": "references/layout-rules.md",
@@ -1780,53 +2086,53 @@
         },
         {
           "path": "references/layout.md",
-          "title": "layout.md",
-          "summary": "Layout turns product priority into reading order, grouping, rhythm, and usable space. Diagnose the structural problem before moving boxes."
+          "title": "Layout",
+          "summary": "Layout decides what is read first, what belongs together and how much fits in a space. This playbook changes structure inside the current visual identity; replacing the identity be"
         },
         {
           "path": "references/mode-operate.md",
-          "title": "Operate",
-          "summary": "Read this for Operate surfaces, where the visitor came to get a job done, so the page is first a working product of its category and the world serves it."
+          "title": "Operate surfaces: directions and comps",
+          "summary": "Applies to app screens, dashboards, editors, admin consoles and settings: anywhere a person arrives with a job to finish. Judge every idea here by one question first: would a regul"
         },
         {
           "path": "references/mode-persuade.md",
-          "title": "Persuade and Experience",
-          "summary": "Read this for Persuade and Experience surfaces, where the design is what the visitor judges and the world may own and structure the page."
+          "title": "Persuade and Experience surfaces: directions and comps",
+          "summary": "Applies to marketing pages, campaigns, pricing and launches (Persuade) and to portfolios, galleries and showcases (Experience). On these surfaces the design is itself what the visi"
         },
         {
           "path": "references/mode-read.md",
-          "title": "Read",
-          "summary": "Read this for Read surfaces, where the visitor came to understand something, so the page is first a document of its kind, framed by the world."
+          "title": "Read surfaces: directions and comps",
+          "summary": "Applies to documentation, articles, tutorials, help centres, release notes and changelogs. People arrive with a question and judge the page by how fast they get a trustworthy answe"
         },
         {
           "path": "references/new-work.md",
-          "title": "New visual work",
-          "summary": "Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that r"
+          "title": "New work",
+          "summary": "Use this playbook to build a surface that does not exist yet, or to replace a product's visual world. Three documents divide the knowledge:"
         },
         {
           "path": "references/onboard.md",
           "title": "Onboard",
-          "summary": "> Additional context needed: the \"aha moment\" you want users to reach, and users' experience level."
+          "summary": "This playbook designs the first-run experience, feature introductions and empty states. Its goal is activation: the person reaches the first outcome that proves the product is wort"
         },
         {
           "path": "references/operate.md",
-          "title": "Operate mode depth (and Read notes)",
-          "summary": "When design SERVES the product: app UIs, admin dashboards, settings panels, data tables, tools, authenticated surfaces, anything where the user is in a task. The essentials live in"
+          "title": "Operate surfaces in depth (with notes for Read surfaces)",
+          "summary": "Operate surfaces are where someone is doing a job: app screens, dashboards, admin panels, settings, editors, data tables and internal tools. The short version lives in the mode sum"
         },
         {
           "path": "references/optimize.md",
-          "title": "Optimize",
-          "summary": "Performance is a feature. Identify the actual bottleneck for THIS interface, fix it, then measure. Don't optimize what isn't slow."
+          "title": "Optimise: find and fix what makes the interface slow",
+          "summary": "Speed work without measurement is guessing. This playbook measures first, names the one or two bottlenecks that dominate, fixes those, and proves the change with the same measureme"
         },
         {
           "path": "references/overdrive.md",
-          "title": "Overdrive",
-          "summary": "Push an interface past conventional limits. This isn't just about visual effects. It's about using the full power of the browser to make any part of an interface feel extraordinary"
+          "title": "Overdrive: one ambitious move, built to degrade well",
+          "summary": "This playbook is for the moment a surface should do something people do not expect from a web interface. Ambition is relative to the surface: a shader-lit hero suits a studio's por"
         },
         {
           "path": "references/polish.md",
-          "title": "polish.md",
-          "summary": "> Additional context needed: quality bar and shipping constraints."
+          "title": "Polish: finish what exists, to one consistent standard",
+          "summary": "Polish takes a working surface to shippable quality without changing what it is. The visual world, the copy, the behaviour and everything outside the named scope stay. If the conce"
         },
         {
           "path": "references/principles.md",
@@ -1835,13 +2141,13 @@
         },
         {
           "path": "references/quieter.md",
-          "title": "quieter.md",
-          "summary": "Quiet design is harder than bold design. Subtlety needs precision. Reduce visual intensity in designs that are too loud, aggressive, or overstimulating without losing personality o"
+          "title": "Quieter",
+          "summary": "This playbook lowers the intensity of a surface that shouts: too much colour, weight, effect or motion competing at once. The result should be calmer and easier to use while keepin"
         },
         {
           "path": "references/shape.md",
-          "title": "Shape",
-          "summary": "Discover what should be made and how it should work, then return a confirmed design brief without code."
+          "title": "Shape: agree what to build before building it",
+          "summary": "Shape produces a short, confirmed design brief and no code. It exists because the expensive mistakes in interface work are decided before the first line: the wrong audience, the wr"
         },
         {
           "path": "references/sources.md",
@@ -1850,12 +2156,14 @@
         },
         {
           "path": "references/typeset.md",
-          "title": "typeset.md",
-          "summary": "Typography carries information, hierarchy, and voice. Improve it inside the established visual world; do not replace the identity unless the user asked to."
+          "title": "Typeset",
+          "summary": "Type carries the content, the hierarchy and much of the voice. This playbook improves how the current typefaces are used. Replacing the faces creates a new identity, which belongs "
         }
       ],
       "assets": [],
-      "scripts": [],
+      "scripts": [
+        "scripts/ui_lint.py"
+      ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/frontend-skill/SKILL.md",
       "does": "Designs, critiques, audits, polishes and animates frontends through named playbooks (critique, audit, polish, animate, onboard and more) with a shared craft floor",
       "when": "Designing, redesigning or reviewing a website, dashboard, app screen, component, form or design system",
@@ -2080,6 +2388,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/timeline.cpython-315.pyc",
         "scripts/timeline.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/incident-response/SKILL.md",
@@ -2405,6 +2714,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/log_scan.cpython-315.pyc",
         "scripts/log_scan.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/observability-audit/SKILL.md",
@@ -2470,6 +2780,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/wt_plan.cpython-315.pyc",
         "scripts/wt_plan.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/parallel-agent-worktrees/SKILL.md",
@@ -2623,11 +2934,80 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/bench_compare.cpython-315.pyc",
         "scripts/bench_compare.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/performance-investigation/SKILL.md",
       "does": "Makes a system measurably faster against a numeric budget: repeatable benchmark, baseline spread, profile before changing, one change at a time, and a bootstrap comparison that can gate CI",
       "when": "\"Make it faster\", \"p95 is too high\", \"is this change actually faster\", or a target such as \"under 300 ms\"",
+      "category": "Engineering discipline"
+    },
+    "plain-technical-writing": {
+      "name": "plain-technical-writing",
+      "description": "\"Edits agent prose, chat replies, status updates, pull request and issue text, commit bodies and documentation into short, clear, factual writing while keeping the requested voice and every fact, number, condition, caveat, file or command name and link. Method: mark what must survive, cut, then check nothing marked was lost (scripts/prose_check.py compares before and after, and flags filler, hedges, long sentences and passive voice in Markdown, skipping code). Covers word targets by form, lead with the answer, active voice, one idea per sentence, lists only for parallel items, acronyms defined once. Use when the user says make this shorter, tighten this, too wordy, cut the fluff, rewrite this clearly, edit my README, or when drafting any reply, update or doc that a busy reader must act on. Not for code comments (comment-insight), the structure of a pull request or review (pr-review-and-description), or changelog entries and release notes (release-and-changelog).\"",
+      "lines": 101,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Method"
+        },
+        {
+          "level": 2,
+          "title": "Word targets"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Script"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/forms.md",
+          "title": "Shapes and targets by form",
+          "summary": "Read this when writing or editing one of these forms. Targets are word counts for the prose, excluding code blocks, tables of results and required template fields. They are targets"
+        },
+        {
+          "path": "references/patterns.md",
+          "title": "Patterns to cut, and what replaces them",
+          "summary": "Use this while cutting (method step 3). A match is a prompt to look, not an automatic edit: change it only when the sentence gets clearer for its reader. Quoted text, error message"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which public style guides support a rule before citing it. Rules were written in the skill's own words; none of the guides below is quoted."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/prose_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/plain-technical-writing/SKILL.md",
+      "does": "Edits replies, PR and issue text, commit bodies and docs into short factual prose: mark what must survive, cut, then check nothing was lost; a linter flags filler, hedges, long sentences and dropped facts",
+      "when": "Tightening or rewriting technical prose without losing facts or the requested voice",
       "category": "Engineering discipline"
     },
     "pr-review-and-description": {
@@ -2701,7 +3081,7 @@
     "prd-html": {
       "name": "prd-html",
       "description": "Produce client discovery questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a questionnaire, a PRD intake form the client fills in, stakeholder research, or an interactive HTML form that collects answers, even if they only say \"ask the client what they need\". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs. To write the PRD document itself, use project-planner instead.",
-      "lines": 145,
+      "lines": 143,
       "outline": [
         {
           "level": 2,
@@ -2798,7 +3178,7 @@
     "project-planner": {
       "name": "project-planner",
       "description": "\"Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to check whether a spec is ready to build, or to turn meeting notes into something buildable.\"",
-      "lines": 58,
+      "lines": 59,
       "outline": [
         {
           "level": 2,
@@ -2823,6 +3203,11 @@
       ],
       "references": [
         {
+          "path": "references/naming-the-problem.md",
+          "title": "Naming the problem in the field's terms",
+          "summary": "Read this when the user asks what their problem is called, when their description is vague enough that two readers would plan different things, or when earlier plans for the same i"
+        },
+        {
           "path": "references/stages.md",
           "title": "Planning stages",
           "summary": "Read this before starting a plan, or when you are unsure how much planning the work needs."
@@ -2842,6 +3227,7 @@
         "assets/example-plan/requirements.md"
       ],
       "scripts": [
+        "scripts/__pycache__/plan_check.cpython-315.pyc",
         "scripts/plan_check.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/project-planner/SKILL.md",
@@ -3013,6 +3399,7 @@
         "assets/report-template.md"
       ],
       "scripts": [
+        "scripts/__pycache__/redact.cpython-315.pyc",
         "scripts/build_report.py",
         "scripts/check_ceilings.py",
         "scripts/dedupe.py",
@@ -3057,7 +3444,7 @@
     "release-and-changelog": {
       "name": "release-and-changelog",
       "description": "Choose the next semantic version from a diff, write Keep a Changelog entries a user can act on, draft release notes, and run the pre-tag checklist (clean tree, validation passing, Unreleased moved to the new version, annotated tag). Use when the user says cut a release, tag a release, bump the version, what version should this be, update the changelog, write the CHANGELOG entry, write release notes, or prepare a release. Includes a changelog entry template and a version bump decision table. Do not use for commit messages, pull request descriptions, or the hosting and rollout steps of a particular platform.",
-      "lines": 105,
+      "lines": 107,
       "outline": [
         {
           "level": 2,
@@ -3095,6 +3482,11 @@
           "summary": "Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Replace the angle-bracket placeholders. Keep the Unreleased heading at the top even when it is empty."
         },
         {
+          "path": "references/crediting-contributors.md",
+          "title": "Crediting contributors in release notes",
+          "summary": "Read this when release notes or a changelog thank contributors by name or handle, and the names come from commit authors, Co-authored-by trailers or pull request metadata."
+        },
+        {
           "path": "references/version-bump-table.md",
           "title": "Version bump decision table",
           "summary": "Use this table after you have listed the user-visible changes in the diff. Apply the highest row that matches any change. For example, one breaking change in a release that also ha"
@@ -3110,7 +3502,7 @@
     "security-review": {
       "name": "security-review",
       "description": "\"Security review of application code by data flow: traces untrusted inputs (sources) to dangerous operations (sinks) across trust boundaries. Checks injection (SQL, OS command, template, path traversal), authorisation (IDOR/BOLA, missing checks, sessions), secrets, SSRF, unsafe deserialisation, XSS, CSRF, file upload, crypto misuse, sensitive logs and LLM-agent risks (prompt injection, excessive agency, untrusted tool output). Read-only: reports only findings traced source-to-sink with file:line, a confidence grade and a minimal fix, cites OWASP, never prints secrets or runs exploits. Includes sink_scan.py to list candidate sinks. Use when asked to security review, audit or threat-model a diff, PR, module or service, or to answer 'is this secure', 'any security issues', 'check for injection, XSS, SSRF or IDOR', or review auth, upload or session code. Not for API design (api-audit), live testing (qa-tester), CI pipelines (cicd-supply-chain-audit) or infrastructure code (iac-audit).\"",
-      "lines": 70,
+      "lines": 73,
       "outline": [
         {
           "level": 2,
@@ -3147,6 +3539,16 @@
       ],
       "references": [
         {
+          "path": "references/confirmation-and-fixes.md",
+          "title": "Confirming a finding, and what a fix must prove",
+          "summary": "Read this before you call any path a finding, and again when a fix comes back for checking. Section 1 is the gate a path passes before it becomes a confirmed finding. Section 2 say"
+        },
+        {
+          "path": "references/custom-rules.md",
+          "title": "Custom static-analysis rules",
+          "summary": "Read this when the review writes or runs a custom rule for a pattern scanner (Semgrep-style, CodeQL, a linter plugin, or sinkscan.py extended by hand), or when a scanner's results "
+        },
+        {
           "path": "references/method.md",
           "title": "Data-flow review method",
           "summary": "Read this before starting a review. It explains how to find untrusted input, the operations it can reach, and the boundaries it crosses. A review organised this way finds issues th"
@@ -3157,6 +3559,11 @@
           "summary": "The sources this skill relies on, what each one supported, and when it was read. Read this when you need to cite a rule, or when a claim in a finding is not on a page you have read"
         },
         {
+          "path": "references/threat-model.md",
+          "title": "Threat-model mode",
+          "summary": "Read this when the user asks for a threat model, when a review covers a whole service rather than a diff, or when a model from an earlier round already exists and the review should"
+        },
+        {
           "path": "references/vulnerability-classes.md",
           "title": "Vulnerability classes: what to trace, the safe pattern, the minimal fix",
           "summary": "Read this when a traced path needs a class-specific check, or when you want the checks for a class you have not reviewed before. Each class gives the sink shapes to look for, the c"
@@ -3164,6 +3571,8 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/sink_scan.cpython-315.pyc",
+        "scripts/check_threat_model.py",
         "scripts/sink_scan.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/security-review/SKILL.md",
@@ -3171,10 +3580,89 @@
       "when": "Security review of a diff, pull request or module, including agent code",
       "category": "Engineering discipline"
     },
+    "seo-audit": {
+      "name": "seo-audit",
+      "description": "\"Audits and fixes how findable a website is in search engines and AI answer engines, in blocker-first order: crawlability (robots.txt, noindex, login walls, JavaScript-only content), indexability and canonicals, status codes, sitemaps, internal links (orphans, broken links, click depth), titles, descriptions, headings, structured data, crawl-relevant speed, then answer-ready content, honest comparison pages and an owner-decided AI crawler policy. Plans and verifies URL migrations with one-hop 301/308 redirects. Ships scripts/link_graph.py and scripts/check_redirects.py. Use when the user says SEO audit, pages not indexed, traffic dropped after a relaunch, why is this page not on Google, sitemap, canonical, redirects for a domain move, get cited by AI answers, or block AI bots. Not for agent-readiness scoring (agentic-verifier), Core Web Vitals tuning (performance-investigation), page design or copy (frontend-skill), or WCAG checks (accessibility-audit).\"",
+      "lines": 90,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Boundaries"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Scripts"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/answer-content.md",
+          "title": "Answer-ready content and comparison pages",
+          "summary": "Search snippets and AI answers quote a passage, not a page. A passage gets quoted when it makes sense on its own: it names its subject, states the answer and carries the fact that "
+        },
+        {
+          "path": "references/audit-order.md",
+          "title": "Audit order",
+          "summary": "Work through the sections in order. Record each check as fail, pass or not checked, with the evidence that shows it. Test a local or preview build first, then the owner's live doma"
+        },
+        {
+          "path": "references/crawler-policy.md",
+          "title": "Crawler policy, including AI crawlers",
+          "summary": "Which bots may read the site is a business decision with real costs either way. Lay out the options and the trade-offs, then let the owner choose and record the choice. Do not bloc"
+        },
+        {
+          "path": "references/migration.md",
+          "title": "URL migrations",
+          "summary": "Covers a domain change, http to https, a subdomain moved into a folder, slug or folder restructures, and merging two sites. Links from other sites, bookmarks and old emails keep us"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to check which official documentation backs a rule or a number before quoting it to an owner. Rules were written in the skill's own words. Search engines change their doc"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/check_redirects.py",
+        "scripts/link_graph.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/seo-audit/SKILL.md",
+      "does": "Audits findability in search and AI answers in blocker-first order (crawl, index, canonicals, links, metadata, structured data, answer-ready content), plans URL migrations with one-hop redirects; scripts map the link graph and verify redirects",
+      "when": "Checking why pages are not found or indexed, planning a URL migration, or making content answer-ready",
+      "category": "Audit and challenge"
+    },
     "skill-authoring": {
       "name": "skill-authoring",
       "description": "Create, revise, test, lint and retire agent skills (a SKILL.md folder) for any agent. Use when the user asks to write, draft, create, improve, review or fix a skill, says \"make this a skill\", \"turn this into a skill\", \"the skill never fires\" or \"it loads at the wrong time\", asks how to write a skill description or frontmatter, wants trigger queries or evals for a skill, asks whether a skill is still worth keeping, or wants a skill checked for portability. Covers the description as the trigger, progressive disclosure into references, rules with reasons, checkable rules turned into lint or test checks, with and without tests, and cutting a skill whose rules do not change outcomes. Not for choosing which existing skill fits a task (use find-skill), for the repository's own add-a-skill checklist (docs/authoring.md), for writing a plan (project-planner) or for reviewing code (code-review-fix-discipline).",
-      "lines": 77,
+      "lines": 78,
       "outline": [
         {
           "level": 2,
@@ -3211,6 +3699,11 @@
       ],
       "references": [
         {
+          "path": "references/adapting-external-skills.md",
+          "title": "Adapting ideas from an external skill",
+          "summary": "Read this when the user points at someone else's skill, prompt pack or agent instructions and asks what we can learn from it, whether our skills are missing something it does, or t"
+        },
+        {
           "path": "references/evaluation.md",
           "title": "Evaluating a skill",
           "summary": "Read this when you run the trigger test, the with-and-without outcome test, grade assertions, or decide whether to keep a rule."
@@ -3223,12 +3716,76 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/skill_lint.cpython-315.pyc",
+        "scripts/__pycache__/trigger_eval.cpython-315.pyc",
+        "scripts/copy_check.py",
         "scripts/skill_lint.py",
         "scripts/trigger_eval.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/skill-authoring/SKILL.md",
       "does": "Creates, lints, tests and retires skills for any agent, with a linter and an offline trigger proxy",
       "when": "Writing or fixing a skill, or asking whether one is worth keeping",
+      "category": "Engineering discipline"
+    },
+    "stack-diagram": {
+      "name": "stack-diagram",
+      "description": "Turns a described system, stack or service topology into a clear architecture diagram as one self-contained HTML file with inline SVG (optionally PNG), with nodes grouped into layers or trust zones and three edge kinds (request or data flow, async message or event, dependency or ownership) explained in a legend. Every edge is labelled with what moves, lines attach to box edges and never cross text, flow runs one way, light and dark themes are built in, nothing loads at view time, and generic shapes replace vendor logos. Ships a JSON-spec builder with deterministic layout and a checker for external resources and unlabelled or unconnected nodes. Use when the user asks to draw, diagram, sketch or visualise an architecture, stack, deployment, data flow or how services connect. Use dataviz instead for charts of numbers, architecture-audit to judge whether the design is good, decision-records to record why it was chosen, and pdf-design for a printed document around the diagram.",
+      "lines": 69,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Hand-drawn or hand-edited diagrams"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/drawing-rules.md",
+          "title": "Drawing rules",
+          "summary": "Read this when drawing or editing an architecture SVG by hand, choosing how to group nodes, or reviewing someone else's diagram. The builder applies these rules automatically; by h"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to check the accessibility, colour and loading rules against the standards they come from."
+        },
+        {
+          "path": "references/spec-and-layout.md",
+          "title": "Spec and layout",
+          "summary": "Read this when writing a spec for builddiagram.py, when the layout comes out cramped or tangled, or when splitting a large system into several views."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/build_diagram.py",
+        "scripts/check_diagram.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/stack-diagram/SKILL.md",
+      "does": "Turns a described stack into one self-contained, accessible HTML/SVG architecture diagram with groups, three edge kinds and a legend, built from a JSON spec and checked for external loads",
+      "when": "Drawing a system, stack or request flow as an architecture diagram",
       "category": "Engineering discipline"
     },
     "systematic-debugging": {
@@ -3288,6 +3845,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/ledger.cpython-315.pyc",
         "scripts/ledger.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/systematic-debugging/SKILL.md",
@@ -3297,8 +3855,8 @@
     },
     "test-driven-development": {
       "name": "test-driven-development",
-      "description": "\"Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code.\"",
-      "lines": 100,
+      "description": "\"Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Also covers golden (approval) cases for program output, auditing a suite for weak tests, and characterisation tests before a rewrite or port. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code.\"",
+      "lines": 104,
       "outline": [
         {
           "level": 2,
@@ -3339,9 +3897,24 @@
       ],
       "references": [
         {
+          "path": "references/characterisation.md",
+          "title": "Characterisation tests for rewrites and ports",
+          "summary": "Read this when existing code with few or no tests is about to be rewritten, ported to another language or framework, or replaced, and \"done\" means \"it behaves as the old one did\". "
+        },
+        {
+          "path": "references/golden-cases.md",
+          "title": "Golden cases for program output",
+          "summary": "Read this when the behaviour you are building is what a command-line program, script or job prints, returns or writes, and the clearest test is \"run it on this input and compare wi"
+        },
+        {
           "path": "references/sources.md",
           "title": "Sources",
           "summary": "Read this when you need the basis for a claim in the skill, or want to check one. Each entry says what the source supported. Wording in the skill is the author's own; nothing here "
+        },
+        {
+          "path": "references/suite-audit.md",
+          "title": "Judging tests and auditing a suite",
+          "summary": "Read this when you want to know whether a test you wrote is worth keeping, or when the user asks to review, prune, tidy or speed up a test suite that already exists, especially one"
         },
         {
           "path": "references/worked-example.md",
@@ -3351,6 +3924,7 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/__pycache__/redgreen.cpython-315.pyc",
         "scripts/redgreen.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/test-driven-development/SKILL.md",

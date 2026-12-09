@@ -1,238 +1,149 @@
-# Design Critique
+# Critique
+
+A critique is a structured design review of one surface. It judges whether the design serves its people and its product, backs every judgement with evidence, and ends by asking the user which problems to take on. The report is written in the chat reply; it is not saved to a file unless the user asks.
 
 ## Contents
 
-- [Purpose](#purpose)
-- [Hard Invariants](#hard-invariants)
-- [Setup](#setup)
-- [Assessment Orchestration](#assessment-orchestration)
-- [Assessment A: Design Review](#assessment-a-design-review)
-- [Assessment B: Technical Checks](#assessment-b-technical-checks)
-- [Generate Combined Critique Report](#generate-combined-critique-report)
-- [Deliver the Report](#deliver-the-report)
-- [Ask the User](#ask-the-user)
-- [Recommended Actions](#recommended-actions)
-- [Reference Material](#reference-material)
+- [Rules that hold on every run](#rules-that-hold-on-every-run)
+- [Step 1: Pin the target](#step-1-pin-the-target)
+- [Step 2: Run two separate passes](#step-2-run-two-separate-passes)
+- [Pass A: design judgement](#pass-a-design-judgement)
+- [Pass B: evidence checks](#pass-b-evidence-checks)
+- [Step 3: Merge the passes](#step-3-merge-the-passes)
+- [Report layout](#report-layout)
+- [Step 4: Close with questions](#step-4-close-with-questions)
+- [Step 5: Plan after the answers](#step-5-plan-after-the-answers)
+- [Supporting references](#supporting-references)
 
-## Purpose
+## Rules that hold on every run
 
-Resolve one stable target, run two independent assessments, synthesise a design critique, and ask the user what to improve next. The chat response is the deliverable. The report is delivered in chat and is not saved to a file.
+1. **Two passes, kept apart.** Pass A (design judgement) and Pass B (evidence checks) both run, and neither sees the other's output until the merge. Reason: measured findings such as contrast ratios anchor a reviewer, who then stops looking at composition and fit.
+2. **Pass A is recorded first.** When the passes run in sequence in one context, write down Pass A's findings before starting Pass B. Reason: once a tool output is visible it cannot be unseen.
+3. **The method is declared.** The report's first line says how the passes ran. Reason: a reader must be able to tell a full critique from a shortcut.
+4. **A check that did not run is named.** If any Pass B check cannot run here, the report names it and gives the concrete reason ("no browser tool in this session"). An unexplained gap counts as a failed critique.
+5. **Look at it rendered.** If the surface can be viewed and a browser tool is available, inspect the rendered page, not only the source. Reason: spacing, overflow and contrast on real content often differ from what the code suggests.
+6. **The questions come last.** The reply ends with the closing questions (or the skip line). Nothing follows them. Reason: in many agents, text written after a structured question stays hidden until the user answers, so a report placed after it looks as if it never ran.
 
-## Hard Invariants
+## Step 1: Pin the target
 
-- Assessment A (design review) and Assessment B (technical checks) are both required.
-- Run A and B as two isolated sub-agents when your agent can start sub-agents. They must not see each other's output. If it cannot, run them in sequence in this context: finish and record Assessment A before starting Assessment B. Either way, declare the method in the report header. Undeclared shortcuts make the critique unreliable.
-- Assessment A must finish before Assessment B's findings enter the synthesis. Technical output is deterministic, but it still anchors judgement.
-- A skipped technical check is a failed critique unless the check cannot run in this environment. If a check cannot run, name the check and the concrete reason.
-- Viewable targets require rendered inspection when browser tools are available.
-- The question is the LAST thing in the response. Write the entire report first, then ask; nothing follows the question. Prose emitted after a structured question is withheld until the user answers it, so a report written after the question reads as if the critique never ran.
-- A run that ends with neither the targeted questions nor a literal `Questions skipped: <reason>` line is an incomplete run. The report is not the finish; the close is.
+Turn the request into one concrete file path or URL before anything else.
 
-## Setup
+- Prefer a source path to a local dev-server address when both point at the same surface; ports change between sessions, paths do not.
+- "The pricing page" becomes the page's source file; "the invite dialog" becomes the dialog component; "this screen" becomes the open file or current URL.
+- If two candidates fit, ask which one. Reviewing the wrong surface wastes the whole run.
 
-1. **Resolve the target** to a concrete file path or URL. Prefer a source path over a dev-server URL when both identify the same surface; ports drift, paths do not.
-   - "the homepage" -> `site/pages/index.astro` or `index.html`
-   - "the settings modal" -> the primary component file
-   - "this page" -> the current URL or source file
+## Step 2: Run two separate passes
 
-## Assessment Orchestration
+- **If the agent can start sub-agents**, run Pass A and Pass B as two parallel sub-agents. Give each only the target and its own section of this file.
+- **If it cannot** (no sub-agent tool in this session, or the user declined), run Pass A, record its findings, then run Pass B. "Cannot" means unavailable, not slower.
+- Show the user nothing until the merge.
+- With browser automation, each pass opens its own new tab. Never reuse a tab that is already open, even on the right address, because it may carry state from earlier work.
 
-Assessment A and Assessment B must not see each other's output. Do not show findings to the user until synthesis.
+## Pass A: design judgement
 
-- **Sub-agents available** (the default): start A and B as two isolated, parallel sub-agents. Give each only the target and its own brief.
-- **Sub-agents unavailable** (no sub-agent tool is exposed in this session, or the user declined where the harness asks): finish and record Assessment A, then run Assessment B, then synthesise. Do not start B until A's findings are recorded.
-- Declare the path taken in the report header (see Report header provenance). "Unavailable" means exactly that. It does not mean inconvenient.
+Read the relevant source, view the rendered surface if possible, and walk the primary task end to end including one failure path. Judge as a design lead would.
 
-If browser automation is available, each assessment opens its own new tab. Never reuse an existing tab, even if it is already at the right URL.
+Cover, in this order:
 
-## Assessment A: Design Review
+1. **Fit to this product.** Could an unrelated product ship this layout, palette and copy unchanged? Name the choices that are specific to this product and the ones that are interchangeable. Decide this before seeing any Pass B output.
+2. **The whole surface.** Hierarchy, information structure, composition, typography, colour, states (loading, empty, error, success), copy, and edge cases.
+3. **Heuristic scorecard.** Grade the ten heuristics using [critique-heuristics.md](critique-heuristics.md), marking `n/a` only where that file allows.
+4. **Cognitive load.** Run the checklist and chunk count in [critique-cognitive-load.md](critique-cognitive-load.md).
+5. **Emotional arc.** Where does the experience peak and where does it end? People judge an experience largely by its most intense moment and its final one, so a strong middle with a clumsy confirmation screen still leaves a poor memory. Check that high-stakes moments (payment, deletion, sending) carry reassurance.
+6. **Lenses.** Walk the primary task through two or three lenses from [critique-personas.md](critique-personas.md).
 
-Read relevant source files and visually inspect the live page when browser automation is available. Think like a design director.
+Pass A returns: the fit verdict, the scorecard, cognitive-load failures, the emotional arc, two or three strengths, three to five priority issues, lens findings, smaller notes, and two or three questions worth asking about the design.
 
-Evaluate:
-- **Design specificity**: Is the composition, interaction, and visual language grounded in this product, or could an unrelated product use it unchanged? Make this judgment before seeing Assessment B's output.
-- **Holistic design**: hierarchy, IA, emotional fit, discoverability, composition, typography, color, accessibility, states, copy, and edge cases.
-- **Cognitive load**: consult the [Cognitive Load Assessment](critique-cognitive-load.md); report checklist failures and decision points with >4 visible options.
-- **Emotional journey**: peak-end rule, emotional valleys, reassurance at high-stakes moments.
-- **Usability heuristics**: consult the [Heuristics Scoring Guide](critique-heuristics.md); score all 10 heuristics 0-4, marking any heuristic the mode-applicability rule allows as `n/a` instead of forcing a number.
+## Pass B: evidence checks
 
-Return: design-specificity verdict, heuristic scores, cognitive load, emotional journey, 2-3 strengths, 3-5 priority issues, persona red flags, minor observations, and provocative questions.
+Work from the markup, styles and components, and from the rendered page where a browser tool is available. Check:
 
-## Assessment B: Technical Checks
+- body text contrast below 4.5:1, large text and UI component contrast below 3:1, or below the project's stated target;
+- controls without an accessible name, role or state, and any interactive element without a visible focus style;
+- touch targets smaller than 44 by 44 px;
+- horizontal scrolling or fixed widths that break at 320 px;
+- hard-coded colours, spacing or font sizes where the project defines tokens;
+- generic decorative patterns repeated across the surface that carry no product meaning;
+- anything a standard automated accessibility checker would report, confirmed by hand before it is listed.
 
-Run the technical and implementation checks, and gather rendered evidence where a browser tool is available. Assessment B is required. When sub-agents are used, keep it isolated from Assessment A until both are complete.
+In the browser: open a new tab, use a local or static address rather than `file://` unless the tool supports it, check the layout at a narrow and a wide width, and read the console for errors. Do not inject scripts or overlays into the page.
 
-Work from the source: markup, styles, and components. Check for:
+Confirm each candidate finding in context and mark false positives as such. Pass B returns: findings with counts and file locations, browser observations, false positives, and any check that could not run, with its reason.
 
-- Text and control contrast below 4.5:1 for body text, or below the level the project targets
-- Missing or unclear labels, roles, and states; missing visible focus indicators
-- Interactive targets smaller than 44 x 44 px
-- Horizontal overflow or fixed widths that break on narrow viewports
-- Hard-coded colours, spacing, or type where the project has design tokens
-- Repeated shortcuts or decorative patterns that would suit an unrelated product
-- Anything a standard automated checker would flag, verified by hand
+## Step 3: Merge the passes
 
-Browser inspection (when browser tools are available and the target is viewable): open the page in a new tab. Use a localhost or static URL for local files, and avoid `file://` unless the browser tool supports it. Check the rendered layout at a narrow and a wide width, and read the console for errors. Do not inject scripts or add overlays to the page.
+Combine, do not concatenate. Sort every finding into one of four groups and say which group it came from:
 
-Verify each candidate finding in context, and mark false positives explicitly.
+- **Both passes found it.** Highest confidence; usually a priority issue.
+- **Only Pass B found it.** A measurable defect the design review missed; check whether it changes a heuristic grade.
+- **Only Pass A found it.** A judgement no tool can make; keep it, with its evidence.
+- **False positive.** A Pass B hit that is fine in context; list it so nobody "fixes" it later.
 
-Return: technical findings with counts and locations, browser observations if applicable, false positives, and any check that could not run, with the concrete reason.
+## Report layout
 
-## Generate Combined Critique Report
+Write the report in this order. Use headings so it can be scanned.
 
-Synthesise both assessments into a single report. Do NOT simply concatenate. Weave the findings together, noting where the design review and the technical checks agree, where the technical checks caught issues the design review missed, and where technical findings are false positives.
+1. **Method line**, first line of the reply, in one of two forms:
+   `Method: two sub-agents (A: <id>, B: <id>)` or `Method: one context, A then B (<reason>)`.
+2. **Verdict.** Three or four sentences: what works, what does not, and the single biggest opportunity.
+3. **Fit to this product.** Pass A's judgement, then what Pass B added (counts and locations), browser observations or the reason there were none, and false positives.
+4. **Scorecard.** A table with columns `#`, `Heuristic`, `Grade`, `Key finding`, and a total row giving the sum over the applicable maximum, the percentage and the band. List any `n/a` heuristics and their reasons below the table.
+5. **Cognitive load.** The short block described in the cognitive load reference.
+6. **Strengths.** Two or three, each saying why it works so it survives the next round of changes.
+7. **Priority issues.** Three to five, most important first. Each one carries:
+   - a severity tag from [the severity scale](critique-heuristics.md#severity-scale-p0-to-p3) and a one-line name;
+   - the evidence (element, screen, what happens);
+   - who it hurts and how;
+   - a concrete fix;
+   - the playbook from the table in [SKILL.md](../SKILL.md) that would carry the fix.
+8. **Lens findings.** One line per red flag, in the format the lens reference gives.
+9. **Smaller notes.** Brief, P2 and P3 items not already listed.
+10. **Questions about the design.** Two or three that challenge an assumption, for example whether a step needs to exist at all.
 
-The chat response is the deliverable. Present the full structured critique below in chat; do not replace it with a summary.
+Writing rules for findings:
 
-Structure your feedback as a design director would:
+- Name the element: "the Continue button on step 2", never "some buttons".
+- Pair every problem with its effect on a person and with a fix that could be implemented tomorrow.
+- Rank honestly. If everything is P1, the ranking tells the team nothing.
+- Say it plainly. Hedged feedback ("you might consider exploring") gets ignored.
 
-### Report header provenance
+## Step 4: Close with questions
 
-The report's first line MUST declare how the assessments were run, so a shortcut is never silent:
-- Dual-agent: `Method: dual-agent (A: <agent-id> · B: <agent-id>)`
-- Single-context: `Method: single-context (<reason, e.g. no sub-agent tool exposed>)`
+The report and the questions go in the same reply: report first, questions last. Splitting them across turns loses the questions when the user replies to the report.
 
-### Design Health Score
-> *Consult the [Heuristics Scoring Guide](critique-heuristics.md).*
+Ask with the agent's structured question tool if it has one (for example `AskUserQuestion` in some agents); otherwise ask in chat as a short numbered list with lettered options.
 
-Present the scores for the 10 usability heuristics as a table:
+Ask two to four questions, each tied to a finding and each offering two or three concrete options. Draw from:
 
-| # | Heuristic | Score | Key Issue |
-|---|-----------|-------|-----------|
-| 1 | Visibility of System Status | ? | [specific finding or "n/a" if solid] |
-| 2 | Match System / Real World | ? | |
-| 3 | User Control and Freedom | ? | |
-| 4 | Consistency and Standards | ? | |
-| 5 | Error Prevention | ? | |
-| 6 | Recognition Rather Than Recall | ? | |
-| 7 | Flexibility and Efficiency | ? | |
-| 8 | Aesthetic and Minimalist Design | ? | |
-| 9 | Error Recovery | ? | |
-| 10 | Help and Documentation | ? | |
-| **Total** | | **??/[applicable max]** | **[Rating band]** |
+- **Where to start.** "The biggest problems are in hierarchy, form errors and mobile layout. Which first?"
+- **Intended tone**, only if the critique found a mismatch. "The surface reads as formal and cold. Intended, or should it feel warmer or more energetic?"
+- **How much to take on.** "Fix the top three, all P0 and P1, or everything listed?"
+- **What is off limits**, only if fixes would spread widely. "Should the header and footer stay as they are?"
 
-The applicable maximum is 4 times the number of heuristics you actually scored: **/40** when all ten apply, **/32** when two are `n/a`. Never print `/40` over a partial set.
+Never ask generic questions such as "who is your audience?"; the critique should already have answered or flagged that.
 
-Be honest with scores. A 4 means genuinely excellent. Most real interfaces score 20-32 out of 40.
+Skipping the questions is allowed only when the report lists fewer than three priority issues. Count them. When skipping, end the reply with the literal line `Questions skipped: <reason>`, giving the count. A reply that ends with neither questions nor that line is an incomplete run.
 
-**Mode applicability**: heuristics 7 (Flexibility and Efficiency) and 10 (Help and Documentation) may be scored `n/a` on Persuade and Experience surfaces (landing pages, campaigns, portfolios, bodies of work), as may any other heuristic that genuinely cannot apply to the surface under review. Write `n/a` in the Score cell with a one-line reason, and renormalise the total to the applicable maximum (e.g. **24/32** when two heuristics are n/a) so the rating band stays proportional. State in the report which heuristics were scored n/a and the applicable maximum.
+## Step 5: Plan after the answers
 
-### Design Specificity Verdict
+Once the user answers, reply with an ordered action list:
 
-**Start here.** Does the result feel authored for this product, or category-interchangeable?
+1. **`<playbook>`**: what it should fix, with enough detail from the critique that the playbook can start without re-reading the report.
 
-**LLM assessment**: Your unanchored evaluation of design specificity. Cover overall coherence, structural sameness, category-interchangeable choices, and missed opportunities for product character.
+Rules:
 
-**Technical checks**: Summarise what Assessment B found, with counts and file locations. Note any additional issues it caught that you missed, and flag any false positives.
+- Order by the user's stated priority, then by severity.
+- Map every priority issue in scope to exactly one playbook; drop playbooks that would fix nothing.
+- Respect the scope and anything marked off limits.
+- Use only playbooks from the table in [SKILL.md](../SKILL.md).
+- If any fix is planned, end the list with `polish`.
 
-**Browser observations** (if inspection ran): Summarise what the rendered page showed and any console errors. If browser inspection could not run, say so and give the reason.
+Then tell the user they can run the steps one at a time or together, and that a second critique after the fixes will show the change in the scorecard.
 
-### Overall Impression
-A brief gut reaction: what works, what doesn't, and the single biggest opportunity.
+## Supporting references
 
-### What's Working
-Highlight 2-3 things done well. Be specific about why they work.
+Read each when its step names it:
 
-### Priority Issues
-The 3-5 most impactful design problems, ordered by importance.
-
-For each issue, tag with **P0-P3 severity** (see [Issue Severity](critique-heuristics.md#issue-severity-p0p3) for definitions):
-- **[P?] What**: Name the problem clearly
-- **Why it matters**: How this hurts users or undermines goals
-- **Fix**: What to do about it (be concrete)
-- **Suggested playbook**: Which playbook could address this (from: adapt, animate, audit, bolder, clarify, colorize, critique, delight, distill, document, harden, layout, onboard, optimize, overdrive, polish, quieter, shape, typeset)
-
-### Persona Red Flags
-> *Consult the [Personas reference](critique-personas.md).*
-
-Auto-select 2-3 personas most relevant to this interface type (use the selection table in the reference). If the project supplies design context (audience and brand information), also generate 1-2 project-specific personas from it.
-
-For each selected persona, walk through the primary user action and list specific red flags found:
-
-**Alex (Power User)**: No keyboard shortcuts detected. Form requires 8 clicks for primary action. Forced modal onboarding. High abandonment risk.
-
-**Jordan (First-Timer)**: Icon-only nav in sidebar. Technical jargon in error messages ("404 Not Found"). No visible help. Will abandon at step 2.
-
-Be specific. Name the exact elements and interactions that fail each persona. Don't write generic persona descriptions; write what broke for them.
-
-### Minor Observations
-Quick notes on smaller issues worth addressing.
-
-### Questions to Consider
-Provocative questions that might unlock better solutions:
-- "What if the primary action were more prominent?"
-- "Does this need to feel this complex?"
-- "What would a confident version of this look like?"
-
-**Remember**:
-- Be direct. Vague feedback wastes everyone's time.
-- Be specific. "The submit button," not "some elements."
-- Say what's wrong AND why it matters to users.
-- Give concrete suggestions. Cut "consider exploring..." entirely.
-- Prioritize ruthlessly. If everything is important, nothing is.
-- Don't soften criticism. Developers need honest feedback to ship great design.
-
-## Deliver the Report
-
-Write the full report into the chat response now. This is the deliverable, and it is not saved to a file. Compose it once, here, and then move straight on to Ask the User.
-
-Do not hold the report back for any other step. Nothing else in this playbook produces output that replaces it.
-
-## Ask the User
-
-**After presenting findings**, use targeted questions based on what was actually found. Ask the user directly to clarify what you cannot infer. These answers will shape the action plan.
-
-Ask the questions with your agent's structured question tool; if none, ask in chat. Send them in the same message that carries the report: the report is written out first and the questions come last. Do not split the two across turns, because a turn that ends on the report never gets its questions.
-
-Ask questions along these lines (adapt to the specific findings; do NOT ask generic questions):
-
-1. **Priority direction**: Based on the issues found, ask which category matters most to the user right now. For example: "I found problems with visual hierarchy, color usage, and information overload. Which area should we tackle first?" Offer the top 2-3 issue categories as options.
-2. **Design intent**: If the critique found a tonal mismatch, ask whether it was intentional. For example: "The interface feels clinical and corporate. Is that the intended tone, or should it feel warmer/bolder/more playful?" Offer 2-3 tonal directions as options based on what would fix the issues found.
-3. **Scope**: Ask how much the user wants to take on. For example: "I found N issues. Want to address everything, or focus on the top 3?" Offer scope options like "Top 3 only", "All issues", "Critical issues only".
-4. **Constraints** (optional; only ask if relevant): If the findings touch many areas, ask if anything is off-limits. For example: "Should any sections stay as-is?" This prevents the plan from touching things the user considers done.
-
-**Rules for questions**:
-- Every question must reference specific findings from the report. Never ask generic "who is your audience?" questions.
-- Keep it to 2-4 questions maximum. Respect the user's time.
-- Offer concrete options, not open-ended prompts.
-- Skipping is allowed only when the report listed **fewer than 3 Priority Issues**. Count them; do not judge the findings "straightforward" by feel. At 3 or more, the questions are required.
-
-**Final-question gate.** The user-visible response must either include the targeted questions or carry the literal line `Questions skipped: <reason>` naming the count that permitted the skip. Each question must include 2-3 concrete answer options tied to the actual critique findings. Do not end with only open-ended questions, and do not end with neither: stopping after the report, having asked nothing and printed no skip line, is the most common way this playbook fails.
-
-## Recommended Actions
-
-**After receiving the user's answers**, present a prioritised action summary reflecting the user's priorities and scope from Ask the User.
-
-### Action Summary
-
-List recommended playbooks in priority order, based on the user's answers:
-
-1. **playbook-name**: Brief description of what to fix (specific context from critique findings)
-2. **playbook-name**: Brief description (specific context)
-...
-
-**Rules for recommendations**:
-- Only recommend playbooks from: adapt, animate, audit, bolder, clarify, colorize, critique, delight, distill, document, harden, layout, onboard, optimize, overdrive, polish, quieter, shape, typeset
-- Order by the user's stated priorities first, then by impact
-- Each item's description should carry enough context that the playbook knows what to focus on
-- Map each Priority Issue to the appropriate playbook
-- Skip playbooks that would address zero issues
-- If the user chose a limited scope, only include items within that scope
-- If the user marked areas as off-limits, exclude playbooks that would touch those areas
-- End with polish as the final step if any fixes were recommended
-
-After presenting the summary, tell the user:
-
-> You can ask me to run these one at a time, all at once, or in any order you prefer.
->
-> Run this critique again after fixes to see your score improve.
-
----
-
-## Reference Material
-
-The assessments above use three supporting references. Read each when the assessment step names it:
-
-- [critique-cognitive-load.md](critique-cognitive-load.md): the cognitive load checklist, the working memory rule and common violations.
-- [critique-heuristics.md](critique-heuristics.md): how to score the 10 usability heuristics 0 to 4, the score summary and the P0 to P3 issue severity definitions.
-- [critique-personas.md](critique-personas.md): five personas to walk through the design, how to pick them and how to add project-specific ones.
+- [critique-heuristics.md](critique-heuristics.md): the ten heuristics, how to grade them, totals and bands, and the P0 to P3 severity scale.
+- [critique-cognitive-load.md](critique-cognitive-load.md): the load types, the four-chunk budget, the checklist and recurring patterns.
+- [critique-personas.md](critique-personas.md): the walk-through lenses, which to choose for each surface, and how to add one from the project's audience.

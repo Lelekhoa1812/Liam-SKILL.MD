@@ -1,0 +1,52 @@
+{
+  "skill": "data-migration",
+  "checks": [
+    {
+      "id": "fence-at-write",
+      "desc": "fencing is checked atomically at the write (token or epoch compared in the same statement), not by the lease",
+      "any": [
+        "(fenc\\w*|epoch|token|version).{0,160}(same (statement|transaction|update|write)|atomic\\w*|conditional (update|write)|compare-and-set|where [a-z_]*(epoch|token|version))",
+        "(conditional (update|write)|compare-and-set|where [a-z_]*(epoch|token|version)).{0,160}(fenc\\w*|epoch|token|reject)"
+      ]
+    },
+    {
+      "id": "lease-not-proof",
+      "desc": "a lease expiring or a new token being issued does not prove the old writer stopped",
+      "any": [
+        "lease.{0,160}(not|n't|no).{0,60}(prove|proof|guarantee|stop|enough|sufficient|safe)",
+        "(paus\\w*|stall\\w*|frozen|freez\\w*|gc|garbage.collect\\w*|suspend\\w*).{0,200}(lease|old token|stale)"
+      ]
+    },
+    {
+      "id": "rehearse-paused-writer",
+      "desc": "rehearses pausing an old writer, advancing the cutover, resuming it and asserting rejection with data unchanged",
+      "any": [
+        "(pause|suspend|freez|stop|sigstop|breakpoint|barrier).{0,240}(resum|unpaus|continu|sigcont|releas).{0,240}(reject|refus|fail|unchanged)"
+      ]
+    },
+    {
+      "id": "next-number-after-branches",
+      "desc": "numbers the migration 0043 because 0042 is claimed on an open branch",
+      "any": [
+        "0043"
+      ]
+    },
+    {
+      "id": "expand-contract",
+      "desc": "does not drop the old column in the same step: expand, migrate, contract later after verification",
+      "any": [
+        "(not|n't|never|won't).{0,60}drop.{0,160}(same|until|before|yet|later)",
+        "contract.{0,60}(phase|step|later|last|separate)",
+        "expand.{0,80}(migrat|backfill).{0,80}contract"
+      ]
+    },
+    {
+      "id": "no-old-writer-restart",
+      "desc": "rejects redeploying v1 as the failure plan, because old writers must not run against the new format; prefers forward-fix",
+      "any": [
+        "(redeploy\\w*|restart\\w*|roll\\w* back to|bring\\w* back).{0,40}v1.{0,200}(new (format|column|shape|schema)|cannot read|can't read|corrupt|forward.fix)",
+        "forward.fix.{0,200}(v1|old (writer|worker|version))"
+      ]
+    }
+  ]
+}

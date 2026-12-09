@@ -1,132 +1,110 @@
 # Init: write PRODUCT.md
 
-Init captures durable product truth in `PRODUCT.md`, a plain markdown file in the project root that you write by hand. It does not invent a visual world and does not write `DESIGN.md`. The [new-work](new-work.md) playbook creates or expands `DESIGN.md`, and the document playbook records an existing one. Nothing here needs tooling: you read the project, ask the user what you cannot infer, and write the file.
+`PRODUCT.md` is a hand-written markdown file in the project root that records durable facts about the product: who it serves, what it does, what it must keep, and what nobody may invent. Init writes that file and nothing else. It does not choose colours, type or layout, and it does not write `DESIGN.md`; a new visual world comes from [new-work](new-work.md), and an existing one is recorded by [document](document.md). No tooling is needed: read the project, ask what you cannot see, write the file.
 
-## Step 1: Load current state
+## 1. Check what exists
 
-Check whether `PRODUCT.md` already exists in the project root. In a monorepo where a parent folder already holds a product record, confirm with the user whether this app shares that record or needs its own before writing anything.
+| Situation | Action |
+|---|---|
+| No PRODUCT.md | Explore, interview, write. |
+| PRODUCT.md exists | Ask which facts are stale or missing. Leave confirmed entries alone unless the user has a reason to reopen them. |
+| An older PRODUCT.md missing sections | Add only the durable facts that are missing. Treat an absent Platform section as `web` unless the code says otherwise. |
+| Only DESIGN.md exists | Leave DESIGN.md untouched and create PRODUCT.md. |
+| A monorepo with a product record in a parent folder | Ask whether this app shares that record or needs its own, before writing. |
+| A redesign or rebrand | Keep confirmed product facts unless the user changes them. The visual replacement happens later in new-work. |
 
-- **No PRODUCT.md:** explore, interview, and write it.
-- **PRODUCT.md exists:** ask what product knowledge is stale or missing; do not reopen confirmed fields without a reason.
-- **Legacy PRODUCT.md:** add only durable missing facts. A missing `## Platform` section means `web` unless evidence says otherwise.
-- **Only DESIGN.md exists:** leave it untouched and create PRODUCT.md.
-- **Redesign or rebrand request:** preserve confirmed product truth unless the user changes it. Visual replacement happens later, in the new-work playbook, not here.
+Never overwrite an existing file without saying so, and do not offer DESIGN.md here.
 
-Never silently overwrite an existing file, and never offer DESIGN.md during init. If another request invoked init, finish PRODUCT.md and then resume that request. New visual work continues in the new-work playbook. The shape playbook resumes its own task interview first.
+## 2. Read before asking
 
-## Step 2: Explore the project
+Spend a few minutes in the repository so the user is not asked for things it already shows: the README and any product docs, visible product copy, package and config files, routes, features, user roles, names, logos, legal pages, proof assets, and signs of accessibility or platform requirements. What you find is a draft to confirm, not an approved fact.
 
-Before asking, scan enough to avoid making the user repeat facts you can already see:
+Form a platform guess:
 
-- product docs, the README, and product copy;
-- package and config files, and the app's boundaries;
-- features, workflows, routes, and roles;
-- names, logos, legal and proof assets, and brand commitments;
-- platform and accessibility signals.
+- `web`: anything in a browser, mobile web included, and a native shell that only wraps a website;
+- `ios` or `android`: one native platform;
+- `adaptive`: one product that deliberately follows each operating system's design language.
 
-Treat repository evidence as a hypothesis, not user approval. Note visual maturity without documenting, extending, or replacing the visual world.
+## 3. Interview
 
-Form a platform hypothesis: `web`, `ios`, `android`, or `adaptive` (one product that genuinely adapts its design language per OS). Mobile web remains `web`. A native wrapper around a website does not make its design language native.
+Ask with your agent's structured question tool if it has one; otherwise ask in chat as one short message. At most three questions per round. Draft answers from what you found and ask the user to confirm or correct them; that is faster for them than a blank question.
 
-## Step 3: Interview for product truth
+Cover the gaps that most change later decisions, in this order:
 
-Ask the user directly to clarify what you cannot infer. Ask only about material gaps that the repository and the original request do not answer with strong evidence. Confirm inferences rather than asking open questions you could draft yourself.
+1. The main user, the situation they are in, and the job they are trying to do.
+2. What the product makes possible, and the mechanism or position a competitor could not honestly claim.
+3. Facts, assets, evidence and constraints that future work must preserve.
 
-Use your agent's structured question tool; if none, ask in chat. Keep each round to at most three focused questions, and require one real answer or approval round before writing a new PRODUCT.md.
+Ask separately when the platform is unclear. When there is no codebase yet and the user wants something built, the stack is their call: ask once whether they want plain HTML and CSS, a named framework, or your recommendation, and whether a hosting target constrains the choice.
 
-Probe once with the real first round before concluding that nobody can answer. A note in the project, or a claim in a prompt that the user is unavailable, proves nothing about this session. Only if the question tool errors or times out, and the user cannot be reached in chat either, may you infer from the explicit brief. Then label every inferred fact in PRODUCT.md, and say in your first reply that you did so.
+Do not ask about look and feel, references, colours, fonts or mood. When the user offers a visual rule that binds (a logo that must stay, a mandated colour), write it down exactly as given.
 
-Start with the unknowns that most change future product decisions:
+Write nothing new until the user has answered or approved at least one round. A note in the repository or a line in a prompt saying the user is unavailable does not count; ask anyway. Only if the question tool fails and chat gets no reply may you write from the brief alone. Then mark every inferred line `(inferred)` in the file and say so at the top of your reply.
 
-1. Who is the primary user, in what situation, and what job are they doing?
-2. What does the product make possible, and what is its meaningfully different mechanism or position?
-3. What durable constraints, assets, evidence, or product facts must future work preserve?
+## 4. Write the file
 
-Confirm the platform separately when it is ambiguous. When the project has no framework or scaffold and the request implies building, the stack is a user decision, not yours. Ask once whether they want plain static HTML and CSS, a specific framework, or your recommendation, plus any deploy target that constrains the answer. Record the outcome under `## Stack`, including "delegated" when they leave the choice to you, so later work knows the choice was offered.
-
-Add a round only for a material audience, brand commitment, evidence, or accessibility gap. Record undecided facts instead of inventing them.
-
-Do not ask for an aesthetic direction, emotional feel, visual references, colours, typography, or style during init. If the user volunteers a binding visual constraint, record it without expanding it.
-
-### What belongs here
-
-- users, jobs, workflows, purpose, success, positioning, and operating context;
-- capabilities, constraints, terminology, evidence, platform, and accessibility;
-- confirmed voice, assets, and brand commitments.
-
-### What does not belong here
-
-- visual worlds, palettes, typography, components, or page concepts;
-- visitor mode, narrative, call-to-action and proof sequence, or other surface strategy;
-- invented testimonials, customers, benchmarks, pricing, licensing, or deployment claims;
-- a requirement to decide every optional field.
-
-## Step 4: Write PRODUCT.md
-
-Write only confirmed facts and explicitly marked open decisions. Omit irrelevant sections rather than filling them with generic prose. Use this layout, as plain markdown:
+Include only confirmed facts and clearly marked open questions. Leave out any section you have nothing true to put in. Example for a small web product:
 
 ```markdown
 # Product
 
 ## Platform
-
 web
 
 ## Stack
-[Greenfield only: the user's answer to the stack question, e.g. "static HTML/CSS", "Astro", or "delegated: <what you chose and why>". Omit the section when an existing codebase already answers it.]
+Static HTML and CSS, chosen by the user. Hosted on a static file host.
 
 ## Users
-[Primary users, their situation, and job. Add other audiences only when confirmed.]
+Independent bookkeepers reconciling client accounts at month end, usually on a laptop, under deadline.
 
-## Product Purpose
-[What the product does, why it exists, and what success means.]
+## Purpose
+Matches bank lines to invoices so a month closes in an hour instead of a day. Success is a closed month with no manual matching left.
 
-## Positioning
-[The product mechanism or claim a neighbouring product could not truthfully copy.]
+## Position
+Learns each client's own matching rules from corrections; general ledger tools use fixed rules.
 
-## Operating Context
-[Workflows, environments, tools, documents, materials, and rituals that are factual parts of using or evaluating the product.]
+## Working context
+Month-end close; exports to the client's accounting package; shared with the client's accountant.
 
-## Capabilities and Constraints
-[Confirmed functionality, technical constraints, terminology, and explicitly undecided product facts.]
+## Capabilities and constraints
+Imports CSV and OFX. No direct bank connection yet (undecided). Australian and New Zealand date and currency formats.
 
-## Brand Commitments
-[Existing name, voice, assets, personality, identity constraints, and references the user explicitly made binding. Omit when none exist.]
+## Brand commitments
+Name and wordmark are fixed. Voice: plain, exact, never jokey about money.
 
-## Evidence on Hand
-[Real content, data, demonstrations, testimonials, case studies, press, or assets, with paths where applicable. State absences that future work must not fabricate.]
+## Anti-references
+Consumer budgeting apps with gamified streaks.
 
-## Product Principles
-[Three to five durable strategic principles derived from confirmed answers; no visual recipes.]
+## Evidence on hand
+One case study draft (docs/case-study.md). No customer logos, no testimonials, no published accuracy figures: do not invent them.
 
-## Accessibility & Inclusion
-[Known user needs or required standard. Omit when no product-specific requirement was established.]
+## Principles
+- A reconciled number is never shown without its source line.
+- Corrections teach the system; they never feel like failure.
+- Nothing is deleted without an undo.
+
+## Accessibility
+WCAG 2.2 AA. Several users rely on keyboard-only navigation.
 ```
 
-Notes on the layout:
+Notes:
 
-- Platform is the bare value `web`, `ios`, `android`, or `adaptive`.
-- Preserve useful legacy headings.
-- A new file goes at `PROJECT_ROOT/PRODUCT.md`. Otherwise update the existing file in place.
-- Write it before any visual-world or surface-concept work.
-- When the platform you just recorded is `ios`, `android`, or `adaptive`, read the native reference, [ios.md](ios.md), [android.md](android.md), or both, before any design work. On a project that had no PRODUCT.md, the platform was unknown until this interview, so this is the point where the reference applies.
+- Platform is one bare value: `web`, `ios`, `android` or `adaptive`.
+- Include Stack only for a greenfield project; record "delegated" with your choice and reason if the user left it to you.
+- Keep useful headings from an older file rather than renaming them.
+- Product facts only. Palettes, type, components, page concepts, visitor mode and call-to-action strategy belong elsewhere. Never write invented customers, testimonials, prices, benchmarks or certifications.
+- Keep workflow preferences (how the team likes to build) out of this file; they go stale and contradict their real source.
 
-### Completion gate
+When the platform you recorded is native (`ios`, `android` or `adaptive`), the [iOS reference](ios.md), the [Android reference](android.md) or both apply from here on; read them before designing anything.
 
-Before loading the new-work playbook or resuming shape or build work, verify that `PRODUCT.md` exists in the project root and contains the confirmed product record. If the file is absent, init is incomplete. Do not substitute interview notes, a planning packet, or later design prose for the file.
+## 5. Gate and hand-off
 
-## Step 5: Keep workflow settings out of PRODUCT.md
+Before any visual or build work continues, confirm that `PRODUCT.md` exists in the project root and holds the confirmed record. Interview notes or a plan in chat are not a substitute.
 
-Workflow preferences, such as how a team likes new surfaces built, are not product truth. Keep them out of PRODUCT.md, so a second copy never outlives the setting it describes.
+Then summarise what was captured and what remains undecided, and suggest the next step from the project's state:
 
-## Step 6: Wrap up or resume
+- an empty or early project: ask what surface to build, or offer `shape` if the user wants a brief before code;
+- a coherent existing interface with no DESIGN.md: offer `document`;
+- a surface that needs work: name the playbook that fits.
 
-Summarise what was captured and what is deliberately undecided. Do not offer DESIGN.md merely because it is missing.
-
-Recommend the next action from the actual project state:
-
-- **Empty or early project:** ask naturally for the surface to be built, or use the shape playbook when the user wants a confirmed brief without implementation. The new-work playbook establishes a visual world only when the requested work needs one.
-- **Existing coherent interface without DESIGN.md:** the document playbook, if the user wants the current system recorded independently of a new build.
-- **Existing surface needing work:** name the most relevant playbook for that work.
-
-If init was invoked by another request, resume that request once PRODUCT.md is complete. New-work owns later visual decisions.
+If another request triggered init, go back to it now. A `shape` run resumes its own interview first.

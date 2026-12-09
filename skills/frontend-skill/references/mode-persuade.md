@@ -1,19 +1,41 @@
-# Persuade and Experience
+# Persuade and Experience surfaces: directions and comps
 
-Read this for Persuade and Experience surfaces, where the design is what the visitor judges and the world may own and structure the page.
+Applies to marketing pages, campaigns, pricing and launches (Persuade) and to portfolios, galleries and showcases (Experience). On these surfaces the design is itself what the visitor evaluates, so a visual world may shape the entire page, not only its details. The process for generating directions and comps is in [new-work](new-work.md).
 
-## Directions
+## The job of the first screen
 
-When a catalog world's source is itself an interface language, the surface may carry its native grammar across navigation, content, controls, and states, within the platform conventions a native app keeps.
+**Persuade** has three tests, and a page must pass all of them above the fold:
 
-For **Persuade**, the opening must make the offer intelligible and desirable, expose a clear action, and demonstrate something only this product can prove. The action is the one the category's visitors came to take, in its working form: an airline's route-and-dates search, a clinic's open appointment slots, a store's add to cart. A decorative link pointing at it elsewhere does not count. Conversion lives inside the form's own vocabulary: a hook that lands in one line, a visible primary action, a legible reading order. A committed form that hides the offer or the action has not finished translating. For **Experience**, the work itself leads from the first viewport.
+| Test | Passes when | Fails when |
+|---|---|---|
+| Clear | One short line tells a stranger what this is and who it serves | The hook is a mood or a slogan with no subject |
+| Actionable | The action this category's visitors came for is on screen, working: a booking widget with dates, a quote calculator, a size picker with "Add to bag" | There is only a "Learn more" link pointing elsewhere |
+| Proven | Something shows what only this product can claim: the product in use, a real outcome, a named customer | Proof is an adjective ("powerful", "seamless") |
+
+A bold concept that buries the offer or the action is unfinished, not brave. The concept has to carry the conversion within its own language.
+
+**Experience** inverts the priority: the work fills the first screen and the interface steps back, staying findable but quiet.
+
+If the world is itself an interface language, the page may adopt its grammar throughout (navigation, controls, states), while still keeping the conventions a native app must honour on its platform.
+
+## Letting the world build the page
+
+- **Structure, not wallpaper.** A shop window, a record sleeve, a ticket, a garden plan can each become the page's architecture: its regions, its order, its edges. A first screen that is simply a full-bleed illustration of that thing, with nothing to click or read, is a poster.
+- **Go all the way.** The world's surfaces form the background and major panels, and its letterforms set the display type. Leaving it as a single accent on an otherwise stock page gives you the stock page.
+- **One lead gesture per composition.** Everything sits in the world's materials, but only one element acts out the concept at a time. Two competing gestures cancel each other.
+- **Neither extreme.** The pure poster has no working parts; the stock layout (big headline, short paragraph, button, three equal feature cards, or text left and screenshot right) has no world. Both lose the direction, whatever palette is applied.
+- **Working parts in place.** Wherever the world puts something, it must still do its job: links look like links, text is real text with enough contrast over its background, the main action is obviously pressable, sections follow a steady vertical rhythm, and the content after the first screen opens as a new section rather than continuing the illustration. When a comp drifts towards poster, repair the parts where they are; moving them into a standard grid on a themed background throws the concept away.
+- **Objects obey physics.** If the world is a physical object, show one of it, at one scale and viewpoint, behaving as it really would. A record sleeve has a front and a back, a ticket tears at one perforation, a folded map has a fixed number of panels. Extra content belongs on surfaces the object really has, or further down the page, not on impossible extra flaps or duplicates.
 
 ## Comps
 
-The world may be the carrier of the page, never a picture of it: a facade, a shutter or a book can be what the page is built on, while a viewport painted whole as a facade, a book cover or a travel poster, with no working parts in it, is a picture of the world, not its website. Full coverage of the world's material is wanted: the world's material is the ground and the major surfaces, its type sets the headlines, and a world reduced to an accent on a neutral template is the category default with a sticker on it. Coverage is not performance: how many regions act out the concept is limited by the depth rule (one dominant move per composition), and the rest stay in the world's material without performing it. Both ends erase the direction: the painted poster, and the generic product page (a headline over subcopy and a button, a row of equal cards below). The dealt composition sets the skeleton, and the compositions you write for comps two and three answer to the same test: a split hero (copy on one side, the product on the other, a badge row under it) or a centred headline over a row of cards is the template whatever world paints it.
+- Use the actual offer, product names and proof points. Lorem ipsum hides whether the hook lands.
+- Comp one follows the composition dealt by the process. Comps two and three must each be braver than the one before, not tidier: give the world more of the structure (still one lead gesture), make the focal moment bigger or stranger, or try a layout the category usually avoids.
+- All three should be distinguishable as thumbnails.
 
-The world carries the page's parts and never absorbs them, so wherever it puts one, the page still works as a page: navigation set into a facade reads as links, copy on a shutter as set text a visitor reads, an action on a door plaque as plainly clickable, text reads against whatever sits behind it, the sections keep a steady vertical rhythm, the primary action is unmistakable, and the section below starts as a section rather than more painting. Fix a poster by making its parts work where the world put them, never by moving them into a standard layout on the world's colour: a cover that becomes copy beside a device on marigold has lost the cover.
+## Check each render
 
-When the world is an object, the page is that one object seen once, at one scale and from one point of view, and the object keeps its real form: a book opens to two pages on one gutter, never a third panel, and a spine that carries the navigation belongs to the book on the page, never a second book beside it. More content goes on the object's own surfaces or on the next spread below, never on extra copies or impossible folds.
-
-Comps two and three each go further than the first, never cleaner: a bolder use of the same world, where the world's material carries more of the page's structure (still one dominant move, per the depth rule), a larger or stranger focal move, or a composition the category would not attempt.
+- Show it to a stranger for five seconds: can they say what is offered and where to click?
+- Is the main action the real one, and impossible to miss?
+- Swap the logo for a competitor's. If the page still works for them, the world has not been committed to.
+- Do all the parts function: navigation, readable copy, the action, the next section?

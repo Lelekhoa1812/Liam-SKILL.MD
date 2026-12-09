@@ -1,99 +1,75 @@
-Quiet design is harder than bold design. Subtlety needs precision. Reduce visual intensity in designs that are too loud, aggressive, or overstimulating without losing personality or making the result generic.
+# Quieter
 
----
+This playbook lowers the intensity of a surface that shouts: too much colour, weight, effect or motion competing at once. The result should be calmer and easier to use while keeping the product's character. Quiet done carelessly turns generic, so every reduction needs a reason.
 
-## Visitor mode
+Ask first, if the context does not show it: who uses this surface and does any part of it need energy (a sale banner, a launch page)? Some loudness is the brief.
 
-Persuade + Experience: "quieter" means more restrained palette, more whitespace, more typographic air. Drama is reduced, not eliminated; the POV stays intact.
+## What quieter means by mode
 
-Operate + Read: "quieter" means reducing visual noise. Fewer background accents, flatter cards, less color, less motion. The tool should disappear more completely into the task.
+- **Persuade and Experience** surfaces: a tighter palette, more space, calmer type. Drama is turned down, not removed; the point of view stays.
+- **Operate and Read** surfaces: less visual noise. Fewer tinted backgrounds, flatter containers, less colour and motion, so the interface steps back behind the task.
 
----
+## Find the sources of noise
 
-## Assess Current State
+Check each source and note what you measured. Fix the biggest two or three; leave what already works.
 
-Analyze what makes the design feel too intense:
+| Source | How to measure | Usual fix |
+|---|---|---|
+| Saturation | count fully saturated colours on screen; note large saturated areas | lower chroma; keep full strength for one accent |
+| Hue count | count distinct hues outside status colours | reduce to the brand hue plus neutrals |
+| Weight | count elements at bold or heavier in one view | keep heavy weight for one or two anchors |
+| Scale jumps | ratio between the largest and smallest text | narrow the range on Operate surfaces |
+| Effects | shadows, glows, gradients, blurs, textures per component | at most one effect per element, and only where it shows layering |
+| Lines and boxes | borders and dividers that spacing could replace | remove or lighten them |
+| Motion | animations running without user input; travel distance | remove decorative motion; shorten distances |
+| Density | elements per viewport; spacing between groups | more space between groups, fewer items above the fold |
 
-1. **Identify intensity sources**:
-   - **Color saturation**: Overly bright or saturated colors
-   - **Contrast extremes**: Too much high-contrast juxtaposition
-   - **Visual weight**: Too many bold, heavy elements competing
-   - **Animation excess**: Too much motion or overly dramatic effects
-   - **Complexity**: Too many visual elements, patterns, or decorations
-   - **Scale**: Everything is large and loud with no hierarchy
+## Keep the anchors
 
-2. **Understand the context**:
-   - What's the purpose? (Marketing vs tool vs reading experience)
-   - Who's the audience? (Some contexts need energy)
-   - What's working? (Don't throw away good ideas)
-   - What's the core message? (Preserve what matters)
+Before reducing anything, pick the elements that must stay prominent: usually the page title, the primary action and any status that needs attention. Quieting works by lowering everything around them, not by lowering them too. A page where everything is small, light and grey has no hierarchy and is harder to use.
 
-If any of these are unclear from the codebase, do not guess. Ask the user directly to clarify what you cannot infer.
+## Reductions that work
 
-**CRITICAL**: "Quieter" doesn't mean boring or generic. It means refined and easier on the eyes. Think luxury, not laziness.
+**Colour**
+- Reduce chroma on large areas; a strong colour covering a whole band can often drop by a quarter to a third of its chroma and still read as the brand.
+- Let neutrals carry most of the screen, with the accent reserved for action and selection.
+- Neutrals tinted slightly towards the brand hue feel calmer than pure grey without adding noise.
+- Text on a coloured surface uses a darker or lighter step of that surface's hue, not a neutral grey.
+- Keep contrast high where it matters (body text, primary action) and soften it on secondary chrome such as dividers.
 
-## Plan Refinement
+**Weight and type**
+- Step heavy weights down (black to semibold, bold to medium) except on the anchors.
+- Shrink the gap between the largest and smallest sizes on Operate surfaces.
+- Express hierarchy with size, weight and space instead of extra colour.
 
-Create a strategy to reduce intensity while maintaining impact:
+**Effects and shape**
+- Remove gradients, glows, textures and stacked shadows that do not show elevation or state.
+- Replace boxes with spacing where grouping is already clear.
+- Bring extreme corner radii and custom shapes back towards the system's standard values.
 
-- **Color approach**: Desaturate or shift to more restrained tones?
-- **Hierarchy approach**: Which elements should stay bold (very few), which should recede?
-- **Simplification approach**: What can be removed entirely?
-- **Sophistication approach**: How can we signal quality through restraint?
+**Motion**
+- Remove animation that does not confirm an action or explain a change.
+- Shorten travel to roughly 8 to 16 px and use a gentle ease-out; drop bounce and elastic curves.
+- Stop anything that loops on its own unless it is the content.
 
-**IMPORTANT**: Subtlety requires precision. Quiet without intent collapses to generic.
+**Composition**
+- Snap stray elements back to the grid.
+- Even out spacing that varies without reason, while keeping the difference between gaps inside and between groups.
 
-## Refine the Design
+## Traps
 
-Systematically reduce intensity across these dimensions:
+- Removing all colour. Quiet is not greyscale.
+- Making every element the same size and weight.
+- Lowering contrast below the WCAG floor in the name of softness: 4.5:1 for body text, 3:1 for large text and control boundaries.
+- Hiding affordances. Buttons still need to look pressable and links still need to look like links.
+- Discarding the one idea that made the design distinctive.
 
-### Color Refinement
-- **Reduce saturation**: Shift from fully saturated to 70-85% saturation
-- **Soften palette**: Replace bright colors with muted tones
-- **Reduce color variety**: Use fewer colors more thoughtfully
-- **Neutral dominance**: Let neutrals do more work, use color as accent (10% rule)
-- **Gentler contrasts**: High contrast only where it matters most
-- **Tinted grays**: Use warm or cool tinted grays instead of pure gray. Adds depth without loudness
-- **Never gray on color**: If you have gray text on a colored background, use a darker shade of that color or transparency instead
+## Checks
 
-### Visual Weight Reduction
-- **Typography**: Reduce font weights (900 → 600, 700 → 500), decrease sizes where appropriate
-- **Hierarchy through subtlety**: Use weight, size, and space instead of color and boldness
-- **White space**: Increase breathing room, reduce density
-- **Borders & lines**: Reduce thickness, decrease opacity, or remove entirely
+- [ ] The anchors chosen at the start are still the first things the eye finds.
+- [ ] Every reduction in the diff traces to a source in the noise table.
+- [ ] Tasks are as quick to complete as before.
+- [ ] Contrast still meets the floor, and controls still look interactive.
+- [ ] Shown to someone unfamiliar, the surface is still recognisably this product.
 
-### Simplification
-- **Remove decorative elements**: Gradients, shadows, patterns, textures that don't serve purpose
-- **Simplify shapes**: Reduce border radius extremes, simplify custom shapes
-- **Reduce layering**: Flatten visual hierarchy where possible
-- **Clean up effects**: Reduce or remove blur effects, glows, multiple shadows
-
-### Motion Reduction
-- **Reduce animation intensity**: Shorter distances (10-20px instead of 40px), gentler easing
-- **Remove decorative animations**: Keep functional motion, remove flourishes
-- **Subtle micro-interactions**: Replace dramatic effects with gentle feedback
-- **Refined easing**: Use exponential ease-out for smooth, understated motion. Never bounce or elastic
-- **Remove animations entirely** if they're not serving a clear purpose
-
-### Composition Refinement
-- **Reduce scale jumps**: Smaller contrast between sizes creates calmer feeling
-- **Align to grid**: Bring rogue elements back into systematic alignment
-- **Even out spacing**: Replace extreme spacing variations with consistent rhythm
-
-**NEVER**:
-- Make everything the same size/weight (hierarchy still matters)
-- Remove all color (quiet ≠ grayscale)
-- Eliminate all personality (maintain character through refinement)
-- Sacrifice usability for aesthetics (functional elements still need clear affordances)
-- Make everything small and light (some anchors needed)
-
-## Verify Quality
-
-Ensure refinement maintains quality:
-
-- **Still functional**: Can users still accomplish tasks easily?
-- **Still distinctive**: Does it have character, or is it generic now?
-- **Better reading**: Is text easier to read for extended periods?
-- **Restrained, not absent**: Does the POV survive the cuts?
-
-When the result feels right, hand off to the polish playbook for the final pass.
+Then run [polish](polish.md) for the final pass.

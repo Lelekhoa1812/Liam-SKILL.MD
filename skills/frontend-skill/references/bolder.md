@@ -1,33 +1,49 @@
-> **Additional context needed**: which section is the target, and what must stay untouched.
+# Bolder
 
-This playbook refines a surface whose world already shipped.
+Ask first, if the request does not say: which section or component is the target, and what must not change? A bolder request nearly always concerns one part of a surface that already has a shipped look.
 
-"Bolder" is an amplification request, and almost always it is scoped to something that already exists. The surrounding page, its system, and its conventions are the given. Your job is to raise one part to the conviction the rest already implies, without rebuilding anything the brief did not name. The reflex answer, reaching for more effects, is the opposite of bold; reject it first.
+## Ground rules
 
-## Scope is sovereign
+- **Only the named target changes.** Neighbouring sections, global styles and shared components stay as they are. If a shared component must change to make the target work, stop and ask, because the change would land on every page that uses it.
+- **No new primitives without asking.** Do not introduce a colour, typeface, radius, shadow style or icon set the system does not already have. If the direction truly needs one, ask with the exact addition and the job it would do.
+- **Content stays true.** Keep existing claims, figures and names. Do not invent a statistic, testimonial or logo wall to make a section feel weightier; ask for real evidence if the direction depends on it.
+- **Bolder is not louder.** Adding gradients, glows, extra shadows or more animation is the reflex answer and usually makes the section noisier, not more confident. Rule it out before you start.
 
-"Everything else stays" is a literal instruction. Touch only the named target. Do not restyle its neighbors, do not migrate the page to a new idea, do not add colors, fonts, radii, shadows, or system primitives the surface does not already own. If the existing system genuinely cannot express the direction, do not expand it on your own. Ask the user directly to clarify what you cannot infer. Name the exact addition and the job it would do.
+## Find out why it reads flat
 
-## Why it reads flat
+Compare the target with the strongest section on the same page. The gap is usually that the target opts out of something the system already does well elsewhere.
 
-A section usually reads flat for reasons its neighbors have already solved. Look at what the rest of the page does that this section does not: the display type at full strength, the structural devices that carry meaning, the signature motif, the density and pacing. A flat section is typically one that quietly opts out of the system's own strongest moves. The most reliable bolder pass brings the target up to the expressive level its neighbors already reach, in the system's own vocabulary rather than a new one.
+| Lever | Question to ask | Common finding |
+|---|---|---|
+| Scale contrast | Is the largest element here much larger than the smallest? | Headline and body sit within one or two steps of each other |
+| Type at full strength | Does the target use the display face or heaviest weight the system owns? | It uses the body face throughout |
+| Colour region | Does any area here own a block of the brand colour? | Colour appears only as thin accents |
+| Signature device | Does the page's recurring motif (a rule, a crop, a numbering style) appear here? | The motif is missing in this one section |
+| Density and pace | Does this section change rhythm from its neighbours? | Same padding, same column count, same card grid as above and below |
+| Evidence | Is there a real image, number or artefact anchoring the section? | Generic stock-style filler or an icon row |
 
-## The amplification
+Write down the two or three levers that explain the flatness. Fix those and nothing else.
 
-- **Amplify what the system already owns.** Reuse its motif and its type scale at full strength, turned up for this section rather than invented for it. The bolder version should look more like the same brand, not less.
-- **Keep content true.** Existing claims are part of the scope: preserve them unless the user supplies replacements. If real evidence is essential to the direction but absent, ask for it.
-- **Commit, then clarify.** Half-measures read as noise. Make the one decisive move completely, then quiet everything around it so the move is legible. If every element got louder, the section got flatter.
-- **Give it its own rhythm.** The target should read as a peak in the scroll, a shift in density or pace from what surrounds it, not simply more of the same.
+## Moves that work
 
-## The skeleton test
+- Push one element hard. Make the headline two or three steps larger on the existing scale, or give one figure the display size. Then reduce competing elements so the push is visible. If everything gets bigger, the section gets flatter.
+- Give the section its own pace: a full-bleed band, a single column where neighbours use three, or a tighter or looser vertical rhythm than the surrounding sections.
+- Let the brand colour own a region instead of decorating edges.
+- Bring in the page's own motif at a larger size. A bolder section should look more like this brand, not like a different one.
+- Commit fully to the chosen move. A half-step change reads as an inconsistency rather than intent.
 
-Strip the copy out of your planned section and study the bare structure. Does the skeleton still say what this section is and why it matters, through hierarchy and the system's devices alone? If it only works once the words return, the boldness is in the text size, not the design. A placeholder for an image or artifact names a job, an anchor and a piece of evidence, not a cue to drop in a decorative photo; fill that job with whatever the subject actually has.
+## The grey-box check
 
-## Before you finish
+Before polishing, replace every line of text in the planned section with grey bars of the same size. Look at it beside its neighbours. The bars alone should show which element leads, and the section should read as a distinct peak in the page. If it only looks bold once the words come back, the boldness is in the copy, not the design.
 
-- Everything outside the named target is unchanged.
-- No new color, font, or system primitive appeared without being asked for.
-- The conventions the section carried, including anything that drives an action, still work the same way.
-- The section is unmistakably the same brand, only more sure of itself.
+Any image slot in the plan names what it must show and why (the product in use, the real team, the actual output). A slot without that job becomes decorative filler.
 
-When the target holds its own without pulling the page apart, hand off to the polish playbook for the final pass.
+## Done when
+
+- [ ] A diff shows changes only inside the target.
+- [ ] No colour, font, radius, shadow or icon style was added without the user's agreement.
+- [ ] Links, buttons and forms in the section behave exactly as before.
+- [ ] The grey-box version reads as a peak in the page.
+- [ ] Side by side with the strongest section, the target clearly belongs to the same brand.
+
+Then run [polish](polish.md) for the final pass.

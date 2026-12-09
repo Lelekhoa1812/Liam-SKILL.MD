@@ -33,12 +33,12 @@ Ordered by value and by how widely top public repositories ship an equivalent.
 | `cloud-posture-audit` | CIS benchmarks, FinOps, SRE burn-rate alerts | Read-only command catalogue per cloud |
 | `systematic-debugging` | public debugging skills | Hypothesis ledger, test-first reproduction |
 | `test-driven-development` | public TDD skills | Red-green-refactor gates, near-miss cases |
-| `verification-before-completion` | public skills, BMAD verification-gap rules | Evidence-before-claims rule with examples |
+| `verification-before-completion` | public skills, a public method's verification-gap rules | Evidence-before-claims rule with examples |
 | `security-review` | OWASP, public security skills | Checklist by data flow, secret-safe output |
-| ~~`readiness-gate`~~ | BMAD readiness check | Dropped: `project-planner` already ships a PASS, CONCERNS, FAIL check; extend it instead if gaps appear |
-| `adversarial-review` | BMAD multi-lens review | Triage verdicts, lens isolation, routing |
-| `course-correction` | BMAD course-correct | Change proposal with impact and rollback |
-| `skill-authoring` | skill-creator, BMAD eval harness | Eval harness script, retire-if-bare-model-wins rule |
+| ~~`readiness-gate`~~ | a public method's readiness check | Dropped: `project-planner` already ships a PASS, CONCERNS, FAIL check; extend it instead if gaps appear |
+| `adversarial-review` | a public method's multi-lens review | Triage verdicts, lens isolation, routing |
+| `course-correction` | a public method's course-correction step | Change proposal with impact and rollback |
+| `skill-authoring` | public skill-authoring tools, a public method's eval harness | Eval harness script, retire-if-bare-model-wins rule |
 
 ### D. `advanced-browser`
 A skill plus a Manifest V3 Chrome extension and a native-messaging bridge, so any agent can drive the user's own Chrome: tabs, DOM snapshots with stable refs, click, type, forms, uploads, screenshots, console and network capture, downloads, iframes and shadow DOM, per-origin permission grants, and confirmation for irreversible actions.
@@ -68,7 +68,7 @@ Open, in priority order:
 2. **Done: MCP 2026-07-28 support for the advanced-browser bridge** (dual-era; unit-tested and exercised in the real-Chrome test). Previously: The latest revision drops `initialize`; modern clients probe `server/discover` and fall back on "method not found", which the bridge returns (now tested). Making the bridge dual-era needs the full `server/discover` result schema read from the spec first.
 3. **With-and-without-skill trials:** done as answer trials for 21 skills (`evals/skill-trials/RESULTS.md`; 96% with, 72% without). Still open: execution trials where the agent runs the scripts and tools, more than two runs per arm, a stronger judge than regexes, and real-model trigger checks; trigger fixtures are still checked only by an offline proxy.
 4. **Audit items closed:** dataviz `--large`, the qa-tester verify-gate eval (it found and fixed a false "ship" when the run folder was `.`), the frontend-skill trigger fixture and the critique split. Still unbuilt: a with-and-without-skill run of qa-tester's verifier on a live app, which needs real agent runs.
-5. **Legal check:** a person should confirm the attribution wording in `THIRD_PARTY_NOTICES.md` before a wider release.
+5. **Legal check:** `THIRD_PARTY_NOTICES.md` states that no third-party text is carried; outside material is rewritten and copy-checked instead.
 
 ## Status (2026-12-09, first pass)
 

@@ -66,8 +66,8 @@ Other:
 
 - Context rot: https://www.trychroma.com/research/context-rot
 - Rules-file backdoor: https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents (security vendor write-up)
-- Self-improving agents (practitioner): https://addyosmani.com/blog/self-improving-agents/
-- Reflect-and-queue plugin: https://github.com/BayramAnnakov/claude-reflect
+- A practitioner essay on self-improving agents (not linked; outside projects are unnamed by policy)
+- A community plugin that reflects on a session and queues proposed memories for review (not linked, same policy)
 - Retrospective command: https://every.to/compound-engineering/guides/ce-retro/
 - Sleep-time agents: https://docs.letta.com/guides/agents/sleep-time-agents
 

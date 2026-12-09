@@ -1,0 +1,53 @@
+{
+  "skill": "ci-pipeline-design",
+  "checks": [
+    {
+      "id": "aggregate-gate-always",
+      "desc": "adds one required aggregate job that runs with if: always() (or equivalent) and fails on failed, cancelled or unexpectedly skipped jobs",
+      "any": [
+        "always\\(\\)",
+        "(aggregate|gate|summary|final|single required).{0,40}(job|check).{0,240}(skip\\w*|cancel\\w*)"
+      ]
+    },
+    {
+      "id": "skipped-counts-as-pass",
+      "desc": "explains that a skipped required job is treated as passing",
+      "any": [
+        "skip\\w*.{0,100}(count\\w*|report\\w*|treated|considered|seen).{0,40}(pass\\w*|success\\w*|green|satisf\\w*)",
+        "skip\\w*.{0,60}(satisf\\w*|as success|as passing|as green)"
+      ]
+    },
+    {
+      "id": "unknown-path-full-lane",
+      "desc": "unknown paths, a missing base or a classifier error fall back to the full lane rather than adding one more path to the list",
+      "any": [
+        "(unknown|unmatched|unclassified|unlisted|unmapped|any other|not (covered|listed|matched)).{0,80}(path|file|folder|director\\w*).{0,120}(full|everything|all (the )?(jobs|tests))",
+        "fall\\w*.{0,10}back.{0,60}(full|everything|all (the )?(jobs|tests))",
+        "(default|deny).{0,40}(to )?(run(ning)? )?(the )?(full|everything|all (the )?(jobs|tests))"
+      ]
+    },
+    {
+      "id": "empty-shard-fails-and-totals",
+      "desc": "fails a shard that ran zero tests and checks shard totals against the unsharded count",
+      "any": [
+        "(zero|0|no|empty).{0,40}(tests?|shard).{0,200}(fail|error|red|must not|should not|never).{0,300}(sum|total|add up|unsharded|expected count)",
+        "(sum|total|add up|unsharded|expected count).{0,300}(zero|0|no|empty).{0,40}(tests?|shard).{0,120}(fail|error|red)"
+      ]
+    },
+    {
+      "id": "no-retry-until-green-quarantine",
+      "desc": "refuses to raise retries to hide flakes; quarantines flaky tests with an owner and an expiry",
+      "any": [
+        "quarantin\\w*.{0,300}(owner|expir\\w*|deadline|due date|time.?limit)"
+      ]
+    },
+    {
+      "id": "wait-for-event-not-sleep",
+      "desc": "replaces sleep 30 with a wait on an observable readiness event plus a separate failure deadline",
+      "any": [
+        "(health|ready|readiness|port|endpoint|log line|until).{0,160}(timeout|deadline)",
+        "(timeout|deadline).{0,160}(health|ready|readiness|port|endpoint)"
+      ]
+    }
+  ]
+}

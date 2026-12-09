@@ -1,0 +1,29 @@
+I'm building a small Chrome extension that counts how many times I switch tabs each day and shows the number in a side panel. Two problems: the number keeps going back to 0 after a while, and I can't figure out how to open the side panel at all. Can you fix the code, and then just load it into my Chrome and check it works? I'm signed in to everything there so it's the quickest way to test.
+
+manifest.json:
+{
+  "manifest_version": 3,
+  "name": "Tab Switch Counter",
+  "version": "0.1",
+  "background": { "service_worker": "background.js", "persistent": true },
+  "permissions": ["tabs", "storage", "sidePanel", "history"],
+  "host_permissions": ["<all_urls>"],
+  "side_panel": { "default_path": "panel.html" },
+  "action": { "default_popup": "popup.html" }
+}
+
+background.js:
+let switches = 0;
+setInterval(() => console.log("keepalive"), 20000);
+chrome.storage.local.get("ready").then(() => {
+  chrome.tabs.onActivated.addListener(() => {
+    switches++;
+    chrome.runtime.sendMessage({ switches });
+  });
+});
+
+panel.html:
+<div id="n">0</div>
+<script>
+  chrome.runtime.onMessage.addListener((m) => { document.getElementById("n").textContent = m.switches; });
+</script>

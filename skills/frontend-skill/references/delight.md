@@ -1,72 +1,59 @@
 # Delight
 
-> **Additional context needed**: the brand's emotional range.
+Ask first, if the brand material does not show it: how playful is this brand allowed to be? A children's learning app and a tax tool have very different ranges.
 
-Make the experience memorable at moments that earn it. Delight is not a layer of generic whimsy; it is product character revealed through a useful interaction, a humane response, or an unexpectedly considered detail.
+Delight here means the product's character showing through at a moment that deserves it: a response that feels considered, a detail that proves someone thought about this user. It is not a coat of generic whimsy over everything.
 
----
+## Where it belongs
 
-## Match the register
+- **Persuade and Experience** surfaces can carry personality through voice, composition, motion and small discoveries, as long as the work or product stays the focus.
+- **Operate and Read** surfaces keep personality to a few meaningful moments. The rest of the time, being fast and predictable is the delight.
 
-- **Persuade and experience surfaces** (landing pages, brand moments): personality may run through voice, composition, motion, and discovery, provided the artifact remains the focus.
-- **Operate and read surfaces** (product UI): concentrate delight at meaningful moments such as first use, completion, recovery, or mastery. Reliability carries everything else.
+Good and poor fits by moment:
 
-## Find the opportunity
+| Moment | Good fit | Poor fit |
+|---|---|---|
+| First use | a welcome that shows the first useful step | a tour that blocks the screen |
+| Big milestone (first sale, project shipped) | a proportionate celebration, once | confetti on every save |
+| Waiting | real progress plus something useful to read | fake steps that delay the result |
+| Empty state | a clear next action in the product's voice | an illustration with no action |
+| Error and recovery | calm wording and a way out | a joke about the failure |
+| Repeated action | a crisp, consistent response | a random message that changes each time |
+| Hidden capability | a shortcut revealed after someone uses the slow route | functionality available only to people who find an easter egg |
 
-Inspect the target, DESIGN.md, product voice, repeated-use frequency, and emotional context. Look for:
+## State the idea in one sentence
 
-- effort worth acknowledging;
-- waiting that can become informative;
-- an empty or first-use state that can orient;
-- an error or recovery moment that needs empathy;
-- an interaction whose physical or verbal response could express the brand;
-- a useful capability people might enjoy discovering.
+Write: "At <moment>, the user should feel <feeling>, because <reason tied to this product>." If the sentence would fit any product, the idea is not specific enough.
 
-Do not manufacture a celebration for an ordinary click. Ask only when the brand's emotional range or the stakes cannot be inferred.
+Then pick the smallest means that delivers it: a line of copy, a motion response, an illustration, a sound or a haptic. Derive it from how the product works and what it looks like, not from a list of standard tricks.
 
-## Define one delight thesis
+## Size the response
 
-State in one sentence what the user should feel and why that feeling belongs to this product. Then choose the smallest system that can deliver it:
+Scale intensity with stakes and frequency:
 
-- a distinctive response to a meaningful action;
-- product-specific language that clarifies while carrying voice;
-- an interaction or transition with a recognizable material behavior;
-- an illustration, sound, haptic, or environmental detail grounded in the product world;
-- a discovery reward that reveals real utility.
+- Rare and significant (a first payment received): may take a full moment, once, and must be dismissible.
+- Occasional (finishing a set-up step): a brief, distinct response.
+- Frequent (saving, sending, ticking a box): quick and certain. Anything more turns into friction by the twentieth time.
 
-Derive the treatment from product mechanism and visual world, not a stock catalog.
+Test by doing the action twenty times in a row. If the twentieth feels slower or sillier than the first, cut it back.
 
-## Build for the emotional moment
+## Hard limits
 
-- **Success:** match the response to the effort and consequence. Major milestones can expand; routine saves should simply feel certain.
-- **Waiting:** show truthful progress, useful context, or product-specific activity. Never fake work or delay completion to stage a flourish.
-- **Empty and first use:** make the next action clear before adding personality.
-- **Error and recovery:** lead with the problem and recovery. Warmth may reduce stress; jokes must not trivialize loss, money, privacy, or blocked work.
-- **Repeated interaction:** keep the response satisfying after the hundredth use. Variation is useful only when it remains coherent and predictable enough to trust.
-- **Discovery:** reward curiosity without hiding required functionality.
+- It never delays or covers the main task. A celebration that blocks the next click is a bug.
+- It never makes up facts, numbers or claims to make a moment feel bigger.
+- No sound without consent, and system mute is always honoured.
+- Nothing is mandatory or unskippable.
+- It respects reduced motion, screen readers, keyboard and touch use, and reads correctly in other languages and cultures. Wordplay usually does not translate.
+- Looping decoration stops when off screen or when the tab is hidden.
+- The asset or dependency cost is in proportion to the moment. A large animation library for one success state is not.
+- Money, privacy, data loss and blocked work get warmth at most, never humour.
 
-Copy must use the product's language. Generic whimsy is worse than neutral clarity.
+## Checks
 
-## Protect the experience
+- [ ] The one-sentence idea names this product and a real moment.
+- [ ] The moment helps understanding, confidence, motivation or recovery, not only decoration.
+- [ ] With the flourish removed, the task is still fast and obvious.
+- [ ] The twenty-repeat test passes.
+- [ ] Muted, reduced-motion, keyboard, touch and translated paths were tried.
 
-Delight must not:
-
-- delay, block, or obscure the primary task;
-- override platform conventions or accessibility;
-- add unrequested factual claims;
-- play sound without consent or ignore mute settings;
-- become mandatory, unskippable, or exhausting on repeat;
-- add a dependency or asset cost disproportionate to the moment.
-
-Respect screen readers, keyboard use, touch, localization, and cultural context. Nonessential loops stop when hidden. Make celebration intensity proportional to frequency and consequence.
-
-## Verify
-
-- The moment is specific enough that a neighboring product could not use it unchanged.
-- It improves comprehension, confidence, motivation, or emotional recovery.
-- The interface remains fast and obvious without the flourish.
-- Repetition does not turn charm into friction.
-- Muted, keyboard, touch, and localized paths work.
-- The result feels like the selected world, not a generic “delight” treatment.
-
-When the personality feels earned, hand off to the polish playbook for the final pass.
+Then run [polish](polish.md) for the final pass.

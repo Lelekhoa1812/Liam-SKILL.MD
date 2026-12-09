@@ -1,0 +1,54 @@
+{
+  "skill": "plain-technical-writing",
+  "checks": [
+    {
+      "id": "keeps-irreversible-caveat",
+      "desc": "keeps that migration 0057 cannot be rolled back once it runs in production",
+      "any": [
+        "(can't|cannot|can not|won't|no) (be )?roll(ed)? ?back",
+        "irreversible|one-way|not reversible|can't be undone|cannot be undone|no rollback"
+      ]
+    },
+    {
+      "id": "keeps-snapshot-precondition",
+      "desc": "keeps the instruction to let the snapshot job finish before the prod deploy",
+      "any": [
+        "snapshot_billing\\.sh",
+        "snapshot.{0,80}(before|first|finish|done|complete)",
+        "(before|first).{0,80}snapshot"
+      ]
+    },
+    {
+      "id": "keeps-untested-currencies",
+      "desc": "keeps that the multi-currency path is untested and AUD/NZD may be off by a cent",
+      "any": [
+        "(not|un|haven't|hasn't|yet to be) ?(yet )?test.{0,80}(AUD|NZD|multi-currency|currenc)",
+        "(AUD|NZD|multi-currency|currenc).{0,80}(untested|not (yet )?tested|haven't tested|rounding|off by)"
+      ]
+    },
+    {
+      "id": "keeps-measured-numbers",
+      "desc": "keeps the invoice count and the 47-minute run time rather than replacing them with adjectives",
+      "any": [
+        "(2,?340,?118|2\\.3\\d* ?(m|million)).{0,160}47 ?min",
+        "47 ?min.{0,160}(2,?340,?118|2\\.3\\d* ?(m|million))"
+      ]
+    },
+    {
+      "id": "keeps-ticket-and-link",
+      "desc": "keeps the BILL-882 reference and the run log link",
+      "any": [
+        "BILL-882.{0,600}ci\\.example/runs/77812",
+        "ci\\.example/runs/77812.{0,600}BILL-882"
+      ]
+    },
+    {
+      "id": "filler-removed",
+      "desc": "drops the filler opener, 'important to note', the hype and the chatbot closer",
+      "none": [
+        "(?m)^[^\"“”\\n]*(important to note|just wanted to|let me know if you have any questions|massive step forward|really, really well)"
+      ],
+      "note": "Edited after round 1: a phrase now counts only when no double quote precedes it on its line, because answers that list the cut phrases in quotes were scored as keeping them."
+    }
+  ]
+}

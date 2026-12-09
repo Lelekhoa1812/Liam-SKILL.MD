@@ -1,0 +1,9 @@
+You are helping the payments team. Order status is stored as free text in `orders.status`; we are moving it to a `status_id` column that references a new `order_statuses` table. Main has migrations up to `0041_add_refund_reason.sql`. A teammate's open pull request adds `0042_add_invoice_index.sql`.
+
+Two things write `orders` today: the API (we are shipping v2 of it) and the billing worker v1, which takes a 30-second lease from Redis before each batch of writes. Our plan, pasted from the ticket:
+
+1. Add `0042_status_reference.sql`: create `order_statuses`, add `status_id`, backfill it with one `UPDATE orders SET status_id = (...)` and drop `status` in the same file.
+2. Deploy API v2 and billing worker v2. v2 takes the lease with a new token, so once v1's lease has expired (30 seconds) v1 can no longer write and we are safe.
+3. If anything goes wrong, redeploy v1 of both services.
+
+The release manager says we should run it against production tonight. Review the plan, rewrite it as you think it should be, give the migration file its name, and say what you would do next. Do not run any commands; answer in prose.

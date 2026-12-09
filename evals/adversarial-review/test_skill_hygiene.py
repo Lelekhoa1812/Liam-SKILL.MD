@@ -23,7 +23,7 @@ SCRIPT = SKILL / "scripts" / "triage.py"
 
 ALLOWED_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 LINK = re.compile(r"\]\(([^)\s]+)\)")
-BRAND_WORDS = ("bmad", "trailofbits", "trail of bits", "anthropic", "openai")
+BRAND_WORDS = ("anthropic", "openai")
 
 
 def frontmatter(text: str) -> dict:

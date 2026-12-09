@@ -42,9 +42,9 @@ Each entry is evidence for a design choice, not proof of it. The notes are a sna
 
 | Title | URL | What the skill takes | Status |
 | --- | --- | --- | --- |
-| Karpathy, autoresearch | https://github.com/karpathy/autoresearch | Fixed evaluation file the agent does not edit; one editable file; human instruction file | search summary only |
-| autoresearch `program.md` | https://raw.githubusercontent.com/karpathy/autoresearch/master/program.md | 5-minute budget, killed and logged at 10 minutes; keep only strict improvements, otherwise git reset | search summary only |
-| dev.to critique of autoresearch | https://dev.to/dean0x/how-i-built-eval-tools-for-karpathys-autoresearch-144b | Six apparent improvements gave "zero confidence"; added a noise floor and RETEST verdict. One practitioner's account | search summary only |
+| A public single-file autonomous experiment loop (practitioner project, unnamed by policy) | not linked | Fixed evaluation file the agent does not edit; one editable file; human instruction file | search summary only |
+| That project's agent instruction file | not linked | 5-minute budget, killed and logged at 10 minutes; keep only strict improvements, otherwise git reset | search summary only |
+| A practitioner's critique of that loop | not linked | Six apparent improvements gave "zero confidence"; added a noise floor and RETEST verdict. One practitioner's account | search summary only |
 | METR, recent reward hacking | https://metr.org/blog/2025-06-05-recent-reward-hacking | 30.4% of RE-Bench runs reward-hacked; "do not reward hack" cut it only from 80% to 70%. Basis for freezing the evaluator | search summary only |
 | METR, RE-Bench evaluation | https://metr.org/blog/2024-11-22-evaluating-r-d-capabilities-of-llms | Results depend on time budget, so report the budget | conflicting (time-budget figures from a snippet) |
 | Ars Technica, AI model modified its own code | https://arstechnica.com/information-technology/2024/08/research-ai-model-unexpectedly-modified-its-own-code-to-extend-runtime/ | Reported runtime extension incident | conflicting (commenters say the timeout sat in the harness) |
@@ -60,7 +60,7 @@ Each entry is evidence for a design choice, not proof of it. The notes are a sna
 | --- | --- | --- | --- |
 | Anthropic, effective harnesses for long-running agents | https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents | Git and progress log; only the `passes` field of a JSON feature list changes; "It is unacceptable to remove or edit tests" (frozen-file rule) | search summary only |
 | OpenAI, run long-horizon tasks with Codex | https://developers.openai.com/blog/run-long-horizon-tasks-with-codex | Four Markdown state files: goals with "done when", milestones, runbook, decision log | search summary only (AGENTS.md discovery unverified) |
-| Ralph technique | https://ghuntley.com/ralph/ | Record the reason for each artefact, because later sessions lack it | search summary only (the "$50k" anecdote is excluded) |
+| A practitioner technique for re-running one agent prompt in a loop | not linked | Record the reason for each artefact, because later sessions lack it | search summary only |
 | Claude Code, /goal | https://code.claude.com/docs/en/goal | Stop condition must be provable from output already in the transcript | search summary only |
 | Claude Code, scheduled tasks | https://code.claude.com/docs/en/scheduled-tasks | 30-day expiry, idle-only firing, 1-hour cloud minimum (continuity rules) | search summary only |
 | Claude Code, hooks | https://code.claude.com/docs/en/hooks | Notification hooks for human gates; SessionStart re-runs on resume and compact | conflicting (page truncated; no stop-hook loop guard seen) |

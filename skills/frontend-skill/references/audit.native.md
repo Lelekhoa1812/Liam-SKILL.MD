@@ -1,139 +1,67 @@
-Run systematic **technical** quality checks on a native app (`ios` / `android` / `adaptive`) and generate a comprehensive report. Don't fix issues; document them for other playbooks to address.
+# Audit (native)
 
-This is a code-level audit, not a design critique. Audit from source (SwiftUI / UIKit / Compose / React Native / Flutter); no browser tooling or automated detector applies. Score against the platform reference(s): [ios.md](ios.md) / [android.md](android.md), both for `adaptive`. Read them before scoring if Setup hasn't already. The report skeleton mirrors [audit.md](audit.md); keep the two in sync when changing it.
+The native audit measures an iOS, Android or `adaptive` app from its source (SwiftUI, UIKit, Compose, the view system, React Native or Flutter) and, where possible, from simulator or device captures. It scores, prioritises and reports; it fixes nothing. Browser tooling and web pattern checkers do not apply here.
 
-## Diagnostic Scan
+Score against the [iOS reference](ios.md), the [Android reference](android.md), or both for an `adaptive` app, and read whichever applies before scoring. The method, scoring anchors, severity levels and report format are the same as in [audit.md](audit.md); only the five dimensions differ. Keep the two files consistent when either changes.
 
-Run comprehensive checks across 5 dimensions. Score each dimension 0-4 using the criteria below.
+## Dimensions
 
-### 1. Accessibility (VoiceOver / TalkBack)
+### 1. Accessibility (VoiceOver and TalkBack)
 
-**Check for**:
-- **Missing labels**: interactive elements without accessibility labels, traits/roles, or state announcements
-- **Reading and focus order**: illogical traversal, unreachable controls, focus lost on navigation
-- **Text scaling**: fixed point sizes defeating system text scaling (iOS) or px instead of sp (Android); layouts that clip or overlap at large sizes
-- **Touch targets**: below 44 pt (iOS) / 48 dp (Android), or crammed without spacing
-- **Reduce Motion ignored**: parallax and large slides with no crossfade alternative
-- **Contrast**: text failing contrast in either appearance, light or dark
+- Controls with no accessibility label, wrong trait or role, or no announced state (selected, expanded, on).
+- Reading and focus order that jumps, skips controls, or loses focus after navigation or a sheet closing.
+- Fixed point sizes on iOS, or px instead of sp on Android, and layouts that clip or overlap at the largest text sizes.
+- Touch targets below 44 pt on iOS or 48 dp on Android, or packed with no gap.
+- Reduce Motion (iOS) or Remove animations (Android) ignored: parallax and large slides with no cross-fade alternative.
+- Text that fails contrast in light or dark appearance.
 
-**Score 0-4**: 0=Screen reader unusable, 1=Major gaps (unlabeled controls, no scaling), 2=Partial (labels exist, order or scaling breaks), 3=Good (minor gaps), 4=Excellent (labeled, ordered, scales cleanly, Reduce Motion honored)
+A screenshot cannot prove accessibility on native either. Findings from captures alone are "likely" or "needs verification" until the code or a screen-reader pass confirms them.
 
 ### 2. Performance
 
-**Check for**:
-- **Slow startup**: heavy work on launch before first frame
-- **Unvirtualized lists**: long content without FlatList / LazyColumn / List recycling
-- **Main-thread jank**: synchronous work in scroll or gesture paths, dropped frames on 60/120 Hz
-- **Wasted rendering**: unnecessary re-renders (React Native) or recompositions (Compose); missing memoization/keys
-- **Image handling**: full-size images decoded for thumbnails, no caching
-- **App weight**: bloated JS bundle or binary, unused dependencies
+- Heavy work at launch before the first frame.
+- Long lists without recycling or lazy containers.
+- Synchronous work in scroll, gesture or animation paths that drops frames at 60 or 120 Hz.
+- Wasted rendering: needless re-renders in React Native, needless recomposition in Compose, unstable keys or missing memoisation.
+- Full-size images decoded for thumbnails, no image cache.
+- A bloated bundle or binary, or unused dependencies.
 
-**Score 0-4**: 0=Janky everywhere, 1=Major problems (unvirtualized lists, slow launch), 2=Partial, 3=Good (minor improvements possible), 4=Excellent (fast launch, smooth scroll, lean)
+### 3. Appearance and theming
 
-### 3. Appearance & Theming
+- Raw hex values instead of semantic colours (iOS), colour roles (Android) or the project's tokens.
+- A dark appearance that is missing, low-contrast or a plain inversion.
+- On Android 12 and later: dynamic colour used with no static fallback scheme, or ignored where the brand would suit it.
+- Home-made blur and translucency where the platform's materials or tonal surfaces belong.
 
-**Check for**:
-- **Hard-coded colors**: raw hex instead of semantic system colors (iOS) / platform colour roles (Android) / design tokens
-- **Broken dark appearance**: missing dark variants, poor contrast in dark, quick inverts
-- **wallpaper-derived colour** (Android 12+): no static fallback scheme, or ignored where it fits
-- **Off-platform materials**: hand-rolled visual materials where system materials or tonal elevation are expected
+### 4. Platform conformance
 
-**Score 0-4**: 0=Hard-coded everything, 1=Minimal tokens, 2=Partial (tokens exist, inconsistently used), 3=Good (minor hard-coded values), 4=Excellent (semantic throughout, both appearances first-class)
+This dimension decides whether the app reads as native, so check it against each platform reference's trust test.
 
-### 4. Platform Conformance (CRITICAL)
-
-Score against the loaded platform reference(s), including their slop tests. **Check for**:
-- **Broken system gestures**: edge-swipe back disabled (iOS), system back gesture hijacked (Android)
-- **Inset violations**: content under the notch, the top cut-out area, home indicator, status bar, or keyboard
-- **Off-platform navigation**: custom global nav, overloaded tab bars, iOS patterns on Android or vice versa
-- **Web-shaped controls**: HTML-style buttons, custom toggles, hover-dependent affordances
-- **Icon drift**: mixed icon sets instead of the platform icon set / the platform icon set
-- **System drift**: repeated shortcuts or decorative patterns that conflict with the product, platform, or established design system
-
-**Score 0-4**: 0=Web port (nothing native), 1=Heavy violations (3-4 kinds), 2=Some (1-2 noticeable), 3=Mostly conformant (subtle issues), 4=Fully native (a fluent user trusts every screen)
+- System back broken: the iOS edge swipe disabled or covered, the Android Back gesture intercepted.
+- Content under cutouts, the home indicator, system bars or the keyboard.
+- Navigation that is not the platform's: a custom global menu, an overloaded tab bar, one platform's patterns on the other.
+- Controls shaped like a web page: link-styled buttons, custom toggles, hover-only affordances.
+- Icons drawn from more than one set, or not from the platform's set.
+- Repeated decorative shortcuts that clash with the platform or the product's own design system.
 
 ### 5. Adaptivity
 
-**Check for**:
-- **Stretched phone layouts**: tablet rendering a scaled-up phone UI instead of using size classes / window size classes
-- **Orientation breakage**: landscape clipping, ignored, or locked without reason
-- **Keyboard/IME handling**: inputs hidden behind the keyboard, no inset adjustment
-- **Multitasking**: tablet split-screen / Android multi-window breaking layout
-- **Foldables**: hinge-unaware layouts on posture change (Android)
+- A phone layout stretched onto a tablet instead of a layout chosen by size class or window size class.
+- Landscape clipped, ignored, or locked with no task reason.
+- Inputs hidden by the keyboard because insets are not applied.
+- Split-screen or multi-window sizes that break the layout.
+- On Android foldables, layouts unaware of the hinge or posture change.
 
-**Score 0-4**: 0=One screen size only, 1=Major breakage (landscape or tablet broken), 2=Partial, 3=Good (minor edge cases), 4=Excellent (adapts across sizes, orientations, and windowing)
+## Scoring anchors for native
 
-## Generate Report
+Use the 0 to 4 scale and total bands from [audit.md](audit.md). For platform conformance, read the anchors this way: 0 is a web page in an app shell; 1 has violations of three or more kinds; 2 has one or two noticeable kinds; 3 has only subtle issues; 4 is an app a daily user of that platform would trust on every screen.
 
-### Audit Health Score
+## Report differences
 
-| # | Dimension | Score | Key Finding |
-|---|-----------|-------|-------------|
-| 1 | Accessibility | ? | [most critical issue or "--"] |
-| 2 | Performance | ? | |
-| 3 | Appearance & Theming | ? | |
-| 4 | Platform Conformance | ? | |
-| 5 | Adaptivity | ? | |
-| **Total** | | **??/20** | **[Rating band]** |
+Follow the report format in [audit.md](audit.md) with these changes:
 
-**Rating bands**: 18-20 Excellent (minor polish), 14-17 Good (address weak dimensions), 10-13 Acceptable (significant work needed), 6-9 Poor (major overhaul), 0-5 Critical (fundamental issues)
-
-### Platform Conformance Verdict
-**Start here.** Pass/fail: does this read as a native app or a ported website? List specific violations. Be brutally honest.
-
-### Executive Summary
-- Audit Health Score: **??/20** ([rating band])
-- Total issues found (count by severity: P0/P1/P2/P3)
-- Top 3-5 critical issues
-- Recommended next steps
-
-### Detailed Findings by Severity
-
-Tag every issue with **P0-P3 severity**:
-- **P0 Blocking**: Prevents task completion. Fix immediately
-- **P1 Major**: Significant difficulty or platform-guideline violation. Fix before release
-- **P2 Minor**: Annoyance, workaround exists. Fix in next pass
-- **P3 Polish**: Nice-to-fix, no real user impact. Fix if time permits
-
-For each issue, document:
-- **[P?] Issue name**
-- **Location**: Screen, file, line
-- **Category**: Accessibility / Performance / Theming / Conformance / Adaptivity
-- **Impact**: How it affects users
-- **Guideline**: The platform guidelines it violates (if applicable)
-- **Recommendation**: How to fix it
-- **Suggested playbook**: Which playbook to use (prefer: adapt, animate, audit, bolder, clarify, colorize, critique, delight, distill, document, harden, layout, onboard, optimize, overdrive, polish, quieter, shape, typeset)
-
-### Patterns & Systemic Issues
-
-Identify recurring problems that indicate systemic gaps rather than one-off mistakes:
-- "Hard-coded colors appear in 15+ screens, should use semantic colors"
-- "Touch targets consistently below 44 pt throughout the tab bar and list rows"
-
-### Positive Findings
-
-Note what's working well: good practices to maintain and replicate.
-
-## Recommended Actions
-
-List recommended playbooks in priority order (P0 first, then P1, then P2):
-
-1. **[P?] `playbook-name`**: Brief description (specific context from audit findings)
-2. **[P?] `playbook-name`**: Brief description (specific context)
-
-**Rules**: Only recommend playbooks from: adapt, animate, audit, bolder, clarify, colorize, critique, delight, distill, document, harden, layout, onboard, optimize, overdrive, polish, quieter, shape, typeset. Map findings to the most appropriate playbook. End with polish as the final step if any fixes were recommended.
-
-After presenting the summary, tell the user:
-
-> You can ask me to run these one at a time, all at once, or in any order you prefer.
->
-> Re-run the audit after fixes to see your score improve.
-
-**IMPORTANT**: Be thorough but actionable. Too many P3 issues creates noise. Focus on what actually matters.
-
-**NEVER**:
-- Report issues without explaining impact (why does this matter?)
-- Provide generic recommendations (be specific and actionable)
-- Skip positive findings (celebrate what works)
-- Forget to prioritize (everything can't be P0)
-- Report false positives without verification
+- Replace the integrity verdict with a **conformance verdict**, written first: would a daily user of the platform take this for a native app, or for a website in a wrapper? List each violation plainly, without softening.
+- Locations name the screen as well as the file and line.
+- The "Standard" field cites the platform guideline or WCAG criterion that applies.
+- Example patterns: "raw hex in most screens instead of semantic colours"; "list rows and tab items below 44 pt throughout".
+- Say whether each finding came from code, a simulator or emulator, or a physical device.

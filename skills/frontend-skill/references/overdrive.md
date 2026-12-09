@@ -1,122 +1,70 @@
-# Overdrive
+# Overdrive: one ambitious move, built to degrade well
 
-Push an interface past conventional limits. This isn't just about visual effects. It's about using the full power of the browser to make any part of an interface feel extraordinary: a table that handles a million rows, a dialog that morphs from its trigger, a form that validates in real-time with streaming feedback, a page transition that feels cinematic.
+This playbook is for the moment a surface should do something people do not expect from a web interface. Ambition is relative to the surface: a shader-lit hero suits a studio's portfolio and would be absurd on a billing page, while a billing page that saves instantly and animates each state change honestly is just as remarkable for its context. The job is one well-chosen move, built so it never costs the visitor their task, their battery or their access.
 
-**Extra important for this playbook**: Context determines what "extraordinary" means. A particle system on a creative portfolio is impressive. The same particle system on a settings page is embarrassing. But a settings page with instant optimistic saves and animated state transitions? That's extraordinary too. Understand the project's personality and goals before deciding what's appropriate.
+## Contents
 
-### Propose Before Building
+- [Decide what remarkable means here](#decide-what-remarkable-means-here)
+- [Propose directions before building](#propose-directions-before-building)
+- [Choosing a technique](#choosing-a-technique)
+- [Build rules](#build-rules)
+- [Check it earned its place](#check-it-earned-its-place)
 
-This playbook has the highest potential to misfire. Do NOT jump straight into implementation. You MUST:
+## Decide what remarkable means here
 
-1. **Think through 2-3 different directions**: consider different techniques, levels of ambition, and aesthetic approaches. For each direction, briefly describe what the result would look and feel like.
-2. **Get the user's pick before writing any code.** Ask the user to clarify what you cannot infer, using your agent's structured question tool; if none, ask in chat. Carry each direction's description and its trade-offs (browser support, performance cost, complexity) inside the option itself, so the user is choosing between things they can read. A structured question blocks the message it rides in until the user answers, so directions written alongside the question stay invisible while the user is being asked to choose between them.
-3. Only proceed with the direction the user confirms.
+Start from the surface's mode (see SKILL.md) and the product's personality, then pick the kind of ambition that fits:
 
-Skipping this step risks building something embarrassing that needs to be thrown away.
+| Surface | Remarkable looks like | Wrong turn |
+|---|---|---|
+| Persuade or Experience (marketing, portfolio, launch) | A focal moment that demonstrates the product or the work: a scroll-told sequence, a rendered object, a transition that carries the eye | Effects layered on a generic page; motion that delays the offer |
+| Operate (app, dashboard, editor) | Instant feedback, optimistic saves, state transitions that explain what changed, direct manipulation that feels physical | Decoration on working screens; anything that slows a repeated task |
+| Data-heavy views | Tens of thousands of rows that scroll smoothly; charts that morph between states so the change itself is readable | Animated charts that hide values or replay on every filter |
+| Read (docs, articles) | Interactive examples readers can manipulate; diagrams that build step by step | Motion in the reading column |
 
-### Iterate with a Browser
+This playbook changes how existing features feel. New capabilities (real-time collaboration, offline mode, new data) are product decisions; raise them, do not slip them in.
 
-Technically ambitious effects almost never work on the first try. You MUST actively use a browser tool, if one is available, to preview your work, visually verify the result, and iterate. If none is available, review the code and say that no render was checked. Do not assume the effect looks right, check it. Expect multiple rounds of refinement. The gap between "technically works" and "looks extraordinary" is closed through visual iteration, not code alone.
+## Propose directions before building
 
----
+1. Sketch two or three directions that differ in technique and in level of ambition, for example a CSS-only version, a canvas or WebGL version, and a motion-led version.
+2. For each, write in one or two sentences what the visitor would see and feel, plus its costs: support (which browsers get the full effect and which get the fallback), performance on a mid-range phone, build effort, and maintenance.
+3. Ask the user to choose with your agent's structured question tool, and put each direction's description and costs inside its option, because a question dialog can hide the text around it. With no such tool, ask one consolidated question in chat. Do not write code until a direction is chosen.
+4. Prototype the chosen direction in a browser early, because ambitious effects rarely behave on the first try, and check it on a real or throttled mid-range device before polishing.
 
-## Assess What "Extraordinary" Means Here
+## Choosing a technique
 
-The right kind of technical ambition depends entirely on what you're working with. Before choosing a technique, ask: **what would make a user of THIS specific interface say "wow, that's nice"?**
+Pick the least powerful tool that produces the effect; each step up costs download size, battery and fallback work. Support moves quickly, so check current support for anything marked "check" before relying on it.
 
-### For visual/marketing surfaces
-Pages, hero sections, landing pages, portfolios: the "wow" is often sensory: a scroll-driven reveal, a shader background, a cinematic page transition, generative art that responds to pointer movement.
+| Effect | First reach for | Step up to | Support stance |
+|---|---|---|---|
+| Elements entering and leaving | CSS transitions with `@starting-style` and `transition-behavior: allow-discrete` | Web Animations API for sequencing | Widely supported; the element still appears without them |
+| One state morphing into another (list item to detail, button to dialog) | View transitions (`document.startViewTransition`, or cross-document) | Measured FLIP animations | Check; without support the change is instant, which is acceptable |
+| Motion tied to scroll | CSS scroll-driven animations (`animation-timeline: scroll()` or `view()`) | `IntersectionObserver` with script | Check; the static layout must read fully without it |
+| Natural, physical motion | A spring curve sampled into a multi-point CSS easing function | A small spring solver in script for gestures | Widely supported |
+| Animating gradients and custom values | Registered custom properties (`@property`) | Script-driven values | Widely supported |
+| Organic distortion, grain, liquid | SVG filters (turbulence, displacement) | Fragment shaders | SVG filters are costly on large areas; keep them small |
+| 3D objects, particles, shader light | WebGL2 through a small wrapper or direct calls | WebGPU, treated as opt-in | WebGPU: check, always with a WebGL2 or static fallback |
+| Heavy drawing that blocks input | Canvas 2D | `OffscreenCanvas` in a web worker | Widely supported |
+| Huge lists and tables | Windowed rendering (only visible rows in the DOM) | Canvas-rendered grids | Native to any framework |
+| Heavy computation (image processing, physics, search) | Web worker | WebAssembly in a worker | Widely supported |
+| Sound | Web Audio, started only by a user gesture | Spatial audio | Browsers block audio without a gesture; always offer mute |
 
-### For functional UI
-Tables, forms, dialogs, navigation: the "wow" is in how it FEELS: a dialog that morphs from the button that triggered it via View Transitions, a data table that renders 100k rows at 60fps via virtual scrolling, a form with streaming validation that feels instant, drag-and-drop with spring physics.
+Device sensors (orientation, light, location) need a permission prompt and a clear benefit; use them rarely.
 
-### For performance-critical UI
-The "wow" is invisible but felt: a search that filters 50k items without a flicker, a complex form that never blocks the main thread, an image editor that processes in near-real-time. The interface just never hesitates.
+## Build rules
 
-### For data-heavy interfaces
-Charts and dashboards: the "wow" is in fluidity: GPU-accelerated rendering via Canvas/WebGL for massive datasets, animated transitions between data states, force-directed graph layouts that settle naturally.
+- **Progressive enhancement is mandatory.** Build the plain version first and make it complete. Add the effect behind feature detection (`@supports`, `CSS.supports()`, `'startViewTransition' in document`, a WebGL context check). If detection fails, the plain version is what ships to that visitor.
+- **Respect reduced motion.** Under `prefers-reduced-motion: reduce`, replace movement with a fade or an instant change, stop autoplaying motion, and keep any information the motion carried. Parallax, zooms and large movement are the usual triggers for vestibular discomfort.
+- **Budget the frame.** Keep each frame inside about 16 ms on a mid-range phone. Animate `transform` and `opacity`; cap the canvas pixel ratio at 2; pause render loops when off screen or in a hidden tab.
+- **Budget the download.** Load heavy libraries, models and shaders after the main content and only on the surfaces that use them. The effect must not delay the largest content paint.
+- **Clean up.** Dispose GPU contexts, workers, observers and audio nodes when the view unmounts; browsers cap live WebGL contexts and drop the oldest.
+- **Keep it operable.** Interactive effects need keyboard equivalents and accessible names; a canvas carries a text alternative for any information it shows.
+- **Finish the edges.** Loading state before assets arrive, a poster frame while shaders compile, sensible behaviour on resize and orientation change, no flash of the fallback before the effect takes over.
 
-**The common thread**: something about the implementation goes beyond what users expect from a web interface. The technique serves the experience, not the other way around.
+## Check it earned its place
 
-## The Toolkit
-
-Organized by what you're trying to achieve, not by technology name.
-
-### Make transitions feel cinematic
-- **Shared-element view transitions** (check current browser support for the same-document and cross-document forms before relying on them): shared element morphing between states. A list item expanding into a detail page. A button morphing into a dialog. This is the closest thing to native FLIP animations.
-- **`@starting-style`** (all browsers): animate elements from `display: none` to visible with CSS only, including entry keyframes
-- **Spring physics**: natural motion with mass, tension, and damping instead of cubic-bezier. Libraries: any spring-capable animation library, or your own spring solver.
-
-### Tie animation to scroll position
-- **Scroll-driven animations** (`animation-timeline: scroll()`): CSS-only, no JS. Parallax, progress bars, reveal sequences all driven by scroll position. (check current browser support; always provide a static fallback)
-
-### Render beyond CSS
-- **WebGL** (all browsers): shader effects, post-processing, particle systems. Libraries: a scene-graph WebGL library, a lightweight WebGL wrapper, or thin direct bindings. Use for effects CSS can't express.
-- **WebGPU** (check current browser support per platform; treat it as opt-in until it is broadly shipped): next-gen GPU compute, more powerful than WebGL. Always fall back to WebGL2.
-- **Canvas 2D / OffscreenCanvas**: custom rendering, pixel manipulation, or moving heavy rendering off the main thread entirely via Web Workers + OffscreenCanvas.
-- **SVG filter chains**: displacement maps, turbulence, morphology for organic distortion effects. CSS-animatable.
-
-### Make data feel alive
-- **Virtual scrolling**: render only visible rows for tables/lists with tens of thousands of items. No library required for simple cases; TanStack Virtual for complex ones.
-- **GPU-accelerated charts**: Canvas or WebGL-rendered data visualization for datasets too large for SVG/DOM. Libraries: deck.gl, regl-based custom renderers.
-- **Animated data transitions**: morph between chart states rather than replacing. D3's `transition()` or View Transitions for DOM-based charts.
-
-### Animate complex properties
-- **`@property`** (all browsers): register custom CSS properties with types, enabling animation of gradients, colors, and complex values that CSS can't normally interpolate.
-- **Web Animations API** (all browsers): JavaScript-driven animations with the performance of CSS. Composable, cancellable, reversible. The foundation for complex choreography.
-
-### Push performance boundaries
-- **Web Workers**: move computation off the main thread. Heavy data processing, image manipulation, search indexing: anything that would cause jank.
-- **OffscreenCanvas**: render in a Worker thread. The main thread stays free while complex visuals render in the background.
-- **WASM**: near-native performance for computation-heavy features. Image processing, physics simulations, codecs.
-
-### Interact with the device
-- **Web Audio API**: spatial audio, audio-reactive visualizations, sonic feedback. Requires user gesture to start.
-- **Device APIs**: orientation, ambient light, geolocation. Use sparingly and always with user permission.
-
-**NOTE**: This playbook is about enhancing how an interface FEELS, not changing what a product DOES. Adding real-time collaboration, offline support, or new backend capabilities are product decisions, not UI enhancements. Focus on making existing features feel extraordinary.
-
-## Implement with Discipline
-
-### Progressive enhancement is non-negotiable
-
-Every technique must degrade gracefully. The experience without the enhancement must still be good.
-
-```css
-@supports (animation-timeline: scroll()) {
-  .hero { animation-timeline: scroll(); }
-}
-```
-
-```javascript
-if ('gpu' in navigator) { /* WebGPU */ }
-else if (canvas.getContext('webgl2')) { /* WebGL2 fallback */ }
-/* CSS-only fallback must still look good */
-```
-
-### Performance rules
-
-- Target 60fps. If dropping below 50, simplify.
-- Lazy-initialize heavy resources (WebGL contexts, WASM modules) only when near viewport.
-- Pause off-screen rendering. Kill what you can't see.
-- Test on real mid-range devices, not just your development machine.
-
-### Polish is the difference
-
-The gap between "cool" and "extraordinary" is in the last 20% of refinement: the easing curve on a spring animation, the timing offset in a staggered reveal, the subtle secondary motion that makes a transition feel physical. Don't ship the first version that works; ship the version that feels inevitable.
-
-**NEVER**:
-- Ship effects that cause jank on mid-range devices
-- Use bleeding-edge APIs without a functional fallback
-- Add sound without explicit user opt-in
-- Use technical ambition to mask weak design fundamentals; fix those first with the other playbooks
-- Layer multiple competing extraordinary moments. Focus creates impact, excess creates noise
-
-## Verify the Result
-
-- **The wow test**: Show it to someone who hasn't seen it. Do they react?
-- **The removal test**: Take it away. Does the experience feel diminished, or does nobody notice?
-- **The device test**: Run it on a phone, a tablet, a low-cost laptop. Still smooth?
-- **The context test**: Does this make sense for THIS brand and audience?
-
-"Technically extraordinary" isn't about using the newest API. It's about making an interface do something users didn't think a website could do.
+- **Removal test:** turn the effect off. If the surface feels the same, the effect was not doing work; cut it or make it matter.
+- **Context test:** does it fit this product, this audience and this mode? A move that would suit any brand suits none.
+- **Device test:** run it on a mid-range phone, a tablet and a low-cost laptop, or under CPU throttling. It stays smooth or degrades to the plain version, never to a stutter.
+- **Access test:** with reduced motion on, keyboard only, and a screen reader, the surface remains complete.
+- **Fallback test:** force the detection to fail and confirm the plain version is complete, not broken.
+- Run [`scripts/ui_lint.py`](../scripts/ui_lint.py) on the changed files; a stylesheet with motion and no reduced-motion query is a finding here.

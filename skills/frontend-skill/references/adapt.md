@@ -1,326 +1,104 @@
-# Adapt
+# Adapt (web)
 
-> **Additional context needed**: target platforms/devices and usage contexts.
+Use this to make an existing web interface work in a context it was not designed for: a narrower or wider screen, touch instead of a mouse, a printed page, an email. Mobile web counts as web. Native iOS and Android work uses [adapt.native.md](adapt.native.md).
 
-Adapt an existing design to a different context: another screen size, device, platform, or use case. The trap is treating adaptation as scaling. The job is rethinking the experience for the new context.
+Resizing is not adapting. A context change alters how people hold the device, how they point, how long they stay and what they came to do, so the layout, the controls and sometimes the content order must change with it. If the user has not said which devices and situations matter, ask before planning.
 
-**Web only** (mobile web included). Native platforms (iOS, Android, or adaptive) are covered by [adapt.native.md](adapt.native.md) instead; if the project is native, use that file.
+## Contents
 
-- [Assess Adaptation Challenge](#assess-adaptation-challenge)
-- [Plan Adaptation Strategy](#plan-adaptation-strategy)
-- [Implement Adaptations](#implement-adaptations)
-- [Verify Adaptations](#verify-adaptations)
-- [Reference Material](#reference-material)
+- [1. State the gap](#1-state-the-gap)
+- [2. Rules for any target](#2-rules-for-any-target)
+- [3. Target notes](#3-target-notes)
+- [4. Techniques](#4-techniques)
+- [5. Check the result](#5-check-the-result)
 
----
+## 1. State the gap
 
-## Assess Adaptation Challenge
+Before editing, write a short comparison of what the current design assumes and what the target needs. It keeps the work on the real problem rather than on shrinking boxes.
 
-Understand what needs adaptation and why:
+```text
+Assumes: 1280 px wide, mouse with hover, long desk sessions, fast network.
+Target:  phones at 360-430 px, touch only, one-handed, two-minute visits on mobile data.
+Breaks:  hover menus, 6-column table, 32 px icon buttons, 2 MB hero image.
+```
 
-1. **Identify the source context**:
-   - What was it designed for originally? (Desktop web? Mobile app?)
-   - What assumptions were made? (Large screen? Mouse input? Fast connection?)
-   - What works well in current context?
+## 2. Rules for any target
 
-2. **Understand target context**:
-   - **Device**: Mobile, tablet, desktop, TV, watch, print?
-   - **Input method**: Touch, mouse, keyboard, voice, gamepad?
-   - **Screen constraints**: Size, resolution, orientation?
-   - **Connection**: Fast wifi, slow 3G, offline?
-   - **Usage context**: On-the-go vs desk, quick glance vs focused reading?
-   - **User expectations**: What do users expect on this platform?
+1. **Same information architecture everywhere.** Pages and their names stay the same across sizes; only arrangement and disclosure change. Users switch devices and expect to find things where they left them.
+2. **No feature lost to the small screen.** If something matters, make it work at that size, perhaps behind a disclosure. Hiding it strands the users who only have a phone.
+3. **Detect capability, not devices.** Use media features and container sizes, never user-agent sniffing. A laptop can have a touch screen and a tablet can have a keyboard.
+4. **Nothing depends on hover.** Hover can add a hint; it must never be the only way to reach a control or information. Touch screens cannot hover.
+5. **Break where the content breaks.** Widen the window slowly and add a breakpoint where the layout actually fails, not at a list of device widths. Content-driven breakpoints survive new devices.
+6. **Build up from narrow.** Base styles target the smallest layout and `min-width` queries add complexity. The small screen then downloads and evaluates the least CSS.
+7. **Mind landscape and the extremes.** Check 320 px, phone landscape (short height) and very wide screens, where a max-width keeps line lengths readable.
 
-3. **Identify adaptation challenges**:
-   - What won't fit? (Content, navigation, features)
-   - What won't work? (Hover states on touch, tiny touch targets)
-   - What's inappropriate? (Desktop patterns on mobile, mobile patterns on desktop)
+## 3. Target notes
 
-**CRITICAL**: Adaptation is rethinking the experience for the new context, not scaling pixels.
+| Target | Layout | Interaction | Content |
+|---|---|---|---|
+| Phone | One column; full-width components; primary actions within thumb reach near the bottom | Touch targets at least 44 by 44 CSS px with space between; bottom sheets instead of small dropdowns; swipe only as a shortcut for a visible control | Most important first; secondary detail in disclosures or tabs; body text at least 16 px so mobile browsers do not zoom inputs |
+| Tablet | Two panes (list and detail) or a side panel; arrangement changes with orientation | Expect touch and pointer, sometimes both in one session | Closer to desktop than to phone |
+| Desktop | Several columns and persistent navigation; capped width on very large screens | Keyboard shortcuts, context menus, multi-select, drag and drop as enhancements with keyboard equivalents | More shown at once; wide data tables are fine |
+| Print | Navigation, footers and interactive widgets removed; page breaks avoided inside figures and table rows | None | Link targets written out, collapsed sections expanded, page title and date included, charts legible in greyscale |
+| Email | Single column about 600 px wide; table-based layout and inline styles, because many mail clients drop stylesheets | Large buttons, never hover; complex tasks deep-link to the web app | Short; the call to action is visible without scrolling |
 
-## Plan Adaptation Strategy
+## 4. Techniques
 
-Create context-appropriate strategy:
+- **Layout:** grid and flex for reflow; container queries when a component must respond to its own slot rather than the viewport; `clamp()` for type and spacing that scale between two limits without extra breakpoints.
+- **Hiding content:** `display: none` still downloads the content and its images. For heavy media, load conditionally or lazily.
+- **Navigation:** full labelled navigation where there is room, a compact horizontal bar in the middle, and a drawer or bottom bar on phones. Keep the current location visible at every size.
+- **Tables:** on narrow screens, either let the table scroll horizontally inside its own container with the first column pinned, or turn each row into a stacked block that labels its values. Pick by whether users compare across rows (scroll) or read one record at a time (stack).
+- **Collapsible detail:** `<details>` and `<summary>` give keyboard and screen-reader support for free.
 
-### Mobile Adaptation (Desktop → Mobile)
-
-**Layout Strategy**:
-- Single column instead of multi-column
-- Vertical stacking instead of side-by-side
-- Full-width components instead of fixed widths
-- Bottom navigation instead of top/side navigation
-
-**Interaction Strategy**:
-- Touch targets 44x44px minimum (not hover-dependent)
-- Swipe gestures where appropriate (lists, carousels)
-- Bottom sheets instead of dropdowns
-- Thumbs-first design (controls within thumb reach)
-- Larger tap areas with more spacing
-
-**Content Strategy**:
-- Progressive disclosure (don't show everything at once)
-- Prioritize primary content (secondary content in tabs/accordions)
-- Shorter text (more concise)
-- Larger text (16px minimum)
-
-**Navigation Strategy**:
-- Hamburger menu or bottom navigation
-- Reduce navigation complexity
-- Sticky headers for context
-- Back button in navigation flow
-
-### Tablet Adaptation (Hybrid Approach)
-
-**Layout Strategy**:
-- Two-column layouts (not single or three-column)
-- Side panels for secondary content
-- Master-detail views (list + detail)
-- Adaptive based on orientation (portrait vs landscape)
-
-**Interaction Strategy**:
-- Support both touch and pointer
-- Touch targets 44x44px but allow denser layouts than phone
-- Side navigation drawers
-- Multi-column forms where appropriate
-
-### Desktop Adaptation (Mobile → Desktop)
-
-**Layout Strategy**:
-- Multi-column layouts (use horizontal space)
-- Side navigation always visible
-- Multiple information panels simultaneously
-- Fixed widths with max-width constraints (don't stretch to 4K)
-
-**Interaction Strategy**:
-- Hover states for additional information
-- Keyboard shortcuts
-- Right-click context menus
-- Drag and drop where helpful
-- Multi-select with Shift/Cmd
-
-**Content Strategy**:
-- Show more information upfront (less progressive disclosure)
-- Data tables with many columns
-- Richer visualizations
-- More detailed descriptions
-
-### Print Adaptation (Screen → Print)
-
-**Layout Strategy**:
-- Page breaks at logical points
-- Remove navigation, footer, interactive elements
-- Black and white (or limited color)
-- Proper margins for binding
-
-**Content Strategy**:
-- Expand shortened content (show full URLs, hidden sections)
-- Add page numbers, headers, footers
-- Include metadata (print date, page title)
-- Convert charts to print-friendly versions
-
-### Email Adaptation (Web → Email)
-
-**Layout Strategy**:
-- Narrow width (600px max)
-- Single column only
-- Inline CSS (no external stylesheets)
-- Table-based layouts (for email client compatibility)
-
-**Interaction Strategy**:
-- Large, obvious CTAs (buttons not text links)
-- No hover states (not reliable)
-- Deep links to web app for complex interactions
-
-## Implement Adaptations
-
-Apply changes systematically:
-
-### Responsive Breakpoints
-
-Choose appropriate breakpoints:
-- Mobile: 320px-767px
-- Tablet: 768px-1023px
-- Desktop: 1024px+
-- Or content-driven breakpoints (where design breaks)
-
-### Layout Adaptation Techniques
-
-- **CSS Grid/Flexbox**: Reflow layouts automatically
-- **Container Queries**: Adapt based on container, not viewport
-- **`clamp()`**: Fluid sizing between min and max
-- **Media queries**: Different styles for different contexts
-- **Display properties**: Show/hide elements per context
-
-### Touch Adaptation
-
-- Increase touch target sizes (44x44px minimum)
-- Add more spacing between interactive elements
-- Remove hover-dependent interactions
-- Add touch feedback (ripples, highlights)
-- Consider thumb zones (easier to reach bottom than top)
-
-### Content Adaptation
-
-- Use `display: none` sparingly (still downloads)
-- Progressive enhancement (core content first, enhancements on larger screens)
-- Lazy loading for off-screen content
-- Responsive images (`srcset`, `picture` element)
-
-### Navigation Adaptation
-
-- Transform complex nav to hamburger/drawer on mobile
-- Bottom nav bar for mobile apps
-- Persistent side navigation on desktop
-- Breadcrumbs on smaller screens for context
-
-**IMPORTANT**: Test on real devices. Device emulation in a browser's developer tools is helpful but not perfect.
-
-**NEVER**:
-- Hide core functionality on mobile (if it matters, make it work)
-- Assume desktop = powerful device (consider accessibility, older machines)
-- Use different information architecture across contexts (confusing)
-- Break user expectations for platform (mobile users expect mobile patterns)
-- Forget landscape orientation on mobile/tablet
-- Use generic breakpoints blindly (use content-driven breakpoints)
-- Ignore touch on desktop (many desktop devices have touch)
-
-## Verify Adaptations
-
-Test thoroughly across contexts:
-
-- **Real devices**: Test on actual phones, tablets, desktops
-- **Different orientations**: Portrait and landscape
-- **Different browsers**: at least one engine from each major browser family
-- **Different OS**: the mobile and desktop platforms the users actually run
-- **Different input methods**: Touch, mouse, keyboard
-- **Edge cases**: Very small screens (320px), very large screens (4K)
-- **Slow connections**: Test on throttled network
-
-**Custom controls** (sliders, drag surfaces, scrollable control strips): a before/after slider can pass every width check above and still refuse to drag on iOS, so exercise each one in scope in the same batched round as the checks above:
-
-- **Primary gesture**: Tap it and confirm it responds as designed, then drag it with the target input method; the drag must complete, not just start
-- **Scroll across it**: A swipe along the page's scroll axis across the control scrolls the page or container without activating it; a drag that starts on the control along its axis moves the control, not the page. Neither failure throws an error, so try both
-- **Evidence**: Say what produced the evidence: an emulated viewport, synthesized touch input through a browser tool, which browser engine ran it (one engine's results do not prove another's), or a physical device. Screenshots and resized viewports verify layout, never a gesture. Name what stayed untested and move on; unreachable hardware is a reported gap, not a blocker
-
-When the adaptation feels native to each context, hand off to the polish playbook for the final pass.
-
----
-
-## Reference Material
-
-The sections below are the deep responsive reference for this playbook.
-
-### Responsive Design
-
-#### Mobile-First: Write It Right
-
-Start with base styles for mobile, use `min-width` queries to layer complexity. Desktop-first (`max-width`) means mobile loads unnecessary styles first.
-
-#### Breakpoints: Content-Driven
-
-Don't chase device sizes; let content tell you where to break. Start narrow, stretch until design breaks, add breakpoint there. Three breakpoints usually suffice (640, 768, 1024px). Use `clamp()` for fluid values without breakpoints.
-
-#### Detect Input Method, Not Just Screen Size
-
-**Screen size doesn't tell you input method.** A laptop with touchscreen, a tablet with keyboard. Use pointer and hover queries:
+Input-aware styles, with safe-area padding for phones with cutouts:
 
 ```css
-/* Fine pointer (mouse, trackpad) */
-@media (pointer: fine) {
-  .button { padding: 8px 16px; }
-}
+.toolbar button { min-block-size: 2.25rem; }
 
-/* Coarse pointer (touch, stylus) */
 @media (pointer: coarse) {
-  .button { padding: 12px 20px; }  /* Larger touch target */
+  .toolbar button { min-block-size: 2.75rem; min-inline-size: 2.75rem; }
 }
 
-/* Device supports hover */
 @media (hover: hover) {
-  .card:hover { transform: translateY(-2px); }
+  .row:hover .row-actions { opacity: 1; }   /* hint only; actions stay reachable by focus */
 }
 
-/* Device doesn't support hover (touch) */
-@media (hover: none) {
-  .card { /* No hover state - use active instead */ }
-}
-```
-
-**Critical**: Don't rely on hover for functionality. Touch users can't hover.
-
-#### Safe Areas: Handle the Notch
-
-Modern phones have notches, rounded corners, and home indicators. Use `env()`:
-
-```css
-body {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
-
-/* With fallback */
-.footer {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+.app-footer {
+  padding-block-end: max(1rem, env(safe-area-inset-bottom));
 }
 ```
 
-**Enable viewport-fit** in your meta tag:
-```html
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-```
+The `env()` insets only report non-zero values when the page's viewport meta tag includes `viewport-fit=cover`.
 
-#### Responsive Images: Get It Right
-
-##### srcset with Width Descriptors
+Images sized to the slot they fill:
 
 ```html
-<img
-  src="hero-800.jpg"
-  srcset="
-    hero-400.jpg 400w,
-    hero-800.jpg 800w,
-    hero-1200.jpg 1200w
-  "
-  sizes="(max-width: 768px) 100vw, 50vw"
-  alt="Hero image"
->
+<img src="/img/team-960.jpg"
+     srcset="/img/team-480.jpg 480w, /img/team-960.jpg 960w, /img/team-1600.jpg 1600w"
+     sizes="(min-width: 64rem) 40rem, 100vw"
+     width="960" height="640" alt="The support team at the Brisbane office">
 ```
 
-**How it works**:
-- `srcset` lists available images with their actual widths (`w` descriptors)
-- `sizes` tells the browser how wide the image will display
-- Browser picks the best file based on viewport width AND device pixel ratio
+`srcset` lists real file widths, `sizes` tells the browser how wide the image will render, and the browser chooses using both and the screen's pixel density. The `width` and `height` attributes reserve space and prevent layout shift. When a narrow screen needs a different crop, not just a smaller file, use `<picture>` with `<source media=...>`.
 
-##### Picture Element for Art Direction
+## 5. Check the result
 
-When you need different crops/compositions (not just resolutions):
+- Look at the narrowest supported width (320 px), a common phone, a tablet in both orientations, a laptop and a very wide screen, in one batched round.
+- Use keyboard only for one full task, then touch (real or emulated) for the same task.
+- Test on a throttled network to see what the phone user waits for.
+- Run in more than one browser engine; one engine's pass does not prove another's.
+- Emulated viewports prove layout. They do not prove real touch behaviour, performance on a cheap phone, font rendering, or how the on-screen keyboard covers inputs. Use real devices where you can and report what you could not reach.
 
-```html
-<picture>
-  <source media="(min-width: 768px)" srcset="wide.jpg">
-  <source media="(max-width: 767px)" srcset="tall.jpg">
-  <img src="fallback.jpg" alt="...">
-</picture>
-```
+### Custom gesture controls
 
-#### Layout Adaptation Patterns
+Sliders, before-and-after handles, drag-to-reorder lists and horizontally scrolling chip rows can pass every layout check and still fail under a finger. For each one in scope:
 
-**Navigation**: Three stages: hamburger + drawer on mobile, horizontal compact on tablet, full with labels on desktop. **Tables**: Transform to cards on mobile using `display: block` and `data-label` attributes. **Progressive disclosure**: Use `<details>/<summary>` for content that can collapse on mobile.
+1. Tap it, then drag it with touch. The drag must finish where the finger lifts, not stop after a few pixels.
+2. Swipe across it in the page's scroll direction. The page should scroll and the control should not change. Then drag along the control's own axis: the control should move and the page should stay still. Neither failure throws an error, so try both.
+3. Interrupt a drag (lift outside the control, switch apps, rotate). The control must not stay stuck mid-drag.
 
-#### Testing: Don't Trust Emulation Alone
+Code signs of trouble: mouse-only event handlers, a pointer-event drag surface with no `touch-action` rule, no `pointercancel` or `lostpointercapture` handler, and drag state that nothing resets on blur.
 
-Device emulation is useful for layout but misses:
+Record what produced the evidence: an emulated viewport, touch synthesised by a browser tool (and which engine), or a physical device. A screenshot never proves a gesture. Name what stayed untested and continue; a device you cannot reach is a reported gap, not a blocker.
 
-- Actual touch interactions
-- Real CPU/memory constraints
-- Network latency patterns
-- Font rendering differences
-- Browser UI and on-screen keyboard appearances
-
-**Test on at least**: One real iOS device, one real Android device, a tablet if relevant. Cheap Android phones reveal performance issues you'll never see on simulators.
-
----
-
-**Avoid**: Desktop-first design. Device detection instead of feature detection. Separate mobile/desktop codebases. Ignoring tablet and landscape. Assuming all mobile devices are powerful.
+When every target context feels designed for rather than squeezed into, hand over to [polish](polish.md).

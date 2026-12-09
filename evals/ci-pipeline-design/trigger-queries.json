@@ -1,0 +1,27 @@
+{
+  "skill": "ci-pipeline-design",
+  "should_trigger": [
+    {
+      "prompt": "Our GitHub Actions CI takes 40 minutes. Can you add path filters so docs-only PRs skip the test jobs, and split the e2e suite across 4 runners?",
+      "expected": "Job-level fast lanes with ci_scope.py falling back to full on unknown paths, one required aggregate gate with if: always() that fails on unexpected skips, and shards checked for zero tests and totals against the unsharded count."
+    },
+    {
+      "prompt": "A PR merged yesterday even though the test job never ran; it shows as skipped but branch protection lists it as required. How do we stop that?",
+      "expected": "Explain that a skipped required job can count as passing; add one aggregate gate that always runs, judges skipped jobs against the selected lanes, and make it the only required check; prove it fails on purpose."
+    },
+    {
+      "prompt": "Half our integration tests are flaky so we set retries to 3 and it's mostly green now. Last night's run had 60 red jobs across the matrix though. Help me sort it out.",
+      "expected": "Stop retrying until green; quarantine flaky tests with owner and expiry; build the full expected matrix and every attempt, judge the newest attempt, group by first error and hand code causes to systematic-debugging."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Check our workflows for pull_request_target misuse, unpinned third-party actions and over-broad GITHUB_TOKEN permissions.",
+      "expected": "Pipeline security belongs to cicd-supply-chain-audit, not ci-pipeline-design."
+    },
+    {
+      "prompt": "Cut the 2.4.0 release: bump the version, write the changelog from merged PRs and tag it.",
+      "expected": "Versioning, changelog and tags belong to release-and-changelog."
+    }
+  ]
+}

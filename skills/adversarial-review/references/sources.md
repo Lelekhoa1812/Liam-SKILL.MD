@@ -28,3 +28,13 @@ The lens design, the verdict scale, the routing and the loop cap were adapted fr
 - The source's named agent roles, its severity labels and its file layout.
 - Its acceptance-verdict scheme for retrospectives, which is a different process.
 - Any claim about how often the source's workflow has been used or how well it performs. None was checked.
+
+## Diff file ledger
+
+The rules in [diff-file-ledger.md](diff-file-ledger.md) are this library's own practice. The git options they rely on are documented here:
+
+| Rule | Source | Status |
+| --- | --- | --- |
+| `--no-ext-diff` and `--no-textconv` stop a configured external diff driver or text conversion filter from changing the printed patch | https://git-scm.com/docs/git-diff | Official documentation |
+| `--literal-pathspecs` makes path arguments literal, so pathspec magic such as `:(exclude)` is not applied | https://git-scm.com/docs/git and https://git-scm.com/docs/gitglossary (pathspec) | Official documentation |
+| The per-file ledger, the allowed skip reasons, never opening secret-bearing paths, removed guards as findings, the separate behaviour-changes section, the asymmetric fact check and plan-section restatement | Library practice | No source cited |

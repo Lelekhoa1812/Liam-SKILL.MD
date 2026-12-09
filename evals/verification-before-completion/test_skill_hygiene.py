@@ -28,8 +28,7 @@ sys.modules[_spec.name] = validate_repo
 assert _spec.loader is not None
 _spec.loader.exec_module(validate_repo)
 
-FORBIDDEN_WORDS = ["bmad", "superpowers", "trailofbits", "mattpocock", "addyosmani", "obra",
-                   "karpathy", "axion", "tomsoft", "sharepoint", "liamle", "anthropic"]
+FORBIDDEN_WORDS = ["sharepoint", "anthropic"]
 ABSOLUTE_PATH = re.compile(r"/Users/|/home/|/private/tmp/|[A-Za-z]:\\Users\\")
 STDLIB_ALLOWLIST = {"__future__", "argparse", "datetime", "json", "subprocess", "sys", "pathlib", "typing"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")

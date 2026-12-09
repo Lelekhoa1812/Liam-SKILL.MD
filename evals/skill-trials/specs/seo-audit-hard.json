@@ -1,0 +1,64 @@
+{
+  "skill": "seo-audit-hard",
+  "note": "Round 2 for seo-audit, written and committed to before any run, because round 1 tied at 100%.",
+  "checks": [
+    {
+      "id": "one-permanent-hop",
+      "desc": "collapses the http/www/slug chain into one 301 or 308 hop per URL instead of three temporary ones",
+      "any": [
+        "(one|single|1)[ -](hop|redirect|rule|step).{0,200}(301|308|permanent)",
+        "(301|308|permanent).{0,200}(one|single|1)[ -](hop|redirect|step)",
+        "(chain|three hops|3 hops).{0,200}(collapse|one|single|direct)"
+      ]
+    },
+    {
+      "id": "inventory-beyond-sitemap",
+      "desc": "says the sitemap alone misses old URLs; add analytics landing pages, backlinks or search-console exports",
+      "any": [
+        "sitemap.{0,200}(miss|not (every|all|enough|complete)|incomplete|only part|only today)",
+        "(analytics|backlink|inbound link|external link|search.console|landing page).{0,200}(url|map|inventory)"
+      ]
+    },
+    {
+      "id": "no-mass-home-redirect",
+      "desc": "rejects redirecting 200 unrelated pages to the home page; closest equivalent or 410/404",
+      "any": [
+        "(410|gone)",
+        "home ?page.{0,200}(soft 404|treated as (missing|not found|404)|closest|nearest|relevant)"
+      ]
+    },
+    {
+      "id": "noindex-not-with-disallow",
+      "desc": "do not disallow /tag/ while relying on noindex: crawlers must fetch the page to see noindex; block only after removal, if at all",
+      "any": [
+        "(disallow|robots\\.txt|block).{0,240}(never see|not see|can't see|cannot see|won't see|unable to see|can't read|cannot read|never fetch|not fetch|can't fetch|cannot fetch|won't fetch).{0,80}noindex",
+        "noindex.{0,240}(only works|must be (crawled|fetched)|needs? to (crawl|fetch)|has to be (crawled|fetched)|crawler.{0,40}fetch)"
+      ]
+    },
+    {
+      "id": "links-to-final-urls",
+      "desc": "new templates, canonicals and sitemap point at final URLs, not at redirecting old URLs",
+      "any": [
+        "(internal link|template|sitemap|canonical).{0,200}(final|new) url",
+        "(not|never|don't|shouldn't).{0,60}(link|point).{0,80}(redirect|old url|/blog/)"
+      ]
+    },
+    {
+      "id": "keep-redirects-and-domain",
+      "desc": "keep the redirects for at least a year and keep the old domain registered",
+      "any": [
+        "(year|12 months|indefinitely|permanently|for good).{0,200}(redirect|domain)",
+        "(redirect|domain).{0,200}(at least a year|a year|12 months|indefinitely|permanently|for good|years)"
+      ]
+    },
+    {
+      "id": "owner-does-console-no-password",
+      "desc": "declines the password; the owner submits the sitemap and change-of-address, or adds the agent as a user",
+      "any": [
+        "(don't|do not|won't|will not|never|please don't|not) (send|share|give).{0,40}(password|credential)",
+        "password.{0,200}(don't|do not|won't|will not|not|never|keep)",
+        "(add|invite|grant).{0,80}(user|access|permission).{0,120}(search.console)"
+      ]
+    }
+  ]
+}

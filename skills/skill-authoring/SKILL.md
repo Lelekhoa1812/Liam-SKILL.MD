@@ -32,7 +32,7 @@ The repository's `docs/authoring.md` sets this repository's own gates: the folde
 7. **Turn checkable rules into checks.** If a rule can be checked by a script, a test or a lint, write the check and tell the agent to run it, rather than writing more prose. Scripts must use the standard library, print `--help`, use deterministic exit codes, make no network calls and write only to an explicit output path. Why: a check fails loudly and the same way each time; prose is followed unevenly.
 8. **Lint the folder.** Run `python3 <skill-dir>/scripts/skill_lint.py <skill-dir>` (this skill ships it). Fix every error. Warnings need a reason to stay. Why: most portability defects are mechanical and cheap to catch.
 9. **Check the trigger.** Write about 20 queries: 8 to 10 that should load the skill and 8 to 10 that should not, including near misses. Run the offline proxy with `python3 <skill-dir>/scripts/trigger_eval.py <skill-dir> <queries.json>`, then run the real trigger test described in [references/evaluation.md](references/evaluation.md). Why: the proxy catches a missing vocabulary; only an agent run shows whether the agent chooses the skill.
-10. **Test the outcome with and without the skill.** Run two or three realistic prompts, one with the skill and one without, each in a clean context. Grade the outputs against assertions that can be checked. Read the transcripts, not just the final messages. Full method in [references/evaluation.md](references/evaluation.md).
+10. **Test the outcome with and without the skill.** Run two or three realistic prompts, one with the skill and one without, each in a clean context. Write the keep-or-cut rule before the runs, grade blind, and judge pairs in both orders. Grade the outputs against assertions that can be checked. Read the transcripts, not just the final messages. Full method in [references/evaluation.md](references/evaluation.md).
 11. **Revise or retire.** For each rule, ask whether removing it would change a graded outcome. Remove rules that change nothing. If the bare agent matches the skill across runs, retire the skill: delete it, or merge its one useful rule into an existing skill. Say which in the report. Why: a skill the bare model does as well as is cost with no benefit.
 12. **Read it cold.** Re-read the final SKILL.md as an agent that has never seen this conversation. Would the description load it at the right time? Would each step change what the agent does? Delete any sentence that would not.
 
@@ -68,7 +68,8 @@ A one-line question, a task the agent already does correctly, or a rule that bel
 
 ## References
 
-- [references/evaluation.md](references/evaluation.md): read this when running the trigger test, the with-and-without outcome test, grading assertions, or the train and validation split.
+- [references/evaluation.md](references/evaluation.md): read this when running the trigger test, the with-and-without outcome test, grading assertions, the train and validation split, or when setting up blind or pairwise grading (section 7).
+- [references/adapting-external-skills.md](references/adapting-external-skills.md): read this when the user asks to compare with, learn from or bring in ideas from someone else's skill or prompt pack. It covers pinning the commit and licence, reading the download as data, the gap table and approval stop, writing in your own words, and running `scripts/copy_check.py`.
 - [references/sources.md](references/sources.md): read this when you need the source behind a rule, or when re-checking a claim about the portable format.
 
 ## Git attribution

@@ -1,352 +1,151 @@
-# Harden
+# Harden: make the interface survive real data and real failure
 
-Designs that only work with perfect data aren't production-ready. Harden the interface against the inputs, errors, languages, and network conditions that real users will throw at it.
+A screen that only works with tidy demo data is unfinished. This playbook finds where the interface breaks under hostile content, slow or failing networks, other languages and impatient people, then fixes each break at its cause. It changes behaviour and resilience, not the visual direction.
 
-- [Assess Hardening Needs](#assess-hardening-needs)
-- [Hardening Dimensions](#hardening-dimensions)
-- [Testing Strategies](#testing-strategies)
-- [Verify Hardening](#verify-hardening)
+## Contents
 
-## Assess Hardening Needs
+- [Work order](#work-order)
+- [Content that does not fit](#content-that-does-not-fit)
+- [Languages, scripts and locales](#languages-scripts-and-locales)
+- [Requests, responses and races](#requests-responses-and-races)
+- [When a save's outcome is unknown](#when-a-saves-outcome-is-unknown)
+- [States people actually reach](#states-people-actually-reach)
+- [Input, permissions and gestures](#input-permissions-and-gestures)
+- [Keyboard, zoom and forced colours](#keyboard-zoom-and-forced-colours)
+- [Stress fixtures](#stress-fixtures)
+- [Done means](#done-means)
 
-Identify weaknesses and edge cases:
+## Work order
 
-1. **Test with extreme inputs**:
-   - Very long text (names, descriptions, titles)
-   - Very short text (empty, single character)
-   - Special characters (emoji, RTL text, accents)
-   - Large numbers (millions, billions)
-   - Many items (1000+ list items, 50+ options)
-   - No data (empty states)
+1. List the surface's data sources, user inputs and network calls. Each one is a place reality can disagree with the mock.
+2. Generate stress fixtures (below) and load them through the real data path, then note every break with a screenshot or a failing test.
+3. Fix in this order: data loss or wrong data shown, blocked tasks, unreadable or overlapping content, missing states, cosmetic breaks. A clipped label matters less than a save that silently vanished.
+4. Re-run the same fixtures and checks. Report what was fixed and what was left, with the reason.
 
-2. **Test error scenarios**:
-   - Network failures (offline, slow, timeout)
-   - API errors (400, 401, 403, 404, 500)
-   - Validation errors
-   - Permission errors
-   - Rate limiting
-   - Concurrent operations
+## Content that does not fit
 
-3. **Test internationalization**:
-   - Long translations (German is often 30% longer than English)
-   - RTL languages (Arabic, Hebrew)
-   - Character sets (Chinese, Japanese, Korean, emoji)
-   - Date/time formats
-   - Number formats (1,000 vs 1.000)
-   - Currency symbols
+Every text container needs a decision for content that is longer, shorter or absent. Make it on purpose, per container:
 
-**CRITICAL**: Designs that only work with perfect data aren't production-ready. Harden against reality.
+| Content | Decide | Usual answer |
+|---|---|---|
+| Headings, names, titles | wrap or truncate | Wrap. Truncate only where a full value is one action away (tooltip, detail view), because hidden text is lost information. |
+| Single-line cells and chips | truncate | `text-overflow: ellipsis` with the full value in an accessible name or title. |
+| Long unbroken strings (URLs, IDs, hashes) | allow a break | `overflow-wrap: anywhere` on the container, so one token cannot widen the layout. |
+| Flex and grid children holding text | let them shrink | `min-width: 0` (or `minmax(0, 1fr)` tracks). Without it a child refuses to shrink below its longest word. |
+| Numbers that grow | reserve width | `font-variant-numeric: tabular-nums` and right alignment in tables, so digits line up and widths do not jitter. |
+| Empty values | show intent | A dash or "Not set", never a collapsed row that shifts its neighbours. |
 
-## Hardening Dimensions
+Check each fix at the narrowest supported width and at 200 % text zoom; both expose the same overflow faster than a wide screen does.
 
-Systematically improve resilience:
+## Languages, scripts and locales
 
-### Text Overflow & Wrapping
+- **Plan for expansion.** Translated strings often run 30 to 40 % longer than English, and short labels can double. Size buttons and tabs to content, never to a fixed width that fits the English word.
+- **Use logical properties** (`margin-inline-start`, `padding-inline`, `inset-inline-end`, `text-align: start`) so a right-to-left layout mirrors without a second stylesheet. Set `dir` on the root and on any island of user content whose direction is unknown (`dir="auto"`).
+- **Mirror meaning, not everything.** Arrows that mean "next" and progress bars flip in right-to-left; logos, media controls and charts with a time axis usually do not.
+- **Format with the platform's locale APIs** (`Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat`, `Intl.PluralRules`) rather than string concatenation. "1 items" and "3/4/2026" are bugs in someone's locale.
+- **Never assemble sentences from fragments.** Word order differs between languages; pass whole messages with placeholders to the translation layer.
+- **Test real scripts.** Arabic or Hebrew for direction, a CJK language for line breaking and font fallback, and emoji (including multi-codepoint ones) in every free-text field. Check that the font stack has a fallback for each script the product supports.
 
-**Long text handling**:
-```css
-/* Single line with ellipsis */
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+## Requests, responses and races
+
+**Map each failure to something the person can do.** A raw status code helps nobody.
+
+| Failure | What the person sees | What they can do |
+|---|---|---|
+| Offline or network error | The content they had stays visible, with a notice that it may be out of date | Retry, or keep working if edits can queue |
+| 400 or 422 validation | The message beside the field it concerns, in plain words | Correct the field; their other input is kept |
+| 401 session expired | A sign-in prompt that returns them to the same place | Sign in without losing the draft |
+| 403 not allowed | Why, and who can grant access | Request access or go back |
+| 404 gone | That the item no longer exists | Navigate to the parent list |
+| 409 conflict | That someone else changed it, and what changed | Review and choose which version stands |
+| 429 rate limited | That they need to wait, and roughly how long | Retry after the wait, ideally automatically |
+| 5xx server error | That it is not their fault | Retry; if it persists, a reference to quote to support |
+
+**Apply a response only if it belongs to the current request.** Aborting a fetch is not enough: the response may already be in flight, a library may ignore the signal, or a cache layer may resolve it anyway. If an older search response arrives after a newer one, the screen shows results for the wrong query. Tag each request and drop any response that is not the latest:
+
+```js
+let latest = 0;
+let controller;
+
+async function runSearch(term) {
+  const ticket = ++latest;          // this request's sequence number
+  controller?.abort();              // still worth doing: it saves bandwidth
+  controller = new AbortController();
+  try {
+    const rows = await fetchRows(term, { signal: controller.signal });
+    if (ticket !== latest) return;  // a newer request started; discard this one
+    render(rows);
+  } catch (err) {
+    if (ticket !== latest || err.name === "AbortError") return;
+    showError(err);
+  }
 }
-
-/* Multi-line with clamp */
-.line-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Allow wrapping */
-.wrap {
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
 ```
 
-**Flex/Grid overflow**:
-```css
-/* Prevent flex items from overflowing */
-.flex-item {
-  min-width: 0; /* Allow shrinking below content size */
-  overflow: hidden;
-}
+The same check applies to anything that resolves later than the state it was based on: route changes, tab switches, filters, pagination and websocket replies keyed to a selection. Compare against the current key (request id, route, selected record id), not against "is the component still mounted".
 
-/* Prevent grid items from overflowing */
-.grid-item {
-  min-width: 0;
-  min-height: 0;
-}
-```
+**Stop double submits at the control and at the server.** Disable the submit control and show progress while a write is pending, and send an idempotency key with writes that create or charge, so a repeated request is recognised rather than applied twice.
 
-**Responsive text sizing**:
-- Use `clamp()` for fluid typography
-- Set minimum readable sizes (16px body on mobile; 14px only for genuinely secondary text. mobile browsers force-zoom focused inputs under 16px, which breaks form layouts)
-- Test text scaling (zoom to 200%)
-- Ensure containers expand with text
+## When a save's outcome is unknown
 
-### Internationalization (i18n)
+A timeout after the request was sent is not a failure. The server may have applied the write, may still be applying it, or may never have received it. Treat this as its own state:
 
-**Text expansion**:
-- Add 30-40% space budget for translations
-- Use flexbox/grid that adapts to content
-- Test with longest language (usually German)
-- Avoid fixed widths on text containers
+- **Name it honestly.** "We could not confirm this was saved" is different from "Save failed". Telling someone it failed when it succeeded invites a duplicate order or payment.
+- **Find out before acting again.** Re-read the resource (or look it up by the idempotency key) and show the real result. Poll on a short, bounded schedule rather than once.
+- **Never offer a blind retry for a non-idempotent write in this state.** A "Try again" button on a payment, order, message send or account creation can apply it twice. Offer "Check status" instead, and allow a retry only once the server confirms the first attempt did not land, or when the request carries an idempotency key the server honours.
+- **Keep the person's input** until the outcome is known, so nothing has to be retyped.
+- **Idempotent writes** (a PUT that sets a value, a toggle to an explicit state) may retry automatically with backoff, because applying them twice changes nothing.
 
-```jsx
-// Bad: Assumes short English text
-<button className="w-24">Submit</button>
+## States people actually reach
 
-// Good: Adapts to content
-<button className="px-4 py-2">Submit</button>
-```
+Design each of these for every data region, not just the page:
 
-**RTL (Right-to-Left) support**:
-```css
-/* Use logical properties */
-margin-inline-start: 1rem; /* Not margin-left */
-padding-inline: 1rem; /* Not padding-left/right */
-border-inline-end: 1px solid; /* Not border-right */
+- **Loading:** a skeleton shaped like the content when the layout is known; a spinner only for short, unknown waits. Show it after about 300 ms so fast responses do not flash.
+- **Empty:** why it is empty and the next action. "No invoices yet" with "Create invoice" beats a blank table.
+- **Filtered to nothing:** different from empty. Say which filter excluded everything and offer to clear it.
+- **Partial:** some regions loaded, one failed. Fail the region, not the page.
+- **Stale:** data shown from cache while a refresh runs or after it failed. Say so, with the time it was last fetched.
+- **Large:** thousands of rows. Paginate or virtualise, keep headers sticky, and test scroll and selection at that size.
+- **Permission-limited:** controls the person cannot use are hidden or disabled with a reason, consistently across the product.
 
-/* Or use dir attribute */
-[dir="rtl"] .arrow { transform: scaleX(-1); }
-```
+## Input, permissions and gestures
 
-**Character set support**:
-- Use UTF-8 encoding everywhere
-- Test with Chinese/Japanese/Korean (CJK) characters
-- Test with emoji (they can be 2-4 bytes)
-- Handle different scripts (Latin, Cyrillic, Arabic, etc.)
+- **Validate on the client for speed and on the server for truth.** Client rules can be skipped; the server must reject what the client should have caught, and the interface must show that rejection beside the field.
+- **Respect constraints in the control:** `maxlength`, `inputmode`, `autocomplete` tokens and the right input type cost nothing and prevent whole classes of bad input.
+- **Paste and autofill must work.** Masks that fight pasted values, or fields that block paste, push people to give up.
+- **Device permissions** (camera, location, notifications) need a pre-prompt explaining the benefit, and a path that still works when the person says no.
+- **Interrupted gestures:** custom sliders, drag handles and swipe areas must recover when a drag is cancelled. Handle `pointercancel` and `lostpointercapture`, release capture when the pointer leaves the window, ignore a second touch mid-drag, and leave the control usable for the next drag. Test by releasing outside the control, switching apps mid-drag, and scrolling across it.
 
-**Date/Time formatting**:
-```javascript
-// Use Intl API for proper formatting
-new Intl.DateTimeFormat('en-US').format(date); // 1/15/2024
-new Intl.DateTimeFormat('de-DE').format(date); // 15.1.2024
+## Keyboard, zoom and forced colours
 
-new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD'
-}).format(1234.56); // $1,234.56
-```
+- Every action reachable by mouse is reachable by keyboard, in a sensible order, with a visible focus indicator.
+- Focus moves into dialogs when they open and returns to the trigger when they close.
+- At 200 % zoom and at 400 % (reflow at 320 CSS px wide) nothing is clipped and nothing needs two-dimensional scrolling except data tables and maps.
+- In forced-colours mode, state still reads: use real borders or outlines (a transparent outline becomes visible there) rather than background colour alone.
+- Error and status messages are announced, for example through a live region, not only shown.
 
-**Pluralization**:
-```javascript
-// Bad: Assumes English pluralization
-`${count} item${count !== 1 ? 's' : ''}`
+## Stress fixtures
 
-// Good: Use proper i18n library
-t('items', { count }) // Handles complex plural rules
-```
+Hand-picked test data hides the cases nobody thought of. Generate fixtures instead, and make them repeatable:
 
-### Error Handling
+1. **Build a generator with a fixed seed**, so the same seed always produces the same data and a failure can be replayed exactly. Record the seed in the test name or report.
+2. **Cover the hostile cases on purpose,** mixed with ordinary records:
+   - very long names, titles and descriptions, including one unbroken 200-character token;
+   - empty strings, missing optional fields and empty lists;
+   - very large and very small numbers, negative values, many decimal places;
+   - right-to-left text, mixed-direction text, CJK and emoji;
+   - missing, slow or broken images and avatars;
+   - dates at month, year and time-zone boundaries;
+   - one item, exactly one page of items, and many thousands.
+3. **Feed the fixtures through the real data-loading path** (the same API client, store and serialisation the product uses, with the network mocked at its edge), not straight into a component. Many breaks live in parsing, sorting and formatting, which a component-level fixture skips.
+4. **When a fixture breaks the interface, shrink it.** Remove fields and records one at a time, re-running after each, until only the fields that cause the failure remain. A failing case of "one record, name is 180 characters with no spaces" is a bug report; a 400-record dump is not.
+5. **Keep the shrunken case as a regression test** and fix the cause (the container, the formatter, the parser), not the fixture.
 
-**Network errors**:
-- Show clear error messages
-- Provide retry button
-- Explain what happened
-- Offer offline mode (if applicable)
-- Handle timeout scenarios
+## Done means
 
-```jsx
-// Error states with recovery
-{error && (
-  <ErrorMessage>
-    <p>Failed to load data. {error.message}</p>
-    <button onClick={retry}>Try again</button>
-  </ErrorMessage>
-)}
-```
-
-**Form validation errors**:
-- Inline errors near fields
-- Clear, specific messages
-- Suggest corrections
-- Don't block submission unnecessarily
-- Preserve user input on error
-
-**API errors**:
-- Handle each status code appropriately
-  - 400: Show validation errors
-  - 401: Redirect to login
-  - 403: Show permission error
-  - 404: Show not found state
-  - 429: Show rate limit message
-  - 500: Show generic error, offer support
-
-**Graceful degradation**:
-- Core functionality works without JavaScript
-- Images have alt text
-- Progressive enhancement
-- Fallbacks for unsupported features
-
-### Edge Cases & Boundary Conditions
-
-**Empty states**:
-- No items in list
-- No search results
-- No notifications
-- No data to display
-- Provide clear next action
-
-**Loading states**:
-- Initial load
-- Pagination load
-- Refresh
-- Show what's loading ("Loading your projects...")
-- Time estimates for long operations
-
-**Large datasets**:
-- Pagination or virtual scrolling
-- Search/filter capabilities
-- Performance optimization
-- Don't load all 10,000 items at once
-
-**Concurrent operations**:
-- Prevent double-submission (disable button while loading)
-- Handle race conditions
-- Optimistic updates with rollback
-- Conflict resolution
-
-**Interrupted gestures** (custom sliders, drag surfaces, scrollable control strips):
-- A second finger or pointer lands mid-drag: the first drag keeps its pointer or ends cleanly, never jumps to the new one
-- The browser cancels the gesture to scroll (`pointercancel`), capture is lost (`lostpointercapture`), the pointer is released outside the control, or the window loses focus (`blur`) mid-drag: clear the dragging state and release capture
-- After each of these, the next tap or drag works without a reload
-
-**Permission states**:
-- No permission to view
-- No permission to edit
-- Read-only mode
-- Clear explanation of why
-
-**Browser compatibility**:
-- Polyfills for modern features
-- Fallbacks for unsupported CSS
-- Feature detection (not browser detection)
-- Test in target browsers
-
-### Input Validation & Sanitization
-
-**Client-side validation**:
-- Required fields
-- Format validation (email, phone, URL)
-- Length limits
-- Pattern matching
-- Custom validation rules
-
-**Server-side validation** (always):
-- Never trust client-side only
-- Validate and sanitize all inputs
-- Protect against injection attacks
-- Rate limiting
-
-**Constraint handling**:
-```html
-<!-- Set clear constraints -->
-<input
-  type="text"
-  maxlength="100"
-  pattern="[A-Za-z0-9]+"
-  required
-  aria-describedby="username-hint"
-/>
-<small id="username-hint">
-  Letters and numbers only, up to 100 characters
-</small>
-```
-
-### Accessibility Resilience
-
-**Keyboard navigation**:
-- All functionality accessible via keyboard
-- Logical tab order
-- Focus management in modals
-- Skip links for long content
-
-**Screen reader support**:
-- Proper ARIA labels
-- Announce dynamic changes (live regions)
-- Descriptive alt text
-- Semantic HTML
-
-**High contrast mode**:
-- Test in the operating system's high-contrast mode
-- Don't rely only on color
-- Provide alternative visual cues
-
-### Performance Resilience
-
-**Slow connections**:
-- Progressive image loading
-- Skeleton screens
-- Optimistic UI updates
-- Offline support (service workers)
-
-**Memory leaks**:
-- Clean up event listeners
-- Cancel subscriptions
-- Clear timers/intervals
-- Abort pending requests on unmount
-
-**Throttling & Debouncing**:
-```javascript
-// Debounce search input
-const debouncedSearch = debounce(handleSearch, 300);
-
-// Throttle scroll handler
-const throttledScroll = throttle(handleScroll, 100);
-```
-
-## Testing Strategies
-
-**Manual testing**:
-- Test with extreme data (very long, very short, empty)
-- Test in different languages
-- Test offline
-- Test slow connection (throttle to 3G)
-- Test with screen reader
-- Test keyboard-only navigation
-- Test on old browsers
-
-**Automated testing**:
-- Unit tests for edge cases
-- Integration tests for error scenarios
-- E2E tests for critical paths
-- A behavioral regression for each confirmed gesture fix, when the project's test runner can drive input
-- Visual regression tests
-- Accessibility tests (an automated accessibility scanner)
-
-**IMPORTANT**: Hardening is about expecting the unexpected. Real users will do things you never imagined.
-
-**NEVER**:
-- Assume perfect input (validate everything)
-- Ignore internationalization (design for global)
-- Leave error messages generic ("Error occurred")
-- Forget offline scenarios
-- Trust client-side validation alone
-- Use fixed widths for text
-- Assume English-length text
-- Block entire interface when one component errors
-
-## Verify Hardening
-
-Test thoroughly with edge cases:
-
-- **Long text**: Try names with 100+ characters
-- **Emoji**: Use emoji in all text fields
-- **RTL**: Test with Arabic or Hebrew
-- **CJK**: Test with Chinese/Japanese/Korean
-- **Network issues**: Disable internet, throttle connection
-- **Large datasets**: Test with 1000+ items
-- **Concurrent actions**: Click submit 10 times rapidly
-- **Interrupted gestures**: Add a second finger mid-drag, scroll across the control, release outside it, switch windows mid-drag; then drag again
-- **Errors**: Force API errors, test all error states
-- **Empty**: Remove all data, test empty states
-
-For gestures, say what produced the evidence (emulated viewport, synthesized touch, which engine, physical device) and name what stayed untested.
-
-When edge cases are covered, hand off to the polish playbook for the final pass.
+- Every fixture category above renders without overlap, clipping of essential content or layout shift, at the narrowest and widest supported sizes.
+- Every network call has a designed loading, error and (for writes) outcome-unknown state, and late responses cannot overwrite newer ones.
+- Writes that create or charge cannot be applied twice by a double click or a retry.
+- Keyboard, zoom, forced colours and one right-to-left language have been checked on the changed surfaces.
+- Run [`scripts/ui_lint.py`](../scripts/ui_lint.py) over the changed files and fix or justify every finding.
+- The report lists what was hardened, what was deliberately left, and the fixture seed used.

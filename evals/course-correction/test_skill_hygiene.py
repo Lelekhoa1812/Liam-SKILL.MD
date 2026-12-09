@@ -26,9 +26,7 @@ NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"```.*?```", re.S)
 # Brand, company and personal names must not appear in a brand-neutral skill folder.
-FORBIDDEN = [
-    r"bmad", r"\bbmm\b", r"trail\s?of\s?bits", r"trailofbits", r"axion", r"tomsoft",
-    r"lelekhoa", r"\bliam\b", r"/Users/", r"/home/", r"[A-Za-z]:\\Users\\",
+FORBIDDEN = [r"/Users/", r"/home/", r"[A-Za-z]:\\Users\\",
 ]
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 

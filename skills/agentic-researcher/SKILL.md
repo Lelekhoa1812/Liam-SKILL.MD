@@ -1,6 +1,6 @@
 ---
 name: agentic-researcher
-description: Runs an autonomous research programme on any topic (mathematics, physics, computer science, machine learning, biology, chemistry, social science, engineering) from one prompt, for hours or days, under human supervision. Grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, analyse, red-team, replicate and grade every claim against evidence, with a ledger script that locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget. Use when the user asks to research, investigate, explore or study a question in depth, run experiments or simulations autonomously, test hypotheses, reproduce or extend a paper, find whether something is true, run a research loop or autoresearch, or keep researching until an answer is established. Not for a quick factual lookup, a cited literature report with no experiments (use a deep-research skill), or debugging one failing test.
+description: Runs an autonomous research programme on any topic (mathematics, physics, computer science, machine learning, biology, chemistry, social science, engineering) from one prompt, for hours or days, under human supervision. Grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, analyse, red-team, replicate and grade every claim against evidence, with a ledger script that locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget. Use when the user asks to research, investigate, explore or study a question in depth, run experiments or simulations autonomously, test hypotheses, reproduce or extend a paper, find whether something is true, run an autonomous research loop, or keep researching until an answer is established. Not for a quick factual lookup, a cited literature report with no experiments (use a deep-research skill), or debugging one failing test.
 ---
 
 # Agentic researcher
@@ -13,7 +13,7 @@ There is **no fixed budget** on cycles, hours or tokens. The programme continues
 
 - "Research whether X", "find out why Y", "test the hypothesis that Z", "explore this conjecture", "reproduce and extend this paper", "run experiments until we know".
 - Open-ended questions that need experiments, simulations, proofs, data analysis or computation, not just reading.
-- Long or overnight work: "keep going for days", "work on this while I'm away", "autoresearch this".
+- Long or overnight work: "keep going for days", "work on this while I'm away", "research this on your own".
 - Not for a one-off fact or a cited literature summary with no experiments: answer directly or use a deep-research skill. Not for fixing a known bug: use `systematic-debugging` or `bugfix-with-failing-test`. Not for building a feature to an agreed spec: use `continuous-refine-loop`.
 
 ## The six commitments

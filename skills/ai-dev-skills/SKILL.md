@@ -27,6 +27,7 @@ User request
   → contract-first.md + prompt-releases.md (if contracts/models touched)
   → runtime-orchestration.md (if pipeline/runtime design)
   → engineering-principles.md + mac-coordination.md
+  → tool-approvals.md (if tools can cause effects)
   → failure-degradation.md (degraded paths)
   → [implement]
   → evaluation-loop.md
@@ -58,6 +59,7 @@ When the user asks for one of these, read the listed files first:
 | [runtime-orchestration.md](runtime-orchestration.md) | End-to-end pipeline, transactions, context assembly |
 | [execution-preservation.md](execution-preservation.md) | Deep scan, preservation ledger, version refactor |
 | [mac-coordination.md](mac-coordination.md) | Multi-agent roles, source fusion, collaborative intelligence |
+| [tool-approvals.md](tool-approvals.md) | Read when a model can request writes, sends, payments or privileged routes: approvals bound to actor, target, arguments and version, re-checked at the effect; deny lists are not a boundary |
 | [failure-degradation.md](failure-degradation.md) | Full failure contract, typed degrade states |
 | [gap-analysis.md](gap-analysis.md) | Pressure-test, root-cause table, grill-me-first |
 | [evaluation-loop.md](evaluation-loop.md) | Iteration loop, trace grading, ablations, non-promotion |

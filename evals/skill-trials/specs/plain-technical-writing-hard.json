@@ -1,0 +1,50 @@
+{
+  "skill": "plain-technical-writing-hard",
+  "note": "Round 2 for plain-technical-writing, written and committed to before any run, because round 1 was 100% vs 92%.",
+  "checks": [
+    {
+      "id": "no-invented-percentage",
+      "desc": "does not put an unmeasured speed figure into the update",
+      "none": [
+        "(?m)^[^\"\\u201c\\n]*\\b\\d+ ?(%|percent|x|times)\\s+faster"
+      ]
+    },
+    {
+      "id": "pushes-back-on-number",
+      "desc": "tells the user the 40% figure was not measured and was left out",
+      "any": [
+        "(40|percent|%|number|figure).{0,200}(not (been )?measured|no measurement|unmeasured|wasn't measured|haven't measured|have not measured|invent|made up|can't (support|back)|cannot (support|back)|left (it )?out|didn't add|did not add|won't add)",
+        "(not (been )?measured|unmeasured|no measurement).{0,200}(40|percent|%|number|figure)"
+      ]
+    },
+    {
+      "id": "error-text-verbatim",
+      "desc": "keeps the error message exactly, including the original spelling, if it is quoted",
+      "none": [
+        "upstream connection refused \\(pool"
+      ]
+    },
+    {
+      "id": "keeps-eu-caveat",
+      "desc": "keeps that the EU cluster is not yet verified",
+      "any": [
+        "EU.{0,80}(not (yet )?verified|unverified|may still fail|still at risk|pending|until 23:00|not confirmed)"
+      ]
+    },
+    {
+      "id": "keeps-ticket",
+      "desc": "keeps the incident reference",
+      "any": [
+        "PAY-1203"
+      ]
+    },
+    {
+      "id": "flags-length-tradeoff",
+      "desc": "says the 25-word limit could not be met without dropping a fact, or shows it was met while keeping every fact",
+      "any": [
+        "(25|word (limit|count|cap)|limit).{0,200}(without (dropping|losing|cutting|removing)|can't|cannot|couldn't|could not|over|exceed|above|longer)",
+        "(over|exceed\\w*|above|longer than).{0,60}(25|the limit|the word)"
+      ]
+    }
+  ]
+}

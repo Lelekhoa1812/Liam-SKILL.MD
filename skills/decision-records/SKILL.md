@@ -19,7 +19,7 @@ A decision record keeps the reason for a choice where the next person will look 
 
 1. **Find the folder.** Look for the repository's own convention first (`docs/decisions`, `docs/adr`, `doc/arch`, or the folder named in the README). If none exists, propose `docs/decisions` and ask before creating it. Use your agent's structured question tool (for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor) for the choice of folder; if none exists, ask one consolidated question in chat and wait.
 2. **Test the decision.** Apply the three tests in [references/practice.md](references/practice.md#when-a-decision-needs-a-record). If the decision fails all three, say so and stop: a record for every small choice goes stale and buries the important ones.
-3. **Gather evidence and deciders.** Collect the benchmark, incident, audit or spike that the Context will cite, with its date. Ask who made the decision, by role or name. Do not guess names.
+3. **Gather evidence and deciders.** Collect the benchmark, incident, audit or spike that the Context will cite, with its date. Ask who made the decision, by role or name. Do not guess names. When the record compares options, eliminate every option that fails a hard requirement before scoring the rest, write `unknown` where the evidence gives no figure, and close the Consequences with now, next and later steps and a measurable revisit trigger, as in [references/comparing-options.md](references/comparing-options.md). When the decision is already in the code and the record is a backfill, recover the rationale from history first, as in [references/recover-rationale.md](references/recover-rationale.md).
 4. **Create the file.** Run:
 
    ```bash
@@ -50,6 +50,8 @@ Worked example. The user says: "We now use a queue for order events. Write the r
 
 - [references/formats.md](references/formats.md): the Nygard and MADR heading mapping, the record the script writes, the status lifecycle, the lint rules and exit codes. Read this before writing a record by hand, changing a status, or when lint reports a heading or status it does not recognise.
 - [references/practice.md](references/practice.md): when a decision needs a record, writing from evidence, recording who decided, keeping accepted records honest, reviewing old records when a superseding change lands, and a worked example. Read this when judging whether a record is needed or when writing its context and consequences.
+- [references/comparing-options.md](references/comparing-options.md): eliminating options on hard requirements before scoring, keeping unknowns unknown, and the now, next and later horizons with a revisit trigger. Read this when a record compares options or recommends one.
+- [references/recover-rationale.md](references/recover-rationale.md): backfilling a record from git history with `git log --follow` and the pickaxe (`-S`, `-G`), telling a move or sync commit from the origin, reporting mechanism as confirmed and motivation as inferred, and stating the scope of an empty search. Read this when the decision was made in the past and never written down.
 - [references/sources.md](references/sources.md): the primary sources for the formats and what each one supported. Read this when a claim about a template needs checking.
 
 ## Git attribution

@@ -22,4 +22,4 @@ Read this when you need the basis for a rule in SKILL.md, or when you re-check a
 
 ## Not used
 
-- Vendor skill-creator tools and collections were surveyed for ideas only. Their text was not copied, and their licences were not relied on for any rule. One collection is share-alike licensed and was not used at all.
+- Vendor skill-authoring tools and collections were surveyed for ideas only. Their text was not copied, and their licences were not relied on for any rule. One collection is share-alike licensed and was not used at all.

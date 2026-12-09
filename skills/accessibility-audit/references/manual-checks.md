@@ -64,7 +64,10 @@ Pointer targets must be at least 24 by 24 CSS px, or meet one of the exceptions:
 ## 7. Motion and timing (2.2.1, 2.2.2, 2.3.1, 2.5.4)
 
 - Find auto-playing carousels, tickers and animations. Each moving element that runs more than five seconds alongside other content needs a pause, stop or hide control (2.2.2).
-- Check for flashing content. Flashes above the general flash threshold fail 2.3.1. Judge by watching the content; do not guess.
+- Check for flashing content (2.3.1). A general flash is a pair of opposing changes in relative luminance of at least 10 % of the maximum, where the darker state is below 0.80 relative luminance; more than three in any one second fails, unless the flashing area is small enough to fall under the threshold. Do not guess from a description.
+  - **With a video file and ffmpeg installed**, screen it first: `python3 <skill-folder>/scripts/flash_check.py <video> [--fps <rate>] [--json]`. Use `--fps` at or above the video's own frame rate (default 60), because sampling slower can skip flashes. If you measured per-frame luminance with another tool, pass the values instead with `--luminance <values.json> --fps <rate>`. Exit codes: 0 no second with more than three general flashes, 1 at least one such second (the output gives the start times), 2 usage error or ffmpeg missing.
+  - **What the script does not cover.** It averages luminance over the whole frame, so a flashing region that covers only part of the screen can be diluted below the threshold and missed; it does not measure flash area against the WCAG area limit; and it does **not** check the red flash threshold. A pass is a screening result: record it as "automated screen, general flash only" and still watch any part that strobes, flickers or cuts rapidly, especially saturated red.
+  - **Without ffmpeg (the script exits 2 and prints these steps), or for live content**, step through the suspect part frame by frame, count light-dark-light cycles in each second, and record the check as manual. Treat more than three cycles in a second as a failure unless the flashing area is clearly small or the change is slight, and treat saturated red flashing as a failure unless a tool that measures the red threshold says otherwise.
 - Check timeouts. Session expiry needs a way to extend it (2.2.1).
 - Check that shake or tilt actions have a button alternative (2.5.4).
 

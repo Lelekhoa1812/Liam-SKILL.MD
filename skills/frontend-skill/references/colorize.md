@@ -1,76 +1,78 @@
-> **Additional context needed**: existing brand colors.
+# Colorize
 
-Introduce color as hierarchy, meaning, and atmosphere. Preserve confirmed brand and semantic conventions; do not replace a visual world under the guise of colorizing it.
+Ask first, if no tokens or brand guide answer it: which colours are fixed brand commitments? Those are inputs, not suggestions.
 
----
+This playbook adds colour to a surface that is too grey to show hierarchy or state. It works inside the current visual identity. If the request really means "give this product a new identity", stop and use [new-work.md](new-work.md) instead.
 
-## Visitor mode
+## Start from what is fixed
 
-- **Persuade + Experience:** color may carry the voice and own large regions when the selected world calls for it.
-- **Operate + Read:** color primarily encodes action, selection, status, wayfinding, and reading hierarchy. Rarity gives an accent force.
+Before choosing anything, list:
 
-## Audit before choosing
+- brand colours confirmed in DESIGN.md, tokens or shipped assets;
+- semantic colours already in use for success, warning, error and information, and any domain convention (for example red and green in trading screens mean opposite things in some markets);
+- existing themes (light, dark, high contrast) and whether charts or maps also draw from the palette;
+- places where the grey design hides something: which button is primary, which row is selected, which item is in error.
 
-Read DESIGN.md, tokens, assets, current themes, and representative states. Identify:
+The last list is the work. Colour goes where hierarchy or state is currently invisible.
 
-- which colors are confirmed brand commitments;
-- current surface, text, action, and semantic roles;
-- places where grayscale obscures hierarchy or state;
-- contrast failures and color-only communication;
-- light/dark or data-visualization requirements;
-- whether the task asks for more color or a new identity.
+## Decide the dose
 
-If a new identity is required, use [new-work.md](new-work.md). Ask only when a binding brand decision cannot be inferred.
+- **Operate and Read** surfaces: colour marks action, selection, status and wayfinding. Keep it scarce so it keeps its signal; an accent that appears everywhere stops pointing at anything.
+- **Persuade and Experience** surfaces: colour may own whole regions and set the mood, when the chosen visual world supports it.
 
-## Choose a strategy
+Write one line before editing: the temperature (warm, cool, neutral), the dominant colour, and roughly how much of the screen it covers. The amount should follow the brief, not a fixed percentage.
 
-Name the intended emotional temperature, dominant relationship, contrast range, and color dosage before editing. The strategy may be restrained or immersive; it must follow the brief and selected world rather than a fixed percentage rule.
+## Roles, then values
 
-Build roles, not a bag of swatches:
+Define roles first and give each one a token. Raw hex values scattered through components are what make later theming hard.
 
-- canvas and elevated surfaces;
-- primary and secondary text;
-- action, focus, and selection;
-- borders and separators;
-- success, warning, error, and information;
-- data categories or scales when needed.
+| Role | Covers | Rule |
+|---|---|---|
+| Canvas and raised surfaces | page, cards, popovers | steps in lightness, not new hues |
+| Text: primary and secondary | body, labels, metadata | both pass contrast on every surface they sit on |
+| Action | primary buttons, links | one colour, reserved for things that act |
+| Focus and selection | focus rings, selected rows | visible on every surface, including the action colour |
+| Borders and dividers | separators, inputs | quiet; input borders still need 3:1 |
+| Status | success, warning, error, information | consistent meaning everywhere; never decoration |
+| Data | chart series, scales | handled with the dataviz skill when charts are involved |
 
-Use the project's existing color space. For a new web palette, prefer OKLCH because lightness and chroma can be adjusted predictably. Choose hue from product meaning and visual direction, never from a default category association.
+Theme changes remap these semantic tokens to different primitive values; components should never reference a primitive directly.
 
-## Apply at system scale
+## Choosing values
 
-- Let the strongest color own a deliberate region or role instead of scattering tiny accents.
-- Keep the primary action easy to find; do not spend its color on decoration.
-- Tint neutrals only when the brand hue genuinely creates cohesion. Neutral gray is valid when it serves the world.
-- On colored surfaces, derive secondary text from the foreground or surface hue rather than using washed-out generic gray.
-- Keep semantic meanings consistent, but respect platform and domain conventions instead of assuming fixed hues.
-- For data, use distinct lightness, chroma, shape, label, or pattern so color is not the only code.
-- In dark mode, design surface elevation and contrast explicitly; do not invert the light theme mechanically.
-- Define primitive values and semantic tokens when the project has a token system. Theme changes should normally remap semantic roles.
+- Use the colour space the project already uses. For a new web palette, OKLCH is easiest to reason about: lightness and chroma can be stepped independently and hue stays stable across a ramp.
+- Pick the hue from the product's meaning and its visual world, not from category habit (blue for finance, green for health).
+- In a ramp, lower the chroma as lightness approaches white or black. High chroma at the extremes falls outside what screens can show and turns muddy or neon.
+- Prefer solid tokens to stacked semi-transparent layers. Alpha makes contrast depend on whatever sits behind, so it cannot be verified once.
+- Tint neutrals towards the brand hue only if it makes the surface hang together. Plain grey is a valid choice.
+- Secondary text on a coloured surface is a darker or lighter step of that surface's hue, not a generic grey that looks washed out on it.
 
-Decoration without a relationship to hierarchy, state, content, or the visual world is not a color strategy.
+## Placing colour
 
-## Contrast and perception
+- Give the strongest colour a clear region or role. Many tiny accents scattered around read as noise.
+- The primary action keeps its colour to itself. If decoration uses the same colour, the button stops standing out.
+- Status colours always come with a second cue: an icon, a word or a position. About one in twelve men has a red-green colour vision deficiency.
+- Dark theme is designed, not inverted: raised surfaces get lighter, saturated colours are toned down so they do not glow, and contrast is rechecked.
 
-Verify computed foreground/background pairs:
+## Contrast floor
 
-| Content | WCAG AA minimum |
+These are WCAG 2.2 AA minimums, checked on computed colours, not by eye:
+
+| Content | Minimum ratio |
 |---|---|
-| body text | 4.5:1 |
-| large text | 3:1 |
-| controls, icons, focus indicators | 3:1 |
+| Body text (below 24 px, or below about 18.7 px bold) | 4.5:1 |
+| Large text | 3:1 |
+| Control boundaries, icons that carry meaning, focus indicators | 3:1 against adjacent colours |
 
-Do not rely on eyesight alone. Check interactive states, overlays, text on images, disabled content, and both themes. Simulate common vision deficiencies. Information conveyed by color also needs text, shape, iconography, or position.
+Check hover, pressed, disabled, selected and focus states, text over images, and every theme. Run a colour vision deficiency simulation on screens that use status colour.
 
-When deriving OKLCH ramps, vary lightness and reduce chroma near white and black. Do not keep high chroma at extreme lightness merely to make the math uniform. Prefer explicit colors over chains of translucent overlays when alpha would make contrast context-dependent.
+## Checks
 
-## Verify
+- [ ] Every colour in the diff maps to a role token or a stated atmospheric purpose.
+- [ ] Squinting at the screen, the eye lands on the intended action or state first.
+- [ ] The palette holds up on dense, empty, error and loading states, not just the happy path.
+- [ ] Each theme was composed and checked on its own.
+- [ ] All pairs meet the contrast floor, and no information depends on colour alone.
+- [ ] The result still looks like this product.
 
-- Every color has a stable role or a world-specific atmospheric purpose.
-- Attention lands on the intended action, content, or state.
-- The palette works across quiet, dense, interactive, error, and empty states.
-- Light and dark themes are each composed, not mechanically inverted.
-- Contrast and non-color cues pass in all relevant states.
-- The result is recognizably this product, not a generic “colorful” treatment.
-
-When the palette earns its place, hand off to the polish playbook for the final pass.
+Then run [polish](polish.md) for the final pass.

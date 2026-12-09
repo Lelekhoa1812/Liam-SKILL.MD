@@ -25,8 +25,6 @@ STDLIB_ALLOW = {
 # (Claude Code, Cursor) are allowed. Tool names such as wrk2 or JMH are allowed as
 # verified examples and are not listed here.
 BRAND_WORDS = [
-    "bmad", "trailofbits", "trail of bits", "superpowers", "mattpocock", "addyosmani",
-    "composio", "voltagent",
 ]
 ATTRIBUTION_HEADING = "## Git attribution"
 

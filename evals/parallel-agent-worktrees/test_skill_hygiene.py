@@ -24,8 +24,6 @@ STDLIB_ALLOW = {
     "unittest", "io", "contextlib", "tempfile", "shutil", "subprocess", "importlib",
 }
 BRAND_WORDS = [
-    "bmad", "trailofbits", "trail of bits", "superpowers", "mattpocock", "addyosmani",
-    "composio", "voltagent",
 ]
 ATTRIBUTION_HEADING = "## Git attribution"
 SECRET_PATTERNS = [

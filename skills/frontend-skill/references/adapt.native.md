@@ -1,60 +1,69 @@
-# Adapt (Native)
+# Adapt (native)
 
-> **Additional context needed**: target platforms/devices and usage contexts.
+Use this to carry a native design (iOS, Android, or one app on both) into a context it was not built for: a larger device, another orientation, a folding screen, the other platform, or a website becoming an app. Web targets, including mobile web, use [adapt.md](adapt.md) instead.
 
-Adapt an existing **native** design (iOS, Android, or a design that covers both) to a different context: another device class, orientation, platform, or origin. The trap is treating adaptation as scaling. The job is rethinking the experience for the new context, inside the platform conventions of [ios.md](ios.md) / [android.md](android.md); read the target platform's reference before planning.
+Read the target platform's reference first, [ios.md](ios.md) or [android.md](android.md), because every adaptation must end inside that platform's conventions. If the user has not said which devices and contexts matter, ask before planning.
 
-## Assess Adaptation Challenge
+## 1. Name the move
 
-1. **Source context**: what was it designed for, and what assumptions did it make? (Phone-only? Portrait-only? One platform's idioms? A website?)
-2. **Target context**: which device class (phone, tablet, foldable), orientation, platform, and usage posture (one-handed on the go vs two-handed at rest)?
-3. **What breaks**: navigation that doesn't fit the target, layouts that stretch instead of restructure, gestures or controls that don't exist there?
+Write down, in two or three lines, what the design assumed and what the new context changes. For example:
 
-## Adaptation Strategies
+```text
+Assumed: phone, portrait only, one hand, iOS idioms.
+Target: Android tablets, both orientations, split-screen likely.
+Breaks: tab bar becomes a rail; detail screens should sit beside the list; back chevron must go.
+```
 
-### Phone → Tablet (tablets and large screens)
+Then pick the matching section below. A port to the other platform onto a tablet is two moves; do both.
 
-- **Restructure, don't stretch.** A scaled-up phone UI on a tablet is the failure mode. Use size classes (iOS) / window size classes (Android) to switch structure.
-- **Navigation changes shape**: tab bar stays or becomes a sidebar on tablets; Android navigation bar becomes a rail or drawer on expanded width.
-- **Use the width**: split-screen / master-detail (list + detail side by side), multi-column grids, popovers where phones used sheets.
-- **Multitasking is a size, not an edge case**: tablet split-screen and Android multi-window can hand you a phone-width window on a tablet; size-class-driven layout handles both for free.
+## 2. Moves
 
-### Orientation & foldables
+### Bigger screen (tablet, unfolded device, desktop-class window)
 
-- Landscape restructures (side-by-side panes, repositioned controls); never clip or letterbox. Lock orientation only when the task truly demands it.
-- Foldables (Android): react to posture and hinge via window size classes; test folded, unfolded, and tabletop.
+- Change the structure, do not enlarge it. A phone layout scaled to tablet width is the defining failure. Switch layouts on size classes (iOS) or window size classes (Android).
+- Use the extra width: a list beside its detail, grids with more columns, and popovers or side panels where the phone needed full sheets.
+- Move navigation to the form the platform uses at that width: a sidebar on iPadOS, a rail or drawer on Android.
+- Treat split-screen and multi-window as ordinary sizes. A tablet can hand the app a phone-width window, and class-driven layout handles that without special cases.
 
-### Platform → platform (iOS ↔ Android)
+### Orientation and folding
 
-Translate idioms; never transplant them:
+- Landscape gets its own arrangement (panes side by side, controls moved within reach), not a letterboxed or clipped portrait screen.
+- Lock orientation only when the task truly needs it, such as a camera viewfinder. Never lock it to hide a layout bug.
+- On foldables, respond to posture and hinge position: test folded, unfolded and half-open (tabletop), and keep content off the hinge.
 
-| iOS | Android |
-|---|---|
-| Tab bar | Navigation bar / rail / drawer |
-| Edge-swipe back, back chevron | System back gesture / button |
-| Switch, segmented control, system pickers | platform switch, chips, platform pickers |
-| Action sheet | Bottom sheet / platform dialog |
-| the platform icon set, the system typeface, system text scaling | the platform icon set, the platform sans-serif, sp scaling |
-| Semantic system colors, materials | platform colour roles, tonal elevation |
-| System push/sheet transitions | Content-expanding, lateral and depth-based transitions, crossfades |
+### The other platform
 
-Rebuild navigation and controls in the target's vocabulary; carry over the brand's expressive layer (palette intent, type accent, motion personality) through the target's theming system.
+Translate each idiom into the target's own form. Carry over the brand's palette intent, type accent and motion character through the target's theming, and rebuild everything structural.
 
-### Web → native (porting a website or web app)
+| Concept | On iOS | On Android |
+|---|---|---|
+| Top-level sections | Tab bar | Navigation bar, rail or drawer by width |
+| Going back | Edge swipe and back button in the bar | System Back gesture or button |
+| Binary setting | Switch | Switch styled by the platform |
+| Choosing one of a few | Segmented control | Chips or segmented buttons |
+| Choice of actions | Action sheet or menu | Bottom sheet or menu |
+| Text sizing | System text styles | Type scale roles in sp |
+| Colour | Semantic system colours, one tint | Colour roles, optional dynamic colour |
+| Depth | Blur materials | Tonal surface levels |
+| Icons | System symbol library | Platform icon set |
+| Moving between screens | Push, and sheets rising | Platform transition patterns (container transform and similar) |
 
-Reconform, don't reflow. Replace web navigation with the platform's model, HTML-shaped controls with platform controls, hover affordances with touch-first ones, and px-based type with system text scaling / sp. Then hold the result to the full platform reference; the slop test there is the acceptance bar.
+### Website to app
 
-## Implement & Verify
+Reshape rather than reflow. Swap web navigation for the platform's own, web form elements for native controls, hover hints for touch-friendly ones, and pixel-sized text for text that scales. Then check the result against the full platform reference; the trust test there is the pass mark.
 
-- Drive structure from **size classes / window size classes**, never from device-model checks.
-- Respect safe areas and window insets in every new configuration (notch, hinge, status bar, keyboard).
-- Test on simulators for breadth, then real hardware for truth: at least one phone and one tablet per shipped platform, both orientations, split-screen where supported.
+## 3. Build and check
 
-When the adaptation feels native to each context, hand off to the polish playbook for the final pass.
+- Drive layout from size classes or window size classes. Never branch on device model names; new devices break those checks.
+- Every new configuration must respect safe areas and window insets: cutouts, the hinge, system bars and the keyboard.
+- Use simulators and emulators for breadth, then hardware for what they fake: posture, gestures and performance. On each platform you ship, cover a phone and a tablet in portrait and landscape, plus split-screen where the platform offers it. Capture with the commands in the platform reference.
+- Report which device or simulator produced each result, and name anything left untested.
 
-**NEVER**:
-- Ship a stretched phone layout on a tablet
-- Port one platform's controls or navigation onto the other
-- Hide core functionality on smaller devices (if it matters, make it work)
-- Lock orientation to dodge a layout bug
-- Trust simulators alone (posture, gestures, and performance need hardware)
+When every context feels native, hand over to [polish](polish.md) for the final pass.
+
+## Never
+
+- A stretched phone layout on a tablet.
+- One platform's controls or navigation shipped on the other.
+- Core features missing on smaller devices. If a feature matters, make it work at that size.
+- Conclusions about gestures or performance drawn from a simulator alone.

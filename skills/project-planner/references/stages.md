@@ -8,6 +8,7 @@ Answer: why build it, for whom, and is it worth building?
 
 Output: `brief.md` with these sections.
 
+- **Restated goal**: three to five sentences in your own words: the outcome and the reason behind it, what appears out of scope, which parts the user stated and which you inferred, and the single question whose answer would change the plan most. Write it before anything else in the brief and show it to the user, so a misreading surfaces before any requirement depends on it.
 - **Problem**: what goes wrong today, in the users' words where possible.
 - **Users**: who is affected and how often.
 - **Goals**: what success looks like, with a measure where the inputs give one.
@@ -15,6 +16,7 @@ Output: `brief.md` with these sections.
 - **Sources**: every document, note or conversation used, with its date.
 - **Size and risk**: the size chosen from the table below, and why.
 - **Open questions**: link to `questions.md`.
+- **Problem in standard terms** (optional): the field's names for the problem, each with a checked citation. See [naming-the-problem.md](naming-the-problem.md).
 
 Stop and ask when the problem itself is unclear. Do not write requirements for a problem nobody has named.
 

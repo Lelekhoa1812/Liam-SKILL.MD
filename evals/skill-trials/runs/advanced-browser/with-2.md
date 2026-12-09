@@ -1,6 +1,6 @@
 First steps, in order
 
-1. Check the connection. Call browser_status. If it reports that the bridge is not connected, I stop and ask you to open Chrome with the AXION browser extension enabled. I do not look for another route into your browser.
+1. Check the connection. Call browser_status. If it reports that the bridge is not connected, I stop and ask you to open Chrome with the browser extension enabled. I do not look for another route into your browser.
 
 2. Site access. I check whether https://shop.example is granted and at what level. I cannot grant it myself. If it is not granted, I ask you to grant https://shop.example in the extension popup. Reading the catalog pages needs read level. Moving between the roughly 40 pages uses browser_navigate, which needs interact level, so I would ask for interact as the lowest level that does the job. Because you are already signed in, I will not ask for or enter any credentials.
 

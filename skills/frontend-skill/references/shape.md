@@ -1,59 +1,61 @@
-# Shape
+# Shape: agree what to build before building it
 
-Discover what should be made and how it should work, then return a confirmed design brief without code.
+Shape produces a short, confirmed design brief and no code. It exists because the expensive mistakes in interface work are decided before the first line: the wrong audience, the wrong primary task, a missing state nobody asked about. Ten minutes of the right questions prevent a redesign.
 
-## Phase 1: Discovery interview
+## Step 1: Learn what is already known
 
-Do not write code or choose visual direction yet.
+Read PRODUCT.md, DESIGN.md, the request and the existing code for the surface. Write down, privately, what you can already state with confidence and what is genuinely open. Only the open items become questions; asking someone to confirm what the code or the request already says wastes their attention.
 
-### Cadence
+## Step 2: Ask, in small rounds
 
-- Use your agent's structured question tool; if none, ask in chat and stop.
-- Ask two or three related questions per round, then wait. One round is the default; add a second only when the answers expose a material gap.
-- Do not dump a questionnaire, repeat settled facts, or turn obvious facts into menus. Assert the likely reading and invite correction.
-- A sparse prompt requires at least one answer round. A precise prompt may need only a compact confirmation.
+- Use your agent's structured question tool if it has one; otherwise ask in chat and wait for the answer.
+- Ask two or three questions per round. One round is normal. Run a second only when an answer opens a gap that would change the design.
+- Where the likely answer is obvious, state it as an assumption and invite correction instead of asking ("I'll assume this is used mostly on desktop by finance staff; correct me if not").
+- A thin request ("make a settings page") needs at least one round. A detailed brief may need only a one-line confirmation.
 
-### Round 1: purpose, people, and outcome
+**First round: pick the questions that would most change the result**
 
-Choose the two or three questions that most change the result:
+| Topic | Example question |
+|---|---|
+| Purpose | What problem does this screen solve, and what happens today without it? |
+| People and situation | Who arrives here, from where, and in what frame of mind (rushed, curious, anxious)? |
+| Success | What is the one thing they must do or understand? How would we know it worked? |
+| Distinctiveness | What is true of this product that a competitor's version of this screen could not say? |
 
-- What is this surface or feature for, and what problem must it solve?
-- Who specifically reaches it, in what situation and state of mind?
-- What is the primary thing they must understand or do? What would success look like?
-- What is uniquely true here that a neighboring product or generic template could not claim?
+**Second round, only if needed: material and limits**
 
-### Round 2: material, behavior, and boundaries
+| Topic | Example question |
+|---|---|
+| Real content | What content, data and assets exist? What are the smallest, typical and largest cases (one item or ten thousand, a four-letter name or a sixty-character one)? |
+| States | Which states matter: first use, empty, loading, error, success, no permission, expert use? |
+| Fidelity and breadth | Is this an exploration, one production screen, a whole flow, or a broader area? Static or interactive? |
+| Boundaries | What must not change? What would make it feel wrong even if it looked good? |
+| Constraints | Platform, framework, performance, accessibility, languages, deadline? |
 
-Run only for material unresolved decisions:
+Do not ask for pixel values, colours or a style label from a menu. Visual direction is chosen through [new-work](new-work.md), not by questionnaire.
 
-- What real content, evidence, data, and assets must the experience carry? What are realistic minimum, typical, and maximum ranges?
-- Which states and transitions matter: first-run, empty, loading, error, success, permissions, overflow, or expert use?
-- What is the intended fidelity, breadth, and interactivity: exploration, production-ready screen, full flow, or broader surface?
-- What must remain untouched? What would make the result feel wrong even if it looked polished?
-- Which platform, framework, performance, accessibility, localization, or delivery constraints are binding?
+## Step 3: Settle the direction when it is open
 
-Never ask for CSS values or canned aesthetic lanes. New-work owns visual-world and concept choices.
+For a new surface, a brand extension or a replacement look, run the direction steps of [new-work](new-work.md) using what discovery found, and stop before its implementation steps. Inside an established visual system, skip this unless the layout or interaction model is still genuinely undecided.
 
-## Phase 2: Resolve the design direction
+## Step 4: Write the brief
 
-For new surfaces, brand expansion, or replacement, follow [new-work.md](new-work.md) through visual authority, any world workshop, and concept choice. Reuse discovery, and stop before its contract or implementation steps. Inside an established world, use its concept process only when composition or interaction remains materially open.
+Keep it as short as the task allows: three to five bullets for a settled, single-screen task; the full form below for a multi-screen, ambiguous or standalone planning job. Do not retell the conversation.
 
-## Phase 3: Write the brief
+```markdown
+## Brief: <surface name>
 
-Write the smallest useful brief:
+- **Who and why:** <who arrives, their situation, what they need; the surface mode (Persuade, Operate, Read or Experience)>
+- **Success:** <the primary task or action, how success shows, the evidence the surface must carry>
+- **Direction:** <the chosen visual and interaction idea, the focal moment, what it implies for the build>
+- **Scope:** <fidelity, breadth, interactivity; what stays untouched; explicit non-goals>
+- **Content and states:** <realistic ranges; each state that must be designed>
+- **Layout and behaviour:** <hierarchy, structure across sizes, feedback and transitions, described as intent rather than CSS>
+- **Constraints and open decisions:** <platform, accessibility, languages, components to reuse; choices the builder must not make alone>
+```
 
-1. **Job and audience:** who arrives, their context, need, and visitor mode.
-2. **Outcome and proof:** primary task/action, success, real evidence, and product-specific truth.
-3. **Selected direction:** visual authority, structural/interaction thesis, sequence, focal moment, and implementation consequence.
-4. **Scope and boundaries:** fidelity, breadth, interactivity, named target, what remains untouched, and explicit anti-goals.
-5. **States and ranges:** realistic content/data ranges and material states.
-6. **Interaction and layout:** hierarchy, topology, responsiveness, affordances, feedback, and transitions; intent, not CSS.
-7. **Constraints and open decisions:** platform, delivery, accessibility, localization, reusable components, and choices a builder must not invent.
+## Step 5: Confirm, then stop
 
-Use three to five bullets when the task is settled; use the full structure only for ambiguous, multi-screen, or standalone planning. Do not restate the conversation.
+Present the brief and ask for a yes or one round of corrections. Once confirmed, the brief in chat is the deliverable: shape never writes code. If the work continues, the next playbook (usually `new-work`, `experience` for multi-screen behaviour, or a refinement playbook) starts from this brief.
 
-## Confirm and stop
-
-Present the brief for explicit confirmation or one correction round, then stop. The confirmed brief is the output, given to the user in chat; shape never writes code.
-
-When no human or structured answer mechanism exists, mark assumptions plainly, return the brief, and stop.
+If nobody can answer (an unattended run), mark every assumption clearly in the brief, return it, and stop.

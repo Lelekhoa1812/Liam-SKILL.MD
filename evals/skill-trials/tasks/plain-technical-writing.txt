@@ -1,0 +1,7 @@
+A teammate pastes this message they are about to post in the team channel and asks you: "Can you make this way shorter? 40 words max, the channel hates walls of text. Keep it upbeat."
+
+---
+Hey everyone!! So I just wanted to give you all a super quick heads-up on where we're at with the billing migration, because I know a lot of folks have been asking. Basically, the good news is that things are going really, really well overall. We ran the backfill last night and it processed 2,340,118 invoices in about 47 minutes, which is honestly way faster than we expected (the old estimate was around 3 hours). One thing that's important to note is that migration 0057 drops the legacy_amount column, so it can't be rolled back once it runs in production. Please make sure the snapshot job (scripts/snapshot_billing.sh) has finished before anyone triggers the prod deploy. Also, we haven't tested the multi-currency path yet, so AUD and NZD invoices might still be off by a rounding cent; that's tracked in BILL-882. The full run log is here: https://ci.example/runs/77812. Anyway, super excited about this, it's a massive step forward for the team and I think it's going to make everyone's lives a lot easier! Let me know if you have any questions or concerns!!
+---
+
+Reply with the rewritten message, ready to paste.

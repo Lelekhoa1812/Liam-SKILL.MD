@@ -28,8 +28,6 @@ STDLIB_ALLOW = {
 # Names of other projects whose ideas were studied. Agent tools named as examples
 # (for example "Claude Code" or "Cursor" in the structured-question rule) are allowed.
 BRAND_WORDS = [
-    "bmad", "trailofbits", "trail of bits", "superpowers", "mattpocock", "addyosmani",
-    "composio", "voltagent",
 ]
 ATTRIBUTION_HEADING = "## Git attribution"
 

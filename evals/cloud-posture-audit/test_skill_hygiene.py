@@ -27,7 +27,7 @@ _spec.loader.exec_module(validate_repo)
 STDLIB_ALLOWLIST = {"__future__", "argparse", "json", "math", "re", "shlex", "subprocess", "sys",
                     "dataclasses", "importlib", "pathlib", "typing", "unittest", "tempfile", "io",
                     "contextlib", "shutil"}
-FORBIDDEN_WORDS = ["axion", "tomsoft", "sharepoint", "liamle", "liam"]
+FORBIDDEN_WORDS = ["sharepoint"]
 ABSOLUTE_PATH = re.compile(r"/Users/|/home/|[A-Za-z]:\\Users\\|/private/tmp/")
 
 

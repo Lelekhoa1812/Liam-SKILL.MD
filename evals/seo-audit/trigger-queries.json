@@ -1,0 +1,27 @@
+{
+  "skill": "seo-audit",
+  "should_trigger": [
+    {
+      "prompt": "We relaunched the marketing site two weeks ago and organic traffic has halved. Can you audit the build in ./dist and tell me what to fix first?",
+      "expected": "Blocker-first audit: robots.txt, leaked noindex, raw HTML content, status codes and canonicals before titles; run link_graph.py on dist and report each finding with evidence and status."
+    },
+    {
+      "prompt": "We're moving docs.example.com into example.com/docs next month. Here's the list of old URLs. How do we set up the redirects without losing rankings?",
+      "expected": "Map every old URL one to one, one 301/308 hop each, no chains or loops, check the map offline with check_redirects.py and again live after launch with the owner's allowed hosts."
+    },
+    {
+      "prompt": "How do we get our pricing page quoted in AI answers, and should we block GPTBot and the other AI crawlers?",
+      "expected": "Answer-first structure with question headings and facts as text; lay out training versus answer versus user-triggered crawlers and leave the robots.txt decision to the owner."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our product page has an LCP of 4.8 s on mobile. Get it under 2.5 s.",
+      "expected": "Budget-driven speed work belongs to performance-investigation, not an SEO audit."
+    },
+    {
+      "prompt": "Score how ready our public API and docs site are for AI agents: llms.txt, markdown versions and an MCP endpoint.",
+      "expected": "Agent-readiness scoring belongs to agentic-verifier."
+    }
+  ]
+}

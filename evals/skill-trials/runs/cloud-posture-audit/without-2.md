@@ -25,7 +25,7 @@
   - **Slow page or ticket (business hours):** burn rate of 6x over both a 6-hour and a 30-minute window, meaning about 5 percent of the monthly budget is spent in 6 hours.
   - **Ticket only:** burn rate of 1x over both a 3-day and a 6-hour window, meaning the budget would be fully spent by the end of the window if sustained.
   
-  The exact multipliers and windows should be tuned to the checkout traffic pattern and to the team's on-call capacity, and I would say so explicitly. These are standard values from the SRE workbook approach, not thresholds derived from AXION's own SLO data, so they should be validated against real checkout error and latency metrics before being treated as final.
+  The exact multipliers and windows should be tuned to the checkout traffic pattern and to the team's on-call capacity, and I would say so explicitly. These are standard values from the SRE workbook approach, not thresholds derived from the organisation's own SLO data, so they should be validated against real checkout error and latency metrics before being treated as final.
 
 ## Summary for the user
 

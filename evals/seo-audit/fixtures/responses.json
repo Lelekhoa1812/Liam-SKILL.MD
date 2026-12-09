@@ -1,0 +1,24 @@
+{
+  "/blog/1": {"status": 301, "location": "https://new.example/articles/first-post"},
+  "https://new.example/articles/first-post": {"status": 200},
+
+  "/blog/2": {"status": 301, "location": "/blog/2/"},
+  "/blog/2/": {"status": 308, "location": "https://new.example/articles/second-post"},
+  "https://new.example/articles/second-post": {"status": 200},
+
+  "/blog/3": {"status": 302, "location": "https://new.example/articles/third-post"},
+  "https://new.example/articles/third-post": {"status": 200},
+
+  "/blog/4": {"status": 301, "location": "https://new.example/"},
+  "https://new.example/": {"status": 200},
+
+  "/blog/5": {"status": 301, "location": "/blog/5b"},
+  "/blog/5b": {"status": 301, "location": "/blog/5"},
+
+  "/blog/6": {"status": 301, "location": "https://tracker.example/r?u=6"},
+
+  "/blog/7": {"status": 200},
+
+  "/blog/8": {"status": 308, "location": "https://new.example/articles/eighth-post"},
+  "https://new.example/articles/eighth-post": {"status": 404}
+}

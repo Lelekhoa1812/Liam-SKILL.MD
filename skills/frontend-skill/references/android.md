@@ -1,46 +1,43 @@
-# Android platform
+# Android
 
-For native Android apps: Android's declarative UI toolkit, the classic Android view system, React Native, Expo, Flutter shipping to Android hardware.
+Read this whenever the target runs on Android, whatever the toolkit: Compose, the classic view system, React Native, Expo or Flutter.
 
-On native, the platform narrows what brand expression may override. The current Android design system governs structure, navigation, and interaction; brand expresses through the platform's theming (color roles, type scale, shape, motion). A cross-platform app that uses one design system everywhere that also ships to iOS devices still owes iOS its OS guarantees on that hardware: safe-area insets, Reduce Motion, edge-swipe back.
+## How brand and platform split the work
 
-## The Android slop test
+The platform's current design system governs structure, navigation and interaction. The brand enters through that system's theming: colour roles, the type scale, shape and motion tokens. A cross-platform app that also ships to iOS still owes each platform its own guarantees on its own hardware.
 
-Would a fluent Android user trust this app, or trip on off-spec components? The most common tell is an iOS app wearing Android's skin: a bottom-only navigation copied from iOS, a back arrow that ignores the system Back gesture, iOS-style switches and dialogs. The current Android design system is the rulebook; follow its components and theme the brand through it.
+The test for every screen: would a regular Android user trust it, or trip over a component that is almost right? The common failure is an iOS design dressed in Android colours: a back chevron that ignores the system Back action, iOS-style toggles and alerts, a phone tab bar stretched across a tablet. Use the platform components and theme the brand through them.
 
-## Layout & structure
+## Rules
 
-- **platform navigation, matched to size.** Navigation bar (bottom, 3–5 destinations) on compact width; navigation rail or drawer on expanded width. Never ship a phone bottom-bar untouched on a tablet.
-- **System Back always works.** Honor the system Back gesture and Back button; never trap the user or hijack the gesture.
-- **Edge-to-edge with window insets.** Apply the status bar, navigation bar, display cutout, and IME insets so content never hides behind system bars or the keyboard.
-- **Top app bar for screen context**; pair with a FAB when the screen has a single primary action.
+| Area | Rule | Reason |
+|---|---|---|
+| Navigation by width | Compact width: a bottom navigation bar with three to five destinations. Medium and expanded widths: a navigation rail or a navigation drawer. | A bottom bar on a wide screen puts destinations far from the content and wastes the width. |
+| Back | The system Back gesture and button always work and always do the expected thing. Never trap the user or intercept the gesture for something else. | Back is global on Android; an app that breaks it feels broken. |
+| Edge to edge | Draw behind the system bars and apply window insets for system bars, cutouts and the on-screen keyboard. | Current Android versions draw apps edge to edge; without insets, content hides behind system UI or the keyboard. |
+| Screen header | A top app bar gives the screen's context. A floating action button appears only when the screen has one primary action, and never more than one. | One clear primary action; several floating buttons compete. |
+| Touch targets | At least 48 by 48 dp, with 8 dp between targets. | The platform's accessibility guidance sets this size; smaller causes mis-taps. |
+| Type | Map text to the type scale roles (display, headline, title, body, label, each in large, medium and small) instead of choosing sizes per screen. Size text in sp. | Roles keep hierarchy consistent; sp follows the user's font-size setting. |
+| Typeface | The system sans carries body, labels and controls. A brand face enters through the type scale, mainly in display and headline roles. | Legibility at small sizes and with large font scales. |
+| Colour | Reference colour roles such as primary, on-primary, surface, outline and error instead of raw hex. | Roles resolve to the right values in light, dark and high-contrast schemes. |
+| Dynamic colour | Where it suits the brand, derive the scheme from the user's wallpaper (Android 12 and later) and keep a static brand scheme as the fallback. | Users expect personalisation on recent versions; older devices need a defined scheme. |
+| Dark theme | A designed scheme, tested on its own. | An inverted light theme gets contrast and elevation wrong. |
+| Elevation | Show elevation with the standard tonal surface levels, adding shadow only where the system does. | Arbitrary shadows conflict with the tonal model and look off in dark theme. |
+| Components | Use the platform buttons (filled, tonal, outlined, text), chips, switches, bottom sheets, dialogs and snackbars. | Rebuilt components lose platform behaviour and accessibility semantics. |
+| Feedback | Transient confirmations go in a snackbar, with an action such as Undo when useful. Dialogs only for decisions that must interrupt. | A dialog for routine feedback blocks the user for nothing. |
+| Motion | Use the platform transition patterns (container transform, shared axis, fade through, fade) with standard easing and durations. When the system "Remove animations" setting is on, cross-fade or cut instead. | Familiar transitions explain where the user went; some users need motion off. |
 
-## Touch targets
+## Checking the build
 
-- **48×48 dp minimum** for every touch target, with at least 8 dp between them.
+Screenshots come from an emulator or a connected device, never from a web browser rendering of the code.
 
-## Typography
+```sh
+adb devices                                            # list serials
+adb -s <serial> exec-out screencap -p > review/screenshots/phone.png
+adb -s <serial> shell cmd uimode night yes             # dark theme; "no" to restore
+adb -s <serial> shell settings put system font_scale 1.3   # large text; restore with 1.0
+```
 
-- **platform type scale.** Display, Headline, Title, Body, Label roles (large/medium/small each). Map text to roles; never hand-pick sizes per screen.
-- **the platform sans-serif is the system face**; theme a brand face in through the type scale, keeping body, labels, and controls legible and consistent.
-- **sp units, never fixed px**, so type follows the system font-size setting.
-
-## Color & theming
-
-- **platform colour roles** (primary, on-primary, surface, surface-variant, secondary-container, outline, error). Role tokens resolve light/dark and contrast variants automatically; raw hex breaks there.
-- **wallpaper-derived colour (wallpaper-derived colour)** where it fits: derive the scheme from the user's wallpaper on Android 12+, with a static fallback.
-- **Dark theme is a first-class scheme.** Design and test it; never a quick invert.
-- **Tonal elevation.** Convey elevation through the standard surface tonal levels (plus shadow where appropriate); no arbitrary drop shadows.
-
-## Components & motion
-
-- **platform components.** Buttons (filled / tonal / outlined / text), FAB, switches, chips, snackbars, bottom sheets, platform dialogs, navigation bar/rail/drawer. Never port iOS controls or invent equivalents.
-- **One FAB, one primary action.** Never stack FABs or spend one on a secondary task.
-- **Snackbars for transient feedback** (actionable when useful, never a toast for that); dialogs only for decisions that must interrupt.
-- **platform motion patterns.** content-expanding transitions, lateral and depth-based transitions, crossfades, with standard easing and durations; honor the system Remove animations setting with a crossfade or instant cut.
-
-## Verifying the build
-
-- **Screenshots come from the emulator or a connected device, never a browser.** Build and install, then capture with `adb exec-out screencap -p > <path>` (pick a device with `adb -s <serial>` when several are attached). Capture every device class the app ships to, at least one phone and, when tablets are a target, one tablet, and save the screenshots where the user can review them.
-- **Dark theme and font scale belong in the pass.** `adb shell cmd uimode night yes` flips the theme; `adb shell settings put system font_scale 1.3` (restore `1.0` after) catches the clipped labels a fixed layout hides; with several targets attached, the capture's `-s <serial>` goes on these commands too.
-- **Emulators give breadth; gestures, refresh rates, and performance need hardware.** Say which one produced the evidence.
+- Cover every device class in the release: a phone always, and a tablet whenever tablets are supported. Repeat in dark theme and at the larger font scale, where clipped labels appear.
+- Restore the device settings after the pass so the next run starts clean.
+- Emulators are good for breadth. Gestures, high refresh rates and real performance need hardware. Say in the report which one produced each piece of evidence.

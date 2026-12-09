@@ -1,171 +1,195 @@
-# New visual work
+# New work
 
-Use this playbook for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief is a short note that records the strategy for one route or artifact, for example a file in the project docs folder. It is not shipped with the code. Complete the [init](init.md) playbook first when PRODUCT.md is missing. A missing DESIGN.md does not send you back to init.
+Use this playbook to build a surface that does not exist yet, or to replace a product's visual world. Three documents divide the knowledge:
+
+- `PRODUCT.md` holds product truth. If it is missing, run [init](init.md) first.
+- `DESIGN.md` holds durable visual decisions. A missing DESIGN.md does not send you back to init; this playbook decides what to do about it.
+- A **surface brief** is a short development note for one route or artifact (for example `docs/briefs/<route>.md`). It holds that surface's strategy and its direction contract and is never shipped.
 
 ## Contents
 
-1. Decide what is already true
-2. Ask what will change the work
-3. Choose the right amount of invention
-4. Commit the world
-5. Record the decision
-6. Build with full commitment
-7. Inspect and finish
+1. [Find the visual authority](#1-find-the-visual-authority)
+2. [Confirm the surface](#2-confirm-the-surface)
+3. [Decide how much to invent](#3-decide-how-much-to-invent)
+4. [The world workshop](#4-the-world-workshop)
+5. [Colour and type](#5-colour-and-type)
+6. [The direction contract](#6-the-direction-contract)
+7. [Build](#7-build)
+8. [Inspect](#8-inspect)
+9. [Independent review](#9-independent-review)
+10. [Document and finish](#10-document-and-finish)
 
-## 1. Decide what is already true
+## 1. Find the visual authority
 
-Read DESIGN.md, representative code, tokens, components, and assets.
+Read DESIGN.md if present, then representative code, tokens, components and assets.
 
-- **Redesign:** preserve product truth, content, function, constraints, and explicit brand commitments. Replace the old visual world rather than polishing it. The old look is evidence of what the subject is, not authority over what it becomes.
-- **Established world:** inherit it. A missing DESIGN.md does not erase a coherent identity already in the code. Document that identity instead of inventing a replacement.
-- **Incomplete brand:** preserve confirmed assets and recognisable traits, then expand the system with the user for this surface.
-- **No visual authority:** create a new world with the user.
+| What you find | What you do |
+|---|---|
+| The user asked for a redesign | Keep product truth, content, function, constraints and brand commitments. Treat the current look as evidence about the subject, not as a rule. Replace it rather than polishing it. |
+| A coherent look in the code, with or without DESIGN.md | Inherit it. Record it with [document](document.md) if needed; do not invent a replacement. |
+| Some confirmed brand assets but no full system | Keep the assets and recognisable traits, then grow the system together with the user as this surface needs. |
+| No visual authority at all | Create a world with the user, through the workshop below. |
 
-A section, component, feature, or state inside an established surface inherits that surface. Never turn a local addition into a new identity exercise.
+Anything added inside an existing surface, whether a section, a component, a state or a feature, takes on that surface's look. A local addition is never a reason to rethink identity.
 
-## 2. Ask what will change the work
+## 2. Confirm the surface
 
-Before implementation, use your agent's structured question tool; if none, ask in chat. Ask two or three related questions. A precise request needs only a compact confirmation. Skip settled facts, but still confirm them: DESIGN.md settles the visual world, not this surface's purpose or concept.
+Before building, ask two or three related questions with your agent's structured question tool, or in one chat message if it has none. A precise request needs only a short confirmation. DESIGN.md settles the look, not this surface's purpose, so confirm purpose even when the look is fixed.
 
-- **Persuade:** who must act, what they should believe, and which real proof, content, or assets earn that belief.
-- **Operate:** the task, the information, the important states, the frequency, and the constraints.
-- **Read:** the reader's question, the source material, the structure, and the wayfinding.
-- **Experience:** what leads, how exploration unfolds, and which interaction or transition matters.
+| Mode | Ask about |
+|---|---|
+| Persuade | Who must act, what they need to believe, and which real proof or assets support that belief |
+| Operate | The task, its information and states, how often it is done, and its constraints |
+| Read | The reader's question, the source material, and how they find their way |
+| Experience | What leads, how exploring unfolds, and which interaction or transition matters most |
 
-Across modes, ask what success looks like, what must remain untouched, and what would make a polished result feel wrong. Never ask for CSS values or canned aesthetic lanes.
+Whatever the mode, also find out how the user will judge success, which parts are off limits, and what would feel wrong even if executed well. Leave CSS values out of the questions, and do not offer a menu of preset styles.
 
-## 3. Choose the right amount of invention
+## 3. Decide how much to invent
 
-### Extend an existing surface
+- **Extending a surface:** inherit its world and composition. Solve only the new content, hierarchy, states and interaction, and how it joins what surrounds it. No options round. Change DESIGN.md only if the user approves a lasting system change.
+- **A whole new surface inside an existing world:** the look is fixed; the composition is open. Sketch five to seven structurally different arrangements from the content, task and user behaviour, rank them by fit, and show the best two or three with one line each for the user to choose. Skip this for a narrow, precisely specified request.
+- **A new or replacement world:** run the workshop in section 4.
 
-Inherit its world and composition. Resolve only the new purpose, content, hierarchy, states, and interaction, and how the addition joins the surrounding experience. Do not compare concepts, and do not change DESIGN.md unless the user approves a durable system change.
+## 4. The world workshop
 
-### Create a whole surface inside an established world
+The workshop exists because generated design converges on a handful of category looks. Its job is to find a world that belongs to this audience and to stop the first idea from winning by default.
 
-Keep the visual system fixed. Derive five to seven materially different structures from the content, the task, and the user's behaviour, ordered by resonance. Skip this step for a local extension or a precisely specified narrow request; shape those directly. For a genuinely open whole page, screen, or flow, present the strongest two or three structures to the user, each with a one-line case, and let them choose. Each is a different composition inside the same look, not a new look.
+**Step 1: mechanism, scene, rut.** Write one sentence on what the product uniquely does, one on the audience's real setting and culture, and one on what this first surface must prove. Then name the rut, which is excluded: the page every product in this category already has, plus the obvious reaction against it. When the brief already suggests an image, for instance through the product's name or a central metaphor, the literal version of that image is part of the rut as well and gets one candidate slot at most.
 
-### Create or replace the visual world
+**Step 2: seven candidates.** List seven concrete things the audience knows by heart: visual systems, publications, notations, places, rituals, artifacts, interfaces they read daily, or named graphic traditions such as a poster school or a signage standard. Give each two lines: why this audience would recognise it and how it could express the mechanism; and its appearance (ground and main colours, type voices, one recognisable signature). Rank by resonance. Rules for the list:
 
-1. **Name the mechanism and the scene.** Name the product's unique mechanism in one sentence, the audience's real scene, its cultural home, and what this first surface must prove. Note the page this category always ships and its predictable opposite. Both are the rut, and they stay out of the candidate list. A brief that paints its own picture, carries a product name, a titled artifact, or a governing metaphor adds its literal reading to the rut. Spend at most one candidate on that reading and derive the rest from elsewhere in the audience's world.
+- On Operate and Read surfaces, take candidates from the audience's wider culture, never from the tools and instruments they operate. A dashboard dressed as an oscilloscope is a costume.
+- On Persuade and Experience surfaces, the audience's tools count as part of the rut: at most one slot.
+- Two prompts help: imagine the product as something you could hold, and picture its world before screens existed.
+- Count close variants as one candidate. If more than three candidates share one material family (all paper, all signage), you stopped at the obvious; keep digging until at least three families are present.
 
-2. **List seven candidates from the audience's world.** From that cultural world, list seven concrete visual systems, artifacts, places, or rituals the audience knows by heart. Give each one line on why it resonates and can carry the mechanism, and one line on how it looks: its ground and main colours, its type voices, and the one signature that makes it recognisable. Order them by resonance. The audience's world includes its graphic and screen traditions, not only its physical objects: the notation, publications, identity programmes, data graphics, and interfaces it reads daily. On an Operate or Read surface, the seven still come from anywhere in that world (its graphic traditions, places, rituals, and artifacts), never from the tools and instruments the audience operates. A terminal, a scope, or a control panel handed to a working screen comes back as a costume of that tool. A nameable abstract system, such as a school of poster or a documentation standard, is as concrete a candidate as any artifact. On a Persuade or Experience surface, the tools and instruments the audience operates count toward the rut, so spend at most one candidate on them. Also ask what this thing would look like as a physical object, and what its world looked like before the web. Near-duplicates count once. When more than three of the seven share one material family, the derivation stopped at the subject's most obvious artifact. Dig until the list spans at least three families.
+**Step 3: directions.** Turn each viable candidate into a direction: a reusable visual world joined to a concrete idea for this first surface.
 
-3. **Turn the material into complete directions.** Each candidate joins a reusable visual world to a concrete first-surface experience.
+**Step 4: lead and challengers.** A direction pinned by the user or the brief is the lead, full stop. Otherwise choose the lead at random from the top three (roll a die or use a random pick) so runs do not drift toward the same answer. Take the next one or two as challengers. Fuse each challenger with the product first (the challenger gives form and grammar, the product gives every fact, clarity wins conflicts), then compare it with the lead on two axes only: does the audience see itself in it, and is the product clear in it?
 
-4. **Choose the lead and check it against challengers.** A pinned direction from the user or the brief always beats any derivation. Otherwise, draw the lead at random from the top three grounded directions (for example with a dice roll or a random choice), so that runs do not converge on the category default. Take the next one or two strongest directions as challengers. Fuse each challenger before judging it: the challenger supplies the form and its system grammar, the product supplies every fact, and clarity wins conflicts. Weigh each fused challenger against the lead on exactly two axes, audience identification and product clarity. Then give each challenger a verdict, decided before any borrowing:
-   - **wins:** beats the lead on both axes, and becomes the lead;
-   - **competitive:** holds one axis, and stays a full alternate;
-   - **declined:** loses both axes.
+| Verdict | Condition | Result |
+|---|---|---|
+| wins | Better on both axes | Becomes the lead |
+| competitive | Better on one axis | Stays as a full alternate |
+| declined | Worse on both | Donates one discipline, then drops to a one-line mention |
 
-   Losing to strong grounded material is a valid outcome. Beating a thin or tool-monoculture list is the point. A declined challenger is not spent. Name the one discipline of its system that the lead lacks, and raise the lead to match before presenting it. A donation transfers ambition and system discipline (a palette's total commitment, a grid's density courage, a form's structural honesty), never the challenger's clothes. A component treatment, such as a button's shadow or a display face, is clothes, not discipline. A lifted motif is a costume note, not a raise, and one world owns the page. Write each raise into the presented direction as its own line, named for its donor. A raise nobody can read did not happen.
+A declined challenger still improves the lead: name one discipline its system has that the lead lacks (a palette's total commitment, a grid's density, a form's structural honesty) and raise the lead to match. Discipline transfers; clothing (a button treatment, a display face, a motif) does not. Write each raise as its own line naming its donor, so the user can see it.
 
-5. **Present the decision.** Show the lead as one direction, fully committed and already raised by the challengers it beat. State its world, first viewport, visitor path, signature interaction, cross-surface reach, and honest risk. Show each raise as a named line. Then add the following:
-   - Winning and competitive challengers are full alternates, each with a one-line case. Present at most three full alternates. Any further challengers wait, noted in one line.
-   - Declined challengers are listed compactly, not as full options. Each shows its verdict and what the lead kept from it. They stay available on request.
-   - The standing exit (below) is the last option.
+**Step 5: present.** Give every option the same parts: thesis, palette, materials, first viewport, honest risk, one-line case. Show the lead first, already raised, with its world, first viewport, visitor path, signature interaction, how far it reaches across surfaces, and its risk. Then up to three full alternates (winning or competitive challengers), then declined challengers in one line each with what the lead took from them, then the standing exit. Verdicts inform the user; they never decide for them. Dropping a challenger entirely needs a named product-truth failure, disclosed to the user.
 
-   Give every option the same anatomy: thesis, palette, materials, first viewport, honest risk, and its one-line case. The verdicts inform the user's choice; they never pre-empt it. Dropping a challenger from the presentation altogether takes a named product-truth failure, and you disclose that failure to the user.
+**Steering.** If the user wants other options, build a new set that excludes everything already shown. After two new sets in a row, ask what quality is missing. Offer a fresh set on your own initiative only if the lead fails the product's facts or its task; disliking how it looks does not qualify. When the user says one of these words during a direction round, it means a register here, not a playbook:
 
-**Re-sets and steering.** If the user asks for a different set, build a new set from the candidates, leaving out every direction already shown, grounded and challenger alike. After two consecutive new sets, ask the user what quality is missing. Make a new set on your own only on named factual grounds, when the lead cannot carry the product's truth or task. Taste is never grounds, and a mismatch of look is not grounds either. When the user steers with "bolder" or "safer" during a direction round, these words mean the registers below. They never mean the bolder or harden playbooks.
+- "different": a fresh set with the same spread;
+- "safer": your remaining conventional candidates plus the category standard, set against named competitors;
+- "bolder": unfamiliar forms only, fully committed.
 
-- **plain:** a fresh set with the same spread.
-- **safer:** your remaining conventional, grounded candidates, plus the category standard, set against named competitors.
-- **bolder:** foreign forms only, at full commitment.
+**The standing exit.** Every round ends with one quiet option: the category standard, done straight. It is the user's choice to make, never your recommendation, and it is never used to soften the others. If the user takes it, convention becomes the commitment: ask for two or three products it should sit beside, treat their craft as the bar, build it at full quality with no irony, and note the choice under brand commitments in PRODUCT.md.
 
-The register is the user's steering on the familiar-to-bold axis, never yours to pre-select.
+**Collisions.** Resolve conflicts field by field. Constraints pinned by the user, the brief or PRODUCT.md always hold. Where the brief is silent, the lead still governs layout, controls, states and rituals. If only the lead's materials clash with a pinned constraint, translate them and state the translation in the presentation.
 
-**Collisions.** Resolve them field by field. Preserve every user- or brief-pinned constraint. In dimensions the brief leaves open, the lead still binds through its layout, controls, state vocabulary, and ritual. When only its materials conflict with a pinned visual direction or a PRODUCT.md brand commitment, translate that material expression and name the translation in the presented direction.
+**Truth.** Every option shown must be buildable now at full scale with the assets, tools and performance budget available, with a real palette, a component family and one product-specific experience. Any relationship or claim it shows must be true; a failing candidate is replaced, not dressed up. Demonstration material is different from claims: in greenfield work, author illustrative content at full quality, label it as sample content wherever a visitor could take it for real, and list what to replace. Prices, customers, benchmarks, integrations and capabilities stay uninventable. Rejecting a bold direction only because its sample data does not exist yet is timidity, not honesty.
 
-**The standing exit.** Every direction round offers one quiet, permanent alternative: the category standard, played straight. It is the user's door, never yours. Never recommend it, never weigh it against the other directions, and never let it soften them. The rules in this section bind the unchosen default, not the chosen one. When the user takes it, whether through a safer steer or by asking in plain words for the familiar or competitor-like path, convention becomes the commitment. Ask once for two or three products this should sit alongside, make their craft level the bar, and execute the standard at full fidelity, without irony or smuggled quirk. Record a standing preference as a brand commitment in PRODUCT.md.
+A world borrowed from outside the product is a working system, not a mood: carry over its palette, materials, type, composition, layout logic, controls, states and responsive rules as far as the mode allows. A reference image from the user sets the finish and commitment to reach, never the composition.
 
-**Truth.** Every direction offered must already be viable. Every relationship and claim it shows must be true. It needs a real palette and component family, a distinctive composition with one product-specific experience, and it must work at full-surface scale within the available assets, tools, and performance budget. A candidate that fails on truth is replaced before it is presented, never rescued by presentation. Truth binds claims, not demonstrations. In greenfield work, author whatever illustrative material the concept needs at full fidelity, label it synthetic wherever a visitor could mistake it for the real thing, and list for the user what to replace with real material. What stays uninventable are commercial and factual claims: prices, customers, benchmarks, endpoints, and capabilities the product does not have. Refusing a bold direction because its demonstration data does not exist yet is the timidity reflex wearing honesty's clothes.
+Each mode sets its own limits on the opening and on how far the world may spread, so read its file before choosing: [mode-persuade](mode-persuade.md) (which also covers Experience), [mode-operate](mode-operate.md) or [mode-read](mode-read.md). Where a mode file disagrees with this one, the mode file wins.
 
-A world borrowed from outside the product is a working system, not a mood reference. When one survives, carry its palette and material, type and composition, layout logic, controls and states, and responsive rules into the product, as far as the surface's mode allows. If the user supplies a reference image of the target finish, it sets the craft level and commitment the build must reach. It never sets the composition, and the surface still serves this product.
+## 5. Colour and type
 
-What the opening must do, and how far the world may reach into the page, depends on the surface's mode. Read that mode's playbook before choosing directions: [mode-persuade.md](mode-persuade.md) for Persuade and Experience, [mode-operate.md](mode-operate.md) for Operate, or [mode-read.md](mode-read.md) for Read. Where a mode playbook conflicts with shared guidance, the mode playbook wins.
+**Colour strategy first, colours second.** Choose one:
 
-## 4. Commit the world
+| Strategy | Shape | Typical fit |
+|---|---|---|
+| Restrained | Neutrals tinted from the world, one accent | Operate and Read, where colour still marks state and meaning |
+| Committed | One saturated colour across 30 to 60 % of the surface | Persuade with a strong single identity |
+| Full palette | Three or four named colour roles | Rich content, editorial, playful products |
+| Drenched | The surface is the colour | Campaigns, Experience |
 
-Pick a colour strategy before picking colours: Restrained (neutrals tinted from the world plus one accent; common on screens people operate or read, where the mode's rules still ask colour to do real jobs), Committed (one saturated colour carries 30-60% of the surface), Full palette (3-4 named roles), or Drenched (the surface IS the colour). Persuade and Experience surfaces have permission for the bolder strategies; take them when the brief allows. Colour commits at page scale: fields that own whole regions, not accents scattered over a neutral ground. Dark or light is never a default: write one sentence of physical scene (who uses this, where, under what light) and let it force the answer.
+Commit colour at the scale of whole regions, not as accents sprinkled on grey. Decide light or dark by writing one sentence about the physical scene (who, where, under what light) and letting it answer.
 
-Choose faces like objects from the subject's world, in the mode's register. Operate and Read surfaces are well served by system stacks and workhorse UI faces. Persuade and Experience surfaces want faces with a point of view. These training-data defaults mean you stopped looking: the display serifs, geometric sans and workhorse grotesques that generated pages reach for first, in any family. Naming one of these faces anyway requires a reason no other face could satisfy, and a subject association is never that reason. Books wanting a serif, bookshops wanting hand-lettering, and tech wanting a mono are the associations the list exists to break.
+**Type.** Choose faces the way you would choose objects from the subject's world. For Operate and Read work, a system font stack or a dependable interface face is usually right. Persuade and Experience work needs lettering with character. If the first face that comes to mind is one generated pages use constantly, keep looking, and use it only for a reason no other face meets. A subject association (a serif for books, a mono for developers) is not such a reason.
 
-Calibration: AI-generated interfaces cluster around a few looks regardless of subject: warm cream ground, high-contrast serif display, and a terracotta or signal-red accent; near-black with one electric accent and glowing edges; broadsheet-editorial hairlines, italic display serif, and small tracked mono labels; flat saturated ink with black boxes, hard offset shadows, and heavy condensed display type. All are legitimate when the brief calls for them. Where the brief leaves the aesthetic free, landing in one means the self-check failed: if someone could guess your aesthetic from the category alone, or from category-plus-avoidance, rework until neither answer is obvious. Energy is not the enemy of trust: a brief's negative constraints (no gamification, no hype) rule out those devices, not exuberance, and adjectives describing the product's behaviour (quiet support, calm coaching) do not dictate the surface's energy. A bookish, warm, or child-facing subject does not soften the calibration. Book cloth, thread, jackets, endpapers, and shelf ephemera span the whole saturated spectrum, and cream paper is the smallest corner of that world. Landing on cream plus serif for a book subject is the default wearing the subject's clothes. A brief-pinned world pins the world, not its softest rendition: the pinned world's full material range stays in play, and a rendition matching what any model ships for that world failed the self-check at execution rather than selection.
+**Calibration.** Generated interfaces cluster around a few looks whatever the subject: cream ground with a high-contrast serif and a rust or red accent; a near-black page lit by a single neon colour and glowing borders; newspaper hairlines with italic serif display and small spaced-out mono labels; flat bright ink with black outlines and hard offset shadows. Each is fine when the brief asks for it. When the brief leaves the look open and you land on one, rework it until nobody could guess the look from the category, or from the category's obvious opposite. Negative constraints such as "no hype" rule out devices, not energy, and gentle or literary subjects do not excuse the softest rendering: book cloth and print ephemera cover the whole saturated range. A pinned world pins the world, not its blandest version.
 
-## 5. Record the decision
+## 6. The direction contract
 
-Before code, record the chosen direction as a development-only contract under a `## Direction contract` heading in the relevant surface brief (the note described above). A direction contract is durable route or artifact strategy, so create or update the brief even when nothing else about the surface needs saving. Use six short blocks, roughly 150 words in total:
+Before writing code, add a `## Direction contract` section to the surface brief, creating the brief if needed, about 150 words in six labelled blocks. Later agents reload it across sessions, and the review audits the build against it.
 
-- **THESIS:** the one idea this surface owns, and the category-default arrangement it refuses.
-- **OWN-WORLD:** the palette and component language, specific enough to be recognisable with all content removed.
-- **STORY:** what the visitor understands, believes, and does.
-- **FIRST VIEWPORT:** the exact composition, what is where and at what scale, and where the primary action sits.
-- **FORM:** the chosen form, its position on your candidate list, and its challenger verdicts.
-- **FINISH:** the run's exit condition, verbatim: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance".
+```markdown
+## Direction contract
 
-The surface brief is the reminder later agents reload across edits and sessions. A page that looks complete while the FINISH line is undischarged is not done. If a block reads like a mood, the direction is not decided yet, and the finish review will audit the render against this contract.
+THESIS: A tide table you can plan a week by. Refuses the photo-hero-plus-feature-grid page.
+OWN-WORLD: Chart-room paper, navy and signal orange, condensed numerals in a ruled grid;
+  recognisable with all text removed by the ruled tide bands.
+STORY: A boater sees this week's safe windows, trusts the source, and saves a location.
+FIRST VIEWPORT: Full-width seven-day tide band at real scale; today's window highlighted;
+  location search top left; "Save this spot" beside the band.
+FORM: Candidate 2 of 7 (harbour tide tables). Challenger "marine chart" declined; donated
+  its density discipline to the grid.
+FINISH: Not done until the independent review has returned, its verdict is reported,
+  DESIGN.md is written, and every shipped raster has recorded provenance.
+```
 
-The contract is a development note. Never copy it into implementation source or any browser-delivered artifact. That includes HTML or framework comments, hidden DOM, template elements, `data-*` attributes, rendered output, serialised props or state, server payloads, client bundles, metadata or structured data, accessibility-only text, and any file served beside the artifact. A compiler or minifier stripping development notes is not a safety boundary. The reviewer reads the contract from the surface brief.
+If a block reads like a mood ("calm, premium"), the direction is not decided yet. A page that looks finished while its FINISH line is still open is not finished.
 
-On a new or replacement world, DESIGN.md is written at finish, from the built result, not before the build. A rulebook written before the build gets defended against reality instead of describing it. A new world shipped with no DESIGN.md is still an incomplete run. An ordinary extension does not rewrite DESIGN.md.
+The contract is a development note. Never put it, or fragments of it, into anything delivered: source comments, hidden elements, `data-*` attributes, metadata, serialised state, bundles, accessibility text or files served beside the artifact. Do not count on a minifier to strip it.
 
-Read any existing surface brief for this route or artifact before updating it. After writing, read the brief once more and check that all six blocks are present before building. Keep the brief small: scope and visitor mode; audience, job, action or task, proof and content, and constraints; the chosen direction and memorable moment; and unresolved decisions. Do not copy global product truth or DESIGN.md tokens into it.
+Keep the brief small: scope and mode; audience, task, proof and constraints; the chosen direction and its memorable moment; open decisions. Do not copy PRODUCT.md or DESIGN.md tokens into it. Re-read the brief after writing and confirm all six blocks are there before building.
 
-For the shape playbook, return the selected direction to [shape.md](shape.md) and stop before persistence or implementation.
+When the world is new or replaced, write DESIGN.md last, describing the built result rather than predicting it; a rulebook written first gets defended against reality. A new world without DESIGN.md is unfinished. Extending a surface leaves DESIGN.md as it is.
 
-## 6. Build with full commitment
+When this playbook runs inside `shape`, return the chosen direction to [shape](shape.md) here and stop before saving or building.
 
-Build the chosen direction, not a safer interpretation of it. The form supplies structure, reading order, component conventions, and native motion. The product supplies every fact. Commit every atom: nav, buttons, inputs, and links are rebuilt in the form's vocabulary, and a stock component inside a committed form is a lapse. Land the first build fully committed. The passes that follow exist to make the committed thing clear and effective, never to dilute it. In unattended work, the safe rendition is the known risk.
+## 7. Build
 
-### The ambition lives in the contract
+Build the chosen direction, not a cautious version of it. Structure, reading order, component habits and motion come from the chosen form; facts come only from the product. Rebuild every element in the world's vocabulary, including navigation, buttons, inputs and links; a stock component inside a committed world is a lapse. Later passes clarify the committed thing and never dilute it. In unattended work, the safe rendering is the known failure. Read [craft-floor](craft-floor.md) before the first edit.
 
-The ambition lives in the direction contract's FIRST VIEWPORT block and its named signature interaction, and the finish review audits those promises in behaviour. Code-led is not a discount on commitment. If the user supplies a reference image, treat it as a target and check the build against it by eye; it is not a measured contract.
+- **The first viewport states the thesis.** Show the mechanism at once, at the scale it has in life, not boxed inside a standard hero. Test: what would someone who left after one screen describe an hour later? If the answer is a mood, it has not committed.
+- **Show the product working.** Demonstrate rather than claim: real behaviour, specifics a competitor could not paste in. Sample data is design material; label it.
+- **Make the content.** Names, entries, covers, thumbnails, textures and copy are the surface. In greenfield work, author every open blank at production quality. Gradients, glass, generic icon tiles and complex `clip-path` shapes where an authored asset belongs are a gap, not a design.
+- **Build the technique the world names.** If the direction calls for canvas, WebGL, view transitions or generative motion, build that, not a still imitation.
+- **Pace the scroll.** Vary density, scale, imagery and quiet within one grammar and one spacing rhythm; close on a real ending.
+- **Use real imagery when the brief implies it.** Look for photographs of the actual things the subject involves rather than generic category shots. One strong image beats five weak ones. Confirm every external image URL loads.
+- **Motion as material.** On Persuade and Experience surfaces, one orchestrated moment in the form's own motion; on Operate and Read, restraint. Keep content visible by default and bound expensive effects.
 
-### Every build
+None of this may cost the page its semantic markup, accessibility, speed, responsive behaviour, the project's conventions or anything that already worked.
 
-- **The first viewport is a thesis, not a header.** Demonstrate the mechanism immediately, at the scale the form has in life. Do not trap the concept inside a standard hero or card shell. The memory test: if someone left after one viewport, what would they describe an hour later? If the honest answer is a mood, the concept has not committed yet.
-- **Prove, don't claim.** Show the subject doing its job: the interface at work, the mechanism dramatised, specifics a competitor could not copy-paste. Demonstration data is design material. Author it at full fidelity and label it synthetic. Claims stay uninventable.
-- **Author the assets; never substitute chrome.** Great surfaces live on carefully made content: names, entries, copy, covers, thumbnails, and textures. In greenfield work, every blank the questions left open is yours to author at production fidelity. Content is authorable, claims are labelable, and no section is omittable. Gradients, glass, generic icon tiles, and many-vertex `clip-path` polygons where an authored asset belongs are the gap wearing chrome.
-- **Build the form's web leverage.** When the chosen world names a technique (canvas, WebGL, view transitions, generative motion), build the technique itself, not a static imitation of it.
-- **Pace the scroll like a studio.** Vary density, scale, image, motion, and quiet inside one grammar. A dense passage earns a quiet one, and the page ends anchored by a real close. Use one spacing rhythm throughout, with more space above a heading than below it.
-- **Use real, verified imagery when the brief implies it.** Search for the subject's physical object rather than the category. One decisive photo beats five mediocre ones. Verify that stock URLs resolve.
-- **Author motion as material.** On Persuade and Experience pages, give the form's native motion once, orchestrated, rather than scattered hover effects. Operate and Read pages keep motion restrained. Bound expensive effects and keep content visible by default.
+## 8. Inspect
 
-Preserve semantics, accessibility, performance, responsiveness, project conventions, and working behaviour.
+Capture all target sizes in one batched round: desktop and mobile on the web; on a native platform, every shipped device class per operating system, captured as the platform reference ([ios](ios.md), [android](android.md)) describes. If the user's actual viewport is known, add that width. Without a browser tool, ask the user for screenshots.
 
-## 7. Inspect and finish
+A capture is evidence only if it is valid:
 
-Inspect the surface's target sizes in one batched screenshot round. On the web, that means desktop and mobile. On a native platform (`ios`, `android`, or `adaptive`), it means the shipped device classes for each OS, captured from the simulator or emulator as the platform reference's verification section describes. When the harness reports the user's actual viewport (an in-app browser's size, or a named resolution), add that width to the set: the width that breaks is the one the user sees first. If a browser tool is available, use it for the captures; otherwise ask the user for screenshots. Critique the render against the user's request and the direction contract, fix material gaps, and confirm with one final round. Two rounds is the ceiling. Batch fixes between rounds rather than taking a screenshot per tweak.
+- settle or disable entrance animation first, so nothing reads as missing;
+- take full-page shots from the top of the document;
+- take any reference comparison at the reference image's own pixel size, side by side, never from a thumbnail;
+- look at each file before using it: the content must match the filename, with nothing blank and nothing still loading.
 
-On a Persuade surface, verify that the mode did its job. A first-time visitor should know what this is, why it matters, and what to do within seconds, in the form's own vocabulary. If the user supplied a reference image, compare the desktop capture against it side by side. Never judge fidelity from one full-page thumbnail; it hides exactly the failures that matter.
+Save them in `review/screenshots/`: `desktop.png`, `mobile.png`, and `user-<width>.png` when added; on native, one file per device class (`phone.png`, `tablet.png`), with an OS suffix on `adaptive`.
 
-A capture is evidence only when it is valid, and you validate before you send. Settle or disable entrance motion first: an element hidden by animation timing reads as a missing element and gets "fixed" into a regression. Capture full-page shots from the top of the document. Capture any reference comparison at the reference image's own pixel dimensions. Then open every file once and confirm it shows what its name claims: no black or blank regions, no wrong section behind a right filename, and no half-loaded state. A malformed capture sent onward costs the whole round. The reviewer returns a recapture disposition, and nothing it reviewed binds.
+Compare the render with the request and the contract, fix what matters in one batch, and confirm with one more round. Two rounds is the limit. On a Persuade surface, check that a newcomer grasps, in a few seconds, what the thing is, why they should care and where to click. After the second round, stop hunting for defects yourself; the review does that better.
 
-After the second inspection round, the build thread's polishing is over. No further defect hunts, micro-edit scripts, or rebuilds happen here. Whatever remains goes to the review below, where a fresh pass does the finding better and cheaper.
+## 9. Independent review
 
-Save the screenshots in a `review/` folder in the project, creating it if needed. Keep one file per captured viewport. On the web, that is `desktop.png` and `mobile.png`, plus `user-<width>.png` when the user's viewport joined the set. On native, it is one file per device class, such as `phone.png` and `tablet.png`, suffixed per OS on adaptive. The paths you pass the reviewer are its spec. List every viewport you inspected as required in the review packet.
+If your agent can start a sub-agent with no inherited conversation, use one. Give it exactly: the user's original request, what the user confirmed, where the artifact lives, the screenshots (each listed as a required viewport), the direction contract, any reference image, [craft-floor](craft-floor.md), the platform reference for each native OS in play, and a line saying no automated design checker ran. Nothing else: a reviewer that reads your transcript inherits your optimism. It has no browser, so a screenshot you omit is a check it cannot make. If its reply is empty, garbled, or misses a viewport, run it once more with the same inputs.
 
-### The review
+Without sub-agents, review it yourself after stepping out of the build: re-read the request, contract and screenshots as a stranger would. Label the result as a self-review; never present it as independent.
 
-Get a fresh review pass of the finished surface. If your agent can run a separate sub-agent with no inherited conversation history, use one. Give it the original request, the confirmed answers, the artifact path, the screenshot paths, the direction contract, any reference image (named as the critique reference), the craft-floor reference at [craft-floor.md](craft-floor.md), and, on a native platform, the platform reference for each OS in play, [ios.md](ios.md), [android.md](android.md), or both. Add one line saying that no automated design detector ran, so the reviewer judges in the platform's conventions. Give it nothing else. A reviewer that inherits your transcript inherits your framing, your optimism, and your abstractions. The reviewer has no browser, so any screenshot you fail to pass is a check it cannot run. Check that the return names one of the four dispositions below and covers every viewport in the packet. If the return is empty or garbled, run it once more with the same inputs.
+The reviewer returns one of four words. Act on it:
 
-If your agent cannot run a separate sub-agent, do a self-review. Step fully out of the build context. Re-read the request, the direction contract, and the screenshots as though you had not built the surface, and look for the issues that matter. Label the result clearly as a self-review in your report. Never let it pass as an independent review.
+| Disposition | Meaning | Next step |
+|---|---|---|
+| recapture | The evidence was bad, not the build | Recapture what it names, then run a full review again. Nothing from the bad round counts. |
+| rebuild | The build missed wholesale | Re-derive the named regions and assets, tell the user what is happening, and send for a fresh full review. Ask the user only on a second rebuild or if approved content would be lost. |
+| fix | Specific material problems | Fix them in one batch, rebuild, recapture the same files, and ask the same reviewer to score each fix resolved, partial or unresolved. Two rounds unattended; in an attended session, show the table and let the user choose to ship or fund another round. Stop as soon as a round resolves nothing. Work only from the reviewer's list. |
+| ship | Nothing owed | State the verdict and what it covered, then go on to documentation. |
 
-Act on the disposition word. There are exactly four.
+Every raster a round creates or replaces keeps its provenance (the generation prompt, or the source of a stock or existing image) before results go back for review. Delete rasters the round abandoned in the same batch.
 
-- **recapture:** the evidence failed, not the build. Recapture what the return names under the capture rules above, then run a full review over the new evidence. A review run on invalid evidence binds nothing, and a verdict pass may never follow it.
-- **rebuild:** fidelity failed wholesale, not in patches. Skip the fix batch. Re-derive the named regions, produce the named assets, and send the result back for a fresh full review, not a verdict pass. Tell the user what is happening rather than asking permission to fix a failure. Consult the user only on a second rebuild directive, when both verdicts need to go in front of them, or when rebuilding would discard content the user approved.
-- **ship:** nothing is owed. Report the verdict at its scope, then move on to documentation.
-- **fix:** apply the material fixes in one batch, rebuild once, and recapture the same viewports over the same files. Then send the recaptured screenshots back to the same reviewer for a verdict scoring every material fix as resolved, partial, or unresolved. Fixes scored partial or unresolved get another batch, recapture, and verdict. Two rounds is the budget an unattended run ends at. In an attended session, when the second verdict still lists open items, put the table in front of the user and let them choose between shipping as it stands and funding another round. Whoever decides, stop the moment a round resolves nothing. Work only from the reviewer's findings, never from a re-opened hunt of your own.
+Report the verdict in the reviewer's word and at its real scope: "all three fixes scored resolved" is supported by a fix pass; "no issues remain" is not. Never present a table with open material findings as a pass. If the user rejects a ship with evidence (their own screenshot, a named mismatch), that evidence outranks your captures: add it to the packet and get a new full review rather than patching and approving it yourself.
 
-A rebuild or fix round may create or replace rasters. Each raster it produces keeps its provenance: the exact generation prompt for a produced image, or the source for a sourced, stock, or pre-existing one. Check that every such raster has its provenance recorded before the round's result goes back for review. Delete any raster the round abandoned, in the same batch.
+## 10. Document and finish
 
-Report the final verdict under the reviewer's own disposition word, and at its actual scope. A verdict pass scores the listed fixes and nothing else. "The reviewer scored all three fixes resolved" is a claim the pass supports. "No material issues remain" is not. A table with open material findings is never announced as a pass, never softened, and never dressed as whole-surface approval when only a fix list was scored. When the user answers a ship with evidence against it, such as their own screenshot or a named mismatch with the reference, that evidence outranks every capture you made. Put their material in the packet and get a fresh review pass for a new full review. Patching inline and certifying the result yourself is how a rejected page ships twice.
+After the last correction, run [document](document.md) with the project root, the artifact path, the direction contract, PRODUCT.md and the write boundary that playbook defines; a sub-agent may do it with the same inputs. A new world or approved system change needs DESIGN.md and its token file together. An extension compares the build with the existing system, leaves its files alone, and reports the evidence; report earlier drift without fixing it unasked.
 
-### Documentation
-
-After the last correction, write the documentation using the document playbook, [document.md](document.md). Give it the project root, the artifact path, the direction contract, PRODUCT.md, and the write boundary that the document playbook sets. If your agent can run a separate sub-agent, the documentation may run there with the same inputs. Otherwise write it yourself and say so.
-
-Verify the outcome. A new world or an approved system change needs DESIGN.md and its token file together, not prose alone. An ordinary extension compares the finished build against the incumbent system, preserves its files, and reports the evidence checked. Report pre-existing drift without repairing it unasked. Recheck after later edits.
-
-Finish only when review and documentation are both complete. Unreviewed and undocumented work is unfinished. Any edit after the last capture voids that capture, so recapture and re-review before you stop, and report any phase that is still open.
+The run is finished only when review and documentation are both done. Any edit after the last capture voids that capture: recapture and re-review before stopping, and report any phase still open.

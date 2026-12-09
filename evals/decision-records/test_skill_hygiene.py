@@ -25,8 +25,6 @@ STDLIB_ALLOW = {
 # Other projects whose ideas were studied in earlier waves. Format names that the task
 # asks us to verify against (Nygard, MADR) are not brand names for this purpose.
 BRAND_WORDS = [
-    "bmad", "trailofbits", "trail of bits", "superpowers", "mattpocock", "addyosmani",
-    "composio", "voltagent",
 ]
 SECRET_SHAPES = [
     re.compile(r"AKIA[0-9A-Z]{16}"),

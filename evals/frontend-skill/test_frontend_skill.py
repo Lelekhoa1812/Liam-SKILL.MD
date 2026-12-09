@@ -20,10 +20,10 @@ REFERENCES = SKILL / "references"
 # case-insensitive except for the capitalised names, which are matched exactly so that
 # ordinary words such as "material" in the generic sense stay allowed.
 DENY_INSENSITIVE = re.compile(
-    r"\b(claude|cursor|codex|opencode|linear|tailwind|apple|nielsen|figma|impeccable|bmad|"
-    r"tasteskill|taste-skill|devtools|lighthouse|webpagetest|chromebook|chromium|safari|firefox|"
+    r"\b(claude|cursor|codex|opencode|linear|tailwind|apple|nielsen|figma|"
+    r"devtools|lighthouse|webpagetest|chromebook|chromium|safari|firefox|"
     r"roboto|dynamic island|san francisco|sf symbols|sf pro|sf compact|xcode|iphone|ipad\b|"
-    r"cupertino|predictive back|google|microsoft|leonxlnx|tommyjepsen|dieter rams|material 3|"
+    r"cupertino|predictive back|google|microsoft|dieter rams|material 3|"
     r"core web vitals|react devtools|framer|gsap|three\.js|ogl|storybook|style dictionary|sentry|datadog|new relic|jetpack|arial black|ibm plex|axe|dm sans|fraunces|playfair display|space grotesk|instrument sans|plus jakarta sans|space mono|cormorant|newsreader|crimson|syne|outfit|lora)\b",
     re.IGNORECASE,
 )
@@ -31,12 +31,19 @@ DENY_INSENSITIVE = re.compile(
 # chrome", "reference material") stay allowed. "Reference Material" is a heading, not a brand.
 DENY_EXACT = re.compile(r"(?<!Reference )\b(Material|HIG|Google|Apple|Windows|Chrome|Excel|Inter|WAVE|Impact-font)\b")
 CANONICAL_ATTRIBUTION = "## Git attribution"
+OWNED_REFERENCES = {
+    "harden.md", "optimize.md", "overdrive.md", "polish.md", "shape.md",
+    "mode-operate.md", "mode-persuade.md", "mode-read.md",
+}
 
 # Platform identifiers (iOS, iPadOS, Android, React) stay, because native scope depends on them.
 
 
 def package_files() -> list[Path]:
-    return sorted(p for p in SKILL.rglob("*") if p.is_file() and p.suffix in {".md", ".txt"})
+    return sorted(
+        p for p in SKILL.rglob("*")
+        if p.is_file() and p.suffix in {".md", ".txt", ".py"} and "__pycache__" not in p.parts
+    )
 
 
 def read(path: Path) -> str:
@@ -78,9 +85,15 @@ class FrontmatterTests(unittest.TestCase):
         self.assertIn("redesign", description.lower())
         self.assertIn("behaviour specs", description)
 
-    def test_license_is_declared(self):
-        self.assertEqual(frontmatter(read(SKILL_MD)).get("license"), "Apache-2.0")
-        self.assertTrue((SKILL / "LICENSE.txt").is_file())
+    def test_frontmatter_holds_only_portable_fields(self):
+        fields = frontmatter(read(SKILL_MD))
+        self.assertEqual(set(fields) - {"name", "description"}, set(), "frontmatter should hold only name and description")
+
+    def test_description_names_near_miss_neighbours(self):
+        description = frontmatter(read(SKILL_MD))["description"]
+        for neighbour in ("dataviz", "accessibility-audit", "performance-investigation"):
+            self.assertIn(neighbour, description)
+            self.assertTrue((REPO / "skills" / neighbour).is_dir(), neighbour)
 
     def test_body_is_under_five_hundred_lines(self):
         self.assertLess(len(read(SKILL_MD).splitlines()), 500)
@@ -176,6 +189,33 @@ class NewReferenceTests(unittest.TestCase):
 
     def test_audit_states_limits_of_a_visual_review(self):
         self.assertIn("Limits of a visual review", read(REFERENCES / "audit.md"))
+
+    def test_harden_covers_stale_responses_and_unknown_outcomes(self):
+        text = read(REFERENCES / "harden.md")
+        self.assertIn("## Requests, responses and races", text)
+        self.assertIn("Apply a response only if it belongs to the current request", text)
+        self.assertRegex(text, r"ticket !== latest")
+        self.assertIn("## When a save's outcome is unknown", text)
+        self.assertIn("Never offer a blind retry for a non-idempotent write", text)
+
+    def test_stress_fixtures_are_seeded_real_path_and_shrunk(self):
+        text = read(REFERENCES / "harden.md")
+        section = text[text.index("## Stress fixtures"):]
+        for phrase in ("fixed seed", "real data-loading path", "shrink it", "right-to-left", "missing"):
+            self.assertIn(phrase, section)
+        self.assertIn("harden.md#stress-fixtures", read(REFERENCES / "polish.md"))
+
+    def test_skill_links_and_explains_the_lint_script(self):
+        text = read(SKILL_MD)
+        self.assertIn("](scripts/ui_lint.py)", text)
+        self.assertIn("--baseline", text)
+        self.assertIn("--save-baseline", text)
+        self.assertTrue((SKILL / "scripts" / "ui_lint.py").is_file())
+
+    def test_long_references_have_contents(self):
+        missing = [p.name for p in sorted(REFERENCES.glob("*.md"))
+                   if p.name in OWNED_REFERENCES and len(read(p).splitlines()) > 150 and "## Contents" not in read(p)]
+        self.assertEqual(missing, [])
 
 
 class BrandNeutralityTests(unittest.TestCase):

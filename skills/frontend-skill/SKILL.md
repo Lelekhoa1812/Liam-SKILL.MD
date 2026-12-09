@@ -1,107 +1,122 @@
 ---
 name: frontend-skill
-description: "Designs, redesigns, critiques, audits, polishes or animates a web or app frontend: landing pages, app screens including dashboard layout, components, forms, settings, onboarding, empty states, and design tokens or design systems (PRODUCT.md, DESIGN.md). Covers visual hierarchy, layout, spacing, typography, colour, motion, responsive behaviour, accessibility, UX copy, error states and behaviour specs, and making a bland design bolder or a loud one quieter. Trigger on \"redesign this page\", \"critique this screen\", \"make this dashboard less cluttered\", \"polish before launch\", \"add animation\", \"extract tokens\", \"write a design system\", and on requests to improve how a web or app interface looks or works. Not for chart or data-visualisation design (use dataviz), backend-only or non-UI tasks."
-license: Apache-2.0
+description: "Designs, redesigns, critiques, audits, polishes, hardens or animates a web or native app interface: landing pages, app screens and dashboards, components, forms, settings, onboarding and empty states, plus design tokens and design-system documents (PRODUCT.md, DESIGN.md). Covers hierarchy, layout, spacing, typography, colour, motion, responsive and right-to-left behaviour, keyboard and focus, UX copy, loading and error states, and behaviour specs for multi-screen flows, with a static lint for focus, motion, image-size and token-drift defects. Use when someone asks to redesign or critique a screen, declutter a dashboard, polish before launch, make a page bolder or calmer, add animation, extract tokens, write a design system, or otherwise improve how an interface looks or behaves. Not for charts or data visualisation (use dataviz), formal WCAG conformance evidence (use accessibility-audit), server or database slowness (use performance-investigation), or backend-only work."
 ---
 
 # Frontend design
 
-This skill turns frontend work into deliberate design. The outcome is an interface that is distinctive, production-grade and fitted to its product, with its craft checked rather than assumed. It works through named playbooks (critique, audit, polish and so on) that share one set of principles and one quality floor, so a request to change a screen gets the same standard as a request to build a new one.
+Interface work goes wrong in two predictable ways: it comes out generic, or it comes out unfinished in the states nobody looked at. This skill guards against both. It picks a playbook for the request (critique, polish, harden and so on), applies one shared quality floor to every UI edit, and checks the result in a bounded, evidence-backed pass.
 
-Core principles:
-- Deliver the whole scope in this turn. Do not leave steps half-done. Stop only for assets the user must supply, and name each one in the report.
-- Aim for a distinct, specific design fitted to this product's users and content, not a generic template. Distinct means fitted, not decorated for effect; never trade the task for it.
-- Verify in bounded passes, not a loop, and the ceiling covers the whole cycle: screenshots, defect scans, micro-edits and rebuilds alike. Build fully, inspect once with a batched round (desktop and mobile together on the web; the shipped device classes on a native platform), fix everything it shows in one batch, confirm with at most one more round (an attended user may fund another), and stop polishing. Open-ended self-checking spends the user's budget doing worse what a separate review does better.
+## When to use
 
-## Setup
+- Building a new screen, page or flow, or replacing a tired look.
+- Reviewing or improving an existing interface: critique, audit, polish, declutter, make bolder or quieter.
+- Making a UI production-ready: edge cases, errors, languages, performance, motion.
+- Writing or extracting design tokens, DESIGN.md, PRODUCT.md or a behaviour spec.
 
-1. Read the project's `PRODUCT.md` (product truth: users, purpose, brand commitments, anti-references) and `DESIGN.md` (durable visual system) if they exist. If either is missing, say so and carry on with what the code shows. Do not invent context that is not there.
-2. Inspect the target and the incumbent visual truth before editing: the representative code, tokens, components, assets and, if a browser tool is available, a rendered view. When the app cannot run, use committed visual-regression goldens or screenshot fixtures if they exist, and check them against the current tokens, CSS and components before trusting them.
-3. Load the request's playbook from the table below, then read [craft-floor](references/craft-floor.md) immediately before any UI edit, including small refinements. Skip it for planning-only work.
+## When not to use
 
-## How to design
+- Charts, graphs and the data encodings inside a dashboard: use `dataviz` (this skill still owns the dashboard's layout and shell).
+- A formal WCAG conformance report with evidence per criterion: use `accessibility-audit`.
+- Slowness that starts on the server, in queries or in the network path: use `performance-investigation`.
+- End-to-end test passes of an app's behaviour: use `qa-tester`.
 
-- **The brief wins.** Honour pinned aesthetics, eras, materials, fonts and palettes, even when they conflict with a saturated-pattern warning. Redirecting a clear brief toward your own taste is a failure.
-- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behaviour, copy and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances and constraints, but treats the old look as evidence and as an anti-reference. Choose a replacement world through [new-work](references/new-work.md). Write the replacement DESIGN.md only when the user asks for it, and otherwise report the stale DESIGN.md and what would change. Never split the difference by polishing the discarded look.
-- **Loaded symbols stay out of the decoration.** A subject's world does not license emblems tied to militarism, supremacy or hate movements as motifs, badges or ornament, such as the Rising Sun flag's rays, the Confederate battle flag, or Nazi-era insignia and their stylised variants. Reach for that world's neutral forms instead. Content that documents such a symbol as fact stays as it is.
-- **Spec before screens.** For several screens or a shared flow, write the behaviour spec ([experience](references/experience.md)) beside DESIGN.md. A written spec outranks a mockup: where they conflict, record the conflict and ask the user which one stands.
-- **Visual authority is evidence, not a filename.** A missing DESIGN.md alone does not make a project greenfield. New-work decides whether to preserve, expand or replace the incumbent world.
+## Three commitments
 
-## Modes
+1. **Finish the scope.** Deliver every part of the request in this turn. Stop only for assets the user must supply (logos, licensed images, real copy), and list them in the report. Half-done design work gets judged as the final design.
+2. **Fit, do not decorate.** The target is a design that could only belong to this product, its users and its content. Distinctiveness that ignores the task is a failure, not a style.
+3. **Check in bounded rounds.** Build completely, inspect once in a single batched round, fix everything found in one batch, confirm with at most one more round, and stop. An attended user may ask for another round. Open-ended self-review burns the user's budget and does worse than a separate review would.
 
-The mode names what the visitor's success looks like on this surface. Choose it from the requested surface, not the product: a tool's landing page is still Persuade, a fashion house's documentation is still Read, and a docs index is Read rather than Persuade.
+## Before the first edit
 
-- **Persuade:** the visitor decides and acts; design is the product. Landing pages, marketing, campaigns, pricing. Earn attention and action. Ship real imagery when the brief needs it, and follow the committed world rather than category habit. See [mode-persuade](references/mode-persuade.md).
-- **Operate:** the visitor completes a task. App UI, dashboards, editors, admin, settings, tools. Scanability, consistency, native expectations and the real usage scene outrank expression. Brand lives in precise details. See [mode-operate](references/mode-operate.md) and [operate](references/operate.md).
-- **Read:** the visitor understands something. Docs, articles, guides, help, changelogs. Structure for comprehension, then make the reading experience worth staying in. See [mode-read](references/mode-read.md).
-- **Experience:** the visitor is inside the work itself. Portfolios, galleries, showcases. Let the artifact lead from the first viewport; the interface recedes. See [mode-persuade](references/mode-persuade.md), which covers Experience alongside Persuade.
+1. Read `PRODUCT.md` (who the users are, what the product promises, what it must never look like) and `DESIGN.md` (the visual system) if present. If either is missing, say so and work from what the code shows; do not invent product facts.
+2. Look at what exists: representative code, tokens, components, assets, and a rendered view if a browser tool is available. If the app cannot run, use committed screenshot or visual-regression fixtures, after checking they still match the current styles.
+3. Open the playbook reference for the request (table below). Before any UI edit, however small, read [craft-floor](references/craft-floor.md) and [layout-rules](references/layout-rules.md). Planning-only work can skip them.
+4. For refinement work, record the current design tokens so drift is visible later: `python3 <skill-dir>/scripts/ui_lint.py --save-baseline <scratch>/tokens.json <source-folder>`, where `<skill-dir>` is this skill's folder and `<scratch>` is outside the project.
+
+## Decisions that outrank taste
+
+- **The brief wins.** A requested era, material, typeface or palette is honoured even where a general warning would advise against it. Steering a clear brief towards your own preference is a failure.
+- **Refining keeps; redesigning replaces.** A refinement keeps the existing identity, behaviour, copy and anything outside scope; ask before changing factual copy or adding claims. A redesign keeps product truth, content, function and platform conventions, treats the old look as evidence of what to move away from, and picks its new direction through [new-work](references/new-work.md). Never compromise by polishing the look you were asked to replace. Rewrite DESIGN.md only when asked; otherwise report that it is out of date and what would change.
+- **No hate or militarist symbols as ornament.** A subject's history never licenses emblems of supremacist, genocidal or militarist movements (for example the Confederate battle flag, swastika variants, or imperial war flags) as motifs, badges or texture. Use the neutral visual language of that place or period instead. Content that documents such a symbol factually stays as it is.
+- **A written spec beats a mock-up.** For multi-screen work or a shared flow, write the behaviour spec with [experience](references/experience.md) next to DESIGN.md. When the spec and a mock-up disagree, record the conflict and ask which one stands.
+- **No DESIGN.md does not mean a blank slate.** The existing code and screens are visual evidence; new-work decides whether to keep, extend or replace them.
+
+## Pick the surface mode
+
+Choose the mode from the surface being worked on, not from the company: a developer tool's marketing page is Persuade, and a fashion label's help centre is Read.
+
+| Mode | The visitor succeeds when they | Typical surfaces | Reference |
+|---|---|---|---|
+| Persuade | decide and act | landing, campaign, pricing | [mode-persuade](references/mode-persuade.md) |
+| Operate | finish a task | app UI, dashboards, editors, admin, settings | [mode-operate](references/mode-operate.md), [operate](references/operate.md) |
+| Read | understand something | docs, articles, guides, help, changelogs | [mode-read](references/mode-read.md) |
+| Experience | take in the work itself | portfolios, galleries, showcases | [mode-persuade](references/mode-persuade.md) (covers both) |
 
 ## Playbooks
 
-Each playbook is a reference file. Run the one that matches the request; for a native iOS or Android screen, use the platform reference where the playbook names it.
+Run the one that matches the request. On native iOS or Android, use the platform variant where the playbook names one.
 
-| Playbook | Category | What it does | Reference |
+| Playbook | Kind | Purpose | Reference |
 |---|---|---|---|
-| `shape` | Build | Plan the UX and UI before writing code | [shape](references/shape.md) |
-| `new-work` | Build | New surface or replacement visual world | [new-work](references/new-work.md) |
-| `init` | Build | Write PRODUCT.md by hand from the product context | [init](references/init.md) |
+| `shape` | Build | Agree the brief before any code | [shape](references/shape.md) |
+| `new-work` | Build | A new surface or a replacement visual direction | [new-work](references/new-work.md) |
+| `init` | Build | Write PRODUCT.md from the product context | [init](references/init.md) |
 | `document` | Build | Write DESIGN.md from the existing code | [document](references/document.md) |
-| `experience` | Build | Write EXPERIENCE.md: screen states, flows, errors and interaction behaviour for multi-screen work | [experience](references/experience.md) |
-| `extract` | Build | Pull reusable tokens and components into a design system | [extract](references/extract.md) |
-| `critique` | Evaluate | UX design review with heuristic scoring | [critique](references/critique.md); supporting: [cognitive load](references/critique-cognitive-load.md), [heuristics and severity](references/critique-heuristics.md), [personas](references/critique-personas.md) |
-| `audit` | Evaluate | Technical quality checks: accessibility, performance, responsive | [audit](references/audit.md); native: [audit.native](references/audit.native.md) |
-| `polish` | Refine | Final quality pass before shipping | [polish](references/polish.md) |
-| `bolder` | Refine | Amplify safe or bland designs | [bolder](references/bolder.md) |
-| `quieter` | Refine | Tone down aggressive or overstimulating designs | [quieter](references/quieter.md) |
-| `distill` | Refine | Strip to essence and remove complexity | [distill](references/distill.md) |
-| `harden` | Refine | Production-ready: errors, i18n, edge cases | [harden](references/harden.md) |
-| `onboard` | Refine | First-run flows, empty states, activation | [onboard](references/onboard.md) |
-| `animate` | Enhance | Purposeful animation and motion | [animate](references/animate.md) |
-| `colorize` | Enhance | Add strategic colour to monochromatic UIs | [colorize](references/colorize.md) |
-| `typeset` | Enhance | Typography hierarchy and fonts | [typeset](references/typeset.md) |
-| `layout` | Enhance | Spacing, rhythm and visual hierarchy | [layout](references/layout.md) |
-| `delight` | Enhance | Personality and memorable touches | [delight](references/delight.md) |
-| `overdrive` | Enhance | Push past conventional limits | [overdrive](references/overdrive.md) |
-| `clarify` | Fix | UX copy, labels and error messages | [clarify](references/clarify.md) |
-| `adapt` | Fix | Different devices and screen sizes | [adapt](references/adapt.md); native: [adapt.native](references/adapt.native.md) |
-| `optimize` | Fix | Diagnose and fix UI performance | [optimize](references/optimize.md) |
+| `experience` | Build | Write EXPERIENCE.md: states, flows, errors and interaction rules across screens | [experience](references/experience.md) |
+| `extract` | Build | Pull reusable tokens and components into a system | [extract](references/extract.md) |
+| `critique` | Evaluate | Design review with heuristic scoring and severities | [critique](references/critique.md); supporting: [cognitive load](references/critique-cognitive-load.md), [heuristics and severity](references/critique-heuristics.md), [personas](references/critique-personas.md) |
+| `audit` | Evaluate | Technical checks: accessibility, performance, responsive | [audit](references/audit.md); native: [audit.native](references/audit.native.md) |
+| `polish` | Refine | Final consistency pass before shipping | [polish](references/polish.md) |
+| `bolder` | Refine | Give a timid design more conviction | [bolder](references/bolder.md) |
+| `quieter` | Refine | Calm an overstimulating design | [quieter](references/quieter.md) |
+| `distill` | Refine | Remove everything that is not essential | [distill](references/distill.md) |
+| `harden` | Refine | Edge cases, errors, races, languages, stress data | [harden](references/harden.md) |
+| `onboard` | Refine | First run, empty states, activation | [onboard](references/onboard.md) |
+| `animate` | Enhance | Motion with a purpose | [animate](references/animate.md) |
+| `colorize` | Enhance | Add deliberate colour to a monochrome UI | [colorize](references/colorize.md) |
+| `typeset` | Enhance | Type hierarchy and font choice | [typeset](references/typeset.md) |
+| `layout` | Enhance | Spacing, rhythm and hierarchy | [layout](references/layout.md) |
+| `delight` | Enhance | Personality and memorable details | [delight](references/delight.md) |
+| `overdrive` | Enhance | One ambitious, technically advanced move | [overdrive](references/overdrive.md) |
+| `clarify` | Fix | Labels, UX copy and error messages | [clarify](references/clarify.md) |
+| `adapt` | Fix | Devices, screen sizes and input methods | [adapt](references/adapt.md); native: [adapt.native](references/adapt.native.md) |
+| `optimize` | Fix | Measure and fix front-end performance | [optimize](references/optimize.md) |
 
-### Reference index
+## Other references
 
-Each playbook's reference is linked from the table above, so this index lists only the other files. Read each one when its situation applies.
+The playbook files are linked in the table. Read these when their situation applies:
 
-- [craft-floor](references/craft-floor.md): read before any UI edit. Quality checks, absolute bans and the reflexes automated checks do not catch.
-- [layout-rules](references/layout-rules.md): read before any UI edit and when reviewing page structure, controls, forms or copy.
-- [principles](references/principles.md): read for a principles-based review or to justify a direction.
-- [sources](references/sources.md): read to see what this package was revised from and the licence position of each source.
-- [operate](references/operate.md): read for depth on Operate surfaces (app UI, dashboards, settings, tools), including Read-surface typography and consistency rules.
-- [mode-persuade](references/mode-persuade.md): read for directions and comps on Persuade and Experience surfaces.
-- [mode-operate](references/mode-operate.md): read for directions and comps on Operate surfaces.
-- [mode-read](references/mode-read.md): read for directions and comps on Read surfaces.
-- [ios](references/ios.md): read when the target is an iOS screen or app.
-- [android](references/android.md): read when the target is an Android screen or app.
+- [craft-floor](references/craft-floor.md): before every UI edit; the quality floor and the bans.
+- [layout-rules](references/layout-rules.md): before every UI edit, and when reviewing structure, controls, forms or copy.
+- [principles](references/principles.md): when a review should be argued from principles, or a direction needs justifying.
+- [operate](references/operate.md): for depth on app screens, dashboards, settings and tools.
+- [mode-persuade](references/mode-persuade.md), [mode-operate](references/mode-operate.md), [mode-read](references/mode-read.md): when writing directions or comps for that mode.
+- [ios](references/ios.md) and [android](references/android.md): when the target is a native screen on that platform.
+- [sources](references/sources.md): for the standards and documentation behind the rules.
 
-## Routing
+## Routing a request
 
-- **No argument, or "what should I do?":** look at what exists, then suggest two or three playbooks with the exact name to run and a one-line reason. Examples: no DESIGN.md but existing code, so `document`; a surface never critiqued, so `critique`; a recent critique with open priority items, so `polish`; one changed surface, so scope `audit` or `polish` to those files. Never run a playbook without the user's confirmation.
-- **Explicit or clearly implied request to run a playbook:** load its reference and follow it, using the native variant on native platforms. Ask once if two playbooks fit.
-- **Workflow or playbook-choice question:** answer it without executing anything. Suggest the playbook, its reason and what it would change.
-- **Anything else:** treat it as general design work. A missing PRODUCT.md routes a new surface or replacement world through `init`, then `new-work`. A narrow refinement of existing code proceeds on the incumbent implementation, and `init` is offered afterwards rather than required first.
-- **Scope:** a single clear local change that follows existing patterns needs no spec. Use [experience](references/experience.md) to decide.
-- **Standing documents:** do not rewrite PRODUCT.md or DESIGN.md as a side effect of a design task. Report stale or conflicting entries, and update them when the user asks.
+- **No playbook named, or "what should I do?":** look at the project, then suggest two or three playbooks by name with a one-line reason each (no DESIGN.md but plenty of code: `document`; a surface never reviewed: `critique`; open priority items from a recent critique: `polish`; one changed screen: `audit` or `polish` on those files). Run nothing until the user picks.
+- **A playbook named or clearly implied:** open its reference and follow it, using the native variant on native platforms. If two playbooks fit equally, ask once.
+- **A question about which playbook to use:** answer it with the playbook, the reason and what it would change; do not execute.
+- **General design work:** a new surface or replacement look without PRODUCT.md goes through `init` and then `new-work`. A narrow refinement proceeds on the existing code, and `init` is offered afterwards.
+- **Scope:** a single local change that follows existing patterns needs no spec; [experience](references/experience.md) explains when one is worth writing.
+- **Standing documents:** never rewrite PRODUCT.md or DESIGN.md as a side effect. Report stale or conflicting entries and update them when asked.
 
-## Working with the user
+## Asking the user
 
-- Ask the user only when the answer changes the work. When a decision belongs to the user, use your agent's structured question tool; if none is available, ask one consolidated question in chat.
-- A user who says "bolder" or "safer" during a direction discussion is steering the design, not asking for the bolder or harden playbook. Confirm which is meant when it is unclear.
-- Give the final verdict at the scope it was actually checked. "The three listed fixes are resolved" is a claim a review supports; "no issues remain" is not, unless the whole surface was reviewed.
+- Ask only when the answer changes the work. Use your agent's structured question tool if it has one; otherwise ask one consolidated question in chat.
+- "Bolder" or "safer" said during a direction discussion usually steers the direction; it is not a request for the `bolder` or `harden` playbook. Confirm if unclear.
+- Make the final claim match what was checked. "The three listed fixes are resolved" is supportable after a targeted review; "no issues remain" needs a review of the whole surface.
 
-## Verification
+## Checking the work
 
-- Inspect the target sizes in one batched round: desktop and mobile on the web, or the platform's device classes on native. If a browser tool is available, capture screenshots into a review folder inside the project, such as `review/screenshots/` (create it if missing), and name the folder in the report; if not, say that no render was checked and review the code instead.
-- Settle or disable entrance animation before capturing, so an element hidden by timing does not look missing.
-- Open every screenshot once and confirm it shows what its name claims: no blank or half-loaded states, and no wrong section behind the right filename.
-- Fix what the round shows in one batch, confirm with at most one more round, then stop.
+1. **Lint the changed source.** Run [`scripts/ui_lint.py`](scripts/ui_lint.py) as `python3 <skill-dir>/scripts/ui_lint.py <changed files or folder>` after editing markup or styles and before the visual round. It reports, by file and line, removed focus outlines with no `:focus-visible` replacement, click handlers on non-interactive elements, positive `tabindex`, `transition: all`, moving animation in a stylesheet with no `prefers-reduced-motion` query, and `<img>` without dimensions. Add `--baseline <scratch>/tokens.json` (saved in step 4 of "Before the first edit") to list new font families, radii and motion times; each is either a deliberate token change or drift to fix. Exit code 0 means clean, 1 findings, 2 a usage error. Fix real findings; suppress a wrong one with a `ui-lint: ignore <rule>` comment and say why. A clean run is a floor, not a design verdict.
+2. **One batched visual round.** Desktop and mobile on the web, or the shipped device classes on native. With a browser tool, save screenshots to a review folder inside the project (for example `review/screenshots/`) and name it in the report; without one, say no render was checked and review the code instead.
+3. **Let motion settle** (or disable entrance animation) before capturing, so nothing looks missing because it had not faded in yet.
+4. **Open every screenshot** and confirm it shows what its filename claims: no blank or half-loaded frames, no wrong section under the right name.
+5. **Fix in one batch, confirm with at most one more round, then stop.**
 
 ## Git attribution
 

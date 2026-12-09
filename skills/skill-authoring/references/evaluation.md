@@ -10,6 +10,7 @@ Read this when you run the trigger test, the with-and-without outcome test, grad
 4. Assertions and grading
 5. Train and validation split
 6. Decide: keep, cut or retire
+7. Keep the comparison fair
 
 ## 1. Offline trigger proxy
 
@@ -67,3 +68,14 @@ For each rule, ask whether removing it would change a graded outcome in the outc
 Retire the whole skill when the bare agent matches it on the assertions across runs and the trigger test shows the skill adds nothing new to the agent's choices. Delete it, or move its single useful rule into a neighbouring skill, and say so in the report. Do not keep a skill because it was expensive to write.
 
 Report the cost as well as the benefit. A skill that adds a little time and tokens for a large gain in graded assertions is worth keeping; one that doubles tokens for a small gain may not be.
+
+## 7. Keep the comparison fair
+
+A with-and-without comparison is easy to bias without meaning to. The grader, human or model, tends to prefer the answer it knows came from the new skill, the answer it read first, or simply the longer one. These steps keep the result honest.
+
+- **Write the decision rule first.** Before any run, write down what result means keep, revise or retire, for example "keep if the skill wins at least 4 of 6 pairs and no assertion regresses". Changing the bar after seeing scores turns a test into a justification.
+- **Grade blind.** Give the grader outputs with everything that reveals the condition removed: labels such as "with skill" or "baseline", folder and branch names, commit hashes, file paths that contain the skill's name, and any line where the agent says it loaded a skill. Use neutral ids (`run-a`, `run-b`) and keep the key in a separate file.
+- **Judge pairs in both orders.** When a judge compares two outputs, run it once with A first and once with B first. Count a win only when both orders agree; if the verdict flips with the order, record a tie. A flip means the judge is reacting to position, not quality.
+- **Check whether scores just track length.** List each output's length beside its score. If the longer output wins almost every pair, the grader may be rewarding length; re-grade with an instruction to ignore length, or compare assertion results instead of overall preference.
+- **Audit the transcripts for leaks.** Read each run's tool log and check it did not open the other condition's files, the skill under test when it should not have it, earlier outputs or the grading key. One leaked read invalidates that run; rerun it in a clean context rather than discounting it by eye.
+- **Report every scheduled trial first.** State how many runs were planned, how many finished, and the result across all of them. Only then show a filtered subset (for example "excluding the two runs that hit a timeout"), and say why each run was excluded. A result reported only on the runs that went well cannot be checked.

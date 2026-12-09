@@ -24,7 +24,7 @@ The planning path has four stages, in order: **Clarify**, **Plan**, **Check**, *
    - several stories for one user-visible capability → one epic;
    - several related capabilities → an initiative with several epics.
    Scope and coupling set the number of stories. Risk, unclear requirements and several stakeholders set how much is planned and signed off up front. State the size you chose and why in `brief.md`.
-3. **Clarify.** Write the problem, the users, the goals and the non-goals. When the input is detailed, extract the answers without interrogating the user. When it is sparse, name the missing pieces and ask one consolidated question. If the user wants to move on, record each unanswered point in `questions.md` as `[open]`. Use your agent's structured question tool if it has one; otherwise ask in chat.
+3. **Clarify.** First restate the goal in three to five plain sentences of your own, not the user's wording echoed back: the outcome wanted and why, what seems out of scope, which parts the user said and which you inferred, and the single question whose answer would shift the plan furthest. Put it in `brief.md` under `## Restated goal` and show it to the user. Why: a misread goal caught here costs one message; caught after the epics are cut, it costs the plan. If the description is vague or could name more than one known problem, optionally name the problem in the field's standard terms, each with a citation you have checked, as in [references/naming-the-problem.md](references/naming-the-problem.md). Then write the problem, the users, the goals and the non-goals. When the input is detailed, extract the answers without interrogating the user. When it is sparse, name the missing pieces and ask one consolidated question. If the user wants to move on, record each unanswered point in `questions.md` as `[open]`. Use your agent's structured question tool if it has one; otherwise ask in chat.
 4. **Plan.** Write the files in the order given in [references/templates.md](references/templates.md):
    - `requirements.md`: numbered `### CAP-nn:` requirements, each with a line that says "The system shall ...".
    - `design.md`: shared decisions that more than one epic depends on: data shape, interfaces, constraints, the chosen platform. Keep it short; decisions go to `decisions.md`.
@@ -50,6 +50,7 @@ The planning path has four stages, in order: **Clarify**, **Plan**, **Check**, *
 ## References
 
 - [references/stages.md](references/stages.md): what each stage contains, the sizing table, and the story lifecycle. Read this before starting a new plan or when the size of the work is unclear.
+- [references/naming-the-problem.md](references/naming-the-problem.md): read this when the user asks what their problem is called, or when the description is vague enough that two readers would plan different things.
 - [references/templates.md](references/templates.md): the file layout and the exact format the checker reads. Read this before writing any planning file.
 
 ## Git attribution

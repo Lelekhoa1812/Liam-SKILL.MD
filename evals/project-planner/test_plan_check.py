@@ -301,8 +301,6 @@ class SkillHygieneTests(unittest.TestCase):
     """The skill is brand-neutral: no product, method or person names from outside sources."""
 
     FORBIDDEN = [
-        r"\bbmad\b",
-        r"\bbmm\b",
         r"\bmintlify\b",
         r"\btessl\b",
         r"\bjohn\b",

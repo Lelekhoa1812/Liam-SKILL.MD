@@ -11,6 +11,9 @@ Checks per skill:
   * the last section is "## Git attribution" with the canonical wording
   * relative markdown links resolve
   * no local absolute paths, personal emails or secret-shaped strings
+  * no outside skill-library, methodology, author or private organisation name
+    anywhere in a tracked file, and no owner handle inside skills/
+    (hashed list in scripts/brand_terms.py)
   * the skill is listed in README.md
 
 Optional: --deny-file FILE scans the whole repository for words or regexes
@@ -279,6 +282,22 @@ def is_ignored(path: Path) -> bool:
     return ".git" in path.parts or bool(GENERATED_DIRS & set(path.parts))
 
 
+def check_brand_terms(paths: list[Path], rep: Report) -> None:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from brand_terms import REPO_HASHES, SKILL_HASHES, find_terms
+
+    for path in paths:
+        if path.suffix.lower() not in TEXT_SUFFIXES and path.suffix.lower() not in {".ts", ".tsx", ".css"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        in_skills = SKILLS_DIR in path.resolve().parents
+        for lineno in sorted({n for n, _ in find_terms(text, SKILL_HASHES if in_skills else REPO_HASHES)}):
+            rep.error(path, f"line {lineno}: names an outside project, author or organisation; keep the library brand-neutral")
+
+
 def check_denylist(deny_file: Path, rep: Report) -> None:
     terms = [t.strip() for t in deny_file.read_text(encoding="utf-8").splitlines() if t.strip() and not t.startswith("#")]
     patterns = [re.compile(t, re.I) for t in terms]
@@ -320,7 +339,9 @@ def main() -> int:
             if fm and fm.get("description"):
                 descriptions[skill_dir.name] = fm["description"]
     check_description_overlap(descriptions, rep)
-    check_hygiene([p for p in repo_files() if not is_ignored(p)], rep)
+    tracked = [p for p in repo_files() if not is_ignored(p)]
+    check_hygiene(tracked, rep)
+    check_brand_terms(tracked, rep)
     if args.deny_file:
         check_denylist(args.deny_file, rep)
 

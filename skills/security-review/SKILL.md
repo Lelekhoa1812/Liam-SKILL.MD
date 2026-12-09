@@ -25,14 +25,14 @@ This skill finds security defects in application code by following untrusted dat
 ## Workflow
 
 1. **Set the scope.** Name the target (diff, module, service) and what is out of scope, such as a vendored library. If the scope is unclear, ask one question with your agent's structured question tool (for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor); if none exists, ask in chat. Offer the concrete options.
-2. **Map sources, sinks and trust boundaries.** Write the three lists before you trace anything. The method is in [references/method.md](references/method.md), sections 1 and 2.
+2. **Map sources, sinks and trust boundaries.** Write the three lists before you trace anything. The method is in [references/method.md](references/method.md), sections 1 and 2. For a threat model, or a review that will run in stages, record them in the JSON model from [references/threat-model.md](references/threat-model.md) and run `scripts/check_threat_model.py` on it.
 3. **Run the lead generator.** Run `python3 <skill-folder>/scripts/sink_scan.py <target-dir>`, where `<skill-folder>` is the folder this SKILL.md is in. Run it with `--help` first to confirm its options. Exit code 0 means no leads, 1 means leads, 2 means a usage error. Use `--out` only with a path outside the repository. Leads are questions, not findings.
 4. **Trace each path.** For each lead and each source you found by reading, write the path from source to sink, file and line at every step. Check the controls on the path: validation, encoding, parameter binding, authorisation, normalisation, and framework switches (method.md sections 4 and 5). A path you could not follow is "not traced", not a finding.
 5. **Check the class rules.** For every path that reaches a sink, read the matching section of [references/vulnerability-classes.md](references/vulnerability-classes.md) for the safe pattern and the minimal fix. Read its table of contents first and open only the sections you need.
-6. **Decide each path.** Mark it a finding, not a finding with a stated control, or not traced.
+6. **Decide each path.** Put every candidate through the seven-question gate in [references/confirmation-and-fixes.md](references/confirmation-and-fixes.md), section 1. Mark it a finding only if it passes; otherwise not a finding with a stated control, or not traced.
 7. **Re-read every cited line** before writing. Line numbers drift after edits.
 8. **Write the review** using the template in [references/method.md](references/method.md), section 8. Include the leads you did not raise, grouped with counts and reasons.
-9. **Hand off.** Offer the minimal fixes as separate changes. Apply them only if the user asks for that.
+9. **Hand off.** Offer the minimal fixes as separate changes, each with its three tests: the exact input reported, another route to the same harm, and a normal use that must keep working. Apply them only if the user asks for that. Whoever wrote a fix never marks its finding closed; an independent reviewer does (confirmation-and-fixes.md, sections 2 and 3).
 
 ## Rules
 
@@ -61,7 +61,10 @@ Give the review in your reply. Do not create a report file in the repository unl
 ## References
 
 - [references/method.md](references/method.md): read before starting. Sections 1 to 5 cover scope, sources, sinks, trust boundaries and tracing. Section 8 covers how to write a finding and the review template.
-- [references/vulnerability-classes.md](references/vulnerability-classes.md): read when a traced path reaches a sink in a class you need checks for. It has a table of contents; open only the sections you need. Section 12 covers LLM and agent code.
+- [references/vulnerability-classes.md](references/vulnerability-classes.md): read when a traced path reaches a sink in a class you need checks for. It has a table of contents; open only the sections you need. Section 10 covers package specifiers in agent and MCP configuration; section 12 covers LLM and agent code.
+- [references/threat-model.md](references/threat-model.md): read when the user asks for a threat model, when the review covers a whole service, or when an earlier model exists. It defines the model file, the statuses, the checker and the four stages.
+- [references/confirmation-and-fixes.md](references/confirmation-and-fixes.md): read before marking any path a finding, and when checking a fix someone else made.
+- [references/custom-rules.md](references/custom-rules.md): read before writing or running a custom scanner rule, or before using a remote ruleset.
 - [references/sources.md](references/sources.md): read when you need to cite a rule, or before quoting a standard that is not already in the class section you read.
 
 ## Git attribution

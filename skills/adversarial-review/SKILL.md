@@ -22,6 +22,7 @@ Not for these near misses:
 ## Workflow
 
 1. **Freeze the target.** Record the exact diff range or plan file and the spec it claims to meet (ticket, plan, requirement IDs). Reason: findings are only checkable against a fixed artifact; a moving target produces findings about code that no longer exists.
+   For a diff of more than one file, open a file ledger: one row per changed file, each ending as `reviewed` or `skipped: <allowed reason>`, with secret-bearing paths such as `.env` files never opened. For a plan, restate each section in your own words first; a section you cannot restate is a blocker. Both are in [references/diff-file-ledger.md](references/diff-file-ledger.md).
 2. **Pick the lenses.** Use the five in [references/lenses.md](references/lenses.md): blind-intent, edge-case, acceptance, maintainer and verification-gap. Drop a lens only with a stated reason. With no spec, skip acceptance and say so in the report.
 3. **Run the lenses in isolation.** Brief each lens with its own inputs only, as set out in the lens reference. Start every lens before reading any output. Reason: reading one lens's findings anchors the next.
 4. **Write the findings file.** One JSON object with a `findings` list. Each finding has a lens, a summary, a location, and the evidence. Leave the verdict to triage.
@@ -29,7 +30,7 @@ Not for these near misses:
 6. **Run the checker.** `python3 scripts/triage.py findings.json --loop-count <n> --out triaged.json`. The script refuses findings without evidence or a valid verdict, collapses duplicates, drops discarded verdicts into a separate list, and routes the rest. Fix each refusal by supplying the missing evidence or verdict. Never delete a finding to get past a refusal.
 7. **Route each kept finding.** `intent_gap` goes to the user as a question with the options stated. `bad_plan` goes back to design. `patch` goes to the original implementer as a minimal fix. `defer` is recorded with an owner and a reason.
 8. **Loop or stop.** After a patch or a plan change, re-review only the changed code and the findings still open, then run the script again with `--loop-count` one higher. Stop when nothing kept remains open, or when the script reports the cap reached; the cap is five loopbacks, after which a person decides.
-9. **Report.** Give the counts by verdict and route, the asks, the deferrals, the discarded findings with their one-line reasons, and any lens that was skipped or run without isolation.
+9. **Report.** Put the ledger's coverage line first (files reviewed, files skipped and why). Then give the counts by verdict and route, the asks, the deferrals, the discarded findings with their one-line reasons, and any lens that was skipped or run without isolation. End with a separate behaviour-changes section when any caller now sees a different result, intended or not. Before reporting, fact-check findings against the diff: discard one on the diff alone only when a diff line disproves it, and never for memory safety, concurrency, compatibility or behaviour-change findings.
 
 ### Worked example
 
@@ -56,6 +57,7 @@ Sub-agents are optional. Without them, one agent runs the lenses one after anoth
 
 - [references/lenses.md](references/lenses.md): the five lens briefs, their inputs and what each must not do. Read this before you spawn or run any lens.
 - [references/triage-and-routing.md](references/triage-and-routing.md): findings file format, verdict rules, evidence rules, routes, the verification-gap classes, the loop cap and a worked example. Read this at triage time.
+- [references/diff-file-ledger.md](references/diff-file-ledger.md): reading a diff as plain text, the per-file ledger and its allowed skip reasons, removed guards, the behaviour-changes section, the asymmetric fact check and plan-section restatement. Read this when you freeze a diff target and again before you write the report.
 - [references/sources.md](references/sources.md): where each rule came from and which ones were verified. Read this when a rule is challenged.
 - [scripts/triage.py](scripts/triage.py): the checker. Run `python3 scripts/triage.py --help` before first use. It is standard library only and makes no network calls.
 

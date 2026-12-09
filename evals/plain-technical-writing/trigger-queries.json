@@ -1,0 +1,27 @@
+{
+  "skill": "plain-technical-writing",
+  "should_trigger": [
+    {
+      "prompt": "This status update is way too long, my manager won't read it. Can you cut it down? [pastes 300 words with latency numbers, a rollout percentage and a note that the EU region is untested]",
+      "expected": "Mark the numbers, rollout state, untested region and links first, cut filler and lead with the result, then check every marked item survived; keep the caveat even if the target is exceeded."
+    },
+    {
+      "prompt": "Tighten the Installation and Configuration sections of our README.md. They ramble and nobody can find the actual commands.",
+      "expected": "Lead each section with its answer, keep every command and flag exactly, define acronyms once, aim for 100 to 300 words per section; run prose_check.py and the before/after comparison."
+    },
+    {
+      "prompt": "Rewrite your last reply so it's shorter and less fluffy. Keep it friendly though.",
+      "expected": "Answer first, under 100 words, remove opener, closer, hedges and intensifiers, keep the friendly voice and every fact, number and link."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "I just fixed the race condition in the job scheduler. Add the right comment block above the fix explaining the bug.",
+      "expected": "Code comments for a bug fix belong to comment-insight."
+    },
+    {
+      "prompt": "Write the CHANGELOG entry and release notes for v2.4.0 from these merged PRs.",
+      "expected": "Changelog entries and release notes belong to release-and-changelog."
+    }
+  ]
+}

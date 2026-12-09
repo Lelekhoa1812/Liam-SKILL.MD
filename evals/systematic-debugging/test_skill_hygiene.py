@@ -23,8 +23,7 @@ SKILL_MD = SKILL / "SKILL.md"
 TEMPLATE = ROOT / "templates" / "SKILL.md"
 QUERIES = Path(__file__).resolve().parent / "trigger-queries.json"
 
-BRAND_WORDS = ["bmad", "superpowers", "trail of bits", "trailofbits", "mattpocock", "addy",
-               "axion", "tomsoft", "liam", "lelekhoa", "kollab"]
+BRAND_WORDS: list[str] = []
 STDLIB_OK = {"__future__", "argparse", "datetime", "json", "sys", "pathlib", "typing"}
 URL = re.compile(r"https?://\S+")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")

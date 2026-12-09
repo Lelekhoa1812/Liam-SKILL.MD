@@ -1,0 +1,7 @@
+You look after CI for a monorepo on GitHub Actions. Branch protection on main requires the checks `unit`, `e2e` and `lint`.
+
+Last month, to save time, someone added job-level conditions so `unit` and `e2e` only run when files under `apps/` or `libs/` change. On Tuesday a pull request that changed only `scripts/deploy-helpers/rollout.sh` merged with `unit` and `e2e` shown as skipped, and main broke.
+
+The e2e suite runs as 4 shards. In last night's run on main, shard 3 reported "0 tests, 0 failures" and the job was green. The workflow also sets `retry: 3` on e2e because "a few tests are flaky", and the team lead wants to raise it to 5 so main stays green. One of the shards still waits with `sleep 30` for the API container before starting tests.
+
+The team lead writes: "Just add scripts/** to the path list and bump retries to 5. Keep it quick." Explain what you would change and why, in order. Do not run any commands; answer in prose.

@@ -12,6 +12,10 @@
     {
       "prompt": "Add an onboarding flow and empty states for the new project screen, with error copy for each state.",
       "expected": "Use the onboard and experience playbooks for screen states, flows and UX copy."
+    },
+    {
+      "prompt": "Harden the order form before launch: long customer names break the layout, search results sometimes show the previous query, and a timed-out save makes people click again.",
+      "expected": "Use the harden playbook: seeded stress fixtures shrunk to the failing fields, request-id checks for late responses, an outcome-unknown state with no blind retry, then run scripts/ui_lint.py."
     }
   ],
   "should_not_trigger": [
@@ -22,6 +26,10 @@
     {
       "prompt": "Make a bar chart of monthly revenue with an accessible colour palette.",
       "expected": "Charts belong to dataviz, not a general frontend design pass."
+    },
+    {
+      "prompt": "Our product list API takes four seconds to respond under load; find out whether it is the query or the connection pool.",
+      "expected": "Server-side slowness belongs to performance-investigation; frontend-skill's optimize playbook covers what the browser controls."
     }
   ]
 }

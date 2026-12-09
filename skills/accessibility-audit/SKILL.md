@@ -1,6 +1,6 @@
 ---
 name: accessibility-audit
-description: Audits a web page, site or app for WCAG 2.2 Level AA conformance, with evidence for every finding. Runs a static HTML scan, then the manual checks a scan cannot do (keyboard-only pass, screen-reader spot check, 320 CSS px reflow, contrast, target size, motion, forms and accessible sign-in, media). Each finding names the success criterion, element, user impact, fix and how it was found, graded blocker to minor. Read-only: reports, never rewrites the app. Use when asked to audit accessibility, check WCAG 2.2 AA, or find a11y failures in keyboard access, focus visibility, screen-reader names, form labels, zoom or contrast. Use this INSTEAD OF frontend-skill when the goal is proof of conformance, since frontend-skill designs and polishes UI. Not for live attack or load testing (qa-tester), native apps or a single colour pick.
+description: Audits a web page, site or app for WCAG 2.2 Level AA conformance, with evidence for every finding. Runs a static HTML scan, then the manual checks a scan cannot do (keyboard-only pass, screen-reader spot check, 320 CSS px reflow, contrast, target size, motion, forms and accessible sign-in, media). Each finding names the success criterion, element, user impact, fix and how it was found, graded blocker to minor. Read-only; reports, never rewrites the app. Use when asked to audit accessibility, check WCAG 2.2 AA, or find a11y failures in keyboard access, focus visibility, screen-reader names, form labels, zoom or contrast. Use this INSTEAD OF frontend-skill when the goal is proof of conformance, since frontend-skill designs and polishes UI. Not for live attack or load testing (qa-tester), native apps or a single colour pick.
 ---
 
 # Accessibility audit
@@ -37,7 +37,7 @@ The standard is WCAG 2.2 Level AA (W3C Recommendation, 12 December 2024). The cr
 
 4. **Run automated engines if available.** Examples: axe-core in a browser test, or Lighthouse's accessibility audit. Run each only if it is installed or the user approves installing it. Record the tool and version. If none is available, say so in the report and rely on steps 3 and 5. Reason: a second engine catches some patterns the scan misses, but each has its own blind spots.
 
-5. **Run the manual checks.** Follow [references/manual-checks.md](references/manual-checks.md) in this order: keyboard-only pass, screen-reader spot check, zoom and reflow at 320 CSS px, text spacing, contrast, target size, motion and timing, forms and accessible authentication, media. Record each check as done, not done or not applicable. If you can drive a real browser, [advanced-browser](../advanced-browser/SKILL.md) is an optional way to run the keyboard and zoom checks; otherwise ask the user to run them in their own browser and paste the results.
+5. **Run the manual checks.** Follow [references/manual-checks.md](references/manual-checks.md) in this order: keyboard-only pass, screen-reader spot check, zoom and reflow at 320 CSS px, text spacing, contrast, target size, motion and timing, forms and accessible authentication, media. Record each check as done, not done or not applicable. If you can drive a real browser, [advanced-browser](../advanced-browser/SKILL.md) is an optional way to run the keyboard and zoom checks; otherwise ask the user to run them in their own browser and paste the results. For video or animation that may flash, screen it with `scripts/flash_check.py` as described in the motion and timing section; it covers the general flash threshold only, not red flashes.
 
 6. **Write the findings.** Use the report structure below. Grade severity by user impact, not by how many rules fail.
 
@@ -87,7 +87,7 @@ Keep every heading, even when a section is empty.
 ## References
 
 - [references/wcag22-criteria.md](references/wcag22-criteria.md): read this when choosing the criterion for a finding, checking a level, or deciding whether a criterion is in scope.
-- [references/manual-checks.md](references/manual-checks.md): read this before running any manual check, and for the exact thresholds (4.5:1, 3:1, 24 by 24 CSS px, 320 CSS px, 1.5 em line height).
+- [references/manual-checks.md](references/manual-checks.md): read this before running any manual check, for the exact thresholds (4.5:1, 3:1, 24 by 24 CSS px, 320 CSS px, 1.5 em line height), and before running `flash_check.py` on a video (section 7).
 - [references/sources.md](references/sources.md): read this when a criterion, level or threshold needs its source, or when a claim is marked "check before use".
 
 ## Git attribution

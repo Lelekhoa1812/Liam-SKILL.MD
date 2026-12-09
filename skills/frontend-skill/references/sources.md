@@ -7,7 +7,7 @@ This package was revised with material from the following kinds of source. Names
 | A public UX and architecture planning guide | Deciding when a behaviour spec is worth writing, the rule that a written spec outranks a mockup, and separating the visual system from the behaviour spec | Permissive licence (MIT) |
 | A community collection of UX and design review skills | Usability heuristics, accessibility review checks, cognitive-load checks, and the craft checklist | No licence file was found at the time of revision. Concepts were paraphrased and no text was copied. Check the upstream licence before reusing any wording. |
 | A public design-skill collection for coding agents | Page kinds, layout checks, copy rules, control and motion ranges, and the render-at-every-width check | Permissive licence (MIT) |
-| The Apache-2.0 design-skill package this package already derives from | The playbooks and the craft floor | Apache-2.0; see [LICENSE.txt](../LICENSE.txt) |
+| An Apache-2.0 design-skill package an earlier version of this package was adapted from | The list of playbooks and the idea of a craft floor | Every file was rewritten from scratch on 2026-12-09 and checked with the copy checker (largest overlap 0.4 %, longest shared run 10 words), so no text from it remains and no notice is carried |
 | Public standards and classic design principles | WCAG 2.1 criteria, the usability heuristics, and the ten principles of good design | Public standards and widely used principles, paraphrased |
 
 When a future revision copies any passage verbatim, keep that source's copyright notice and licence text in this package beside the copied passage.

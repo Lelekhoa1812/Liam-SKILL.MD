@@ -1,21 +1,45 @@
-# Read
+# Read surfaces: directions and comps
 
-Read this for Read surfaces, where the visitor came to understand something, so the page is first a document of its kind, framed by the world.
+Applies to documentation, articles, tutorials, help centres, release notes and changelogs. People arrive with a question and judge the page by how fast they get a trustworthy answer. Build a first-rate document of its type, then let the visual world dress the edges. The process for generating directions and comps is in [new-work](new-work.md).
 
-## Directions
+## Two zones
 
-The reader's question leads, and comprehension and wayfinding stay intact at every step. Documentation reads as documentation, a guide as a guide, an article as an article, a changelog as a changelog. The world owns the frame and serves the column. The frame is the masthead, the navigation rail, the ground, the title and section openers, and the way code, tables, and callouts are set: there the world's palette, type, and signature move commit fully, so the page could belong to no other product. The reading column inside it stays calm: a reading face, real contrast, a real measure, nothing performing behind the text. The world never supplies the reading order or replaces the navigation with something a reader has to learn. Documentation still reads as documentation, a guide as a guide, an article as an article.
+| | Edge zone | Text zone |
+|---|---|---|
+| Contains | Header, side navigation, page background, page titles, section breaks, and the styling of code samples, tables and admonitions | The paragraphs people actually read |
+| World's role | Full commitment: its colours, letterforms and signature move, enough that the site could not be mistaken for anyone else's | None beyond typeface choice: high contrast, a comfortable line length, a still background |
+| Why | Identity lives here at almost no cost to comprehension | Any distraction here is paid for on every line by every reader |
 
-Candidates from the world's own publishing traditions transfer best: reference books, type specimens, timetables, field guides, technical manuals, scholarly apparatus, a newspaper's wayfinding. A tool, instrument, or fictional interface from the audience's world comes back as a costume on a page meant for reading: take from it only what transfers as type, palette, density, and a signature move, or replace it from your list. When a catalog world's source is itself an interface language, the same limit holds: it lends type, density, palette, and one signature move, while navigation and controls stay the standard ones for the platform.
+The world must never dictate reading order or swap familiar navigation for something novel. A tutorial should still look like a tutorial, an API reference like an API reference, release notes like release notes.
 
-Write each direction's first viewport as the document's shell first: the navigation and where the reader stands in it, the title and the opening that answers or frames the reader's question, the reading column, and the way forward (contents, section headings, next and previous). Then name where the world owns the frame and where the signature move lives: a masthead, a coloured rail, a running head, a margin system, a numbering scheme, a way of setting code or tables. When you weigh fused challengers, product clarity includes how fast a reader finds and understands the answer.
+## Where to borrow from
+
+Print traditions travel well because they solved finding things long ago: dictionaries with thumb indexes, atlases, recipe cards, museum labels, patent drawings, field notebooks, encyclopaedias with numbered paragraphs, exam papers with marginal marks.
+
+Equipment and on-screen interfaces from the audience's world travel badly; on a reading page they become fancy dress. Keep their letterforms, colours, density and one signature idea only. If the inspiration is another interface language, borrow its look and keep standard navigation and controls.
+
+## Writing a direction
+
+Describe the first screen as a document before describing its style:
+
+1. **Orientation:** the navigation and the "you are here" signal.
+2. **Answer first:** the title and an opening that addresses the reader's question directly.
+3. **Body:** the text zone.
+4. **Next steps:** table of contents, headings to jump to, previous and next links.
+
+Then say where the edge zone carries the world and where the signature idea appears. Options include a thumb-index strip down the page edge, a folio line with section and page, coloured section tabs, a marginal-notes column, paragraph numbering for citation, or a distinctive treatment of code samples. When comparing directions, rank them by how quickly a reader lands on the answer and grasps it.
 
 ## Comps
 
-The comp is the document as the reader meets it: a frame the world owns, in the direction's committed palette and type, around a calm reading column at a real measure (on the web about 65 to 75 characters with body text near 16px; in a native app, the platform's body text style and its readable width), with headings in a clear hierarchy and the wayfinding that carries the reader through. Body text is set in a reading face with real contrast against its ground; a monospace face is for code, parameters, and small labels, never the running text or the headings by default. Code, tables, notes, and figures sit in the standard forms readers already know, set in the world's type and palette. The signature move is one system used where it earns its place, never a frame repeated around every element. The world never supplies the page's reading order, so a document never reads as a poster, a magazine cover, or a book photographed open.
+- **Line length and size:** for the web, roughly 65 to 75 characters per line and body text around 16 px; in a native app, the system body style at the platform's readable width.
+- **Typefaces:** a face designed for long reading, set with strong contrast. Reserve monospace for code, parameter names and small metadata, not paragraphs or headings.
+- **Familiar components:** code blocks, tables, tip and warning boxes and figures follow the conventions readers expect, styled in the world's colours and type.
+- **The signature idea appears where it helps,** as one coherent system, not as a border wrapped around every block.
+- **Real content:** the true page title, a real first paragraph, real section headings, and the hardest specimen the site contains, such as a forty-line code sample or a wide parameter table. Placeholder text conceals every readability problem.
+- **Variants change the reading architecture, not the text zone:** the navigation pattern (collapsible tree, tabs across the top, in-page contents), the grid of column and margins, how tightly reference material is packed, and where the signature idea shows up. Each variant must differ visibly as a thumbnail. Moving world material into the text zone is always a step backwards.
 
-Prompt with the real material: the actual title, a real opening paragraph, real section names, and one example of the hardest content the surface holds (a code sample, a reference table, a diagram), never filler text.
+## Check each render
 
-Comps two and three vary the reading structure and how the frame carries the world, never the column: the navigation model (sidebar tree, top tabs, inline contents), the column and margin system, how densely the reference material sits, and where the signature move appears. Each must be recognisably different from the first at thumbnail size; a variant only its prompt can tell apart adds no choice. A variant that pushes world material into the reading column makes reading harder and goes the wrong way.
-
-Self-check every render: can a reader tell where they are and where to go next, and read the body comfortably? Then cover the name: could this be any other product's documentation? If so, the frame has not taken the world; push the masthead, rail, ground, and openers further into it. If the render reads as an artifact of the world before it reads as a document, the world has reached the column; pull it back to the frame.
+- Does a reader know where they are and where to go, and is the body comfortable to read for ten minutes?
+- Hide the logo. If it could be any product's help site, the edge zone needs more of the world: push the header, navigation, background and section breaks further.
+- If it reads first as an object (a poster, a cover, a photographed book) and only second as a document, the world has leaked into the text zone; pull it back to the edges.

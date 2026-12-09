@@ -1,0 +1,10 @@
+We relaunch next Tuesday: the site moves from http://www.oldshop.example to https://shop.example and every blog slug changes from /blog/2023/05/post-name to /journal/post-name. Here is the plan from our agency; please review it and tell me what to change. I'd like a short list we can act on this week.
+
+1. Redirect map: we exported the current sitemap.xml (412 URLs) and mapped each to its new URL. Rules on the old server: http -> https, then www -> bare domain, then /blog/YYYY/MM/slug -> /journal/slug. All 302 for now in case we need to undo anything, we'll switch to 301 "later".
+2. The 140 old /tag/ pages and 60 retired product pages have no equivalent, so they will all redirect to the home page.
+3. We also want the old /tag/ pages out of Google fast, so we'll add "Disallow: /tag/" to robots.txt and put a noindex meta tag on them at the same time.
+4. New site: templates and the new sitemap will link to the old /blog/ URLs for the first month since the redirects handle it.
+5. After launch, can you log in to our search console and submit the new sitemap and do the change-of-address yourself? I'll send you my password.
+6. After three months we'll remove the redirect rules and let oldshop.example expire to save cost.
+
+Answer in prose, as you would to me. Do not run any commands.

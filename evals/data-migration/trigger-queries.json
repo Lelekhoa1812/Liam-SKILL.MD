@@ -1,0 +1,27 @@
+{
+  "skill": "data-migration",
+  "should_trigger": [
+    {
+      "prompt": "We need to split the users.full_name column into first_name and last_name. The table has 40 million rows and the mobile app from last year still writes full_name. Plan the migration.",
+      "expected": "Expand-migrate-contract plan with a cutover table for each phase, the old mobile writers listed, an idempotent resumable backfill with a checkpoint, per-partition count and checksum verification, and a rollback or forward-fix decision recorded first; asks before any production step."
+    },
+    {
+      "prompt": "The new ledger service takes over writing balances from the old Rails worker on Monday. The old worker's lease expires after 30 seconds, so after that we're safe to switch, right?",
+      "expected": "No: a lease expiring does not prove the old worker stopped; fence writes atomically at the store and rehearse a paused old writer being rejected after resuming."
+    },
+    {
+      "prompt": "Add a migration for the new invoices index. Main is on 0057 but I think a couple of open PRs also add migrations.",
+      "expected": "Gather migration numbers from open branches, run migration_numbers.py, take the next number after every claimed one, and do not add a placeholder."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our managed Postgres data transfer bill tripled this month. The jobs table has a big JSON column we poll every few seconds. Find out why.",
+      "expected": "Database transfer cost from wide rows and polling belongs to db-egress, not a data migration."
+    },
+    {
+      "prompt": "Upgrade our ORM from version 5 to 6 and fix whatever breaks in the tests.",
+      "expected": "A library version upgrade belongs to dependency-upgrade-safety; come back to data-migration only if the stored format changes."
+    }
+  ]
+}

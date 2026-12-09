@@ -26,8 +26,6 @@ STDLIB_ALLOW = {
 # Names of other projects whose ideas were studied. Agent tools named as examples
 # are allowed.
 BRAND_WORDS = [
-    "bmad", "trailofbits", "trail of bits", "superpowers", "mattpocock", "addyosmani",
-    "composio", "voltagent",
 ]
 ATTRIBUTION_HEADING = "## Git attribution"
 

@@ -20,8 +20,8 @@ This file records where each rule in SKILL.md came from, so a reviewer can check
 
 ## Source links
 
-- Source A: https://github.com/obra/superpowers/tree/main/skills
-- Source B: https://raw.githubusercontent.com/bmad-code-org/BMAD-METHOD/main/skills/method/bmad-code-review/review-prompts/verification-gap.md (MIT licence per the source's repository; no text copied)
+- Source A: a public agent skill collection (MIT). Not linked: outside projects are unnamed by policy.
+- Source B: a public agent development method's code-review prompt on verification gaps (MIT; no text copied). Not linked, same policy.
 - Agent Skills specification: https://agentskills.io/specification
 
 ## What is our judgement, not a sourced rule

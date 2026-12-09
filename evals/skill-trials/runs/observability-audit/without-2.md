@@ -45,7 +45,7 @@ Neither alert has a runbook, and the excerpts show no dashboards, tracing, SLOs 
 
 ### 6. Not determined: log retention and pages-per-week limit
 
-I cannot give you the team's log retention period or pages-per-week limit. These are governance settings that should come from the AXION standard or the payments team's on-call policy, and I have not verified them against the authoritative SharePoint library for this review. I would not set them from a general guess.
+I cannot give you the team's log retention period or pages-per-week limit. These are governance settings that should come from the organisation's standard or the payments team's on-call policy, and I have not verified them against the authoritative SharePoint library for this review. I would not set them from a general guess.
 
 As a starting point to discuss, not a company standard: retain payment-related logs for the shortest period the business and compliance owners approve, and never store card data in them at all. For paging, aim for a small number of actionable pages per on-call period, and treat anything that fires repeatedly without a required action as a candidate to move to a ticket or dashboard. Confirm the actual numbers with the payments owner and the security or compliance owner before launch.
 

@@ -68,7 +68,7 @@ grep -rn "pull_request_target" .github/workflows/                  # trigger rev
 
 The `grep` lines are a quick cross-check against the scanner. They are not a replacement for it, because they miss comments, block scalars and multi-line values.
 
-UNVERIFIED tools: `zizmor` (a Trail of Bits static analyser for GitHub Actions; the homepage is confirmed, its CLI usage is not) and `scorecard`. Check each tool's `--help` or documentation before use. Do not copy flags from this file into a command without checking them.
+UNVERIFIED tools: `zizmor` (an open-source static analyser for GitHub Actions; the homepage is confirmed, its CLI usage is not) and `scorecard`. Check each tool's `--help` or documentation before use. Do not copy flags from this file into a command without checking them.
 
 ## 4. Limits of the scanner
 

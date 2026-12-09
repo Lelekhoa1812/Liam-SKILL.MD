@@ -1,111 +1,78 @@
-Strip a design to its essence. Remove anything that doesn't earn its place: redundant elements, repeated information, decorative noise, cosmetic complexity.
+# Distill
 
+This playbook removes what stands between users and the job they came to do. It is editing, not feature removal: the result does the same job with fewer things to read, choose and decode.
 
----
+Ask first, if the code and product context do not settle it: what is the one task this surface exists for, and which features are contractually or legally required to stay?
 
-## Assess Current State
+## Name the job
 
-Analyze what makes the design feel complex or cluttered:
+Write one sentence: "People come here to <task>." Everything on the surface either serves that sentence, supports a secondary task the product genuinely needs here, or is a candidate for change. If you cannot write the sentence, the surface may be doing two jobs and should perhaps be two surfaces; raise that with the user rather than cutting blindly.
 
-1. **Identify complexity sources**:
-   - **Too many elements**: Competing buttons, redundant information, visual clutter
-   - **Excessive variation**: Too many colors, fonts, sizes, styles without purpose
-   - **Information overload**: Everything visible at once, no progressive disclosure
-   - **Visual noise**: Unnecessary borders, shadows, backgrounds, decorations
-   - **Confusing hierarchy**: Unclear what matters most
-   - **Feature creep**: Too many options, actions, or paths forward
+## Make an inventory
 
-2. **Find the essence**:
-   - What's the primary user goal? (There should be ONE)
-   - What's actually necessary vs nice-to-have?
-   - What can be removed, hidden, or combined?
-   - What's the 20% that delivers 80% of value?
+List every visible element: headings, text blocks, buttons, links, inputs, icons, badges, borders, cards, images, banners. Give each one a decision and a reason.
 
-If any of these are unclear from the codebase, do not guess. Ask the user directly to clarify what you cannot infer.
+| Decision | Use when | Example |
+|---|---|---|
+| Keep | it serves the main task directly | the search field on a search page |
+| Merge | two elements say or do the same thing | an "Edit" button and an edit icon on the same row |
+| Defer | it is needed sometimes, not at first sight | advanced filters behind a "More filters" control |
+| Move | it belongs to another surface | account settings links on a checkout page |
+| Remove | it serves no task and encodes no hierarchy | a decorative divider between two already-separated sections |
 
-**CRITICAL**: Simplicity is not about removing features. It's about removing obstacles between users and their goals. Every element should justify its existence.
+The table goes in the report so the user can see and reverse any call.
 
-## Plan Simplification
+## What usually goes first
 
-Create a ruthless editing strategy:
+1. Repeated information: a heading and an intro that say the same thing, a toast that repeats an inline message.
+2. Containers that only group: a card around a single item, cards inside cards, borders around sections that spacing already separates.
+3. Competing calls to action: two or more filled buttons in one view. Keep one primary; demote the rest to secondary or text style.
+4. Decoration that encodes nothing: shadows, gradients, background shapes and icons that do not show state, grouping or priority.
+5. Style variety without purpose: extra font sizes, weights and colours that do not map to a role.
+6. Steps that ask for what the system already knows or could default.
 
-- **Core purpose**: What's the ONE thing this should accomplish?
-- **Essential elements**: What's truly necessary to achieve that purpose?
-- **Progressive disclosure**: What can be hidden until needed?
-- **Consolidation opportunities**: What can be combined or integrated?
+## What never goes
 
-**IMPORTANT**: Simplification is hard. It requires saying no to good ideas to make room for great execution. Be ruthless.
+- Information people need to make the decision on this screen (price, fees, deadlines, consequences).
+- Error recovery and undo.
+- Labels, accessible names and focus states. A cleaner look never justifies an unlabelled icon button.
+- Hierarchy. If every element ends up the same weight, the page got harder to read, not simpler.
+- Genuine domain complexity. A tax form or a mixing desk needs its fields; distil their presentation, not their existence.
 
-## Simplify the Design
+## Targets for the result
 
-Systematically remove complexity across these dimensions:
+These are defaults for Operate and Read surfaces; a strong brief can override them.
 
-### Information Architecture
-- **Reduce scope**: Remove secondary actions, optional features, redundant information
-- **Progressive disclosure**: Hide complexity behind clear entry points (accordions, modals, step-through flows)
-- **Combine related actions**: Merge similar buttons, consolidate forms, group related content
-- **Clear hierarchy**: ONE primary action, few secondary actions, everything else tertiary or hidden
-- **Remove redundancy**: If it's said elsewhere, don't repeat it here
+- One primary action per view or per clearly separated region.
+- Body text in one family, at most four or five sizes across the surface, each mapped to a role.
+- One accent colour plus the status colours.
+- One spacing scale; no one-off gaps.
+- Nesting depth of visual containers no more than two.
+- Deferred content sits behind a control that names what it reveals ("Show 6 more fields"), not a vague "More".
 
-### Visual Simplification
-- **Reduce color palette**: Use 1-2 colors plus neutrals, not 5-7 colors
-- **Limit typography**: One font family, 3-4 sizes maximum, 2-3 weights
-- **Remove decorations**: Eliminate borders, shadows, backgrounds that don't serve hierarchy or function
-- **Flatten structure**: Reduce nesting, remove unnecessary containers; never nest cards inside cards
-- **Remove unnecessary cards**: Cards aren't needed for basic layout; use spacing and alignment instead
-- **Consistent spacing**: Use one spacing scale, remove arbitrary gaps
+## Copy
 
-### Layout Simplification
-- **Sequential flow**: Replace complex grids with simple vertical flow where possible
-- **Remove sidebars**: Move secondary content inline or hide it
-- **Full-width**: Use available space generously instead of complex multi-column layouts
-- **Consistent alignment**: Pick left or center, stick with it
-- **Generous white space**: Let content breathe, don't pack everything tight
+- Cut each block to the sentence that carries the decision. Keep the reason only if users would act differently without it.
+- Prefer the active voice and the user's words.
+- Remove hedging, filler and marketing language from task screens.
 
-### Interaction Simplification
-- **Reduce choices**: Fewer buttons, fewer options, clearer path forward (paradox of choice is real)
-- **Smart defaults**: Make common choices automatic, only ask when necessary
-- **Inline actions**: Replace modal flows with inline editing where possible
-- **Remove steps**: Can the flow lose a step?
-- **Clear next action**: ONE obvious next action, not five competing ones
+## Code
 
-### Content Simplification
-- **Shorter copy**: Cut every sentence in half, then do it again
-- **Active voice**: "Save changes" not "Changes will be saved"
-- **Remove jargon**: Plain language always wins
-- **Scannable structure**: Short paragraphs, bullet points, clear headings
-- **Essential information only**: Remove marketing fluff, legalese, hedging
-- **Remove redundant copy**: No headers restating intros, no repeated explanations, say it once
+- Delete styles, components and assets that the cut elements leave unused.
+- Collapse component variants that differ only cosmetically; if three variants cover nearly every use, the other nine are debt.
+- Flatten wrapper elements that exist only to hold a border or a background that is now gone.
 
-### Code Simplification
-- **Remove unused code**: Dead CSS, unused components, orphaned files
-- **Flatten component trees**: Reduce nesting depth
-- **Consolidate styles**: Merge similar styles, use utilities consistently
-- **Reduce variants**: Does that component need 12 variations, or can 3 cover 90% of cases?
+## Record what moved
 
-**NEVER**:
-- Remove necessary functionality (simplicity ≠ feature-less)
-- Sacrifice accessibility for simplicity (clear labels and ARIA still required)
-- Make things so simple they're unclear (mystery ≠ minimalism)
-- Remove information users need to make decisions
-- Eliminate hierarchy completely (some things should stand out)
-- Oversimplify complex domains (match complexity to actual task complexity)
+For every element that was removed, deferred or moved, note where it went or why it went. If a feature lost its visible entry point, say how people reach it now. The user may want to watch support requests or analytics for it after release.
 
-## Verify Simplification
+## Checks
 
-Ensure simplification improves usability:
+- [ ] The one-sentence job is in the report, and the primary action serves it.
+- [ ] Every removed or deferred element appears in the inventory table with a reason.
+- [ ] Every task that was possible before is still possible, and how to reach it is stated.
+- [ ] Labels, focus states and error recovery are intact.
+- [ ] A first look at the screen lands on the primary content and action.
+- [ ] Unused code from the cuts is deleted.
 
-- **Faster task completion**: Can users accomplish goals more quickly?
-- **Reduced cognitive load**: Is it easier to understand what to do?
-- **Still complete**: Are all necessary features still accessible?
-- **Clearer hierarchy**: Is it obvious what matters most?
-- **Better performance**: Does simpler design load faster?
-
-## Document Removed Complexity
-
-If you removed features or options:
-- Document why they were removed
-- Consider if they need alternative access points
-- Note any user feedback to monitor
-
-When the cuts feel right, hand off to the polish playbook for the final pass. As Antoine de Saint-Exupéry put it: "Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away."
+Then run [polish](polish.md) for the final pass.

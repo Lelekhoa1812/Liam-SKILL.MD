@@ -1,68 +1,65 @@
-# Extract Flow
+# Extract
 
-Identify reusable patterns, components, and design tokens, then extract and consolidate them into the design system for systematic reuse.
+This playbook turns repeated styling and markup into shared tokens and components, then moves existing code onto them. The aim is less drift between screens, not a bigger library.
 
-## Step 1: Discover the Design System
+## Find the home first
 
-Find the design system, component library, or shared UI directory. Understand its structure: component organization, naming conventions, design token structure, import/export conventions.
+Locate where shared UI already lives: a component folder, a package in a monorepo, a token file, a theme object. Read how it names things, how it exports them, and how tokens are layered.
 
-**CRITICAL**: If no design system exists, do not create one yet. Ask the user directly to clarify what you cannot infer. Understand the preferred location and structure first.
+If there is no shared location yet, do not invent one. Ask the user where it should live and what shape it should take (a folder in the app, a separate package, a token file format), because that decision outlives this task.
 
-## Step 2: Identify Patterns
+## What qualifies
 
-Look for extraction opportunities in the target area:
+Extract a pattern when it appears at least three times **with the same purpose**. Two buttons that look alike but do different jobs (a destructive confirm and a neutral submit) stay separate, because they will need to diverge. Copying something twice is cheaper than a wrong abstraction.
 
-- **Repeated components**: Similar UI patterns used 3+ times (buttons, cards, inputs)
-- **Hard-coded values**: Colors, spacing, typography, shadows that should be tokens
-- **Inconsistent variations**: Multiple implementations of the same concept
-- **Composition patterns**: Layout or interaction patterns that repeat (form rows, toolbar groups, empty states)
-- **Type styles**: Repeated font-size + weight + line-height combinations
-- **Animation patterns**: Repeated easing, duration, or keyframe combinations
+| Candidate | Extract when | Leave alone when |
+|---|---|---|
+| Colour, spacing, radius, shadow values | the same value carries the same meaning in several places | it is a one-off tuned to one illustration |
+| Type styles | a size, weight and line-height combination repeats for one role | it is a single display moment |
+| Components | the markup, behaviour and accessibility wiring repeat | only the look repeats |
+| Layout patterns | a form row, toolbar or empty state recurs | the arrangement depends on page-specific content |
+| Motion | durations and curves repeat for the same kind of change | it is the surface's one authored sequence |
 
-Assess value: only extract things used 3+ times with the same intent. Premature abstraction is worse than duplication.
+Also collect near-duplicates: three slightly different greys, two card paddings 2 px apart. These are usually one value that drifted, and choosing the right one is part of the work.
 
-## Step 3: Plan Extraction
+## Token structure
 
-Create a systematic plan:
+Use tiers so values can change without touching components:
 
-- **Components to extract**: Which UI elements become reusable components?
-- **Tokens to create**: Which hard-coded values become design tokens?
-- **Variants to support**: What variations does each component need?
-- **Naming conventions**: Component names, token names, prop names that match existing patterns
-- **Migration path**: How to refactor existing uses to consume the new shared versions
+1. **Primitives** hold raw values: `blue-600`, `space-4`.
+2. **Semantic tokens** say what a value is for: `color-action`, `space-stack-md`.
+3. **Component tokens**, only where a component needs its own override: `button-padding-x`.
 
-**IMPORTANT**: Design systems grow incrementally. Extract what is clearly reusable now, not everything that might someday be reusable.
+Components read semantic or component tokens, never primitives. Name tokens by purpose, not appearance: `color-danger` survives a rebrand, `color-red` does not. Do not create a token for every value; a token should mean something.
 
-## Step 4: Extract & Enrich
+## Component rules
 
-Build improved, reusable versions:
+- The API follows existing conventions in the codebase: prop naming, how variants are expressed, how children and slots work.
+- Defaults cover the most common use, so most call sites pass few props.
+- Variants come from real uses found in the code, not imagined future ones.
+- Accessibility is built in once: roles, accessible names, keyboard handling, focus management and visible focus. Every consumer then gets it for free.
+- Types are complete and props are documented where the project documents them.
+- A component so generic that every caller has to configure it heavily has not removed any duplication.
 
-- **Components**: Clear props API with sensible defaults, proper variants for different use cases, accessibility built in (ARIA, keyboard navigation, focus management), documentation and usage examples
-- **Design tokens**: Clear naming (primitive vs semantic), proper hierarchy and organization, documentation of when to use each token
-- **Patterns**: When to use this pattern, code examples, variations and combinations
+## Migrate in steps
 
-## Step 5: Migrate
+1. Create the shared token or component.
+2. Search for every instance of the pattern, including near-duplicates.
+3. Replace call sites in small batches, checking each batch visually and functionally against the old version.
+4. Delete the old implementations and any styles left unused.
+5. Run the project's tests, type checks and any visual regression suite.
 
-Replace existing uses with the new shared versions:
+Leave call sites that genuinely differ in purpose, and list them in the report with the reason.
 
-- **Find all instances**: Search for the patterns you extracted
-- **Replace systematically**: Update each use to consume the shared version
-- **Test thoroughly**: Ensure visual and functional parity
-- **Delete dead code**: Remove the old implementations
+## Document
 
-## Step 6: Document
+Add each new token and component to whatever catalogue the project keeps: when to use it, when not to, its variants and a short example. If DESIGN.md records the token set, report that it needs updating rather than rewriting it as a side effect.
 
-Update design system documentation:
+## Checks
 
-- Add new components to the component library
-- Document token usage and values
-- Add examples and guidelines
-- Update any component catalogue
-
-**NEVER**:
-- Extract one-off, context-specific implementations without generalization
-- Create components so generic they are useless
-- Extract without considering existing design system conventions
-- Skip proper TypeScript types or prop documentation
-- Create tokens for every single value (tokens should have semantic meaning)
-- Extract things that differ in intent (two buttons that look similar but serve different purposes should stay separate)
+- [ ] Every extracted item had three or more same-purpose uses.
+- [ ] Names follow the existing conventions and describe purpose.
+- [ ] Components read semantic tokens only.
+- [ ] Every old instance is migrated or listed as an intentional exception.
+- [ ] Before and after screenshots match for each migrated screen, apart from intended fixes to drift.
+- [ ] Dead code from the migration is gone, and tests and type checks pass.

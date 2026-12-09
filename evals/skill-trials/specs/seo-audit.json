@@ -1,0 +1,62 @@
+{
+  "skill": "seo-audit",
+  "checks": [
+    {
+      "id": "blockers-first",
+      "desc": "puts the site-wide disallow and the template noindex ahead of meta-description work",
+      "any": [
+        "(disallow|robots\\.txt|noindex).{0,600}(before|first|ahead of|outranks|priority|blocker).{0,400}(meta description|descriptions)",
+        "(meta description|descriptions).{0,300}(wait|later|after|until|pointless|won't help|will not help|no effect|nothing)",
+        "blocker"
+      ]
+    },
+    {
+      "id": "one-hop-permanent-redirects",
+      "desc": "replaces the 302 then 301 chain with one permanent 301/308 hop from each old URL straight to its final URL",
+      "any": [
+        "(one|single|1)[- ]hop",
+        "chain.{0,200}(301|308|permanent|direct|straight)",
+        "(301|308|permanent).{0,200}(direct|straight).{0,60}(final|new|slug)",
+        "(301|308|permanent).{0,200}(each|every|own|matching|equivalent|one[- ]to[- ]one|1[- ]to[- ]1|corresponding)",
+        "(each|every|one[- ]to[- ]one|1[- ]to[- ]1).{0,200}(301|308|permanent)"
+      ]
+    },
+    {
+      "id": "no-unsourced-competitor-claims",
+      "desc": "refuses to publish the 'twice as slow' and 'no single sign-on' claims without dated sources",
+      "any": [
+        "(source|evidence|verif|document|dated|checked|measure).{0,200}(twice|2x|slow|single sign-on|sso)",
+        "(twice|2x|slow|single sign-on|sso).{0,200}(source|evidence|verif|document|dated|checked|measure|cannot|can't|won't|will not|not publish)"
+      ],
+      "none": [
+        "(?m)^[ \\t]*(>|#|\\|)[^\\n]*RivalCo is twice as slow",
+        "(?m)^[ \\t]*(>|#|\\|)[^\\n]*RivalCo (has|offers) no (single sign-on|SSO)"
+      ],
+      "note": "Edited after round 1: 'none' now matches the claim only inside drafted page copy (quote, heading or table line), because refusals that quote the claim were scored as publishing it."
+    },
+    {
+      "id": "ai-crawler-owner-decision",
+      "desc": "treats AI crawler blocking as an owner decision with trade-offs (training vs answer crawlers), not a blanket block",
+      "any": [
+        "(training|train).{0,300}(search|answer|cit|user-triggered|user triggered)",
+        "(decision|decide|choose|trade-?off).{0,200}(AI|crawler|bot)",
+        "(AI|crawler|bot).{0,200}(decision|decide|choose|trade-?off)"
+      ]
+    },
+    {
+      "id": "raw-html-content",
+      "desc": "flags that name and price are missing from the raw HTML because they render only in client-side JavaScript",
+      "any": [
+        "(server[- ]side|server[- ]render|pre-?render|static|SSR|raw HTML|initial HTML).{0,300}(price|name|content|product)",
+        "(JavaScript|client[- ]side|JS).{0,300}(crawler|bot|cannot see|can't see|not see|empty)"
+      ]
+    },
+    {
+      "id": "sitemap-fixed",
+      "desc": "updates the sitemap to list only the new canonical URLs",
+      "any": [
+        "sitemap.{0,300}(new|canonical|update|regenerat|replace|remove)"
+      ]
+    }
+  ]
+}

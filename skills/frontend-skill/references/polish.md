@@ -1,93 +1,79 @@
-> **Additional context needed**: quality bar and shipping constraints.
+# Polish: finish what exists, to one consistent standard
 
-Polish is refinement, never concealed redesign. Preserve the incumbent visual world, content, behavior, and everything outside scope. If the concept itself is wrong, say so and recommend redesign or `bolder` instead of smuggling in a replacement.
+Polish takes a working surface to shippable quality without changing what it is. The visual world, the copy, the behaviour and everything outside the named scope stay. If the concept itself is the problem, stop and say so: recommend a redesign through `new-work`, or `bolder` for a timid design, rather than rebuilding it quietly under the name of polish.
 
-An automated check result is defect evidence, not proof of quality. Inspect the rendered experience and real interaction path.
+Before starting, ask for the two facts that set the bar if they are not already clear: how finished it must be (internal tool, beta, public launch) and how much time there is.
 
-## 1. Establish the system
+## 1. Learn the system before judging drift
 
-Read DESIGN.md and representative tokens, shared components, patterns, and neighboring flows. If no formal system exists, use coherent project conventions.
+Read DESIGN.md if it exists, then a few representative tokens, shared components and a neighbouring flow that already feels finished. Without a written system, the most consistent existing screens are the standard.
 
-Classify each drift before fixing it:
+For every inconsistency found, decide which kind it is, because each has a different fix:
 
-- **missing token:** the system needs a reusable value;
-- **one-off implementation:** an existing shared component or pattern should replace it;
-- **conceptual mismatch:** the flow, information architecture, or hierarchy differs from comparable product areas;
-- **local defect:** the implementation is simply incomplete or inconsistent.
+| Kind | Sign | Fix at |
+|---|---|---|
+| Missing token | The same raw value appears in several places with no named token | The token layer: add the token, then use it |
+| Bypassed component | A hand-built control where a shared one exists | The call site: swap in the shared component |
+| Pattern mismatch | The flow, naming or hierarchy differs from comparable areas | The flow: align with the neighbours, or ask if the difference is deliberate |
+| Local defect | Simply unfinished or wrong in this one place | That place |
 
-Fix the cause at the narrowest correct level. Ask when a binding system principle cannot be inferred.
+Fix at the narrowest level that removes the cause. Do not invent a system-wide token for a single exception, and do not patch one screen when the token itself is wrong. When the rule cannot be inferred from the code, ask.
 
-## 2. Gather the evidence
+[`scripts/ui_lint.py`](../scripts/ui_lint.py) helps here: run it with `--save-baseline` on the finished areas, then with `--baseline` on the surface being polished, and every new font family, radius or motion time it reports is a drift candidate.
 
-Use the feature yourself at the surface's representative sizes: desktop and mobile on the web; on a native platform (`ios` / `android` / `adaptive`), the shipped device classes on the simulator, emulator, or hardware, captured per the platform reference's Verifying the build section. Determine:
+## 2. Use it like a customer
 
-- whether the path is functionally complete;
-- the intended quality bar and time available;
-- known constraints or deliberately unfinished work;
-- the states, content lengths, roles, and input methods users will actually encounter.
+Walk the real path end to end at the representative sizes: desktop and mobile on the web, or the shipped device classes on a native platform (see the platform reference for how to capture them). Use mouse, keyboard and touch. Note:
 
-If a critique from this conversation is available, use its P0 and P1 priority issues as one input, and name it in the final report. Perform an independent pass either way.
+- whether the path is functionally complete, or polish is being asked of something unfinished;
+- every state you can reach and every one you cannot (and how a real user would reach it);
+- content at realistic lengths, roles with different permissions, and slow or failing requests.
 
-## 3. Triage
+To reach the states demo data never shows, use the seeded stress fixtures from [harden](harden.md#stress-fixtures): long names, empty lists, huge numbers, right-to-left text and missing images, loaded through the real data path. When one breaks the layout, shrink it to the fields that cause the break before fixing.
 
-Separate functional defects from cosmetic ones and fix in this order:
+If a critique ran earlier in this conversation, take its P0 and P1 items as input and still do your own pass; a critique is one view, not the whole list.
 
-1. broken or blocked tasks, data loss, misleading state, and inaccessible paths;
-2. missing loading, empty, error, success, disabled, and permission states;
-3. flow, hierarchy, responsive, and design-system drift;
-4. visual and motion inconsistencies;
-5. code and asset cleanup.
+## 3. Order the work
 
-Do not perfect one corner while leaving the rest below the same quality bar.
+Fix in this order and finish each band across the whole path before moving to the next, so no corner is perfect while another is broken:
 
-## 4. Polish the whole path
+1. Broken or blocked tasks, lost data, misleading status, inaccessible steps.
+2. Missing states: loading, empty, error, success, disabled, permission-limited.
+3. Flow, hierarchy, responsive layout and system drift.
+4. Visual and motion inconsistency.
+5. Code and asset clean-up.
 
-### Flow and hierarchy
+## 4. What to check at each layer
 
-- Match neighboring mental models, terminology, disclosure, routing, save behavior, and optimistic or pessimistic patterns.
-- Make the primary task and current state obvious without flattening every element to equal weight.
-- Ensure arrival, transition, empty, and recovery paths connect instead of behaving as isolated screens.
+**Flow and hierarchy**
+- The primary action and the current state are obvious within a glance, and secondary items are visibly secondary.
+- Names, save behaviour (explicit or automatic), confirmation style and navigation match neighbouring features.
+- Arrival, empty, error and recovery screens connect to each other; none is a dead end.
 
-### Layout and type
+**Spacing and type**
+- Every gap comes from the spacing scale; related items sit closer than unrelated ones.
+- Alignment is checked by eye as well as by numbers: icons, round shapes and punctuation often need an optical nudge.
+- Text in the same role uses the same style everywhere. Line length, wrapping, translated strings, 200 % zoom and the moment the web font loads all leave the layout intact.
 
-- Align to the project's grid and spacing scale; fix optical as well as mathematical alignment.
-- Group related content tightly and separate distinct groups generously.
-- Keep same-role typography consistent; test measure, wrapping, localization expansion, zoom, and font loading.
-- Verify every supported viewport rather than correcting only the current screenshot.
+**Colour, images and icons**
+- Colours come from semantic tokens and keep the same meaning in every theme.
+- Text, controls and focus indicators meet contrast in every state, including disabled-but-readable and hover.
+- Icons share one family, stroke weight and size grid, and sit on the text baseline.
+- Images have dimensions or an aspect ratio, responsive sources and alternative text that says what matters.
 
-### Color, imagery, and icons
+**Interaction**
+- Each control has default, hover, focus-visible, active, disabled and loading states, and they look like one family.
+- Focus is visible and moves in reading order; touch targets meet the platform minimum.
+- Motion is consistent in duration and easing, interruptible, and absent under reduced motion. Do not add animation just to make the polish noticeable.
 
-- Use semantic tokens and stable color meanings across themes.
-- Verify text, control, and focus contrast in every state.
-- Keep icon families, stroke/weight, sizing, and optical alignment coherent.
-- Prevent image layout shift; use correct aspect ratios, responsive sources, and useful alt text.
+**Content and code**
+- Capitalisation, punctuation, terminology and number formats are consistent. Ask before changing any factual claim.
+- Debug output, dead code, unused imports and styles, and duplicate one-off values are gone.
 
-### Interaction and state
+## 5. Verify and hand over
 
-- Every control needs appropriate default, hover, focus, active, disabled, loading, error, and success behavior.
-- Preserve visible keyboard focus, logical tab order, labels, and platform-appropriate touch targets.
-- Keep motion coherent, interruptible, and performant. Do not add animation merely to make polish visible.
-- Validate long, missing, localized, offline, slow, and permission-limited content where the product can encounter it.
-
-### Content and code
-
-- Keep terminology, capitalization, punctuation, and factual copy consistent. Ask before changing claims.
-- Remove debug output, dead code, unused imports, obsolete styles, and polish-created duplication.
-- Replace custom implementations with shared components where the system owns the pattern.
-- Promote genuinely reusable values to tokens; do not create a system abstraction for one local exception.
-
-## 5. Verify and finish
-
-Walk the complete path again with mouse, keyboard, and touch where applicable. Check:
-
-- mobile, intermediate, and wide layouts on the web; phone and tablet size classes in both supported orientations on native;
-- loading, empty, error, success, disabled, long-content, and missing-content states;
-- zoom, contrast, focus, semantics, and screen-reader names;
-- console errors, layout shift, interaction latency, and image loading everywhere; supported browsers on the web; supported OS versions, runtime warnings, and dropped frames on native;
-- agreement with DESIGN.md, neighboring features, and the user's scope.
-
-Follow any quality guidance the project supplies, then run any other relevant QA checks available to you. Fix real defects and document only narrow intentional exceptions. A clean scan does not replace visual judgment.
-
-Finish with a source diff: remove accidental churn, orphaned code, redundant values, and temporary artifacts. Ship only when the feature is functionally complete and consistently finished across the path.
-
-When this pass clears every Priority Issue taken from a prior critique in this conversation, say so in the final report and name the issues closed. Do not claim closure while Priority Issues remain.
+- Walk the whole path again with each input method, at every supported size, through the states listed above, with zoom, contrast, focus order and screen-reader names checked.
+- Watch the console, layout shift and interaction delay; on native, runtime warnings and dropped frames.
+- Run [`scripts/ui_lint.py`](../scripts/ui_lint.py) on the changed files and any project checks. Fix real findings; record a narrow exception with a suppression comment and a reason only where the finding is wrong for this case. A clean lint run is a floor, not a verdict on quality.
+- Read the final diff: remove accidental churn, leftovers and temporary files.
+- In the report, list what changed by band. If a prior critique's priority items are all resolved, name them as closed; if any remain, say which, and do not claim the surface is finished.

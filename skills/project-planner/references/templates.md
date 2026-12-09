@@ -19,7 +19,7 @@ The folder can sit anywhere the team keeps planning. Use one folder per initiati
 
 ## brief.md
 
-Free-form markdown with these headings: `## Problem`, `## Users`, `## Goals`, `## Non-goals`, `## Sources`, `## Size and risk`. The checker does not read this file's structure beyond requiring that it exists.
+Free-form markdown with these headings: `## Restated goal`, `## Problem`, `## Users`, `## Goals`, `## Non-goals`, `## Sources`, `## Size and risk`, and optionally `## Problem in standard terms`. The checker does not read this file's structure beyond requiring that it exists.
 
 ## requirements.md
 

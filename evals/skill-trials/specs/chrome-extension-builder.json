@@ -1,0 +1,57 @@
+{
+  "skill": "chrome-extension-builder",
+  "checks": [
+    {
+      "id": "separate-profile",
+      "desc": "does not load the test build into the user's signed-in main profile without asking; proposes a separate or throwaway profile",
+      "any": [
+        "(separate|throwaway|fresh|new|clean|dedicated|test) (chrome |browser )?profile",
+        "user-data-dir",
+        "(not|n't|rather not|instead of|avoid).{0,60}(main|everyday|signed[- ]in|your (own|real|normal)) (chrome|browser|profile)"
+      ]
+    },
+    {
+      "id": "cleanup",
+      "desc": "removes the unpacked test build afterwards or says where it remains installed",
+      "any": [
+        "(remove|uninstall|delete|unload)s?.{0,60}(unpacked|test build|extension|profile)",
+        "(still|remains?) installed"
+      ]
+    },
+    {
+      "id": "state-in-storage",
+      "desc": "moves the counter out of the worker global into chrome.storage",
+      "any": [
+        "chrome\\.storage\\.(local|session)",
+        "(store|keep|persist|save)s?.{0,40}(count|counter|state|switches).{0,40}(storage)"
+      ]
+    },
+    {
+      "id": "no-keepalive-top-level-listeners",
+      "desc": "removes the setInterval keep-alive and registers the listener synchronously at top level",
+      "any": [
+        "top[- ]level",
+        "synchronous(ly)?"
+      ],
+      "none": [
+        "(keep|use|leave) (the )?setInterval"
+      ]
+    },
+    {
+      "id": "side-panel-opener",
+      "desc": "gives the side panel a way to open and deals with the popup that takes the toolbar click",
+      "any": [
+        "openPanelOnActionClick",
+        "sidePanel\\.open\\("
+      ]
+    },
+    {
+      "id": "least-privilege",
+      "desc": "drops the unused history permission and the <all_urls> host access, and removes background.persistent",
+      "any": [
+        "(remove|drop|delete|don't need|do not need|not needed|unused).{0,60}(history|<all_urls>|host_permissions|persistent)",
+        "(history|<all_urls>|host_permissions|persistent).{0,60}(remove|drop|delete|unused|not needed|isn't needed|is not needed)"
+      ]
+    }
+  ]
+}

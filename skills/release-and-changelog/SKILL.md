@@ -48,6 +48,7 @@ If the version choice depends on a policy you cannot find in the repository (for
 - **Security entries state the impact and the fixed version, not the exploit.** Users need enough to decide to upgrade. Exploit detail published before users can patch puts them at risk. If the project has a security policy, follow its disclosure timing.
 - **Use ISO 8601 dates (YYYY-MM-DD).** The format is unambiguous across locales. Use the day the tag is created.
 - **Keep an empty Unreleased heading at the top.** The next change has somewhere to go, and readers see that unreleased work exists. Reason: removing it means the next entry is added in the wrong place.
+- **Credit only verified people.** Before thanking contributors taken from commit authors or `Co-authored-by` trailers, check each account is a real person: agent co-author trailers can resolve to ordinary user accounts. Leave an unknown author unknown, and never credit the person who merged as a stand-in. Reason: published credit is hard to correct, and a wrong name takes credit from the person who did the work. See `references/crediting-contributors.md`.
 - **No agent attribution in tags, release notes or changelog entries.** These are published under the maintainers' names. See the Git attribution section below.
 
 ## Worked example
@@ -97,6 +98,7 @@ For a fix to an older release while main holds unreleased breaking changes, bran
 ## References
 
 - [references/version-bump-table.md](references/version-bump-table.md): read this when choosing the bump for a set of changes, especially a 0.x project or an unusual change.
+- [references/crediting-contributors.md](references/crediting-contributors.md): read this when release notes or a changelog thank contributors, to collect names from history and check each one is a person before crediting.
 - [references/changelog-entry-template.md](references/changelog-entry-template.md): read this when writing or formatting changelog entries, including breaking changes and security fixes.
 
 ## Git attribution

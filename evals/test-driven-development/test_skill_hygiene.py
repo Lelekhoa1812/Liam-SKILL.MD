@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -16,10 +17,9 @@ SKILL_MD = SKILL / "SKILL.md"
 TEMPLATE = ROOT / "templates" / "SKILL.md"
 TRIGGERS = ROOT / "evals" / "test-driven-development" / "trigger-queries.json"
 
-BRAND_PATTERN = re.compile(
-    r"\b(bmad|superpowers|trailofbits|mattpocock|obra|addyosmani|wshobson|beck|kent beck)\b",
-    re.I,
-)
+sys.path.insert(0, str(ROOT / "scripts"))
+from brand_terms import SKILL_HASHES, find_terms  # noqa: E402
+
 LINK_RE = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 ABS_PATH_RE = re.compile(r"(/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|[A-Za-z]:\\Users\\)")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -95,8 +95,8 @@ class SkillHygieneTests(unittest.TestCase):
             if not path.is_file() or path.suffix not in {".md", ".py", ".json"}:
                 continue
             text = path.read_text(encoding="utf-8")
-            for match in BRAND_PATTERN.finditer(text):
-                self.fail(f"{path.name} contains a brand or person name: {match.group(0)}")
+            hits = find_terms(text, SKILL_HASHES)
+            self.assertEqual(hits, [], f"{path.name} contains a brand or person name on lines {[n for n, _ in hits]}")
 
     def test_no_absolute_local_paths_or_emails(self):
         for path in SKILL.rglob("*"):

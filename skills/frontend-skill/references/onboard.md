@@ -1,243 +1,108 @@
 # Onboard
 
-> **Additional context needed**: the "aha moment" you want users to reach, and users' experience level.
+This playbook designs the first-run experience, feature introductions and empty states. Its goal is activation: the person reaches the first outcome that proves the product is worth their time, as early as possible. Teaching the whole product is not the goal.
 
-Get users to first value as fast as possible. Onboarding's job is not to teach the product. Its job is to get people to the moment that proves the product is worth their time.
+## Contents
 
-- [Assess Onboarding Needs](#assess-onboarding-needs)
-- [Onboarding Principles](#onboarding-principles)
-- [Design Onboarding Experiences](#design-onboarding-experiences)
-- [Empty State Design](#empty-state-design)
-- [Implementation Patterns](#implementation-patterns)
-- [Verify Onboarding Quality](#verify-onboarding-quality)
+- [Before designing: three facts](#before-designing-three-facts)
+- [Rules](#rules)
+- [First run](#first-run)
+- [Introducing a feature later](#introducing-a-feature-later)
+- [Tours and checklists](#tours-and-checklists)
+- [Empty states](#empty-states)
+- [Remembering what was seen](#remembering-what-was-seen)
+- [Measure and verify](#measure-and-verify)
 
-## Assess Onboarding Needs
+## Before designing: three facts
 
-Understand what users need to learn and why:
+Find these in PRODUCT.md, the project's analytics or the user's brief. If one is missing, ask; guessing it produces onboarding for the wrong person.
 
-1. **Identify the challenge**:
-   - What are users trying to accomplish?
-   - What's confusing or unclear about current experience?
-   - Where do users get stuck or drop off?
-   - What's the "aha moment" we want users to reach?
+1. **The activation moment.** The specific first outcome that predicts people stay: the first report generated, the first teammate invited, the first payment received. Name it as an event that can be measured.
+2. **Who arrives.** Their experience with this kind of product, why they came (chose it, or were told to use it), and how much time they will give on day one.
+3. **The shortest path.** The fewest steps from landing to the activation moment with the current product. Write it down as a numbered list before changing anything; it is the baseline every proposal must beat.
 
-2. **Understand the users**:
-   - What's their experience level? (Beginners, power users, mixed?)
-   - What's their motivation? (Excited and exploring? Required by work?)
-   - What's their time commitment? (5 minutes? 30 minutes?)
-   - What alternatives do they know? (Coming from competitor? New to category?)
+## Rules
 
-3. **Define success**:
-   - What's the minimum users need to learn to be successful?
-   - What's the key action we want them to take? (First project? First invite?)
-   - How do we know onboarding worked? (Completion rate? Time to value?)
+Each rule carries its reason so it can be applied to cases this file does not list.
 
-**CRITICAL**: Onboarding should get users to value as quickly as possible, not teach everything possible.
+- **Do the real thing, not a rehearsal.** The first-run flow uses the real product with real or sample data, not a separate tutorial mode. Skills learnt in a sandbox often fail to transfer, and a sandbox doubles the maintenance.
+- **Value before commitment.** Show something useful before asking for an account, payment details or a long profile. Each request before value loses people who have not yet decided the product is worth it.
+- **Ask only for what changes the first experience.** A setup question earns its place only if the answer changes what the person sees next. Defer the rest to settings or later prompts.
+- **One concept at a time, at the moment it is needed.** Introduce a feature when the person reaches the point where it helps, not in a front-loaded list. Explanation without a use for it is forgotten.
+- **Always skippable, never blocking.** Every guided step has a visible way out, and skipping does not lock the person out of the product. Experienced users and returning users resent being walked through what they know.
+- **Respect the reader.** Explain what is not obvious and stop. Narrating that a button labelled Save saves is patronising and trains people to skip all hints.
+- **Same quality floor as the rest of the product.** Onboarding overlays need focus management, keyboard access, readable contrast and a close control, like any other dialog.
 
-## Onboarding Principles
+## First run
 
-Follow these core principles:
+Design the sequence from the activation moment backwards:
 
-### Show, Don't Tell
-- Demonstrate with working examples, not just descriptions
-- Provide real functionality in onboarding, not separate tutorial mode
-- Use progressive disclosure, teach one thing at a time
+1. **Arrival.** One sentence of what the product does for this person and one primary action. No feature list.
+2. **Minimal setup.** Only the inputs needed for the first outcome. Offer sensible defaults and sample data so setup can be skipped.
+3. **First outcome.** Get the person to the activation moment, with the product doing as much of the work as possible (templates, imports, prefilled examples).
+4. **Acknowledge it.** Mark the moment plainly ("Your first invoice is ready to send") and show the next most useful step.
+5. **Hand over.** Remove scaffolding once activation happens. Remaining features are introduced in context, later.
 
-### Make It Optional (When Possible)
-- Let experienced users skip onboarding
-- Don't block access to product
-- Provide "Skip" or "I'll explore on my own" options
+Account creation, permissions (notifications, location, contacts) and billing go as late as the product allows, and each is asked for at the moment its benefit is visible. A notification prompt shown when the person schedules their first reminder gets accepted far more often than one shown on arrival.
 
-### Time to Value
-- Get users to their "aha moment" ASAP
-- Front-load most important concepts
-- Teach 20% that delivers 80% of value
-- Save advanced features for contextual discovery
+## Introducing a feature later
 
-### Context Over Ceremony
-- Teach features when users need them, not upfront
-- Empty states are onboarding opportunities
-- Tooltips and hints at point of use
+| Method | Use when | Avoid when |
+|---|---|---|
+| Inline hint next to the control | The feature is near where the person already works. | The hint would cover content they need. |
+| Badge or "new" marker | A new feature lives in an existing menu or toolbar. | Several are shown at once; badges stop meaning anything. |
+| Empty-state prompt | The feature is the natural next step from a blank area. | The area is rarely seen. |
+| Short announcement panel | A change alters how an existing task works. | The change is minor; a hint is enough. |
+| Triggered suggestion | Behaviour shows the feature would help (for example, a repeated manual action). | The trigger fires often; it becomes nagging. |
 
-### Respect User Intelligence
-- Don't patronize or over-explain
-- Be concise and clear
-- Assume users can figure out standard patterns
+Show at most one introduction per screen at a time, and never during an error or a time-critical task.
 
-## Design Onboarding Experiences
+## Tours and checklists
 
-Create appropriate onboarding for the context:
+Use a tour only when a screen's layout is genuinely unfamiliar and a few landmarks unlock it.
 
-### Initial Product Onboarding
+- Three to five steps. Each step points at one real element and says what it is for, not what it is called.
+- Show progress ("2 of 4"), and give Back, Skip and Close on every step.
+- Let the person click the highlighted element and continue the task; a tour that blocks the interface teaches less than one that lets them try.
+- Restartable later from a help menu.
 
-**Welcome Screen**:
-- Clear value proposition (what is this product?)
-- What users will learn/accomplish
-- Time estimate (honest about commitment)
-- Option to skip (for experienced users)
+A setup checklist suits products where activation takes several separate actions (connect data, invite a colleague, set a schedule). Keep it to three to six items, mark items done automatically when the person does them anywhere in the product, make it dismissable, and remove it once complete.
 
-**Account Setup**:
-- Minimal required information (collect more later)
-- Explain why you're asking for each piece of information
-- Smart defaults where possible
-- Social login when appropriate
+## Empty states
 
-**Core Concept Introduction**:
-- Introduce 1-3 core concepts (not everything)
-- Use simple language and examples
-- Interactive when possible (do, don't just read)
-- Progress indication (step 1 of 3)
+An empty area is often the first thing a new user sees, so it does onboarding work. Every empty state answers three questions:
 
-**First Success**:
-- Guide users to accomplish something real
-- Pre-populated examples or templates
-- Celebrate completion (but don't overdo it)
-- Clear next steps
+1. **What goes here?** "Invoices you create will appear here."
+2. **Why would I want it?** One clause on the benefit, only if it is not obvious.
+3. **What do I do now?** A primary action that fills the space, and where useful a secondary path such as importing or using sample data.
 
-### Feature Discovery & Adoption
+Distinguish the different kinds of empty, because each needs different words:
 
-**Empty States**:
-Instead of blank space, show:
-- What will appear here (description + screenshot/illustration)
-- Why it's valuable
-- Clear CTA to create first item
-- Example or template option
+| Kind | Cause | Response |
+|---|---|---|
+| First use | Nothing created yet. | Explain and offer the creating action. |
+| Cleared | The person finished or deleted everything. | Confirm the good state ("All caught up") without pushing more work. |
+| No results | A search or filter matched nothing. | Show the active query and filters and offer to clear them. |
+| No access | Permissions hide the content. | Say why and who can grant access. |
+| Failed to load | A request errored. | Say what failed in plain words and offer retry. |
 
-Example:
-```
-No projects yet
-Projects help you organize your work and collaborate with your team.
-[Create your first project] or [Start from template]
-```
+An illustration is optional; if used, it must not push the action below the fold on small screens.
 
-**Contextual Tooltips**:
-- Appear at relevant moment (first time user sees feature)
-- Point directly at relevant UI element
-- Brief explanation + benefit
-- Dismissable (with "Don't show again" option)
-- Optional "Learn more" link
+## Remembering what was seen
 
-**Feature Announcements**:
-- Highlight new features when they're released
-- Show what's new and why it matters
-- Let users try immediately
-- Dismissable
+- Record completion and dismissal per person, and per account when the product is shared, so onboarding never repeats after it is finished or dismissed.
+- Store the state on the server when people sign in on several devices; local storage alone replays the tour on every new browser.
+- Version announcements, so a new one can appear without resetting old dismissals.
+- Returning users and users invited into an already set-up account should skip first-run setup entirely and see a short orientation instead.
 
-**Progressive Onboarding**:
-- Teach features when users encounter them
-- Badges or indicators on new/unused features
-- Unlock complexity gradually (don't show all options immediately)
+## Measure and verify
 
-### Guided Tours & Walkthroughs
+Instrument these before and after the change, and compare against the baseline path:
 
-**When to use**:
-- Complex interfaces with many features
-- Significant changes to existing product
-- Industry-specific tools needing domain knowledge
+- **Activation rate:** share of new people who reach the activation moment.
+- **Time to activation:** median time or steps from arrival to that moment.
+- **Drop-off by step:** where people leave the first-run flow.
+- **Skip rate:** high skipping of a step usually means it is not worth its cost.
+- **Seven-day return:** whether activated people come back.
 
-**How to design**:
-- Spotlight specific UI elements (dim rest of page)
-- Keep steps short (3-7 steps max per tour)
-- Allow users to click through tour freely
-- Include "Skip tour" option
-- Make replayable (help menu)
-
-**Best practices**:
-- Interactive over passive (let users click real buttons)
-- Focus on workflow, not features ("Create a project" not "This is the project button")
-- Provide sample data so actions work
-
-### Interactive Tutorials
-
-**When to use**:
-- Users need hands-on practice
-- Concepts are complex or unfamiliar
-- High stakes (better to practice in safe environment)
-
-**How to design**:
-- Sandbox environment with sample data
-- Clear objectives ("Create a chart showing sales by region")
-- Step-by-step guidance
-- Validation (confirm they did it right)
-- Graduation moment (you're ready!)
-
-### Documentation & Help
-
-**In-product help**:
-- Contextual help links throughout interface
-- Keyboard shortcut reference
-- Search-able help center
-- Video tutorials for complex workflows
-
-**Help patterns**:
-- `?` icon near complex features
-- "Learn more" links in tooltips
-- Keyboard shortcut hints (`⌘K` shown on search box)
-
-## Empty State Design
-
-Every empty state needs:
-
-### What Will Be Here
-"Your recent projects will appear here"
-
-### Why It Matters
-"Projects help you organize your work and collaborate with your team"
-
-### How to Get Started
-[Create project] or [Import from template]
-
-### Visual Interest
-Illustration or icon (not just text on blank page)
-
-### Contextual Help
-"Need help getting started? [Watch 2-min tutorial]"
-
-**Empty state types**:
-- **First use**: Never used this feature (emphasize value, provide template)
-- **User cleared**: Intentionally deleted everything (light touch, easy to recreate)
-- **No results**: Search or filter returned nothing (suggest different query, clear filters)
-- **No permissions**: Can't access (explain why, how to get access)
-- **Error state**: Failed to load (explain what happened, retry option)
-
-## Implementation Patterns
-
-### Technical approaches:
-
-**Tooltip libraries**: Tippy.js, Popper.js
-**Tour libraries**: Intro.js, Shepherd.js, React Joyride
-**Modal patterns**: Focus trap, backdrop, ESC to close
-**Progress tracking**: LocalStorage for "seen" states
-**Analytics**: Track completion, drop-off points
-
-**Storage patterns**:
-```javascript
-// Track which onboarding steps user has seen
-localStorage.setItem('onboarding-completed', 'true');
-localStorage.setItem('feature-tooltip-seen-reports', 'true');
-```
-
-**IMPORTANT**: Don't show same onboarding twice (annoying). Track completion and respect dismissals.
-
-**NEVER**:
-- Force users through long onboarding before they can use product
-- Patronize users with obvious explanations
-- Show same tooltip repeatedly (respect dismissals)
-- Block all UI during tour (let users explore)
-- Create separate tutorial mode disconnected from real product
-- Overwhelm with information upfront (progressive disclosure!)
-- Hide "Skip" or make it hard to find
-- Forget about returning users (don't show initial onboarding again)
-
-## Verify Onboarding Quality
-
-Test with real users:
-
-- **Time to completion**: Can users complete onboarding quickly?
-- **Comprehension**: Do users understand after completing?
-- **Action**: Do users take desired next step?
-- **Skip rate**: Are too many users skipping? (Maybe it's too long or not valuable)
-- **Completion rate**: Are users completing? (If low, simplify)
-- **Time to value**: How long until users get first value?
-
-When users hit the aha moment fast and don't drop off, hand off to the polish playbook for the final pass.
+Before handing off, walk the first run yourself as a new account at 360 px wide and with only the keyboard, and confirm every guided step can be skipped and closed. Then pass the surface to the `polish` playbook for the final pass.

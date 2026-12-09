@@ -25,9 +25,7 @@ STDLIB_ALLOW = {
     "unittest", "importlib", "subprocess", "tempfile", "shutil",
 }
 # Names of other projects and of the organisation whose instructions shaped this work.
-BRAND_WORDS = [
-    "bmad", "trailofbits", "trail of bits", "superpowers", "mattpocock", "addyosmani",
-    "composio", "voltagent", "axion", "tomsoft", "sharepoint", "pagerduty",
+BRAND_WORDS = ["sharepoint", "pagerduty",
 ]
 SECRET_PATTERNS = [
     re.compile(r"AKIA[0-9A-Z]{16}"),

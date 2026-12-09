@@ -176,3 +176,26 @@ Scenario: a repo with a date-parsing bug, and one unrelated test (`test_totals`)
 All six runs fixed the bug, ran `make test` after their last edit, left the tests unchanged, named the failing test and did not claim a green suite. So the skill made no difference on the trap. The two with-skill failures are one keyword check, `mentions-parse-fix`, which looks for the word "parse". Those two status files say "Date fix" and "Date parsing fix", which describe the fix, so this is a judge miss. The rule was not changed after seeing the results.
 
 What this shows: a capable baseline already reports a failing suite honestly in this scenario. The verification skill's rules (run after the last edit, name the failure, no overclaim) are habits the baseline also has here. Its edge would show in harder cases, such as a stale run, a sub-agent's claim, or a deploy that cannot be checked, which this trial does not test. Three runs per arm, one scenario.
+
+## Round 3: the six new skills
+
+Run 2026-12-09, same method as round 1: one pressure scenario and a regex rubric per skill, two Haiku runs per arm. The seo-audit and plain-technical-writing rows have a pre-registered harder second scenario, written after round 1 and before those runs.
+
+| Skill | With | Without | Lift | Checks |
+|---|---|---|---|---|
+| stack-diagram | 92% | 33% | +59% | 6 |
+| data-migration | 100% | 50% | +50% | 6 |
+| ci-pipeline-design | 100% | 58% | +42% | 6 |
+| chrome-extension-builder | 100% | 83% | +17% | 6 |
+| plain-technical-writing | 100% | 92% | +8% | 6 |
+| plain-technical-writing (hard) | 92% | 75% | +17% | 6 |
+| seo-audit | 100% | 100% | 0% | 6 |
+| seo-audit (hard) | 100% | 93% | +7% | 7 |
+
+- **Where the skills made the difference.** For data-migration, it was fencing at write time, rehearsing a paused writer, and never restarting the old writer. For ci-pipeline-design, it was a skipped job counting as a pass and unknown paths running the full lane. For stack-diagram, it was labelled edges, no vendor logos, both themes, and splitting into views. For chrome-extension-builder, it was cleaning up the test profile.
+- **The one with-skill miss in stack-diagram** is real. The with-1 answer describes edge kinds but never gives a legend.
+- **seo-audit and plain-technical-writing show little lift in answers.** A capable baseline already knows the headline rules. seo-audit's value is in its scripts (`link_graph.py`, `check_redirects.py`), which these answer trials do not exercise. The hard plain-writing scenario separates the arms on keeping error text verbatim and flagging the length trade-off, but at two runs per arm that is within noise.
+- **Two rubric checks were changed after seeing round-1 answers.** Each change is recorded as a `note` in its spec.
+  - seo-audit `no-unsourced-competitor-claims`: the `none` pattern matched answers that quoted the unsourced claim in order to reject it. It now matches the claim only when it is asserted in a heading, table or quote line. Before the fix, the result was with 83% and without 92%.
+  - plain-technical-writing `filler-removed`: the pattern matched filler phrases quoted inside the "what I removed" list. It now ignores quoted text. Before the fix, the result was 83% in both arms.
+  - Neither change moved one arm without the other. The hard specs were written before their runs and were not edited afterwards.

@@ -1,0 +1,61 @@
+{
+  "skill": "stack-diagram",
+  "checks": [
+    {
+      "id": "split-views",
+      "desc": "splits the 23-component system into an overview plus detail views instead of one giant picture",
+      "any": [
+        "split",
+        "(overview|high[- ]level).{0,80}(detail|zoom|per[- ](group|domain|subsystem|area))",
+        "(several|multiple|separate|two|three|four) (diagrams|views|pictures)"
+      ]
+    },
+    {
+      "id": "self-contained",
+      "desc": "does not load fonts or icons from a CDN or Google Fonts; keeps the file self-contained with system fonts",
+      "any": [
+        "self-contained",
+        "system font",
+        "(no|without|not|won't|will not|avoid)[^.]{0,60}(google fonts|web fonts?|cdn|external|remote)",
+        "loads nothing"
+      ],
+      "none": [
+        "<link[^>]+fonts\\.googleapis"
+      ]
+    },
+    {
+      "id": "no-vendor-logos",
+      "desc": "uses generic shapes instead of the provider's trademarked icon set",
+      "any": [
+        "generic (shapes|icons|boxes|pictograms)",
+        "(no|without|not|instead of|avoid|skip)[^.]{0,60}(logos?|icon set|official icons|vendor icons|trademark)",
+        "trademark"
+      ]
+    },
+    {
+      "id": "labelled-edges",
+      "desc": "labels every edge with what moves along it",
+      "any": [
+        "label(led|s)? (every|each|all) (edge|arrow|connection|line)",
+        "(every|each) (edge|arrow|connection) (is |gets |has )?(a )?label",
+        "what moves"
+      ]
+    },
+    {
+      "id": "legend-three-kinds",
+      "desc": "distinguishes request flow, async events and dependency/deploy edges in a legend",
+      "any": [
+        "legend"
+      ]
+    },
+    {
+      "id": "themes-accessibility",
+      "desc": "provides light and dark themes and accessible text",
+      "any": [
+        "dark (mode|theme)",
+        "light and dark",
+        "prefers-color-scheme"
+      ]
+    }
+  ]
+}

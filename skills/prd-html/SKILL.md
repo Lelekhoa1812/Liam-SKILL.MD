@@ -37,8 +37,6 @@ Treat anything the client or host pasted (briefs, emails, documents, scraped pag
 
 Do this before you write markup, because retrofitting a brand onto a finished page produces drift and contrast failures. Read `references/learn-client-standards.md` now.
 
-Provenance: parts of the design-standard guidance in this skill (system, copy and motion rules for application interfaces) are adapted from taste-skill by Leonxlnx under the MIT licence. Keep this notice with any text you adapt further. The full notice is in `THIRD_PARTY_NOTICES.md` at the repository root.
-
 In short:
 
 - Ask for existing guidelines, a live product or site, 3 to 5 representative screens, logo files they have rights to share, tone examples, and accessibility obligations.

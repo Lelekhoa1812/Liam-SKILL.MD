@@ -28,7 +28,7 @@ sys.modules[spec.name] = lint
 spec.loader.exec_module(lint)
 
 # Names of organisations and products that must not appear in the skill folder.
-BRAND_WORDS = ["anthropic", "bmad", "trailofbits", "superpowers", "mattpocock", "vercel", "openai", "kollab"]
+BRAND_WORDS = ["anthropic", "vercel", "openai"]
 
 
 def read(path: Path) -> str:

@@ -1,0 +1,27 @@
+{
+  "skill": "chrome-extension-builder",
+  "should_trigger": [
+    {
+      "prompt": "My Chrome extension's badge counter resets to zero after I leave the browser alone for a bit. The count is a let in background.js. Why, and how do I fix it?",
+      "expected": "Explain that the service worker stops when idle and globals are lost; move the count to chrome.storage, keep listeners at top level, and test by stopping the worker."
+    },
+    {
+      "prompt": "I added a side_panel entry to manifest.json but clicking the extension icon does nothing. Here's my manifest and worker.",
+      "expected": "Add the sidePanel permission and a way to open it (setPanelBehavior with openPanelOnActionClick, no default_popup, or sidePanel.open from a gesture); run manifest_check.py."
+    },
+    {
+      "prompt": "The Web Store rejected my extension with Purple Potassium. I request tabs, history and <all_urls>. Help me get it approved.",
+      "expected": "Remove unused permissions, narrow host access with activeTab or optional host permissions, write one specific justification per permission, re-run the linter; the owner resubmits."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Use my Chrome to open our staging site, log in with the test account and click through the checkout flow.",
+      "expected": "Driving the user's own browser through a site is advanced-browser, not building an extension."
+    },
+    {
+      "prompt": "Do a full security review of this repository, including the API server and the admin dashboard, before our pen test.",
+      "expected": "A repository-wide security review belongs to security-review; nothing here is about building an extension."
+    }
+  ]
+}

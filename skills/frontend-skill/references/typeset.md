@@ -1,64 +1,75 @@
-Typography carries information, hierarchy, and voice. Improve it inside the established visual world; do not replace the identity unless the user asked to.
+# Typeset
 
----
+Type carries the content, the hierarchy and much of the voice. This playbook improves how the current typefaces are used. Replacing the faces creates a new identity, which belongs to [new-work.md](new-work.md), and DESIGN.md then needs updating, so confirm with the user before going there.
 
-## Visitor mode
+## Mode and platform
 
-- **Persuade + Experience:** display type may carry the voice. Use decisive contrast and responsive scale when the composition benefits.
-- **Operate + Read:** stability, scanability, and measure come first. A single well-tuned family and fixed role scale are often right.
-- **Native:** follow [ios.md](ios.md) or [android.md](android.md), including platform scaling and accessibility behavior.
+- **Operate and Read** surfaces: legibility, scanning speed and a stable set of roles come first. One well-tuned family with a fixed scale is often all a product needs.
+- **Persuade and Experience** surfaces: display type can carry the voice, with strong size contrast and sizes that respond to the viewport.
+- **Native iOS or Android** screens follow [ios.md](ios.md) or [android.md](android.md), including system text styles and the user's text size setting.
 
-If typography replacement would create a new identity, route through [new-work.md](new-work.md) and update DESIGN.md. Otherwise preserve confirmed families and improve their use.
+## Review in two passes
 
-## Two isolated assessments
+Keep the two passes apart and combine them at the end. If your agent can run an isolated helper, give it the first pass with nothing else in context; otherwise run them in sequence and say so.
 
-Run these as two separate passes. If your agent can run isolated sub-agents, use them for the typographic assessment so it does not see anything else; otherwise run the passes one after the other and say so.
+**Pass 1: inventory what renders.** From computed styles, list every distinct combination of family, size, weight, line height and letter spacing in use, and which role each serves (page title, section heading, body, label, caption, data, code). Note the file or selector for each. Then ask:
 
-1. **Typographic assessment:** inspect representative pages and styles. Answer every question below with a file, selector, or computed value:
-   - **Authority and fit:** Which faces, weights, and roles are established? Do they fit the product and selected world, or are they unexamined defaults? Is every family necessary?
-   - **Hierarchy:** Can heading, body, label, metadata, and data roles be distinguished at a glance? Are adjacent sizes or weights too close to carry different jobs?
-   - **Scale and consistency:** Is there a deliberate role scale, or a collection of arbitrary values? Do repeated roles stay identical across screens and states?
-   - **Reading:** Does body copy stay within a comfortable 45–75 character measure? Are line height, paragraph rhythm, contrast, and tracking tuned to the actual face, width, language, and surface?
-   - **Stress:** What happens with long headings, localization expansion, zoom, narrow containers, missing weights, and font fallback?
-   - **Delivery:** Are only used assets loaded? Do fallback metrics, loading strategy, and variable-font settings avoid invisible text and disruptive reflow?
-2. **Source check:** inspect dynamic or arbitrary font values (computed sizes, variables, inline styles) by hand, since they are easy to miss on reading. Synthesize both assessments before editing, noting what each caught alone. A clean lint result, where one exists, is a floor, not proof of good typography.
+| Question | Failing sign |
+|---|---|
+| Does each family have a job no other family does? | two sans families used interchangeably |
+| Can each role be told apart at a glance? | adjacent roles differ by 1 or 2 px, or by one weight step |
+| Is the same role styled the same way everywhere? | three slightly different card titles |
+| Is body text comfortable to read? | lines over about 80 characters; line height under 1.4 |
+| What breaks under stress? | long headings overflow; translated labels wrap badly; a missing weight is faked by the browser |
+| Is loading clean? | invisible text while fonts load; a visible jump when they arrive; weights shipped but never used |
 
-## Set the system
+**Pass 2: read the source.** Look for sizes set in inline styles, computed in scripts or hard-coded in pixels, since these escape a computed-style sample. A linter pass is a minimum, not proof of good typography.
 
-Before editing, state:
+## Define the roles
 
-- the roles the interface needs;
-- the intended contrast between those roles;
-- the reading measure and density;
-- which existing faces and weights are authoritative;
-- any performance, localization, or accessibility constraints.
+Write the role list before editing: each role's name, size, weight, line height and where it is used. Name tokens by purpose (`text-heading-2`, `text-label`), not by value (`text-18`).
 
-Use the fewest roles and families that make the hierarchy unmistakable. Combine size, weight, space, and tone deliberately instead of asking size alone to do all the work. Role names and tokens should describe purpose rather than values.
+- Use the fewest roles and families that make the hierarchy obvious.
+- Distinguish roles with more than one cue: size and weight, or size and colour, or size and spacing. Size alone needs large steps; a ratio of 1.2 or more between adjacent sizes is a sensible minimum.
+- Add a second family only when it does a job the first cannot (for example, monospace for code or a display face for headlines).
 
-## Apply
+## Reading text
 
-- Keep body copy comfortably readable and zoomable. Use 1rem / 16px as the ordinary web body floor unless a dense role, platform convention, or user setting justifies otherwise.
-- Keep prose in the 45–75ch range. Tune line height inversely with measure: wider lines generally need more leading.
-- Compensate light text on dark surfaces on all three perceptual axes: slightly more line height, a touch more tracking, and one step more weight when the face needs it.
-- Tune line height to the face, width, language, and contrast, not a universal ratio.
-- Keep repeated roles consistent across screens and states.
-- Use numeric, tabular, code, and label features when their content benefits.
-- Load only used font assets and weights. Provide metric-compatible fallbacks and avoid blocking text.
-- Let marketing display type respond to available space when useful; keep dense product and reading surfaces spatially predictable.
-- Preserve browser zoom, user font settings, system text scaling, and platform text scaling.
-- Use paragraph spacing or first-line indentation as the primary paragraph rhythm; combining both usually double-marks the boundary.
+- Body text on the web is at least 16 px (1 rem) unless a dense data role, a platform convention or a user setting justifies smaller.
+- Keep prose between about 45 and 75 characters per line; `max-width` in `ch` units makes this easy.
+- Body line height around 1.4 to 1.6; headings tighter, around 1.1 to 1.3. Longer lines need more leading than shorter ones.
+- Light text on a dark background looks thinner and tighter. Compensate with a little more line height, slightly wider letter spacing, and one weight step heavier if the face needs it.
+- Separate paragraphs with space or with a first-line indent, not both.
+- Large display sizes usually need slightly tighter letter spacing; small caps and all-caps labels need slightly wider.
 
-Do not make type decorative at the expense of comprehension, or introduce a second family without a clear role it alone can perform.
+## Details
 
-## Verify
+- Use tabular figures (`font-variant-numeric: tabular-nums`) in tables, prices and anything that updates in place, so digits do not jiggle.
+- Use real quotation marks, apostrophes and dashes; a proper ellipsis character in truncated text.
+- Prevent single-word last lines in headings with `text-wrap: balance`, and in short paragraphs with `text-wrap: pretty` where supported.
 
-- Primary, secondary, body, and metadata roles are recognizable without reading the copy.
-- Long text remains comfortable across relevant widths and languages.
-- The typography belongs to the product and its established world.
-- Loading does not create disruptive reflow or invisible text.
-- Zoom, text scaling, focus, contrast, and reduced viewport paths remain usable.
-- Any lint or check you ran has no unexplained findings.
+## Loading
 
-Answer each item with rendered or source evidence, then recheck. Do not substitute a bare “yes” for verification.
+- Ship only the weights and styles actually used; subset to the needed character ranges.
+- Use `font-display: swap` for body text (or `optional` where a brief flash of fallback is worse than never swapping), and preload only the one or two files needed above the fold.
+- Tune the fallback with `size-adjust` and the ascent and descent overrides so the swap does not shift layout.
 
-When the hierarchy holds, hand off to the polish playbook.
+## Scaling and access
+
+- Set sizes in `rem` or `em` so browser text settings apply. Never lock the root size in pixels.
+- Text must stay usable at 200 per cent zoom (WCAG 1.4.4) and when users increase line, letter and word spacing (WCAG 1.4.12). Containers that hold text should not have fixed heights.
+- On native platforms, respect the system text size setting up to its largest sizes.
+- Dense product screens keep fixed role sizes; reserve fluid, viewport-based sizing for marketing display type, and clamp it so it never goes below the body size.
+
+## Checks
+
+Answer each with evidence from a render or the source:
+
+- [ ] With the text blurred, page title, section heading, body and metadata are still distinguishable.
+- [ ] Each role is styled identically wherever it appears.
+- [ ] Prose measure and line height are in range at every supported width and in a longer language.
+- [ ] No invisible text or layout shift while fonts load; unused font files are gone.
+- [ ] 200 per cent zoom and increased text spacing leave everything readable and nothing clipped.
+- [ ] The type still belongs to this product's established look.
+
+Then run [polish](polish.md).

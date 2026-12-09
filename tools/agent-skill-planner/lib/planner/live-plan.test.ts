@@ -41,7 +41,7 @@ export const LIVE_REQUESTS: { name: string; request: string; maxRounds?: number 
     name: "pdf-board-report",
     request:
       "Create a one-page executive PDF for the board summarising Q3 customer churn. Include a row of KPI tiles, a comparison table " +
-      "of three retention options with scores, and a sources list. Use the AXION house style and check the print output.",
+      "of three retention options with scores, and a sources list. Use the company house style and check the print output.",
   },
   {
     name: "python-package-rename",

@@ -1,0 +1,27 @@
+{
+  "skill": "stack-diagram",
+  "should_trigger": [
+    {
+      "prompt": "Can you draw our architecture for the README? Next.js front end, a Go API behind a load balancer, Postgres, Redis for sessions, and a worker that reads from a queue and sends emails.",
+      "expected": "Write a spec with grouped nodes and labelled flow, async and dependency edges, build one self-contained HTML/SVG with a legend and both themes, and run check_diagram.py."
+    },
+    {
+      "prompt": "Here's our docker-compose.yml. Turn it into a diagram showing which services talk to which and over what.",
+      "expected": "Derive nodes and edges from the compose file without inventing connections, label each edge with what moves, build and check the diagram, and flag any assumed links."
+    },
+    {
+      "prompt": "Our system diagram has 28 boxes and nobody can read it. Redo it so it's actually useful in the design review.",
+      "expected": "Split into an overview plus per-group detail views of at most about 12 to 15 nodes each, with consistent names, labelled edges and a legend."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Make a chart of p95 latency per service over the last 30 days from this CSV.",
+      "expected": "A chart of numbers belongs to dataviz, not an architecture diagram."
+    },
+    {
+      "prompt": "Review our architecture: are there single points of failure, and is the queue a good idea?",
+      "expected": "Judging the design belongs to architecture-audit; drawing it is optional and secondary."
+    }
+  ]
+}
