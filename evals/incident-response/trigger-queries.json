@@ -1,0 +1,27 @@
+{
+  "skill": "incident-response",
+  "should_trigger": [
+    {
+      "prompt": "Checkout has been returning 500s for about ten minutes and customers are emailing support. We need to declare this and get someone on comms. What do I do first?",
+      "expected": "Declare early, set severity from user impact, name the roles, and stabilise before diagnosing; propose a rollback for approval, do not run it."
+    },
+    {
+      "prompt": "We had a sev-2 payments incident last night. Can you turn my timeline notes into a postmortem with durations and action items?",
+      "expected": "Validate the event log with timeline.py, produce the timeline and durations, then draft a blameless postmortem with contributing factors and owned action items."
+    },
+    {
+      "prompt": "Card payments fail for about 40 percent of users right now and I am on call. Write me the first status update.",
+      "expected": "Five-line update with status, impact, known, unknown and next update time, using only confirmed facts; do not state a cause."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our CSV export drops the last row for one account. Nobody is blocked and nothing is on fire. Work out why.",
+      "expected": "No current user impact: this is a bug to diagnose, which belongs to systematic-debugging, not an incident."
+    },
+    {
+      "prompt": "The deploy was rate limited yesterday. Can you redeploy the latest main once the limit has reset?",
+      "expected": "A one-time redeploy after a rate limit belongs to redeploy-after-rate-limit; no users are reported failing."
+    }
+  ]
+}

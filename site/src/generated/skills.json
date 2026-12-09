@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 44,
+    "skills": 51,
     "groups": 6,
-    "references": 149,
+    "references": 175,
     "assets": 26,
-    "scripts": 36
+    "scripts": 43
   },
   "categories": [
     {
@@ -34,7 +34,10 @@
         "security-review",
         "adversarial-review",
         "course-correction",
-        "skill-authoring"
+        "skill-authoring",
+        "performance-investigation",
+        "decision-records",
+        "mcp-server-builder"
       ]
     },
     {
@@ -45,7 +48,9 @@
         "iac-audit",
         "kubernetes-container-audit",
         "cicd-supply-chain-audit",
-        "cloud-posture-audit"
+        "cloud-posture-audit",
+        "observability-audit",
+        "accessibility-audit"
       ]
     },
     {
@@ -61,6 +66,7 @@
         "auto-learning",
         "handoff",
         "concurrent-agent-safety",
+        "parallel-agent-worktrees",
         "no-polling-loops",
         "git-commit-hygiene"
       ]
@@ -68,6 +74,7 @@
     {
       "name": "Operations and reliability",
       "skills": [
+        "incident-response",
         "db-egress",
         "redeploy-after-rate-limit",
         "keepalive-ping"
@@ -84,6 +91,70 @@
     }
   ],
   "skills": {
+    "accessibility-audit": {
+      "name": "accessibility-audit",
+      "description": "Audits a web page, site or app for WCAG 2.2 Level AA conformance, with evidence for every finding. Runs a static HTML scan, then the manual checks a scan cannot do (keyboard-only pass, screen-reader spot check, 320 CSS px reflow, contrast, target size, motion, forms and accessible sign-in, media). Each finding names the success criterion, element, user impact, fix and how it was found, graded blocker to minor. Read-only: reports, never rewrites the app. Use when asked to audit accessibility, check WCAG 2.2 AA, or find a11y failures in keyboard access, focus visibility, screen-reader names, form labels, zoom or contrast. Use this INSTEAD OF frontend-skill when the goal is proof of conformance, since frontend-skill designs and polishes UI. Not for live attack or load testing (qa-tester), native apps or a single colour pick.",
+      "lines": 96,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Report structure"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/manual-checks.md",
+          "title": "Manual checks procedure",
+          "summary": "Automation (the scan, axe-core, Lighthouse) finds markup patterns. These checks cover what it cannot: focus behaviour, what is announced, reflow, real contrast, real target sizes, "
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Every factual claim in the skill traces to one of these pages. All were read on the date of the audit build. Re-check before relying on them for a formal claim."
+        },
+        {
+          "path": "references/wcag22-criteria.md",
+          "title": "WCAG 2.2 criteria used by this audit",
+          "summary": "Source: W3C Recommendation of 12 December 2024 (see [sources.md](sources.md)). Target level is AA, so Level A and AA criteria are in scope; AAA criteria are listed only where the s"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/a11y_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/accessibility-audit/SKILL.md",
+      "does": "Audits a web UI for WCAG 2.2 AA with a static HTML scan, then the keyboard, screen-reader, reflow, contrast and form checks a scan cannot do; every finding names its criterion and evidence",
+      "when": "Checking accessibility or WCAG conformance of a page, site or app",
+      "category": "Audit and challenge"
+    },
     "advanced-browser": {
       "name": "advanced-browser",
       "description": "\"Lets any coding agent drive the user's own Chrome through a Manifest V3 extension and a local MCP bridge: list and open tabs, take accessibility snapshots with stable refs, click, type, select, upload, screenshot, read console and network, wait, and use the user's already signed-in sessions. Every site is granted by the person, irreversible actions need their approval, and CAPTCHAs, sign-ins, one-time codes and payments are handed to them. Honours robots.txt through a built-in check. Use when the user asks an agent to browse, research, fill a form, test a web app, scrape a page they may access, or 'use my browser' or 'my logged-in Chrome', or to set up browser control for an agent. It does not solve CAPTCHAs, evade bot detection or work around robots.txt.\"",
@@ -227,7 +298,7 @@
     },
     "agent-skill-planner": {
       "name": "agent-skill-planner",
-      "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, asks which skills to use for a task, wants a skill loadout or a sequence for combining skills, or asks for a plan that says when to load each skill.",
+      "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, names the planner service, or asks for a skill loadout or a plan that says when to load each skill and wants the remote planner to produce it. Needs network access to that service; for a quick offline answer about which local skill fits, use find-skill instead.",
       "lines": 66,
       "outline": [
         {
@@ -1313,6 +1384,58 @@
       "when": "Writing queries, polls or progress writes; investigating a transfer bill",
       "category": "Operations and reliability"
     },
+    "decision-records": {
+      "name": "decision-records",
+      "description": "\"Writes and maintains architecture decision records (ADRs): one numbered, dated record per costly-to-reverse decision that changes structure, a quality attribute, a dependency or an interface. Each record holds context, the decision, options considered, good and bad consequences, who decided and links to evidence. Keeps the status honest (proposed, accepted, rejected, deprecated, superseded): an accepted decision is never edited, only superseded with links both ways. Uses scripts to create, lint and index the records folder. Use when the user asks to write, record, draft or update an ADR, decision record or design decision log; to supersede or deprecate an old decision; to lint or index a decisions folder; or to turn a design discussion, benchmark or incident into a record. Use this INSTEAD OF architecture-audit, which challenges an architecture and reads records without writing them, and INSTEAD OF project-planner, which plans work and records design decisions only inside a plan.\"",
+      "lines": 58,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/formats.md",
+          "title": "Record formats, headings and lifecycle",
+          "summary": "Read this before writing a record by hand, before changing a record's status, or when adr.py lint reports a heading or status it does not recognise."
+        },
+        {
+          "path": "references/practice.md",
+          "title": "Writing, evidencing and reviewing records",
+          "summary": "Read this when deciding whether a choice needs a record, when writing the Context and Consequences of one, or when a new change may make an old record wrong."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Each claim in the skill traces to one of these. Checked on 2026-12-09."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/adr.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/decision-records/SKILL.md",
+      "does": "Writes and maintains architecture decision records with honest status, options that lost and both-way supersede links; a script creates, lints and indexes the folder",
+      "when": "Recording, superseding or checking an ADR or design decision",
+      "category": "Engineering discipline"
+    },
     "dependency-upgrade-safety": {
       "name": "dependency-upgrade-safety",
       "description": "Upgrade one dependency safely by reading the changelog and breaking-change notes between the current and target versions, moving one package or one major at a time, isolating lockfile changes, running the project's checks before and after, reviewing transitive changes, and writing a rollback plan. Use when the user says \"upgrade\", \"bump\", \"update this package\", \"new major version\", \"lockfile changed\", \"automated update PR\", or \"security advisory in a library\". Do not use to fix an unrelated bug by upgrading, to add a new dependency (use lean-engineering first), or for runtime or language version migrations, which need their own plan.",
@@ -1448,7 +1571,7 @@
     },
     "find-skill": {
       "name": "find-skill",
-      "description": "Find the skills in this library that fit a request, then compose them into an ordered pipeline an agent can run stage by stage with a gate and a hand-off between stages. Use when the user asks which skill applies, says \"find a skill\", \"which skill should I use\", \"what skill covers this\", \"orchestrate\", \"pipeline\", \"chain these skills\" or \"what order\", or describes a multi-step job such as fixing a bug and opening a pull request, cutting a release, or recovering a deployment that needs more than one skill. Matches by purpose and trigger text, ranks the candidates, names the gate at each stage, and says plainly when no skill fits. Not for loading a skill the user already named.",
+      "description": "Find the skills in this library that fit a request, then compose them into an ordered pipeline an agent can run stage by stage with a gate and a hand-off between stages. Use when the user asks which skill applies, says \"find a skill\", \"which skill should I use\", \"what skill covers this\", \"orchestrate\", \"pipeline\", \"chain these skills\" or \"what order\", or describes a multi-step job such as fixing a bug and opening a pull request, cutting a release, or recovering a deployment that needs more than one skill. Matches by purpose and trigger text, ranks the candidates, names the gate at each stage, and says plainly when no skill fits. Works offline over the installed skills, with no outside service. Not for loading a skill the user already named, and not for an /agent-skill-planner run, which asks the remote planner service instead.",
       "lines": 53,
       "outline": [
         {
@@ -1881,6 +2004,74 @@
       "when": "Reviewing infrastructure code or asking whether it is safe to apply",
       "category": "Audit and challenge"
     },
+    "incident-response": {
+      "name": "incident-response",
+      "description": "\"Guides an agent through a live production incident and its postmortem. During: declare early, set severity from user impact, name incident lead, operations and communications roles, stabilise first (roll back or switch off the feature before finding the root cause), keep a UTC timeline, update on a fixed cadence, hand off explicitly. Diagnosis is read-only; each production change needs the incident lead's approval in chat. After: a blameless postmortem with contributing factors and tracked action items. Use when the user says production is down, customers are erroring, we have an outage or sev-1, we need to declare, or asks for the incident report, postmortem or timeline. Use this instead of systematic-debugging while customers are affected; once impact stops with the cause unknown, hand over to systematic-debugging. Not for a bug with no current impact, a rate-limited deploy (redeploy-after-rate-limit), or a wrong plan (course-correction).\"",
+      "lines": 91,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow: during the incident"
+        },
+        {
+          "level": 2,
+          "title": "Workflow: after the incident"
+        },
+        {
+          "level": 2,
+          "title": "Event log format"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/during-incident.md",
+          "title": "During an incident",
+          "summary": "Read this when an incident is open and you need the roles, the severity rule, the stabilise options, the update format or the handoff steps."
+        },
+        {
+          "path": "references/postmortem.md",
+          "title": "Postmortem",
+          "summary": "Read this after an incident is resolved, when writing or reviewing the postmortem, setting action items, or deciding whether an incident needs one."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to check where a rule in the skill came from, or before changing a figure or role name."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/timeline.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/incident-response/SKILL.md",
+      "does": "Runs a live incident: declare, severity, roles, stabilise first, approval for every production change, a UTC timeline with durations and comms gaps, then a blameless postmortem",
+      "when": "Production is down or customers are affected, or writing the postmortem",
+      "category": "Operations and reliability"
+    },
     "keepalive-ping": {
       "name": "keepalive-ping",
       "description": "Send exactly one read-only request to a public readiness endpoint so a free-tier database or cache is not paused for inactivity. Use when the user wants a keepalive, heartbeat or \"ping\" for a free-tier dependency that pauses or sleeps after days without traffic, or wants one scheduled with cron or an agent scheduler. Runs a single curl against the readiness URL, then reports one short line: timestamp, HTTP status, and whether the dependency reported healthy. If it fails it says so with the response body. Never signs in, submits forms, sends writes, or prints secrets.",
@@ -2037,6 +2228,76 @@
       "when": "Writing or changing code, or whenever an abstraction or dependency tempts you",
       "category": "Engineering discipline"
     },
+    "mcp-server-builder": {
+      "name": "mcp-server-builder",
+      "description": "Designs, builds and tests a Model Context Protocol (MCP) server that agents can use well and safely. Covers choosing stdio or Streamable HTTP, few task-shaped tools with JSON Schema inputs and structured output, protocol errors versus isError tool results, confirmation for destructive actions, labelling untrusted content, Origin and localhost rules, version negotiation, and a stdio smoke test. Use whenever the user asks to build, wrap, expose or test an MCP server, turn an API or CLI into MCP tools, fix a tools/list or tools/call that fails, make a client connect, or check a server with the MCP Inspector. Use this INSTEAD OF api-audit when the job is to write or fix the MCP server itself, not to audit an HTTP API design; and INSTEAD OF skill-authoring when the thing being written is an MCP server rather than an agent skill folder.",
+      "lines": 73,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/errors-and-security.md",
+          "title": "Errors and security",
+          "summary": "Read this when you write error handling, decide whether an action needs confirmation, handle content that came from the web or a file, or review a server for the security practices"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Every factual claim in the skill traces to one of these. Research date: 2026-12-09. Re-check the pages before you rely on a claim for a new release, because the specification moves"
+        },
+        {
+          "path": "references/tool-design.md",
+          "title": "Tool design",
+          "summary": "Read this when you decide which tools a server exposes, name them, write their descriptions and schemas, or shape their results. The worked example turns a 20-endpoint REST API int"
+        },
+        {
+          "path": "references/transport-and-protocol.md",
+          "title": "Transport and protocol",
+          "summary": "Read this when you choose a transport, write the handshake, or debug a server that a client refuses to start. Sources are listed in [sources.md](sources.md)."
+        },
+        {
+          "path": "references/versioning-and-testing.md",
+          "title": "Versioning and testing",
+          "summary": "Read this when you decide which protocol revision to speak, change a published server without breaking its users, or test a server before you ship it. Sources are listed in [source"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/mcp_smoke.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/mcp-server-builder/SKILL.md",
+      "does": "Designs, builds and tests an MCP server: transport, few task-shaped tools, error semantics, security rules and protocol versions, with a stdio smoke test",
+      "when": "Building, wrapping or fixing an MCP server, or turning an API or CLI into MCP tools",
+      "category": "Engineering discipline"
+    },
     "no-polling-loops": {
       "name": "no-polling-loops",
       "description": "Prevents aggressive terminal polling during long-running tasks such as builds, test suites, container starts, live-app validation and slow network requests. Use whenever you start a process that takes more than a few seconds, run something in the background, or are tempted to write a loop that checks status repeatedly. Wait for foreground commands to finish, and for background work check again after a deliberate sleep.",
@@ -2061,6 +2322,144 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/no-polling-loops/SKILL.md",
       "does": "Waits instead of hammering the terminal for status",
       "when": "Builds, tests, container starts, slow requests",
+      "category": "Agent behaviour and collaboration"
+    },
+    "observability-audit": {
+      "name": "observability-audit",
+      "description": "\"Read-only review of whether a service can be operated: can you tell it is broken, why and for whom before users report it. Checks SLIs and SLOs per user journey, burn-rate alerts on symptoms, a runbook and owner on every page, alert noise, RED and USE metrics, label cardinality, structured logs with trace IDs and no secrets or personal data, W3C traceparent propagation and sampling, journey dashboards and retention. Runs scripts/log_scan.py for logging calls that leak secrets, personal data or whole request objects. Use when the user asks to review observability, monitoring, alerting, SLOs, dashboards, logging, tracing or metrics, or asks 'can we tell when it breaks' or 'are we flying blind'. Use this INSTEAD OF cloud-posture-audit when the question is how the service is observed, not a cloud account's posture, IAM or cost; that skill owns the burn-rate calculator this one links to. Not for architecture design (architecture-audit) or a live outage (incident-response).\"",
+      "lines": 88,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Finding format"
+        },
+        {
+          "level": 3,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Scope limits"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/logs-and-retention.md",
+          "title": "Logs: structure, correlation, secrets, levels, retention and the log_scan rules",
+          "summary": "Read this when you review logging code or config, interpret a logscan.py finding, or"
+        },
+        {
+          "path": "references/metrics-and-tracing.md",
+          "title": "Metrics, label cardinality, tracing and dashboards",
+          "summary": "Read this when you review metric names, labels, RED or USE coverage, trace propagation,"
+        },
+        {
+          "path": "references/slos-and-alerts.md",
+          "title": "SLOs, burn-rate alerts and paging",
+          "summary": "Read this when you review SLIs, SLOs, alert rules, pages, runbooks or on-call ownership."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this when you need to confirm where a claim in the observability-audit skill comes from,"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/log_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/observability-audit/SKILL.md",
+      "does": "Reviews SLOs, symptom alerts with runbooks, RED and USE metrics, structured logs and trace propagation, with a scanner for logs that leak secrets, personal data or whole requests",
+      "when": "\"Can we tell when it breaks\", or reviewing monitoring, alerting, logging or tracing",
+      "category": "Audit and challenge"
+    },
+    "parallel-agent-worktrees": {
+      "name": "parallel-agent-worktrees",
+      "description": "\"Split one job across several coding agents or sessions that write at the same time, each in its own git worktree on its own branch, so their edits never collide. Use when the user asks to run tasks in parallel, fan work out to several agents, split a feature across sessions, or use git worktrees for simultaneous writers, and when the tasks are large and independent. Decides whether parallel work is worth it, checks file independence and dependency order with scripts/wt_plan.py, writes one brief per agent, and plans the merge order. Use this instead of concurrent-agent-safety when you are setting up the split (that skill covers not touching someone else's dirty tree); use find-skill instead when the question is which skills to run in what order; use this instead of handoff when a single successor continues the work alone.\"",
+      "lines": 96,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/brief-template.md",
+          "title": "Writer brief template",
+          "summary": "Copy this block into one file per writer. The writer sees only this brief, so every fact it needs must be written here. Keep the brief under two pages."
+        },
+        {
+          "path": "references/git-worktree-facts.md",
+          "title": "Git worktree facts",
+          "summary": "What each command does and refuses, from the git documentation. Read this before running git worktree or git branch -d, or when a command is refused. Sources are listed in [sources"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Primary sources checked for the git behaviour this skill relies on. Re-check against git <command> --help for the installed git version before relying on a flag."
+        },
+        {
+          "path": "references/wt-plan-rules.md",
+          "title": "wt_plan.py rules",
+          "summary": "How scripts/wtplan.py decides each finding, and what it cannot see. Read this when a finding surprises you, or before you rely on a PASS for a plan with broad globs."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/wt_plan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/parallel-agent-worktrees/SKILL.md",
+      "does": "Splits a job across agents that write at the same time, one git worktree and branch each; a planner checks file overlap and dependency order and prints the worktree and merge commands",
+      "when": "Fanning work out to several agents or sessions at once",
       "category": "Agent behaviour and collaboration"
     },
     "pdf-design": {
@@ -2150,6 +2549,71 @@
       "does": "Designs top-tier PDFs with an answer-first strategy-paper standard, a token-driven component library and a Chrome render script that checks fonts, text size, footer clearance and margins",
       "when": "Writing an executive paper, board brief, proposal, scorecard or client PDF that must look finished; not for slide decks or spreadsheets",
       "category": "Discovery"
+    },
+    "performance-investigation": {
+      "name": "performance-investigation",
+      "description": "Makes an existing system measurably faster or lighter against a numeric budget (p95 latency, throughput, peak memory, bundle size, cold start) without guessing. Sets the question, budget and workload, builds a repeatable benchmark on a quiet machine, takes a baseline with repeated runs and records its spread, profiles before any change, changes one thing at a time, and compares each candidate with a noise-aware test (scripts/bench_compare.py) that can gate CI. Use when the user says \"make it faster\", \"reduce latency\", \"p95 is too high\", \"cut memory\", \"shrink the bundle\", \"speed up cold start\", \"benchmark this\", \"profile this\", \"is this change actually faster\", or names a target such as \"under 300 ms\". Use this INSTEAD OF systematic-debugging when the problem is slowness or resource use with a numeric target, not a failure to explain. Use architecture-audit when the fix is a system-level redesign.",
+      "lines": 85,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/measurement-traps.md",
+          "title": "Measurement traps",
+          "summary": "Each trap below lists the mistake, why it changes the answer, and what to do."
+        },
+        {
+          "path": "references/profiling.md",
+          "title": "Profiling by runtime",
+          "summary": "Pick the tool by the question, then by the runtime."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Each row lists a source, the URL, and the claim it supported in this skill. \"Verified\" means the page was read and the claim is in it. Anything not listed here is either common pra"
+        },
+        {
+          "path": "references/statistics.md",
+          "title": "Statistics behind bench_compare.py",
+          "summary": "For each side (baseline and candidate):"
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/bench_compare.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/performance-investigation/SKILL.md",
+      "does": "Makes a system measurably faster against a numeric budget: repeatable benchmark, baseline spread, profile before changing, one change at a time, and a bootstrap comparison that can gate CI",
+      "when": "\"Make it faster\", \"p95 is too high\", \"is this change actually faster\", or a target such as \"under 300 ms\"",
+      "category": "Engineering discipline"
     },
     "pr-review-and-description": {
       "name": "pr-review-and-description",

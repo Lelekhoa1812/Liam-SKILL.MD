@@ -1,0 +1,27 @@
+{
+  "skill": "mcp-server-builder",
+  "should_trigger": [
+    {
+      "prompt": "We have an internal ticketing REST API with about twenty endpoints. Can you wrap it as an MCP server so our agent can search and update tickets?",
+      "expected": "Design a small set of task-shaped tools (not one per endpoint), choose stdio for a local server, write schemas and descriptions, and test with the smoke script."
+    },
+    {
+      "prompt": "My MCP server works in the Inspector but Claude Desktop says the connection closed right after initialize. I think something is printing to stdout. Can you check?",
+      "expected": "Check that stdout carries only protocol messages and logs go to stderr; run the smoke script to find the non-JSON line and report its exact text."
+    },
+    {
+      "prompt": "Add a tool to our existing MCP server that deletes a customer's saved file. Make sure it cannot run by accident.",
+      "expected": "Apply the destructive-action rules: a confirmation argument the client must show the user, a clear irreversibility statement in the description, and no silent deletes."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Audit our public REST API's OpenAPI file for breaking changes and OWASP API Top 10 issues before the next release.",
+      "expected": "This is an HTTP API audit; it belongs to api-audit, not to building an MCP server."
+    },
+    {
+      "prompt": "Write a new agent skill folder with a SKILL.md for our release checklist.",
+      "expected": "This writes an agent skill folder; it belongs to skill-authoring, not to an MCP server."
+    }
+  ]
+}

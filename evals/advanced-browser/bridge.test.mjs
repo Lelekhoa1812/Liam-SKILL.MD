@@ -69,6 +69,18 @@ test("initialize, ping, unknown methods and notifications behave per JSON-RPC", 
   await bridge.close();
 });
 
+// The 2026-07-28 revision drops the initialize handshake. A modern client probes with
+// server/discover and falls back to initialize on any error that is not a modern one, so this
+// legacy-only bridge stays usable as long as it answers the probe with "method not found".
+test("a modern client's discover probe gets method-not-found, then the legacy handshake works", async () => {
+  const { bridge } = await setup();
+  const probe = await rpc(bridge, "server/discover", { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } });
+  assert.equal(probe.error.code, -32601, "must not be a modern error such as -32022, or the client will not fall back");
+  const init = await rpc(bridge, "initialize", { protocolVersion: "2026-07-28" }, 2);
+  assert.equal(init.result.protocolVersion, "2025-06-18", "negotiates down to a revision it speaks");
+  await bridge.close();
+});
+
 test("without a connected extension a call fails clearly instead of hanging", async () => {
   const { bridge } = await setup();
   const out = await rpc(bridge, "tools/call", { name: "browser_status", arguments: {} });

@@ -4,7 +4,7 @@
 
 [![validate](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml/badge.svg)](https://github.com/Lelekhoa1812/Liam-SKILL.MD/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-44-informational.svg)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-51-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
 [Live Walkthrough](https://skills-walkthrough.vercel.app/) · Built and owned by [Liam Le](https://my-profile-lelekhoa1812s-projects.vercel.app) ([contact](https://my-profile-lelekhoa1812s-projects.vercel.app/#contact))
@@ -66,6 +66,9 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`adversarial-review`](skills/adversarial-review/SKILL.md) | Reviews a concrete change through isolated lenses, triages every finding to one verdict, discards reviewers' own severity, routes what is kept | A blind or multi-angle review of a diff, pull request or plan |
 | [`course-correction`](skills/course-correction/SKILL.md) | Stops a build when the plan turns out wrong and writes a change proposal with a script-found impact list, options, rollback and what to re-approve | A requirement changes mid-build, an assumption fails, or scope creeps |
 | [`skill-authoring`](skills/skill-authoring/SKILL.md) | Creates, lints, tests and retires skills for any agent, with a linter and an offline trigger proxy | Writing or fixing a skill, or asking whether one is worth keeping |
+| [`performance-investigation`](skills/performance-investigation/SKILL.md) | Makes a system measurably faster against a numeric budget: repeatable benchmark, baseline spread, profile before changing, one change at a time, and a bootstrap comparison that can gate CI | "Make it faster", "p95 is too high", "is this change actually faster", or a target such as "under 300 ms" |
+| [`decision-records`](skills/decision-records/SKILL.md) | Writes and maintains architecture decision records with honest status, options that lost and both-way supersede links; a script creates, lints and indexes the folder | Recording, superseding or checking an ADR or design decision |
+| [`mcp-server-builder`](skills/mcp-server-builder/SKILL.md) | Designs, builds and tests an MCP server: transport, few task-shaped tools, error semantics, security rules and protocol versions, with a stdio smoke test | Building, wrapping or fixing an MCP server, or turning an API or CLI into MCP tools |
 
 ### Audit and challenge
 
@@ -77,6 +80,8 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`kubernetes-container-audit`](skills/kubernetes-container-audit/SKILL.md) | Scans manifests and Dockerfiles against the Pod Security Restricted profile and container hygiene, with optional read-only cluster checks | Hardening or reviewing Kubernetes YAML, a Helm chart or a Dockerfile |
 | [`cicd-supply-chain-audit`](skills/cicd-supply-chain-audit/SKILL.md) | Scans GitHub Actions workflows for unpinned actions, token permissions, injection and OIDC scope, then reviews provenance and dependency hygiene | Auditing a CI or release pipeline or asking what SLSA level it meets |
 | [`cloud-posture-audit`](skills/cloud-posture-audit/SKILL.md) | Audits a live cloud or hosting account through read-only credentials, with a verb guard on every command and an SLO burn-rate calculator | Reviewing cloud security, IAM, cost, backups, alerts or serverless limits |
+| [`observability-audit`](skills/observability-audit/SKILL.md) | Reviews SLOs, symptom alerts with runbooks, RED and USE metrics, structured logs and trace propagation, with a scanner for logs that leak secrets, personal data or whole requests | "Can we tell when it breaks", or reviewing monitoring, alerting, logging or tracing |
+| [`accessibility-audit`](skills/accessibility-audit/SKILL.md) | Audits a web UI for WCAG 2.2 AA with a static HTML scan, then the keyboard, screen-reader, reflow, contrast and form checks a scan cannot do; every finding names its criterion and evidence | Checking accessibility or WCAG conformance of a page, site or app |
 
 ### Browser control
 
@@ -92,6 +97,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 | [`auto-learning`](skills/auto-learning/SKILL.md) | Learns the user's style, conventions and strategic decisions across sessions: capture cheaply, confirm explicit rules, promote on evidence, write only approved diffs, record decisions with supersession | "Remember this", "from now on", repeated corrections, end of a task, auditing what was learned |
 | [`handoff`](skills/handoff/SKILL.md) | Writes a structured `handoff.md` so a fresh session or agent can continue without context rot | Ending a session or passing work on |
 | [`concurrent-agent-safety`](skills/concurrent-agent-safety/SKILL.md) | Never revert or clean up other agents' uncommitted work on a shared branch | A dirty tree you did not make; before checkout, restore, reset, clean or stash |
+| [`parallel-agent-worktrees`](skills/parallel-agent-worktrees/SKILL.md) | Splits a job across agents that write at the same time, one git worktree and branch each; a planner checks file overlap and dependency order and prints the worktree and merge commands | Fanning work out to several agents or sessions at once |
 | [`no-polling-loops`](skills/no-polling-loops/SKILL.md) | Waits instead of hammering the terminal for status | Builds, tests, container starts, slow requests |
 | [`git-commit-hygiene`](skills/git-commit-hygiene/SKILL.md) | Named staging, why-and-what messages, no trailers, verify before delivering | Any commit request |
 
@@ -99,6 +105,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 
 | Skill | What it does | Use it when |
 | --- | --- | --- |
+| [`incident-response`](skills/incident-response/SKILL.md) | Runs a live incident: declare, severity, roles, stabilise first, approval for every production change, a UTC timeline with durations and comms gaps, then a blameless postmortem | Production is down or customers are affected, or writing the postmortem |
 | [`db-egress`](skills/db-egress/SKILL.md) | Troubleshoots and prevents database network-egress spikes caused by wide rows read in loops; includes patterns, incident playbook, measurement and proof tests | Writing queries, polls or progress writes; investigating a transfer bill |
 | [`redeploy-after-rate-limit`](skills/redeploy-after-rate-limit/SKILL.md) | One-time, read-mostly redeploy of the latest main after a hosting platform's deployment limit resets | A deployment was refused with "rate limited, retry later" |
 | [`keepalive-ping`](skills/keepalive-ping/SKILL.md) | One read-only request to a readiness endpoint so a free-tier dependency is not paused | Scheduling a heartbeat for an idle service |

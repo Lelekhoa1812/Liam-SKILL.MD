@@ -53,7 +53,25 @@ Changelog, README catalog, plugin version bump, site listing, push to `origin/ma
 ## Stop rules
 Stop and report when the budget is spent, when two consecutive passes change nothing, or when a decision belongs to the owner (for example licensing or credentials).
 
-## Status (2026-12-09)
+## Status (2026-12-09, second pass)
+
+Done and pushed since the first pass:
+
+- **advanced-browser runs in a real Chrome.** An end-to-end test (`evals/advanced-browser/e2e/run.mjs`) loads the extension into Chrome for Testing with a throwaway profile and drives the real MCP bridge: 36 of 36 checks on macOS and in CI on Linux. Its first run found that the service worker never parsed, that snapshots carried no body text and that the `selector` parameter did nothing; all fixed, with a parse check now in the unit suite.
+- **Seven gap skills** shipped and reviewed adversarially: performance-investigation, observability-audit, accessibility-audit, incident-response, decision-records, mcp-server-builder, parallel-agent-worktrees (51 skills live).
+- **Audit items closed:** agentic-verifier DNS-rebinding route and file-wide timeout suppression; elicitation-judgement ledger wording check; validator rule for agent-tool fallbacks (replaces extracting a shared question-tool file, which would break standalone installs); find-skill and agent-skill-planner descriptions separated; Python 3.12 CI fix for 24 suites.
+- **Dropped after the overlap check:** spec-to-ticket (project-planner breaks work into tickets) and Office file handling (pdf-design covers PDF; agents ship Office tooling).
+
+Open, in priority order:
+
+1. **Manual browser checks** the e2e test cannot do: detaching by opening DevTools, uploads, downloads, iframes, and `install-host.mjs --write` into branded Chrome. Needs a person; record results in `skills/advanced-browser/references/evaluation.md`.
+2. **MCP 2026-07-28 support for the advanced-browser bridge.** The latest revision drops `initialize`; modern clients probe `server/discover` and fall back on "method not found", which the bridge returns (now tested). Making the bridge dual-era needs the full `server/discover` result schema read from the spec first.
+3. **With-and-without-skill trials** for the 21 skills added in this mission. Trigger fixtures are checked only by an offline proxy.
+4. **Remaining audit items:** dataviz `--large` mode, qa-tester verify-phase eval, a frontend-skill trigger test, and splitting `frontend-skill/references/critique.md`.
+5. **Legal check:** a person should confirm the attribution wording in `THIRD_PARTY_NOTICES.md` before a wider release.
+
+## Status (2026-12-09, first pass)
+
 
 Done and pushed: the six audit skills, seven process skills, `advanced-browser` (skill, extension, bridge), the library audit fixes, the validator and CI hardening, and the site redeploy (43 skills live).
 

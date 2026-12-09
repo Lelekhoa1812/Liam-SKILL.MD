@@ -1,0 +1,27 @@
+{
+  "skill": "parallel-agent-worktrees",
+  "should_trigger": [
+    {
+      "prompt": "We have four big independent pieces for the billing rewrite: the ledger, the invoice renderer, the admin UI and the importer. Can you get several agents working on them at once without them stepping on each other?",
+      "expected": "Check independence first, run scripts/wt_plan.py on the file sets, give each writer its own git worktree and branch from one base commit, then plan the merge order."
+    },
+    {
+      "prompt": "Split this feature across two Claude sessions using git worktrees. The API session and the front-end session should not touch the same files.",
+      "expected": "Write a task list with disjoint file globs, run the plan check, print worktree add commands, write one brief per session and merge in the planned order."
+    },
+    {
+      "prompt": "Fan the migration of these five services out to parallel agents, each in its own worktree, and tell me the merge order when they finish.",
+      "expected": "Assess whether the five services are independent, check for shared lockfiles and migrations, plan waves and the merge order before any agent starts."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "My other agent is halfway through edits in this checkout and git status shows files I did not touch. Can I run git stash so I can pull?",
+      "expected": "Use concurrent-agent-safety instead: do not stash, reset or pull over another writer's uncommitted changes; ask before integrating."
+    },
+    {
+      "prompt": "The schema change has to land before the API work can start, and the API work has to be done before the UI. Plan a hand-off so one agent does the whole chain.",
+      "expected": "This is a sequence, not a parallel split. Use handoff to pass the state to one successor, or run the chain serially in one session."
+    }
+  ]
+}

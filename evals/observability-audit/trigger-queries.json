@@ -1,0 +1,27 @@
+{
+  "skill": "observability-audit",
+  "should_trigger": [
+    {
+      "prompt": "Can we tell when checkout is broken before customers do? Review our alerts, SLOs and dashboards for the payment service.",
+      "expected": "Map the checkout journey to SLIs and SLOs, check that pages alert on symptoms with burn-rate rules, and confirm each page has a runbook and an owner."
+    },
+    {
+      "prompt": "Our logs are full of request headers and the odd password. Find every log call that leaks that kind of data in the Express and Python services.",
+      "expected": "Run log_scan.py over the source, report SENSITIVE_IN_LOG and WHOLE_OBJECT leads with file and line, and give masked snippets only."
+    },
+    {
+      "prompt": "Check whether our services propagate trace context across the queue and HTTP calls, and whether the metric labels are going to blow up our Prometheus bill.",
+      "expected": "Check traceparent propagation and sampling against the W3C Trace Context spec, then check label cardinality and metric naming."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Audit our AWS account for IAM least privilege and show me the burn-rate calculator output for the 99.9 percent SLO.",
+      "expected": "Account and IAM posture belongs to cloud-posture-audit; that skill already owns burnrate.py. This skill only links to it."
+    },
+    {
+      "prompt": "Production is down right now and users are getting 500s. Help me run the incident and write the timeline.",
+      "expected": "Live incident handling belongs to incident-response. This skill is a read-only review of whether the service can be operated, not a response to an active event."
+    }
+  ]
+}

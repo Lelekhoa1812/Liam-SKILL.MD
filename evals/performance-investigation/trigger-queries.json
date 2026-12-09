@@ -1,0 +1,27 @@
+{
+  "skill": "performance-investigation",
+  "should_trigger": [
+    {
+      "prompt": "Our /search endpoint p95 is 900 ms and the target is 300 ms. Make it faster, and show me it actually worked.",
+      "expected": "State the question and budget, build a repeatable benchmark, take a baseline with repeated runs, profile, change one thing, compare with bench_compare.py."
+    },
+    {
+      "prompt": "The web app bundle is 2.4 MB gzipped. Can we get it under 1 MB without breaking the checkout flow?",
+      "expected": "Set a bundle-size budget, measure the baseline from the build output, profile what is large, change one item at a time and compare the sizes with a repeated measurement."
+    },
+    {
+      "prompt": "The nightly job's memory climbs to 6 GB. Find where the memory goes and cut it in half.",
+      "expected": "Use an allocation or heap profiler on a repeatable workload, record the baseline peak, change one thing, compare the peak across repeated runs."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "The checkout test passes on my laptop but fails only in CI with a timeout. Why?",
+      "expected": "Finding why something fails is systematic-debugging, not a numeric speed target; use systematic-debugging instead."
+    },
+    {
+      "prompt": "Review our system architecture for scalability risks and single points of failure before the board meeting.",
+      "expected": "A system-level quality review belongs to architecture-audit; use that instead of this skill, which works on one measured target."
+    }
+  ]
+}

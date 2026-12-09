@@ -1,0 +1,27 @@
+{
+  "skill": "accessibility-audit",
+  "should_trigger": [
+    {
+      "prompt": "Can you audit our checkout pages against WCAG 2.2 AA before we launch? Give me findings with the criterion, the element and how you found each one.",
+      "expected": "Run a scope check, the static scan on the pages, then the manual checks (keyboard, focus, zoom, forms); report graded findings with criterion, element, impact, fix and how found."
+    },
+    {
+      "prompt": "Our keyboard users say they can't see where focus is on the nav menu and the cookie banner covers the Save button when tabbing. Check it.",
+      "expected": "Run the keyboard-only pass for 2.4.7 Focus Visible and 2.4.11 Focus Not Obscured, then report the failures with the element and a fix."
+    },
+    {
+      "prompt": "Check the login and signup forms in src/pages for accessibility: labels, error messages and whether the login needs a memory test.",
+      "expected": "Scan the HTML for label and name problems, then apply the form and accessible authentication checks (3.3.1 to 3.3.4, 3.3.8) with findings."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Redesign the pricing page so it looks cleaner and the cards feel more premium. Accessibility can come later.",
+      "expected": "A visual redesign belongs to frontend-skill; this skill audits conformance with evidence and does not design."
+    },
+    {
+      "prompt": "Run a load test and a SQL injection probe against the staging login endpoint.",
+      "expected": "Live attack and load testing belong to qa-tester with written authorisation; this skill is read-only and sends no attack traffic."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "skill": "decision-records",
+  "should_trigger": [
+    {
+      "prompt": "We're moving the internal services from REST to gRPC. Can you write this up as an ADR so the team can find out why we chose it later?",
+      "expected": "Write a proposed record in the decisions folder with context, options considered (REST kept, gRPC), consequences and a Deciders line; run adr.py new and lint."
+    },
+    {
+      "prompt": "Record the decision we just made to drop sticky sessions in favour of Redis. It replaces ADR 4 in docs/decisions, and it is final.",
+      "expected": "Run adr.py new with --supersedes 4 and --status accepted; record 4 gets a superseded status line and one link; its Context and Decision stay unchanged; lint both ways."
+    },
+    {
+      "prompt": "Lint our docs/decisions folder and give me an index of the records. Flag any broken supersession links or duplicate numbers.",
+      "expected": "Run adr.py lint and adr.py index on the folder; report errors and warnings with file names; do not edit any record."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Challenge our architecture: find circular dependencies, check that the quality attributes are measurable, and tell me whether our ADRs match the code.",
+      "expected": "A challenge of the architecture and its records belongs to architecture-audit, which reads records and never writes them."
+    },
+    {
+      "prompt": "Plan next quarter's payments migration: break it into epics and stories, each with a check a developer can run.",
+      "expected": "Planning work into epics and stories belongs to project-planner; only the design decisions it depends on are recorded, inside the plan."
+    }
+  ]
+}
