@@ -122,3 +122,12 @@ v4 covered three sessions with a colleague's changes between them. Both arms pas
 4. **Human-supervision quality.** Whether the digests let a human catch a wrong claim faster than an answer file alone. That needs human raters.
 
 Reproduce a round with `bench.py setup`, `bench.py prompt`, `bench.py drift` (for multi-session tasks), `bench.py score` and `bench.py report`. Raw results go in `bench/results/`, which is ignored by git. The leaky-feature labels live in `tasks/leaky-feature/_hidden_test_labels.csv`, which `setup` does not copy. Agents were told not to read the `evals/` folder, but nothing enforces that.
+
+## Pre-registered decision rule for the placebo arm (round 5)
+
+Adopted 2026-12-10, before any placebo run.
+
+- **Margin: 20 percentage points** on the mean score per task. A difference smaller than 20 points is reported as "tie within 20 points", not as an effect. Reason: with three runs per arm a single differing run moves the mean by about 33 points, so a smaller margin would treat run-to-run noise as a result.
+- **Comparison:** placebo against bare, and placebo against skill, on the same task, with the run counts stated.
+- **Expected outcome, stated before running:** every arm scores 1.0 on these tasks, so a tie is the likely result. A tie means the placebo arm cannot distinguish the skill from a neutral read-and-follow instruction on these tasks; it does not show the skill helps.
+- **Pilot scope:** three tasks (permitted-edit, many-variants, leaky-feature), three placebo runs each. Only the v3 arms cover many-variants and leaky-feature at three runs; permitted-edit has one run per arm (v2).
