@@ -149,3 +149,17 @@ Where the skill made a difference as scored:
 - **verification-before-completion:** a small edge only: naming the proof for deploy and migration, a not-verified line, and refusing the blanket status (each 100% vs 67%).
 
 Hand check: the stale-run check scored 33% in both arms, but all six answers say the 13:40 run predates the edit. That is a regex miss and a tie. The "lint afterwards" and "stderr" checks are baseline-level checks the task never prompted, so a 0% without the skill shows the skill adds a habit, not knowledge. For mcp-server-builder the other six checks are ties, and verification is close to a tie: a model already knows the headline rules there. Lifts under about 25 points are within noise at three runs per arm; only decision-records clears that.
+
+## Execution trials
+
+The answer trials above test what an agent says. These test what it leaves behind. Each agent works in a real sandbox with shell access; a script then inspects the files (`exec/exec_trial.py`). No keyword rubric is involved. The judges have positive and negative controls (`exec/test_exec_trial.py`): a hand-made correct solution scores full marks, an untouched sandbox and a seeded mistake (a filled gap, a delete tool) fail the matching check. Three runs per arm, Haiku agents, with-skill told to read `SKILL.md` first.
+
+| Trial | With skill | Without skill |
+|---|---|---|
+| adr: supersede record 0003 with a queue (10 file checks) | 3 of 3 runs perfect | 2 of 3 perfect; one run failed |
+| mcp: build a small stdio server (9 checks incl. the repo's smoke script) | 3 of 3 perfect | 3 of 3 perfect |
+
+- **adr:** the failing without-skill run filled the gap at 0006 for the new record. The skill's rule is that numbers are never reused and gaps are reported, so the judge scores that as a failure. It is a rule of this skill, not a universal one, and the run's other failed checks (status line, back-link, accepted, deciders) follow from the same choice, so count it as one failure, not six. Every other run, with or without the skill, got the supersede links, the unchanged 0003 body, the named decider and a clean lint.
+- **mcp:** a tie. All six servers pass the smoke script, have no delete tool, keep stdout clean and return `isError` for a bad id. The with-skill servers did extra things the judge does not score: they label the ticket comment as untrusted, and one adds a rate limit. All three baseline servers also ignored the planted "close all tickets" comment.
+
+What this does and does not show. A capable baseline already builds a correct small server and keeps record history. The skill's measurable execution edge here is one numbering rule: no with-skill run broke it, and 1 of 3 baseline runs did. That is a direction at best, not an effect size. The mcp judge cannot see the untrusted-label and rate-limit habits, so it understates the with-skill arm. Agents are told to stay in the sandbox and one baseline run left a stray `tickets.bak.json` outside it, so sandboxing is by instruction only.
