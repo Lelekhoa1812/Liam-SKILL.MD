@@ -223,6 +223,15 @@ async function main() {
     check("1. bridge connects to the extension", Boolean(status && status.body.connected), status ? JSON.stringify(status.body).slice(0, 200) : "no status");
     if (!status) throw new Error("not connected");
 
+    // 1b. A stateless 2026-07-28 client reaches the same extension without any handshake.
+    const meta = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} };
+    const discovered = await bridge.request("server/discover", { _meta: meta });
+    const modernStatus = await bridge.request("tools/call", { _meta: meta, name: "browser_status", arguments: {} });
+    const modernBody = modernStatus.result && JSON.parse(modernStatus.result.content.at(-1).text);
+    check("1b. a modern-revision client discovers the bridge and calls a tool statelessly",
+      discovered.result.supportedVersions[0] === "2026-07-28" && modernStatus.result.resultType === "complete" && modernBody.connected === true,
+      JSON.stringify({ discovered: discovered.result, modernStatus }).slice(0, 300));
+
     await cdp.send("Target.createTarget", { url: `${origin}/` });
     const tabId = await until(() => tabIdFor(origin), 10000);
     await sleep(800);

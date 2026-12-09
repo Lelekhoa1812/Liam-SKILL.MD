@@ -65,7 +65,7 @@ Done and pushed since the first pass:
 Open, in priority order:
 
 1. **Manual browser checks** the e2e test cannot do: detaching by opening DevTools, uploads, downloads, iframes, and `install-host.mjs --write` into branded Chrome. Needs a person; record results in `skills/advanced-browser/references/evaluation.md`.
-2. **MCP 2026-07-28 support for the advanced-browser bridge.** The latest revision drops `initialize`; modern clients probe `server/discover` and fall back on "method not found", which the bridge returns (now tested). Making the bridge dual-era needs the full `server/discover` result schema read from the spec first.
+2. **Done: MCP 2026-07-28 support for the advanced-browser bridge** (dual-era; unit-tested and exercised in the real-Chrome test). Previously: The latest revision drops `initialize`; modern clients probe `server/discover` and fall back on "method not found", which the bridge returns (now tested). Making the bridge dual-era needs the full `server/discover` result schema read from the spec first.
 3. **With-and-without-skill trials** for the 21 skills added in this mission. Trigger fixtures are checked only by an offline proxy.
 4. **Remaining audit items:** dataviz `--large` mode, qa-tester verify-phase eval, a frontend-skill trigger test, and splitting `frontend-skill/references/critique.md`.
 5. **Legal check:** a person should confirm the attribution wording in `THIRD_PARTY_NOTICES.md` before a wider release.

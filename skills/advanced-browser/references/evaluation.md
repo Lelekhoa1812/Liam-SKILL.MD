@@ -10,7 +10,7 @@ Read this to judge whether the skill works, and to run the manual checks that au
 
 `node evals/advanced-browser/e2e/run.mjs` starts Chrome for Testing headless with a throwaway profile, loads the unpacked extension, registers the native host inside that profile only, serves a local fixture page and drives the real MCP bridge over stdio. It plays the person through the extension's own popup messages (grant, approve, resume, stop). It never touches the person's own Chrome profile. Pass `--chrome <path>` or set `CHROME_FOR_TESTING`; without either it looks in the Puppeteer browser cache. Exit code 2 means no suitable Chrome was found.
 
-It checks, in order: the bridge connects; ungranted sites are refused and hidden from the tab list; a read grant allows a snapshot labelled untrusted, with the password value redacted, page text readable as `- text` lines and the sign-in form reported as a challenge; a click needs interact level; typing, selecting and `STALE_REF` after an action; a password field is refused and handed off; an irreversible click waits for approval, the approval cannot be reused for another element or twice, and the approved click goes through; selector-scoped snapshots; link navigation and back; console redaction, network listing, screenshots, `wait_for` and frames; navigation to an ungranted site and `evaluate` without the evaluate level are refused; after Stop the agent cannot act and the audit log holds the session.
+It checks, in order: the bridge connects; a `2026-07-28` client discovers the bridge and calls a tool with no handshake; ungranted sites are refused and hidden from the tab list; a read grant allows a snapshot labelled untrusted, with the password value redacted, page text readable as `- text` lines and the sign-in form reported as a challenge; a click needs interact level; typing, selecting and `STALE_REF` after an action; a password field is refused and handed off; an irreversible click waits for approval, the approval cannot be reused for another element or twice, and the approved click goes through; selector-scoped snapshots; link navigation and back; console redaction, network listing, screenshots, `wait_for` and frames; navigation to an ungranted site and `evaluate` without the evaluate level are refused; after Stop the agent cannot act and the audit log holds the session.
 
 Two findings from the first real run, both fixed: the service worker had a syntax error (mixing `&&` and `??` without brackets) that no unit test parsed, so the extension never started; and snapshots dropped all body text, so an agent could not read a result or an article. A parse check over every extension and bridge script now runs with the unit tests.
 
@@ -38,7 +38,7 @@ Record the date, Chrome version, OS and the result of each line in the table bel
 
 | Date | Chrome | OS | Result |
 | --- | --- | --- | --- |
-| 2026-12-09 | Chrome for Testing 155.0.8059.39, headless | macOS 26 (arm64) | End-to-end test: 36 of 36 checks pass, four runs in a row. Item 7 (DevTools detach), uploads, downloads, iframes and the installer in branded Chrome not yet run by hand. |
+| 2026-12-09 | Chrome for Testing 155.0.8059.39, headless | macOS 26 (arm64) | End-to-end test: 36 of 36 checks pass, four runs in a row; 37 of 37 after the dual-era MCP change added a stateless `2026-07-28` call. Item 7 (DevTools detach), uploads, downloads, iframes and the installer in branded Chrome not yet run by hand. |
 
 ## Benchmark to hold the skill to
 

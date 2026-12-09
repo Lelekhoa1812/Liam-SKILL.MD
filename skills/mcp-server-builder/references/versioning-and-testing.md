@@ -19,9 +19,11 @@ Revisions seen in the spec pages (verified: see the version table in [sources.md
 | --- | --- | --- |
 | 2024-11-05 | `initialize` | Old HTTP+SSE transport; still referenced for compatibility. |
 | 2025-03-26 | `initialize` | Fallback version for a request without `MCP-Protocol-Version`. |
-| 2025-06-18 | `initialize` | The advanced-browser bridge negotiates this. |
+| 2025-06-18 | `initialize` | Previous legacy revision. |
 | 2025-11-25 | `initialize` | Current legacy handshake. The smoke script sends this. |
 | 2026-07-28 | Per-request `_meta`; `server/discover` | Stateless modern revision, latest in the spec at research time. |
+
+For a worked dual-era server, read `skills/advanced-browser/bridge/server.mjs` in this repository (`handleRpc`) and its tests in `evals/advanced-browser/bridge.test.mjs`: it answers `server/discover` with `supportedVersions`, `ttlMs`, `cacheScope` and server info under `_meta`, adds `resultType` to modern results, returns `-32022` for an unserved modern revision, and keeps the legacy handshake unchanged.
 
 Advice for a new server (a judgement, not a spec rule):
 

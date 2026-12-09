@@ -22,7 +22,11 @@ the person's Chrome
 - **The service worker is the only policy point.** The bridge is plumbing and can be replaced; the rules live in `extension/lib/` and are tested.
 - **No content script.** Reads go through the accessibility tree over the debugger, so no script runs in the page and the extension needs no host permissions.
 
-## Protocol
+## MCP revisions
+
+The bridge is a dual-era MCP server. A legacy client opens with `initialize` and gets `2025-11-25`, `2025-06-18`, `2025-03-26` or `2024-11-05` (an unknown or modern version asked for there is offered `2025-11-25`). A `2026-07-28` client needs no handshake: it names the revision in `params._meta["io.modelcontextprotocol/protocolVersion"]` on every request, every result then carries `resultType: "complete"`, and `tools/list` adds `ttlMs` and `cacheScope: "private"`. `server/discover` lists both eras. A modern request naming a revision the bridge does not serve gets error `-32022` with `data.supported` and `data.requested`, so a dual-era client picks a listed revision instead of guessing. `ping` is still answered in both eras although `2026-07-28` removed it. The spec does not say what to do with a request whose `_meta` has no version key; the bridge serves it with legacy semantics, as before.
+
+## Protocol between bridge and extension
 
 Every request is versioned and has an id:
 

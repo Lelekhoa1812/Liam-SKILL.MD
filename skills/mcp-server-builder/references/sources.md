@@ -32,7 +32,7 @@ Release dates: the pages fetched did not print a release date for any revision. 
 
 ## Repository examples
 
-- `skills/advanced-browser/bridge/server.mjs` in this repository: a stdio MCP server with no dependencies that writes only protocol messages to stdout and logs to stderr; it negotiates `2025-06-18`, `2025-03-26` and `2024-11-05`; it labels web-page content with a notice that it is untrusted. The smoke script passed against it on 2026-12-09 with 21 tools and exit code 0 (no browser was attached).
+- `skills/advanced-browser/bridge/server.mjs` in this repository: a stdio MCP server with no dependencies that writes only protocol messages to stdout and logs to stderr; it is a dual-era server: legacy `initialize` at `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`, and stateless `2026-07-28` with `server/discover`; it labels web-page content with a notice that it is untrusted. The smoke script passed against it on 2026-12-09 with 21 tools and exit code 0 (no browser was attached).
 
 ## Not verified in this research
 

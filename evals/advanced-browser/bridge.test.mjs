@@ -61,7 +61,8 @@ test("initialize, ping, unknown methods and notifications behave per JSON-RPC", 
   const init = await rpc(bridge, "initialize", { protocolVersion: "2025-06-18" });
   assert.equal(init.result.protocolVersion, "2025-06-18");
   assert.deepEqual(Object.keys(init.result.capabilities), ["tools"]);
-  assert.equal((await rpc(bridge, "initialize", { protocolVersion: "1999-01-01" })).result.protocolVersion, "2025-06-18");
+  assert.equal((await rpc(bridge, "initialize", { protocolVersion: "1999-01-01" })).result.protocolVersion, "2025-11-25", "an unknown version is offered the newest legacy revision");
+  assert.equal(init.result.resultType, undefined, "legacy results keep their old shape");
   assert.deepEqual((await rpc(bridge, "ping")).result, {});
   assert.equal((await rpc(bridge, "nope")).error.code, -32601);
   assert.equal(await bridge.handleRpc({ jsonrpc: "2.0", method: "notifications/initialized" }), null);
@@ -69,15 +70,59 @@ test("initialize, ping, unknown methods and notifications behave per JSON-RPC", 
   await bridge.close();
 });
 
-// The 2026-07-28 revision drops the initialize handshake. A modern client probes with
-// server/discover and falls back to initialize on any error that is not a modern one, so this
-// legacy-only bridge stays usable as long as it answers the probe with "method not found".
-test("a modern client's discover probe gets method-not-found, then the legacy handshake works", async () => {
+// MCP 2026-07-28 is stateless: no initialize, the revision rides in params._meta on every request,
+// every result has resultType, and servers must answer server/discover. The bridge serves both eras.
+const MODERN_META = { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} } };
+const modern = (bridge, method, params = {}, id = 1) => rpc(bridge, method, { ...MODERN_META, ...params, _meta: { ...MODERN_META._meta, ...(params._meta || {}) } }, id);
+
+test("server/discover advertises both eras with the required cache fields", async () => {
   const { bridge } = await setup();
-  const probe = await rpc(bridge, "server/discover", { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } });
-  assert.equal(probe.error.code, -32601, "must not be a modern error such as -32022, or the client will not fall back");
-  const init = await rpc(bridge, "initialize", { protocolVersion: "2026-07-28" }, 2);
-  assert.equal(init.result.protocolVersion, "2025-06-18", "negotiates down to a revision it speaks");
+  const out = await modern(bridge, "server/discover");
+  assert.equal(out.result.resultType, "complete");
+  assert.deepEqual(out.result.supportedVersions, ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
+  assert.deepEqual(out.result.capabilities, { tools: {} });
+  assert.ok(Number.isInteger(out.result.ttlMs) && out.result.ttlMs >= 0);
+  assert.ok(["public", "private"].includes(out.result.cacheScope));
+  assert.equal(out.result._meta["io.modelcontextprotocol/serverInfo"].name, "advanced-browser");
+  assert.equal(out.result.serverInfo, undefined, "server info lives in _meta in this revision");
+  await bridge.close();
+});
+
+test("a modern client lists and calls tools without any handshake", async () => {
+  const { bridge } = await setup();
+  const list = await modern(bridge, "tools/list");
+  assert.equal(list.result.resultType, "complete");
+  assert.equal(list.result.tools.length, TOOLS.length);
+  assert.ok(list.result.ttlMs >= 0 && ["public", "private"].includes(list.result.cacheScope), "tools/list must carry ttlMs and cacheScope");
+  for (const tool of list.result.tools) assert.equal(tool.inputSchema.type, "object", tool.name);
+  const host = await fakeHost(bridge, (msg) => ({ v: 1, id: msg.id, ok: true, result: { connected: true } }));
+  const call = await modern(bridge, "tools/call", { name: "browser_status", arguments: {} }, 2);
+  assert.equal(call.result.resultType, "complete");
+  assert.equal(call.result.isError, false);
+  assert.equal(JSON.parse(call.result.content[0].text).connected, true);
+  const unknown = await modern(bridge, "tools/call", { name: "nope", arguments: {} }, 3);
+  assert.equal(unknown.error.code, -32602);
+  host.destroy();
+  await bridge.close();
+});
+
+test("an unsupported modern revision gets the modern error with both eras listed", async () => {
+  const { bridge } = await setup();
+  const out = await modern(bridge, "tools/list", { _meta: { "io.modelcontextprotocol/protocolVersion": "2099-01-01" } });
+  assert.equal(out.error.code, -32022, "a recognised modern error, so the client does not fall back blindly");
+  assert.equal(out.error.data.requested, "2099-01-01");
+  assert.ok(out.error.data.supported.includes("2026-07-28") && out.error.data.supported.includes("2025-11-25"));
+  await bridge.close();
+});
+
+test("an initialize that asks for the modern revision is negotiated down to legacy", async () => {
+  const { bridge } = await setup();
+  const init = await rpc(bridge, "initialize", { protocolVersion: "2026-07-28", capabilities: {}, clientInfo: { name: "t", version: "1" } });
+  assert.equal(init.result.protocolVersion, "2025-11-25");
+  assert.equal(init.result.serverInfo.name, "advanced-browser");
+  const list = await rpc(bridge, "tools/list", {}, 2);
+  assert.equal(list.result.resultType, undefined);
+  assert.equal(list.result.ttlMs, undefined);
   await bridge.close();
 });
 

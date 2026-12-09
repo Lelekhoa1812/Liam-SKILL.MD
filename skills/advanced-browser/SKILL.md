@@ -69,7 +69,7 @@ The user: "Check whether my order shipped on shop.example, I'm already signed in
 
 ## Limits to state honestly
 
-- The pure logic (policy, snapshots, protocol, bridge, robots check) is covered by unit tests, and an end-to-end test drives the real extension in Chrome for Testing through the MCP bridge (36 checks). Detaching by opening DevTools, uploads, downloads, iframes and installing into branded Chrome are still checked by hand; see [references/evaluation.md](references/evaluation.md).
+- The pure logic (policy, snapshots, protocol, bridge, robots check) is covered by unit tests, and an end-to-end test drives the real extension in Chrome for Testing through the MCP bridge (37 checks). Detaching by opening DevTools, uploads, downloads, iframes and installing into branded Chrome are still checked by hand; see [references/evaluation.md](references/evaluation.md).
 - Chrome 136 and later ignore the remote-debugging port on the default profile, which is why this skill uses an extension.
 - Snapshots do not see inside canvas drawings or closed shadow roots well; fall back to `browser_screenshot` and ask the person.
 
