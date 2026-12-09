@@ -32,11 +32,23 @@ export function detectChallenge({ url = "", title = "", text = "", frameUrls = [
     if (CHALLENGE_FRAME.some((re) => re.test(frame))) return result("captcha");
   }
   for (const rule of TITLE_RULES) if (rule.re.test(title)) return result(rule.kind);
-  const sample = String(text).slice(0, 6000);
+  const sample = challengeSample(text);
   for (const rule of TEXT_RULES) if (rule.re.test(sample)) return result(rule.kind);
   if (hasPasswordField) return result("login");
   void url;
   return null;
+}
+
+// Snapshot body text arrives as "- text" lines. A real challenge interstitial is a short page, while
+// an article that merely mentions "I'm not a robot" or a card number is long, so body text counts
+// only when there is little of it. Control names (buttons, fields, headings) always count.
+const SHORT_PAGE_TEXT = 1500;
+export function challengeSample(text) {
+  const lines = String(text).split("\n");
+  const body = lines.filter((l) => l.trimStart().startsWith("- text "));
+  const bodyChars = body.reduce((n, l) => n + l.length, 0);
+  const kept = bodyChars > SHORT_PAGE_TEXT ? lines.filter((l) => !l.trimStart().startsWith("- text ")) : lines;
+  return kept.join("\n").slice(0, 6000);
 }
 
 function result(kind) {

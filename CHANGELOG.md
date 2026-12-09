@@ -39,6 +39,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Agent Skill Planner: the request limit is now 200,000 estimated tokens (was 20,000), matching the smallest model window in the pipeline. The skill runner uses the same limit.
 
 ### Fixed
+- advanced-browser: the service worker failed to parse (`&&` mixed with `??`), so the extension never started in Chrome; snapshots dropped all body text; the `selector` parameter was advertised but ignored; long articles that mention a CAPTCHA no longer block the agent. Found by a new end-to-end test that drives the extension in Chrome for Testing (36 checks, also in CI), plus a parse check over every extension script.
 - `continuous-refine-loop`: a passing Revalidate is refused when Execute or Test failed and no Repair completed, and `decide` applies the same rule, so the loop can no longer report `complete` after an unrepaired failure.
 - `find-skill` no longer matches on question words; `dataviz` no longer prints a failing contrast ratio as 3.00; `agent-skill-planner` refuses non-https URLs and redirects so the token cannot leak; `agentic-verifier` reports skipped files, supports fixture allowlists and refuses private hosts by default.
 - `qa-tester` uses one definition of a verified finding and refuses runs without a host list; `elicitation-judgement` halts when round two is skipped without a written reason.

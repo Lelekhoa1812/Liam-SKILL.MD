@@ -29,7 +29,7 @@ Read [references/setup.md](references/setup.md) to install. Read [references/arc
 1. **Check the connection.** Call `browser_status`. If it says not connected, the person must open Chrome with the extension enabled; do not try another route into the browser.
 2. **Ask for the site.** If the site is not granted, tell the person which site and which level you need (`read`, `interact`, `upload` or `evaluate`) and ask them to grant it from the extension popup. You cannot grant it yourself. Ask for the lowest level that does the job.
 3. **Check robots.txt before automated retrieval.** For anything beyond acting for the person on a page they asked for, call `browser_robots_check` first. If it says disallowed or could not be checked, do not fetch automatically; offer the site's API, an export, or ask the person to do it themselves.
-4. **Snapshot, act, re-snapshot.** Call `browser_snapshot`, act on a `ref` from that snapshot, then take a new snapshot after any navigation or change. Refs belong to one snapshot; a `STALE_REF` means look again, never guess.
+4. **Snapshot, act, re-snapshot.** Call `browser_snapshot` (page text arrives as `- text` lines; pass `selector` to read one region), act on a `ref` from that snapshot, then take a new snapshot after any navigation or change. Refs belong to one snapshot; a `STALE_REF` means look again, never guess.
 5. **Hand off what is not yours.** When a result says `HUMAN_REQUIRED`, or a snapshot reports a `challenge`, call `browser_handoff`, tell the person what is needed in one sentence, and wait for the handoff to read `resumed` in `browser_status`.
 6. **Confirm irreversible actions.** When a result says `CONFIRMATION_REQUIRED`, tell the person what you are about to do and wait. After they approve it in the popup, repeat the same call with the `confirmId`.
 7. **Verify, then report.** Check the page shows the result you intended (a confirmation text, a changed value) before saying it is done. Say what you could not verify.
@@ -69,7 +69,7 @@ The user: "Check whether my order shipped on shop.example, I'm already signed in
 
 ## Limits to state honestly
 
-- The pure logic (policy, snapshots, protocol, bridge, robots check) is covered by automated tests. The extension's calls into Chrome follow the documented DevTools Protocol but were not run in a real Chrome by those tests. Use the smoke checklist in [references/evaluation.md](references/evaluation.md) before relying on it.
+- The pure logic (policy, snapshots, protocol, bridge, robots check) is covered by unit tests, and an end-to-end test drives the real extension in Chrome for Testing through the MCP bridge (36 checks). Detaching by opening DevTools, uploads, downloads, iframes and installing into branded Chrome are still checked by hand; see [references/evaluation.md](references/evaluation.md).
 - Chrome 136 and later ignore the remote-debugging port on the default profile, which is why this skill uses an extension.
 - Snapshots do not see inside canvas drawings or closed shadow roots well; fall back to `browser_screenshot` and ask the person.
 

@@ -52,3 +52,27 @@ test("no solver, evasion or robots-bypass code ships with the skill", () => {
     assert.ok(!all.includes(word), word);
   }
 });
+
+// Every script the browser or Node loads must parse. The unit tests import the libraries but not
+// the service worker or popup, so a syntax error there would only show up in a real browser.
+test("every extension and bridge script parses", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const fsm = await import("node:fs");
+  const pathm = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const root = pathm.resolve(pathm.dirname(fileURLToPath(import.meta.url)), "..", "..", "skills", "advanced-browser");
+  const files = [];
+  for (const dir of ["extension", "extension/lib", "bridge"]) {
+    for (const name of fsm.readdirSync(pathm.join(root, dir))) {
+      if (/\.m?js$/.test(name)) files.push(pathm.join(root, dir, name));
+    }
+  }
+  assert.ok(files.length >= 10, `expected the extension and bridge scripts, found ${files.length}`);
+  for (const file of files) {
+    try {
+      execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
+    } catch (error) {
+      assert.fail(`${pathm.relative(root, file)} does not parse:\n${error.stderr}`);
+    }
+  }
+});

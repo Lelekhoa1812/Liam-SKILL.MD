@@ -247,7 +247,17 @@ async function takeSnapshot(tabId, args = {}) {
       } catch { /* the node may have gone; leave it unclassified */ }
     }
   }
-  const rendered = renderSnapshot(nodes, { maxNodes: args.maxNodes || 400, domAttrs });
+  let rootBackendId;
+  if (typeof args.selector === "string" && args.selector) {
+    const { root } = await cdp(tabId, "DOM.getDocument", { depth: 0 });
+    let found;
+    try { found = await cdp(tabId, "DOM.querySelector", { nodeId: root.nodeId, selector: args.selector }); }
+    catch { throw new Refusal(ERROR.BAD_REQUEST, "the selector is not valid CSS"); }
+    if (!found.nodeId) throw new Refusal(ERROR.BAD_REQUEST, "no element matches the selector");
+    rootBackendId = (await cdp(tabId, "DOM.describeNode", { nodeId: found.nodeId })).node.backendNodeId;
+  }
+  const rendered = renderSnapshot(nodes, { maxNodes: args.maxNodes || 400, domAttrs, rootBackendId });
+  if (rendered.scopeMissing) throw new Refusal(ERROR.BAD_REQUEST, "the selected element is not in the accessibility tree (it may be hidden)");
   const frameTree = await cdp(tabId, "Page.getFrameTree");
   const frameUrls = [];
   (function walk(t) { frameUrls.push(t.frame.url); (t.childFrames || []).forEach(walk); })(frameTree.frameTree);
@@ -472,7 +482,7 @@ async function dispatch(tool, args, origin) {
       await requireConfirmation(tool, args, origin, "run script in the page");
       const out = await cdp(args.tabId, "Runtime.evaluate", { expression: args.expression, returnByValue: true, awaitPromise: true, timeout: 10000 });
       if (out.exceptionDetails) throw new Refusal(ERROR.INTERNAL, "the script threw an error");
-      return untrusted(JSON.stringify(out.result && out.result.value ?? null).slice(0, 20000));
+      return untrusted(JSON.stringify((out.result && out.result.value) ?? null).slice(0, 20000));
     }
     case "browser_handoff": {
       const h = openHandoff(typeof args.tabId === "number" ? args.tabId : -1, args.reason, args.message);

@@ -32,4 +32,4 @@ Reading or exporting cookies and storage, reading the clipboard, controlling oth
 
 ## Using results
 
-A snapshot line looks like `- textbox "Email" [ref=e7] value="user@example.com"`. Quote refs exactly. After `browser_click`, `browser_type` and `browser_select` the old snapshot is discarded, so snapshot again before the next action.
+A snapshot line looks like `- textbox "Email" [ref=e7] value="user@example.com"`. Readable page text appears as `- text "Your order has shipped."` lines with no ref; text inside a button or link is not repeated because the control's name carries it. Page text is capped at 8,000 characters per snapshot; pass `selector` (a CSS selector) to snapshot one region, such as `main` or `#results`, and read more of it. Quote refs exactly. After `browser_click`, `browser_type` and `browser_select` the old snapshot is discarded, so snapshot again before the next action.

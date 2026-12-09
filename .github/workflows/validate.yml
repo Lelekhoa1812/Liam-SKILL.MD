@@ -39,3 +39,21 @@ jobs:
             echo "A commit message contains a Co-authored-by trailer." >&2
             exit 1
           fi
+
+  advanced-browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Chrome for Testing
+        run: |
+          npx -y @puppeteer/browsers@2 install chrome@stable --path "$HOME/.cache/puppeteer" --format '{{path}}' | tail -1 > chrome-path.txt
+          echo "CHROME_FOR_TESTING=$(cat chrome-path.txt)" >> "$GITHUB_ENV"
+
+      - name: Drive the extension in a real Chrome
+        run: node evals/advanced-browser/e2e/run.mjs

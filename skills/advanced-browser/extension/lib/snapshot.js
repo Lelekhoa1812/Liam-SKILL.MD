@@ -18,6 +18,7 @@ const SKIP = new Set(["none", "presentation", "generic", "InlineTextBox", "LineB
 
 const MAX_NAME = 200;
 const MAX_VALUE = 120;
+const MAX_TEXT = 1000;
 
 function prop(node, name) {
   const found = (node.properties || []).find((p) => p.name === name);
@@ -37,18 +38,37 @@ function clean(text, limit) {
 // domAttrs maps backendDOMNodeId -> { type, autocomplete }. The service worker fills it from the DOM
 // for text-like fields, because the accessibility tree alone is not a reliable source for
 // type="password" (UNVERIFIED), so a password field is recognised by its real attribute.
-export function renderSnapshot(axNodes, { maxNodes = 400, prefix = "e", domAttrs = {} } = {}) {
+//
+// Readable text (paragraphs, headings' surroundings, status messages) is emitted as "- text" lines
+// without refs, so the agent can read results and articles, not only find controls. Text inside an
+// interactive element is skipped because that element's name already carries it, and the total is
+// capped by maxTextChars so a long article cannot crowd out the controls.
+export function renderSnapshot(axNodes, { maxNodes = 400, prefix = "e", domAttrs = {}, maxTextChars = 8000, rootBackendId } = {}) {
   const byId = new Map();
   for (const node of axNodes) byId.set(node.nodeId, node);
-  const roots = axNodes.filter((n) => !n.parentId || !byId.has(n.parentId));
+  // rootBackendId scopes the snapshot to one DOM element (from a CSS selector) and its descendants.
+  const scoped = rootBackendId === undefined ? null : axNodes.find((n) => n.backendDOMNodeId === rootBackendId);
+  if (rootBackendId !== undefined && !scoped) return { text: "", refs: {}, count: 0, truncated: false, scopeMissing: true };
+  const roots = scoped ? [scoped] : axNodes.filter((n) => !n.parentId || !byId.has(n.parentId));
   const lines = [];
   const refs = {};
   let counter = 0;
   let truncated = false;
+  let textChars = 0;
+  let textTruncated = false;
 
-  const visit = (node, depth) => {
+  const visit = (node, depth, insideControl = false) => {
     if (truncated) return;
     const role = node.role && node.role.value;
+    if (role === "StaticText") {
+      if (node.ignored || insideControl || textTruncated) return;
+      const text = clean(node.name && node.name.value, MAX_TEXT);
+      if (!text) return;
+      if (textChars + text.length > maxTextChars) { textTruncated = true; return; }
+      textChars += text.length;
+      lines.push(`${"  ".repeat(depth)}- text ${JSON.stringify(text)}`);
+      return;
+    }
     const name = clean(node.name && node.name.value, MAX_NAME);
     const keep = !node.ignored && role && !SKIP.has(role) && (INTERACTIVE.has(role) || (STRUCTURE.has(role) && (name || role === "main" || role === "navigation" || role === "form" || role === "dialog")));
     let childDepth = depth;
@@ -77,12 +97,13 @@ export function renderSnapshot(axNodes, { maxNodes = 400, prefix = "e", domAttrs
     }
     for (const childId of node.childIds || []) {
       const child = byId.get(childId);
-      if (child) visit(child, childDepth);
+      if (child) visit(child, childDepth, insideControl || (keep && INTERACTIVE.has(role)));
     }
   };
 
   for (const root of roots) visit(root, 0);
-  if (truncated) lines.push(`- (snapshot truncated at ${maxNodes} nodes; scope it with a selector or use browser_find)`);
+  if (textTruncated) lines.push(`- (page text truncated at ${maxTextChars} characters; scope the snapshot with a selector to read more)`);
+  if (truncated) lines.push(`- (snapshot truncated at ${maxNodes} nodes; scope it with a selector)`);
   return { text: lines.join("\n"), refs, count: counter, truncated };
 }
 
