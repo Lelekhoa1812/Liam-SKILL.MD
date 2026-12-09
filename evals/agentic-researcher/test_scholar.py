@@ -301,5 +301,41 @@ class Search(ScholarTestCase):
         self.assertEqual(run("search", "x", "--limit", "0")[0], 1)
 
 
+
+def crossref_with_notice(notice_type: str) -> tuple:
+    body = json.loads(json.dumps(CROSSREF_NATURE))
+    body["message"]["update-to"] = [{"DOI": "10.1038/nature14539", "type": notice_type, "source": "publisher"}]
+    return ("api.crossref.org/works/10.1038", (200, json.dumps(body)))
+
+
+class CrossrefNotices(ScholarTestCase):
+    """A Crossref retraction, withdrawal or removal notice is decisive, even when OpenAlex cannot be reached."""
+
+    def test_crossref_retraction_notice_counts_when_openalex_is_down(self) -> None:
+        self.use(crossref_with_notice("retraction"), ("api.openalex.org", (503, "")))
+        code, out, _ = run("verify", "--doi", "10.1038/nature14539", "--title", "Deep learning")
+        self.assertEqual(code, 5)
+        result = json.loads(out)["results"][0]
+        self.assertEqual(result["verdict"], "retracted")
+        self.assertEqual(result["retraction_source"], "crossref-notice")
+        self.assertIs(result["retracted"], True)
+
+    def test_crossref_withdrawal_notice_counts_with_retraction_check_off(self) -> None:
+        self.use(crossref_with_notice("withdrawal"))
+        code, out, _ = run("verify", "--doi", "10.1038/nature14539", "--title", "Deep learning",
+                           "--no-retraction-check")
+        self.assertEqual(code, 5)
+        self.assertEqual(json.loads(out)["results"][0]["verdict"], "retracted")
+
+    def test_expression_of_concern_is_a_note_not_a_retraction(self) -> None:
+        self.use(crossref_with_notice("expression_of_concern"), ("api.openalex.org", OPENALEX_CLEAN))
+        code, out, _ = run("verify", "--doi", "10.1038/nature14539", "--title", "Deep learning")
+        self.assertEqual(code, 0)
+        result = json.loads(out)["results"][0]
+        self.assertEqual(result["verdict"], "verified")
+        self.assertIs(result["retracted"], False)
+        self.assertIn("expression of concern", result["note"])
+
+
 if __name__ == "__main__":
     unittest.main()

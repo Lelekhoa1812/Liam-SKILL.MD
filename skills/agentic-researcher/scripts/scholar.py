@@ -117,6 +117,10 @@ def openalex_retracted(doi: str) -> bool | None:
         return None
 
 
+NOTICE_RETRACTS = {"retraction", "withdrawal", "removal"}
+NOTICE_CONCERN = {"expression_of_concern", "expression-of-concern"}
+
+
 def verify_doi(doi: str, title: str | None, check_retraction: bool = True) -> dict:
     doi = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", doi.strip(), flags=re.I)
     status, body = fetch(f"https://api.crossref.org/works/{urllib.parse.quote(doi)}")
@@ -142,9 +146,20 @@ def verify_doi(doi: str, title: str | None, check_retraction: bool = True) -> di
         "venue": (msg.get("container-title") or [None])[0], "type": msg.get("type"),
         "url": f"https://doi.org/{doi}",
     }
-    if msg.get("update-to"):
+    notices = [n for n in (msg.get("update-to") or []) if isinstance(n, dict)]
+    if notices:
         result["update_to"] = msg["update-to"]
-    if check_retraction:
+    # Crossref's own notice is decisive even when OpenAlex cannot be reached: a retraction, withdrawal or
+    # removal notice on this DOI means the record is not usable as evidence.
+    notice_types = {str(n.get("type", "")).lower() for n in notices}
+    notice_retracted = bool(notice_types & NOTICE_RETRACTS)
+    if notice_types & NOTICE_CONCERN:
+        result["note"] = "publisher or Retraction Watch notice: expression of concern; read the notice before relying on it"
+    if notice_retracted:
+        result["retracted"] = True
+        result["retraction_source"] = "crossref-notice"
+        result["verdict"] = "retracted"
+    elif check_retraction:
         retracted = openalex_retracted(doi)
         result["retracted"] = retracted
         if retracted:
