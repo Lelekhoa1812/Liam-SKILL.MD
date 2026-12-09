@@ -205,6 +205,34 @@ class BrandNeutralityTests(unittest.TestCase):
         text = read(SKILL_MD)
         self.assertTrue(text.rstrip().endswith(text[text.index(CANONICAL_ATTRIBUTION):].rstrip()))
 
+class TriggerFixtureTests(unittest.TestCase):
+    """The trigger fixture is the contract for when the skill should and should not load."""
+
+    def setUp(self):
+        self.fixture = json.loads((Path(__file__).parent / "trigger-queries.json").read_text(encoding="utf-8"))
+
+    def test_fixture_has_positive_and_near_miss_prompts_with_expectations(self):
+        self.assertEqual(self.fixture["skill"], "frontend-skill")
+        self.assertGreaterEqual(len(self.fixture["should_trigger"]), 3)
+        self.assertGreaterEqual(len(self.fixture["should_not_trigger"]), 2)
+        for item in self.fixture["should_trigger"] + self.fixture["should_not_trigger"]:
+            self.assertTrue(item["prompt"].strip() and item["expected"].strip())
+
+    def test_near_misses_name_the_skill_that_should_take_them(self):
+        skills = {p.name for p in (REPO / "skills").iterdir() if p.is_dir()}
+        for item in self.fixture["should_not_trigger"]:
+            named = [n for n in skills if n in item["expected"]]
+            self.assertTrue(named, f"near miss should name its owner: {item['prompt'][:50]}")
+            self.assertNotEqual(named, ["frontend-skill"])
+
+    def test_every_positive_prompt_shares_vocabulary_with_the_description(self):
+        text = SKILL_MD.read_text(encoding="utf-8")
+        desc = re.search(r"^description:\s*(.*)$", text, re.M).group(1).lower()
+        words = lambda t: {w for w in re.findall(r"[a-z]{4,}", t.lower())}
+        for item in self.fixture["should_trigger"]:
+            self.assertTrue(words(item["prompt"]) & words(desc), item["prompt"][:50])
+
+
 
 if __name__ == "__main__":
     unittest.main()

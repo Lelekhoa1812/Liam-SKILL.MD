@@ -48,7 +48,7 @@ Each playbook is a reference file. Run the one that matches the request; for a n
 | `document` | Build | Write DESIGN.md from the existing code | [document](references/document.md) |
 | `experience` | Build | Write EXPERIENCE.md: screen states, flows, errors and interaction behaviour for multi-screen work | [experience](references/experience.md) |
 | `extract` | Build | Pull reusable tokens and components into a design system | [extract](references/extract.md) |
-| `critique` | Evaluate | UX design review with heuristic scoring | [critique](references/critique.md) |
+| `critique` | Evaluate | UX design review with heuristic scoring | [critique](references/critique.md); supporting: [cognitive load](references/critique-cognitive-load.md), [heuristics and severity](references/critique-heuristics.md), [personas](references/critique-personas.md) |
 | `audit` | Evaluate | Technical quality checks: accessibility, performance, responsive | [audit](references/audit.md); native: [audit.native](references/audit.native.md) |
 | `polish` | Refine | Final quality pass before shipping | [polish](references/polish.md) |
 | `bolder` | Refine | Amplify safe or bland designs | [bolder](references/bolder.md) |

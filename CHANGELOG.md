@@ -43,6 +43,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Agent Skill Planner: the request limit is now 200,000 estimated tokens (was 20,000), matching the smallest model window in the pipeline. The skill runner uses the same limit.
 
 ### Fixed
+- qa-tester: build_report rejected every evidence file when the run folder was given as `.`, so real findings fell into the unverified appendix and a failing run could read "ship"; evidence paths are now resolved with realpath in build_report and validate_finding, which also refuses a symlink that leaves the run folder. New `evals/qa-tester/test_verify_gate.py` runs the verify gate end to end (both regressions fail on the old code).
+- dataviz: `contrast_check.py --large` applies the 3:1 large-text threshold (18 pt, or 14 pt bold and up) instead of forcing 4.5:1 or the graphics default.
+- frontend-skill: the 764-line critique reference is split into the playbook plus three linked supporting files, and a trigger fixture with tests records when the skill should and should not load.
 - elicitation-judgement: the agreement and aggregation word check now also runs on hat text copied into the ledger, as a `CONSENSUS_IN_LEDGER` warning.
 - agentic-verifier: readiness_check connects only to the address it checked, closing a DNS-rebinding route onto private hosts (with a mutation-tested regression test); code_scan no longer lets one timeout or step limit anywhere in a file silence every model call in it.
 - advanced-browser: the service worker failed to parse (`&&` mixed with `??`), so the extension never started in Chrome; snapshots dropped all body text; the `selector` parameter was advertised but ignored; long articles that mention a CAPTCHA no longer block the agent. Found by a new end-to-end test that drives the extension in Chrome for Testing (36 checks, also in CI), plus a parse check over every extension script.

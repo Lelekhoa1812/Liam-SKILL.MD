@@ -151,10 +151,12 @@ def cell(s):
 # ---------- gate ----------
 def evidence_problems(rec, run_dir):
     out = []
-    root = os.path.normpath(run_dir)
+    # realpath, not normpath: normpath("." ) made every path look like it left the folder when the
+    # run folder was given as ".", and it let an evidence symlink point outside the run folder.
+    root = os.path.realpath(run_dir)
     for e in rec.get("evidence") or []:
         n = str(e).replace("\\", "/")
-        full = os.path.normpath(os.path.join(root, n))
+        full = os.path.realpath(os.path.join(root, n))
         if n.startswith(("/", "~")) or ".." in n.split("/") or not full.startswith(root + os.sep):
             out.append("unsafe evidence path %s" % e)
         elif not os.path.exists(full):

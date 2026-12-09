@@ -26,6 +26,23 @@ def run(*args):
     return code, out.getvalue()
 
 
+class LargeText(unittest.TestCase):
+    def test_large_text_uses_the_three_to_one_threshold(self):
+        # #949494 on white is about 3.03:1: enough for large text, not for normal text.
+        self.assertEqual(run("--large", "#949494")[0], 0)
+        self.assertEqual(run("--text", "#949494")[0], 1)
+
+    def test_large_text_still_fails_below_three(self):
+        code, out = run("--large", "#AAAAAA")
+        self.assertEqual(code, 1)
+        self.assertIn("(large text)", out)
+
+    def test_large_cannot_be_combined_with_text_or_min(self):
+        for extra in ("--text", "--min=2"):
+            with self.assertRaises(SystemExit):
+                run("--large", extra, "#000000")
+
+
 class DisplayRatio(unittest.TestCase):
     def test_below_threshold_is_truncated_not_rounded_up(self):
         self.assertEqual(cc.display_ratio(2.99984, 3.0), "2.99")

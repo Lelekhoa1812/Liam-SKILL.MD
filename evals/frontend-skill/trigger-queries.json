@@ -1,0 +1,27 @@
+{
+  "skill": "frontend-skill",
+  "should_trigger": [
+    {
+      "prompt": "Redesign our pricing page. It looks generic and the hierarchy is weak; make it feel more premium on mobile too.",
+      "expected": "Load frontend-skill; use shape then new-work or bolder, check responsive behaviour."
+    },
+    {
+      "prompt": "Critique this dashboard UI against usability heuristics and give me prioritised issues.",
+      "expected": "Use the critique playbook with heuristics scoring and P0 to P3 severity."
+    },
+    {
+      "prompt": "Add an onboarding flow and empty states for the new project screen, with error copy for each state.",
+      "expected": "Use the onboard and experience playbooks for screen states, flows and UX copy."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Audit our checkout page for WCAG 2.2 AA conformance and give me evidence for each failure.",
+      "expected": "Conformance evidence belongs to accessibility-audit; frontend-skill designs and polishes UI."
+    },
+    {
+      "prompt": "Make a bar chart of monthly revenue with an accessible colour palette.",
+      "expected": "Charts belong to dataviz, not a general frontend design pass."
+    }
+  ]
+}

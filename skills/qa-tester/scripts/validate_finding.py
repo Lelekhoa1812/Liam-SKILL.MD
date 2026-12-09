@@ -61,8 +61,8 @@ def check_evidence_path(p, run_dir):
     if errs:
         return errs
     if run_dir:
-        full = os.path.normpath(os.path.join(run_dir, norm))
-        root = os.path.normpath(run_dir)
+        root = os.path.realpath(run_dir)
+        full = os.path.realpath(os.path.join(root, norm))
         if not (full == root or full.startswith(root + os.sep)):
             errs.append("evidence path %r escapes the run folder" % p)
         elif not os.path.exists(full):

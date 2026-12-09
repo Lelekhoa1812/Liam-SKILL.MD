@@ -41,6 +41,7 @@ python3 scripts/contrast_check.py --self-test
 
 - No flag: 3:1 threshold, for chart marks and graphical objects.
 - `--text`: 4.5:1 threshold, for labels and text.
+- `--large`: 3:1 threshold for large text only (18 pt regular or 14 pt bold and up, such as a chart title or a headline number). Axis labels, legends and tooltips are normal text; use `--text` for them.
 - `--min R`: a custom threshold.
 - Exit status 0 means all pass; 1 means at least one fails; 2 means bad input.
 

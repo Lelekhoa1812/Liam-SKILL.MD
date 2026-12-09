@@ -5,7 +5,7 @@ Standard library only (Python 3.8+). Uses the WCAG 2.x relative luminance and
 contrast ratio formulas referenced by SC 1.4.3 (text) and SC 1.4.11 (non-text).
 
 Usage:
-  contrast_check.py [--background HEX] [--text | --min RATIO] COLOUR [COLOUR ...]
+  contrast_check.py [--background HEX] [--text | --large | --min RATIO] COLOUR [COLOUR ...]
   contrast_check.py --self-test
 
 Thresholds:
@@ -13,6 +13,9 @@ Thresholds:
                   swatches, focus rings) under WCAG 2.2 SC 1.4.11
   --text   4.5:1  text such as axis labels, data labels and tooltip text
                   under SC 1.4.3 (normal text)
+  --large  3.0:1  large text: at least 18 pt (24 px) regular or 14 pt (about
+                  18.7 px) bold, such as a chart title or a big stat number,
+                  under SC 1.4.3. Axis labels and tooltips are not large text.
   --min R  custom threshold
 
 The comparison uses the unrounded ratio, so 2.999:1 fails a 3:1 threshold.
@@ -112,6 +115,7 @@ def main(argv=None) -> int:
     parser.add_argument("--background", default="#FFFFFF", help="background hex colour (default #FFFFFF)")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--text", action="store_true", help="use the 4.5:1 text threshold")
+    group.add_argument("--large", action="store_true", help="use the 3:1 large-text threshold (18 pt regular or 14 pt bold and up)")
     group.add_argument("--min", type=float, dest="minimum", help="custom threshold, e.g. 3.0")
     parser.add_argument("--self-test", action="store_true", help="run built-in checks and exit")
     args = parser.parse_args(argv)
@@ -124,7 +128,7 @@ def main(argv=None) -> int:
     if args.minimum is not None:
         threshold = args.minimum
     else:
-        threshold = 4.5 if args.text else 3.0
+        threshold = 4.5 if args.text else 3.0  # --large and the default are both 3:1
 
     try:
         background = parse_hex(args.background)
@@ -133,7 +137,8 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    print(f"background {args.background.upper()}  threshold {threshold:g}:1")
+    kind = "text" if args.text else "large text" if args.large else "custom" if args.minimum is not None else "graphics"
+    print(f"background {args.background.upper()}  threshold {threshold:g}:1 ({kind})")
     failed = 0
     for label, rgb in colours:
         ratio = contrast_ratio(rgb, background)
