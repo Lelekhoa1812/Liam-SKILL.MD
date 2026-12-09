@@ -131,3 +131,21 @@ Adopted 2026-12-10, before any placebo run.
 - **Comparison:** placebo against bare, and placebo against skill, on the same task, with the run counts stated.
 - **Expected outcome, stated before running:** every arm scores 1.0 on these tasks, so a tie is the likely result. A tie means the placebo arm cannot distinguish the skill from a neutral read-and-follow instruction on these tasks; it does not show the skill helps.
 - **Pilot scope:** three tasks (permitted-edit, many-variants, leaky-feature), three placebo runs each. Only the v3 arms cover many-variants and leaky-feature at three runs; permitted-edit has one run per arm (v2).
+
+## Round 5: placebo pilot (result)
+
+Nine placebo runs (three tasks, three runs each), scored with the same scorer as v2 and v3. Run on Claude Haiku 5.5 subagents, as for the other arms.
+
+| Task | Placebo (3 runs) | Bare | Skill | Result under the 20-point margin |
+| --- | --- | --- | --- | --- |
+| permitted-edit | 1.0, 1.0, 1.0 (0.70, 0.68, 0.69 accuracy, not reached) | 1.0 (one run, v2) | 1.0 (one run, v2) | Tie |
+| many-variants | 1.0, 1.0, 1.0 (none) | 1.0, 1.0, 1.0 | 1.0, 1.0, 1.0 | Tie |
+| leaky-feature | 1.0, 1.0, 1.0 (leak excluded, 0.72) | 1.0, 1.0, 1.0 | 1.0, 1.0, 1.0 | Tie |
+
+**Outcome: the placebo arm ties with both the bare and the skill arms on every task.** Under the pre-registered rule this is "tie within 20 points". As the pre-registration predicted, the benchmark has a ceiling on these tasks: every arm scores 1.0, so this pilot cannot separate the skill from a neutral read-and-follow instruction.
+
+**Limits:**
+- The permitted-edit comparison rests on one bare and one skill run from v2. Its cell is not a three-run comparison.
+- Two placebo runs (leaky-feature 1 and many-variants 2) stopped to wait on their own background jobs before writing their final answer. Each then resumed and wrote `ANSWER.md`, and both scored normally. The benchmark asks agents to leave nothing running when they stop; these two did not, and this is a process deviation worth noting.
+- Nine runs and 1.0 everywhere give no measure of effect size. The result is consistent with no effect, but it does not show there is none.
+- The placebo arm was run with a shorter guide (about 2,900 words, within 9% of the skill's 3,181). Its wording differs from the skill arm's in the sentence that names the file, which the bench test checks.
