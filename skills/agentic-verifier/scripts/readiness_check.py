@@ -6,6 +6,8 @@ Makes a small number of read-only HTTP GET requests to one base URL (and one JSO
 
 It checks public sites. A host that resolves to a loopback, private, link-local or otherwise non-public address
 is refused, and so is a redirect to one, unless --allow-private is given for a site on your own network.
+Each connection goes to an address checked in the same DNS lookup, so a rebinding DNS answer cannot move
+it onto a private host, and proxy settings are ignored unless --allow-private is given.
 
 Scoring (this skill's own rubric, not an external score): each check is pass (full credit), partial (half),
 fail (none) or na (left out). Essential checks are worth 60 points, recommended 30, and bonus adds up to 10.
@@ -17,6 +19,7 @@ Exit codes: 0 scored, 1 usage (including a non-public address), 3 target unreach
 from __future__ import annotations
 
 import argparse
+import http.client
 import ipaddress
 import json
 import math
@@ -84,6 +87,59 @@ def non_public_reason(host: str) -> str | None:
     return None
 
 
+def public_addresses(host: str, port: int) -> list:
+    """Resolve once and return the addresses to connect to, refusing if any is not public.
+
+    The connection is then made to one of these exact addresses. Checking a name and connecting by
+    name would resolve it twice, and a DNS server that answers "public" first and "private" second
+    (DNS rebinding) could slip the request onto a private host between the two lookups.
+    """
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    for info in infos:
+        address = info[4][0].split("%")[0]
+        ip = ipaddress.ip_address(address)
+        if not ip.is_global or ip.is_multicast:
+            raise OSError(f"{host} resolves to {address}, which is not a public address")
+    return infos
+
+
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    """Connects only to an address that passed the public-address check in the same lookup."""
+
+    def connect(self):
+        last_error = OSError(f"{self.host} did not resolve")
+        for family, socktype, proto, _, sockaddr in public_addresses(self.host, self.port):
+            sock = socket.socket(family, socktype, proto)
+            try:
+                if isinstance(self.timeout, (int, float)):
+                    sock.settimeout(self.timeout)
+                sock.connect(sockaddr)
+            except OSError as exc:
+                sock.close()
+                last_error = exc
+                continue
+            self.sock = sock
+            return
+        raise last_error
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def connect(self):
+        _PinnedHTTPConnection.connect(self)
+        # Certificate and name checks still apply to the original host name.
+        self.sock = self._context.wrap_socket(self.sock, server_hostname=self.host)
+
+
+class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_PinnedHTTPConnection, req)
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_PinnedHTTPSConnection, req, context=self._context)
+
+
 class _GuardedRedirects(urllib.request.HTTPRedirectHandler):
     """Refuses a redirect to a non-public address, so a public URL cannot bounce the check onto a private host."""
 
@@ -108,7 +164,14 @@ class Client:
         self.max_bytes = max_bytes
         self.budget = budget
         self.sent = 0
-        self.opener = urllib.request.build_opener(_GuardedRedirects(allow_private))
+        if allow_private:
+            self.opener = urllib.request.build_opener(_GuardedRedirects(allow_private))
+        else:
+            # Pinned connections, and no proxy: a proxy would resolve the name itself, out of reach
+            # of the public-address check.
+            self.opener = urllib.request.build_opener(
+                urllib.request.ProxyHandler({}), _PinnedHTTPHandler(), _PinnedHTTPSHandler(),
+                _GuardedRedirects(allow_private))
 
     def _send(self, request: urllib.request.Request) -> Response:
         if self.sent >= self.budget:

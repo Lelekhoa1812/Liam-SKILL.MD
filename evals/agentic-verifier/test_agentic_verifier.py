@@ -16,6 +16,7 @@ import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -229,6 +230,38 @@ class ReadinessTests(unittest.TestCase):
         self.assertIsNotNone(ready._GuardedRedirects(allow_private=True).redirect_request(
             request, None, 302, "Found", {}, "http://127.0.0.1:1/"))
 
+    def test_a_rebinding_answer_cannot_move_the_request_onto_a_private_host(self):
+        # A rebinding DNS server answers with a public address for the check, then with the
+        # private address of a real local server for the connection.
+        url, seen = self.site(good_site)
+        port = urllib.parse.urlsplit(url).port
+        real = ready.socket.getaddrinfo
+        answers = []
+
+        def rebinding(host, port_, *args, **kwargs):
+            if host != "rebind.example":
+                return real(host, port_, *args, **kwargs)
+            answers.append(host)
+            address = "93.184.215.14" if len(answers) == 1 else "127.0.0.1"
+            return [(ready.socket.AF_INET, ready.socket.SOCK_STREAM, 6, "", (address, port_ or 0))]
+
+        ready.socket.getaddrinfo = rebinding
+        try:
+            self.assertIsNone(ready.non_public_reason("rebind.example"), "the first answer looks public")
+            client = ready.Client(f"http://rebind.example:{port}/", timeout=2)
+            with self.assertRaises(ready.Unreachable) as caught:
+                client.get("/")
+            self.assertIn("not a public address", str(caught.exception))
+        finally:
+            ready.socket.getaddrinfo = real
+        self.assertEqual(seen, [], "the private server must receive nothing")
+
+    def test_pinned_connections_still_reach_an_allowed_host(self):
+        url, seen = self.site(good_site)
+        client = ready.Client(url, timeout=2, allow_private=True)
+        self.assertEqual(client.get("/").status, 200)
+        self.assertTrue(seen)
+
     def test_score_arithmetic(self):
         full = [ready.Check("a", "essential", "pass", ""), ready.Check("b", "recommended", "pass", ""),
                 ready.Check("c", "bonus", "pass", "")]
@@ -336,6 +369,33 @@ class CodeScanTests(unittest.TestCase):
 
     def rules(self, findings):
         return {f.rule for f in findings}
+
+    def scan_text(self, text):
+        path = self.root / "agent.py"
+        path.write_text(text, encoding="utf-8")
+        return [f for f in scan.scan_file(path, text) if f.rule in ("model-call-without-timeout", "unbounded-loop")]
+
+    def test_one_timeout_elsewhere_no_longer_covers_every_call(self):
+        text = (
+            "import requests\n"
+            "requests.get('https://example.com', timeout=5)\n" + "\n" * 30 +
+            "def ask(client, msgs):\n"
+            "    return client.chat.completions.create(model='m', messages=msgs)\n"
+        )
+        rules = [f.rule for f in self.scan_text(text)]
+        self.assertEqual(rules, ["model-call-without-timeout"])
+
+    def test_a_timeout_on_the_call_or_on_its_client_counts(self):
+        on_call = "def ask(c, m):\n    return c.chat.completions.create(\n        model='x', messages=m,\n        timeout=30)\n"
+        self.assertEqual(self.scan_text(on_call), [])
+        on_client = "from openai import OpenAI\nclient = OpenAI(\n    timeout=20.0)\n" + "\n" * 50 + "client.chat.completions.create(model='x', messages=[])\n"
+        self.assertEqual(self.scan_text(on_client), [])
+
+    def test_a_step_limit_must_be_near_the_loop(self):
+        far = "MAX_TURNS = 5\n" + "\n" * 60 + "def run(c):\n    while True:\n        c.messages.create(model='m', messages=[], timeout=9)\n"
+        self.assertIn("unbounded-loop", [f.rule for f in self.scan_text(far)])
+        close = "def run(c, max_turns=5):\n    while True:\n        c.messages.create(model='m', messages=[], timeout=9)\n        max_turns -= 1\n"
+        self.assertEqual(self.scan_text(close), [])
 
     def test_good_python_agent_is_clean(self):
         tree = write_tree(self.root / "good", {"agent.py": GOOD_PY, "test_agent.py": "def test_run():\n    assert True\n"})

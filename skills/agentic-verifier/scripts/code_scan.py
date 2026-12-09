@@ -75,6 +75,15 @@ SHELL = re.compile(
     r"shell\s*=\s*True|os\.system\(|child_process|\bexec\(|Runtime\.getRuntime\(\)\.exec\(|"
     r"std::process::Command::new\(|exec\.Command\("
 )
+# A client built with a timeout covers every call made through it, so a timeout next to the
+# constructor counts for the whole file. Anywhere else, a timeout covers only calls near it.
+CLIENT_CTOR = re.compile(
+    r"\b(OpenAI|AsyncOpenAI|Anthropic|AsyncAnthropic|AzureOpenAI|ChatOpenAI|ChatAnthropic)\s*\(|"
+    r"genai\.Client\(|httpx\.(Async)?Client\(|createOpenAI\(|createAnthropic\(|with_options\(|"
+    r"option\.WithRequestTimeout|NewClient\("
+)
+CALL_WINDOW = (3, 12)    # lines before and after a model call that may hold its timeout
+LOOP_WINDOW = (5, 40)    # lines before and after a loop that may hold its step limit
 PROVIDER_HOST = re.compile(r"api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.mistral\.ai")
 BASE_URL = re.compile(r"base_url|baseURL|BASE_URL|base_url_env|GATEWAY|gateway|configurable")
 CREDENTIAL = re.compile(
@@ -131,8 +140,11 @@ def scan_file(path: Path, text: str, allow: tuple[re.Pattern, ...] = ()) -> list
     lines = text.splitlines()
     name = str(path)
     calls_model = bool(MODEL_CALL.search(text))
-    has_limit = bool(STEP_LIMIT.search(text))
-    has_timeout = bool(TIMEOUT.search(text))
+
+    def near(pattern: re.Pattern, index: int, window: tuple) -> bool:
+        return bool(pattern.search("\n".join(lines[max(0, index - window[0]): index + window[1] + 1])))
+
+    client_timeout = any(CLIENT_CTOR.search(line) and near(TIMEOUT, i, (0, 6)) for i, line in enumerate(lines))
     has_schema = bool(SCHEMA.search(text))
     has_validation = bool(VALIDATION.search(text))
     has_base_url = bool(BASE_URL.search(text))
@@ -145,12 +157,13 @@ def scan_file(path: Path, text: str, allow: tuple[re.Pattern, ...] = ()) -> list
                 continue
             findings.append(Finding("hardcoded-credential", "error", name, number,
                                     f"credential-shaped literal: {redact(match.group(0))}; move it to the environment or a secret store"))
-        if calls_model and LOOP.search(line) and not has_limit:
+        index = number - 1
+        if calls_model and LOOP.search(line) and not near(STEP_LIMIT, index, LOOP_WINDOW):
             findings.append(Finding("unbounded-loop", "warning", name, number,
                                     "open loop around model calls with no step, turn or budget limit"))
-        if MODEL_CALL.search(line) and not has_timeout:
+        if MODEL_CALL.search(line) and not client_timeout and not near(TIMEOUT, index, CALL_WINDOW):
             findings.append(Finding("model-call-without-timeout", "warning", name, number,
-                                    "model call with no timeout or deadline in this file"))
+                                    "model call with no timeout or deadline near it or on its client"))
         if TOOL.search(line) and not has_schema:
             findings.append(Finding("tool-without-schema", "warning", name, number,
                                     "tool defined without an input schema in this file"))

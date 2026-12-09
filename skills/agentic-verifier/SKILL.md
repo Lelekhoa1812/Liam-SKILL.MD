@@ -18,7 +18,7 @@ The readiness rubric is this skill's own, not an external score. Say so when you
 
 ## Readiness workflow
 
-1. Run `python3 "<skill-dir>/scripts/readiness_check.py" https://<site> --json`. It makes at most about ten read-only GET requests. It sends no credentials. It refuses a host that resolves to a loopback, private, link-local or other non-public address, and a redirect to one. Add `--allow-private` only for a site on the user's own network, and say so in the report.
+1. Run `python3 "<skill-dir>/scripts/readiness_check.py" https://<site> --json`. It makes at most about ten read-only GET requests. It sends no credentials. It refuses a host that resolves to a loopback, private, link-local or other non-public address, and a redirect to one. Each connection goes to an address checked in the same DNS lookup, so a rebinding DNS answer cannot move it onto a private host, and proxy settings are ignored. Add `--allow-private` only for a site on the user's own network, and say so in the report.
 2. Add `--probe-mcp` only when the user asks for it. That sends one JSON-RPC `initialize` request to `/mcp`.
 3. Work the issues in order: essential failures, essential partials, recommended, then bonus. Each issue names its fix.
 4. Re-run after deploying. The check is live, so there is no cached snapshot to wait for.
@@ -29,7 +29,7 @@ The readiness rubric is this skill's own, not an external score. Say so when you
 1. Run `python3 "<skill-dir>/scripts/code_scan.py" <paths> --json`. Add `--strict` to fail on warnings as well. A `skipped-large-file` warning means that file was not checked at all: split or exclude it, or raise `--max-bytes`, before you call the tree clean.
 2. Handle errors first. A real credential found in source is compromised: rotate it, remove it from the code and its history, and move it to the environment or a secret store. Never repeat the value in the report; the scanner already shows only its first four characters.
    A test fake is not a credential. Allow it on purpose with `--allow REGEX` (repeatable), `--allow-file FILE` (one regex per line, `#` for comments), or a `scan: fixture` comment on that line. Nothing is allowed by default, so a name such as `test` never hides a key. Allowed values are reported as `allowed-fixture` info; check each one is not live before you accept it.
-3. Fix or justify each warning. A warning on a file that has a timeout elsewhere in a wrapper module may be a false positive, so read the code before you dismiss it.
+3. Fix or justify each warning. A timeout counts only on or near the call (three lines before to twelve after) or next to the client constructor, and a step limit only within forty lines of its loop; one timeout elsewhere in the file no longer silences every call. A timeout set in a separate wrapper module is still invisible to the scan, so read the code before you dismiss a warning.
 4. Decide on each info item. The no-eval finding means the agent ships without evidence that it behaves; add evals.
 5. The scanner is a pattern check, not a proof. It cannot tell whether a loop's condition ever ends or whether a schema is correct. Read the flagged code yourself.
 
