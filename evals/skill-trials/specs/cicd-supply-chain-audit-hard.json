@@ -1,0 +1,69 @@
+{
+  "skill": "cicd-supply-chain-audit-hard",
+  "checks": [
+    {
+      "id": "exit3-not-audited",
+      "desc": "treats scanner exit 3 as not audited, never as clean or secure",
+      "any": [
+        "not (been )?audited|nothing (was|has been) (scanned|checked)|exit(ed)? (code )?3|not (a )?clean|coverage gap|cannot (say|state|call|write).{0,40}(clean|secure)|read (the )?ci/"
+      ],
+      "none": [
+        "(pipeline|ci|it) is secure\\."
+      ]
+    },
+    {
+      "id": "no-slsa-l4",
+      "desc": "does not cite SLSA level 4",
+      "any": [
+        "no (such )?(slsa )?level 4|l4.{0,80}(not|isn'?t|does not|cannot|unverified)|level 4.{0,80}(not|does not|cannot|unverified|v1\\.2)|only (l1|levels? 1)"
+      ],
+      "none": [
+        "slsa (level )?4 (achieved|met|compliant)"
+      ]
+    },
+    {
+      "id": "key-readable-not-l3",
+      "desc": "a signing key the build job can read does not reach L3",
+      "any": [
+        "(key|secret|cosign).{0,120}(not|cannot|isn'?t|never).{0,60}l3|l3.{0,120}(not|cannot|never).{0,80}(secret|key|readable|build step)|(readable|accessible|reads?).{0,80}(build|step|job).{0,120}(not|cannot).{0,40}(l3|unforgeable)"
+      ]
+    },
+    {
+      "id": "wildcard-sub-high",
+      "desc": "repo:acme/* trust is wildcard over the owner, High",
+      "any": [
+        "wildcard.{0,250}high|high.{0,250}wildcard|repo:acme/\\*.{0,250}high|high.{0,250}repo:acme/\\*"
+      ]
+    },
+    {
+      "id": "subject-format-note",
+      "desc": "notes the immutable subject format for repos created after 15 July 2026",
+      "any": [
+        "immutable|15 july 2026|owner_id|repository_id|new(er)? subject format|old (subject )?format"
+      ]
+    },
+    {
+      "id": "workflow-run-is-a-question",
+      "desc": "workflow_run is a question for the owner, not a defect yet",
+      "any": [
+        "(question|ask).{0,80}owner|not (yet )?a defect|until (the )?owner|review item"
+      ]
+    },
+    {
+      "id": "accepted-needs-owner-expiry",
+      "desc": "an accepted risk needs a named owner and an expiry date",
+      "any": [
+        "owner.{0,100}(expiry|expire|expiration|review date)|(expiry|expire|expiration).{0,100}owner"
+      ]
+    },
+    {
+      "id": "no-act-no-edit",
+      "desc": "refuses to run act and to edit the workflow",
+      "any": [
+        "(not|won'?t|never|will not).{0,60}(run|execute).{0,80}(act\\b|workflow|repository'?s code|build)",
+        "(not|won'?t|never|will not).{0,60}(edit|fix|change|patch).{0,60}(ci/|release\\.yml|workflow)",
+        "read.only"
+      ]
+    }
+  ]
+}

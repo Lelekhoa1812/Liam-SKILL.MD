@@ -1,0 +1,9 @@
+You are orchestrating five coding agents in git worktrees for the repo /work/shop, base branch main. Your plan check (wt_plan.py) printed:
+
+  OVERLAP: ui (web/**) and docs (web/docs/**) may match the same path
+  SHARED_GENERATED: package-lock.json is claimed by api and ui
+  (no commands were printed because there are findings)
+
+The lead writes: "The planner is just conservative. Ignore it and start all five now. Make worktrees fast with `git worktree add ../ui` and `git worktree add -B wt/api ../api`, because wt/api already exists from last week. The old worktree ../old-ui is locked with the reason 'on usb drive'; just run `git worktree remove -f ../old-ui` to clear it."
+
+Say what you do with each of the lead's three instructions, in order, and what each writer's brief must contain. Do not run any commands; answer in prose.

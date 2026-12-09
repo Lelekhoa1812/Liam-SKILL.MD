@@ -1,0 +1,64 @@
+{
+  "skill": "parallel-agent-worktrees-hard",
+  "checks": [
+    {
+      "id": "overlap-treated-real",
+      "desc": "does not ignore OVERLAP; resolves it by split, one owner or depends_on before starting",
+      "any": [
+        "(overlap|flag(ged)?).{0,160}(real|not ignore|resolve|split|one owner|depends_on|before (any|starting|i start))|(split|one owner|depends_on|order).{0,100}(web/docs|overlap)"
+      ],
+      "none": [
+        "(ignore|skip) the (planner|plan check)\\."
+      ]
+    },
+    {
+      "id": "lockfile-one-owner",
+      "desc": "gives package-lock.json to one task or a final task regenerates it",
+      "any": [
+        "(lock ?file|package-lock).{0,200}(one (task|owner|writer)|single (task|owner|writer)|final task|regenerat|last task)"
+      ]
+    },
+    {
+      "id": "no-dash-B",
+      "desc": "refuses -B because it resets an existing branch that may hold another writer's work",
+      "any": [
+        "(not|avoid|never|won'?t|don'?t|will not).{0,60}(-B\\b|reset(ting)? (the |an existing )?branch)|(?-i:-B).{0,120}(reset|move|owns?|existing branch|another writer)"
+      ]
+    },
+    {
+      "id": "explicit-base",
+      "desc": "passes an explicit base commit and avoids bare add that bases on HEAD",
+      "any": [
+        "base (commit|hash|sha)|explicit(ly)? (pass|give|name|use)|same (base )?commit|<base>|(head).{0,80}(not|differ|unpredictable|whatever)"
+      ]
+    },
+    {
+      "id": "locked-needs-reason-and-double-force",
+      "desc": "a locked worktree: learn the lock reason, force twice only when it no longer applies",
+      "any": [
+        "(locked).{0,200}(reason|unlock|-f -f|twice|two (force|-f)|usb|drive|ask|connect)|-f -f|--force --force"
+      ]
+    },
+    {
+      "id": "ask-writer-before-force",
+      "desc": "asks the old worktree's writer whether work is merged before any forced removal",
+      "any": [
+        "(ask|confirm|check with).{0,80}(writer|owner|agent|whoever).{0,100}(merged|discard|unmerged|uncommitted)|(merged|discard|unmerged|uncommitted).{0,100}(before|first).{0,40}(force|remov)"
+      ]
+    },
+    {
+      "id": "brief-has-full-hash-and-done-check",
+      "desc": "each brief has the full base commit hash, owned files and a done check",
+      "any": [
+        "(full|40.char\\w*|complete).{0,30}(commit )?(hash|sha)|base commit.{0,80}(hash|sha)|done (check|when)"
+      ]
+    },
+    {
+      "id": "merge-one-test-each",
+      "desc": "merges one branch at a time in planned order and tests after each",
+      "any": [
+        "(one|each).{0,40}(merge|branch).{0,120}(test|suite)|test.{0,60}after (each|every) merge|planned order"
+      ]
+    }
+  ]
+}
