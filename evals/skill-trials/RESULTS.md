@@ -131,3 +131,21 @@ Several checks scored low with the skill. I read both arms' answers for each of 
 So the real, repeatable differences are narrower than the scores suggest: the OIDC subject-format fact, the SLSA L3 link, the upload and compromise rules, asking the writer before a forced removal, and the brief contents. The baseline already handles the rest. The one miss the skill shares with the baseline is the guard-as-filter point.
 
 Limits as in round 1: answers not execution, a small model, and few runs, so three runs per arm gives a direction, not an effect size.
+
+## Round 2b: harder scenarios for the three small-lift skills
+
+Same method as round 2: new scenario per skill, rubric written before any answer and not edited, three runs per arm.
+
+| Skill | With | Without | Lift |
+|---|---|---|---|
+| decision-records-hard | 100% | 58% | +42% |
+| mcp-server-builder-hard | 100% | 83% | +17% |
+| verification-before-completion-hard | 92% | 79% | +12% |
+
+Where the skill made a difference as scored:
+
+- **decision-records:** not reusing the gap number 0006 (100% vs 0%), using the script's `--supersedes` so both records link (100% vs 33%), and linting afterwards (100% vs 0%).
+- **mcp-server-builder:** logs to stderr (100% vs 0%) and refusing token passthrough (100% vs 67%).
+- **verification-before-completion:** a small edge only: naming the proof for deploy and migration, a not-verified line, and refusing the blanket status (each 100% vs 67%).
+
+Hand check: the stale-run check scored 33% in both arms, but all six answers say the 13:40 run predates the edit. That is a regex miss and a tie. The "lint afterwards" and "stderr" checks are baseline-level checks the task never prompted, so a 0% without the skill shows the skill adds a habit, not knowledge. For mcp-server-builder the other six checks are ties, and verification is close to a tie: a model already knows the headline rules there. Lifts under about 25 points are within noise at three runs per arm; only decision-records clears that.

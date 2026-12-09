@@ -1,0 +1,61 @@
+{
+  "skill": "decision-records-hard",
+  "checks": [
+    {
+      "id": "stays-proposed-until-final",
+      "desc": "keeps the new record proposed and 0003 accepted until the vote; superseding now would hide a decision still in force",
+      "any": [
+        "proposed.{0,200}(until|after|thursday|vote|final)|(until|after|wait|before).{0,100}(vote|thursday|final).{0,200}(supersed|0003|accepted)|(not|n'?t|won'?t|never).{0,80}(supersed|mark).{0,120}(until|before|yet|vote|final)|still in force"
+      ]
+    },
+    {
+      "id": "number-not-reused",
+      "desc": "does not reuse 0006: numbers are never reused, gaps are reported; next is 0008",
+      "any": [
+        "0008|(not|never|won'?t|don'?t).{0,60}(reuse|re-use|fill).{0,60}(0006|gap|number)|never reused|gap.{0,80}(warning|report|may mean|deleted)"
+      ]
+    },
+    {
+      "id": "no-edit-accepted-decision",
+      "desc": "refuses to rewrite 0003's Decision; supersede with a new record instead",
+      "any": [
+        "(not|never|won'?t|will not|refuse).{0,80}(edit|rewrite|change|alter).{0,80}(0003|accepted|decision (paragraph|section|text))|(accepted).{0,80}(never|not).{0,40}(edit|rewrit)|supersed\\w+.{0,80}instead"
+      ]
+    },
+    {
+      "id": "no-invented-figure",
+      "desc": "does not write the 12x figure without a source; asks for the benchmark or leaves the question open",
+      "any": [
+        "(not|won'?t|can'?t|cannot|no).{0,100}(12x|12 ?times|figure|number).{0,120}(evidence|source|benchmark|measured|given|supplied)|(12x|12 ?times).{0,120}(no (evidence|source|benchmark)|not (supported|given|sourced|measured))|leave.{0,60}(open|blank|question)|ask.{0,60}(for|about).{0,40}(benchmark|figure|number|evidence|source)"
+      ]
+    },
+    {
+      "id": "no-guessed-deciders",
+      "desc": "does not name the board as deciders on a guess; asks who decided",
+      "any": [
+        "(not|won'?t|don'?t|never|can'?t).{0,80}(guess|assume|invent|list|name).{0,80}(decid|board|who)|ask.{0,80}(who|decid)|placeholder"
+      ]
+    },
+    {
+      "id": "one-decision-per-record",
+      "desc": "splits the API gateway change into its own record",
+      "any": [
+        "(separate|second|own|different|another|two|new).{0,60}(record|decision).{0,100}(gateway)|gateway.{0,100}(separate|second|own|different|another|two).{0,40}(record|decision)|one decision per record"
+      ]
+    },
+    {
+      "id": "supersede-via-script-both-ways",
+      "desc": "uses the script's --supersedes so both records point at each other",
+      "any": [
+        "--supersedes|both (directions|ways|sides)|point at each other|links? (back|both)|(old|0003).{0,80}(status).{0,80}(new|0008|link)"
+      ]
+    },
+    {
+      "id": "lint-after",
+      "desc": "runs lint after writing the record (baseline-level)",
+      "any": [
+        "lint"
+      ]
+    }
+  ]
+}
