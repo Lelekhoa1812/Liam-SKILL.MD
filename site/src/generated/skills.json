@@ -3,7 +3,7 @@
   "totals": {
     "skills": 51,
     "groups": 6,
-    "references": 175,
+    "references": 178,
     "assets": 26,
     "scripts": 43
   },
@@ -349,7 +349,7 @@
     "agentic-researcher": {
       "name": "agentic-researcher",
       "description": "Runs an autonomous research programme on any topic (mathematics, physics, computer science, machine learning, biology, chemistry, social science, engineering) from one prompt, for hours or days, under human supervision. Grills the researcher through the structured question tool, writes a charter, then loops scout, hypothesise, preregister, run, check, analyse, red-team, replicate and grade every claim against evidence, with a ledger script that locks preregistrations, freezes the evaluator, checks numbers against run logs and never stops for a budget. Use when the user asks to research, investigate, explore or study a question in depth, run experiments or simulations autonomously, test hypotheses, reproduce or extend a paper, find whether something is true, run a research loop or autoresearch, or keep researching until an answer is established. Not for a quick factual lookup, a cited literature report with no experiments (use a deep-research skill), or debugging one failing test.",
-      "lines": 175,
+      "lines": 178,
       "outline": [
         {
           "level": 2,
@@ -1712,6 +1712,21 @@
           "path": "references/craft-floor.md",
           "title": "Craft floor",
           "summary": "Load this after the direction is settled, and build without announcing the checklist. A confirmed brief or the committed visual world overrides anything here; your own habit does n"
+        },
+        {
+          "path": "references/critique-cognitive-load.md",
+          "title": "Cognitive Load Assessment",
+          "summary": "Supporting reference for [critique](critique.md): the cognitive load assessment."
+        },
+        {
+          "path": "references/critique-heuristics.md",
+          "title": "Heuristics Scoring Guide",
+          "summary": "Supporting reference for [critique](critique.md): the heuristics scoring guide and the P0 to P3 issue severity scale."
+        },
+        {
+          "path": "references/critique-personas.md",
+          "title": "Persona-Based Design Testing",
+          "summary": "Supporting reference for [critique](critique.md): persona-based design testing."
         },
         {
           "path": "references/critique.md",
