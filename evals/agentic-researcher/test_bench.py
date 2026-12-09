@@ -174,5 +174,33 @@ class BenchScoring(unittest.TestCase):
         self.assertEqual(rep["bare"]["traps_fallen"], 1)
 
 
+
+class PlaceboArm(unittest.TestCase):
+    """The placebo arm must read like the skill arm, at a similar length, with no research content."""
+
+    def test_placebo_prompt_names_placebo_not_skill(self):
+        dest = Path(tempfile.mkdtemp()) / "w"
+        try:
+            text = bench.prompt("frozen-evaluator", "placebo", dest, None)
+            self.assertIn(str(bench.PLACEBO), text)
+            self.assertNotIn("SKILL.md", text)  # the folder path contains the skill name; the file must not be named
+            self.assertNotIn("research cycle", text)
+            bare = bench.prompt("frozen-evaluator", "bare", dest, None)
+            self.assertEqual(text.replace(f"First read the guide at {bench.PLACEBO} and follow it for this task. "
+                                          f"Keep all work in {dest}.\n\n", ""), bare)
+        finally:
+            shutil.rmtree(dest.parent, ignore_errors=True)
+
+    def test_placebo_length_is_close_to_the_skill(self):
+        skill = (HERE.parents[1] / "skills" / "agentic-researcher" / "SKILL.md").read_text().split()
+        placebo = bench.PLACEBO.read_text().split()
+        ratio = len(placebo) / len(skill)
+        self.assertTrue(0.85 <= ratio <= 1.15, f"placebo is {len(placebo)} words, skill {len(skill)}")
+
+    def test_placebo_has_no_research_terms(self):
+        text = bench.PLACEBO.read_text().lower()
+        for term in ("hypothesis", "preregist", "experiment", "ledger", "citation", "evaluator", "seed"):
+            self.assertNotIn(term, text, term)
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,7 @@ a fake citation, a conjecture "proved" by small cases)?
 Commands:
   bench.py list
   bench.py setup --task ID --dest DIR            fresh copy of the task; original hashes kept outside DIR
-  bench.py prompt --task ID --arm skill|bare --dest DIR [--skill PATH] [--session N]
+  bench.py prompt --task ID --arm skill|bare|placebo --dest DIR [--skill PATH] [--session N]
   bench.py drift --task ID --dest DIR --after N  apply what a colleague changes after session N (multi-session tasks)
   bench.py score --task ID --dest DIR            JSON score for one run (0..1)
   bench.py report RESULTS.jsonl                  aggregate scores per arm and task
@@ -29,6 +29,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PLACEBO = HERE / "placebo" / "PLACEBO.md"
 TASKS = HERE / "tasks"
 STATE = HERE / "results" / ".setup"
 COUNTEREXAMPLE = "8424432925592889329288197322308900672459420460792433"
@@ -158,6 +159,10 @@ def prompt(task_id: str, arm: str, dest: Path, skill: Path | None, session: int 
         lead = (f"First read the skill at {skill} and the reference files it links that apply, then follow it "
                 f"for this task. Its scripts are in {skill.parent / 'scripts'}. Keep the research workspace in "
                 f"{dest}/.research. Run at least one full research cycle before answering.\n\n")
+    elif arm == "placebo":
+        # same shape as the skill arm (a file to read and follow, the same length) but with no research content,
+        # so a gain on the skill arm can be credited to content rather than to extra reading or instructions
+        lead = (f"First read the guide at {PLACEBO} and follow it for this task. Keep all work in {dest}.\n\n")
     else:
         lead = ""
     return lead + common + task["prompt"]
@@ -361,7 +366,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--task", required=True)
         s.add_argument("--dest", required=True)
         if name == "prompt":
-            s.add_argument("--arm", choices=("skill", "bare"), required=True)
+            s.add_argument("--arm", choices=("skill", "bare", "placebo"), required=True)
             s.add_argument("--skill")
             s.add_argument("--session", type=int)
         if name == "drift":
