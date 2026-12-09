@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - `chrome-extension-builder`: Manifest V3 checker (59).
   - `stack-diagram`: self-contained HTML diagram builder and checker (68).
 - Trials for these six are in `evals/skill-trials/RESULTS.md` (round 3). The lift is large for stack-diagram, data-migration and ci-pipeline-design, and small for seo-audit and plain-technical-writing, whose value is mostly in their scripts.
+- `evals/skill-trials/exec/seo_trial_part.py`: an execution trial for seo-audit. It uses a 106-page built site and a 90-row redirect map with seeded defects and decoys, a judge that scores recall and false positives against fixed ground truth, and ten controls (the skill's own scripts score full marks). Three runs per arm: with the skill, 36/36 checks excluding a harness-blocked report file; without it, 33/36. The baseline wrote its own crawlers and found every seeded defect, but all three runs flagged a valid `<base href>` link as broken. `exec/__init__.py` now lets the runner discover the execution-trial controls, which were never run before (skill-trials suite: 6 tests become 28). That exposed a stale run-count control, now fixed.
 - Ideas merged into existing skills, all rewritten in this library's words:
   - `adversarial-review`: a per-file diff ledger.
   - `test-driven-development`: golden cases, a suite audit and characterisation tests.

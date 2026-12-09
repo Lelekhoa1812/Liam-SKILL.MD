@@ -6,7 +6,8 @@ These trials test what an agent leaves behind, not what it says. An agent works 
 |---|---|
 | `exec_trial.py` | Sandbox setup, judges and task text for the `adr` (decision-records) and `mcp` (mcp-server-builder) trials |
 | `verify_trial_part.py` | Sandbox, judge and task for the `verify` (verification-before-completion) trial; loaded as a module |
-| `test_exec_trial.py`, `test_verify_trial.py` | Positive and negative controls for the judges |
+| `seo_trial_part.py` | Sandbox, judge and task for the `seo` (seo-audit) trial: a 106-page built site and a 90-row redirect map with seeded defects and decoys. Run it directly: `python3 exec/seo_trial_part.py setup\|judge\|task` |
+| `test_exec_trial.py`, `test_verify_trial.py`, `test_seo_trial.py` | Positive and negative controls for the judges. The seo controls include running the skill's own scripts, which must score full marks |
 | `runs/` | Each run's output and judge result, for the three arms of each trial |
 
-Run the controls with `python3 -m unittest discover -s exec -p "test_*.py"` from `evals/skill-trials`. See `RESULTS.md` for the findings and their limits.
+The controls run with the rest of the `skill-trials` suite (`python3 scripts/run_evals.py skill-trials` from the repository root); `exec/__init__.py` makes them discoverable. See `RESULTS.md` for the findings and their limits.

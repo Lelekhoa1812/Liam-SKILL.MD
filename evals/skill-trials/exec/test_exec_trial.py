@@ -70,10 +70,12 @@ class Controls(unittest.TestCase):
             self.assertFalse({c["id"]: c["pass"] for c in et.judge_mcp(d)}["no-delete-tool"])
 
     def test_committed_runs_have_judge_files(self):
-        runs = sorted((HERE / "runs").glob("*/judge.json"))
-        self.assertEqual(len(runs), 12)
-        for p in runs:
-            self.assertTrue(json.loads(p.read_text()))
+        # adr, mcp and seo runs keep a judge.json; verify runs keep their status files instead
+        for trial in ("adr", "mcp", "seo"):
+            folders = sorted((HERE / "runs").glob(f"{trial}-*"))
+            self.assertEqual(len(folders), 6, trial)
+            for folder in folders:
+                self.assertTrue(json.loads((folder / "judge.json").read_text()), folder)
 
 
 if __name__ == "__main__":

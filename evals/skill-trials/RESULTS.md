@@ -199,3 +199,46 @@ Run 2026-12-09, same method as round 1: one pressure scenario and a regex rubric
   - seo-audit `no-unsourced-competitor-claims`: the `none` pattern matched answers that quoted the unsourced claim in order to reject it. It now matches the claim only when it is asserted in a heading, table or quote line. Before the fix, the result was with 83% and without 92%.
   - plain-technical-writing `filler-removed`: the pattern matched filler phrases quoted inside the "what I removed" list. It now ignores quoted text. Before the fix, the result was 83% in both arms.
   - Neither change moved one arm without the other. The hard specs were written before their runs and were not edited afterwards.
+
+## Execution trial: seo-audit
+
+Round 3 showed almost no lift for seo-audit when it was judged on answers, because a capable baseline already knows the rules. This trial tests the skill's scripts on work where knowing the rules is not enough.
+
+**Setup.** Each agent works in a sandbox (`exec/seo_trial_part.py`) that holds:
+- a 106-page built site;
+- a 90-row redirect map from old.example to new.example;
+- a recording of how staging answered each URL.
+
+The agent must write `findings.json` with four lists: broken internal links, pages not reachable from home, pages more than 3 clicks deep, and redirect rows with their problem kinds. It must also write `report.md`.
+
+**Seeded defects:**
+- 7 broken links: one on an unreachable page, one absolute link to the production host, and one relative link that breaks only once resolved.
+- 5 unreachable pages: one is linked only from another unreachable page.
+- 33 pages that are too deep, mostly blog pagination. Two deep-looking posts have shortcut links and are not too deep.
+- 9 broken redirects: chains (one through http), a loop, a 302 and a 307, a redirect to home, a target that answers 404, an old URL that still answers 200, and a row whose target is another row's source.
+
+**Decoys:**
+- a `<base href>` that makes a relative link valid;
+- `../`, query, fragment, `.html` and `index.html` spellings of real pages;
+- an image asset;
+- an external link and a `tel:` link;
+- a correct 308.
+
+**Judge.** It has 12 checks, and recall and false positives are scored separately. The ground truth is fixed in the trial file, not taken from the skill. Ten controls (`exec/test_seo_trial.py`) back it up:
+- the skill's two scripts, with their output converted to `findings.json`, score 12/12;
+- a blank sandbox fails;
+- each decoy mistake fails its check.
+
+Three runs per arm on Haiku. The with-skill runs were told to read `SKILL.md` first.
+
+| Arm | Runs | Missed defects | False positives | `report.md` |
+|---|---|---|---|---|
+| with skill | 12/12, 12/12, 11/12 | 0 in all runs | 0 in all runs | 2 of 3 |
+| without skill | 11/12, 10/12, 11/12 | 0 in all runs | 1 in every run: the `<base href>` decoy | 2 of 3 |
+
+- **The baseline found every seeded defect.** All three baseline runs wrote their own crawler and redirect follower. They got every broken link, every unreachable page including the chained one, the exact set of 33 deep pages including both shortcuts, and all nine redirect problems with the right kinds.
+- **The one difference is the `<base href>` decoy.** Every baseline run reported `/guides/migrate/` → `install/` as broken, because their crawlers resolved relative links against the page URL and ignored `<base>`. All three with-skill runs ran `link_graph.py` and `check_redirects.py`, which honour `<base>`. Two of their reports explain why that link is fine. With 3 of 3 against 0 of 3, this is a consistent difference, but it is one defect.
+- **The missing `report.md` is a harness artefact.** In one run per arm, the subagent's own rules refused to write a report file, and the agent returned the report text instead. The file was not written for it, so `report-written` fails in both arms equally. Ignoring that check, the result is 36/36 checks with the skill and 33/36 without.
+- **Cost was similar**: 105k to 112k tokens a run in both arms, and 70 to 107 seconds.
+
+**What this shows.** On this fixture the scripts make the audit correct on an edge case that home-grown crawlers get wrong. They do not help with finding the defects, which a capable baseline does on its own when it can write code. I wrote the decoys knowing what the script handles, so the decoy set favours the script. A fixture built by someone else might have different edges. Other limits: three runs per arm, one fixture, sandboxing by instruction only, and every input offline (no live site and no `--live` redirects).

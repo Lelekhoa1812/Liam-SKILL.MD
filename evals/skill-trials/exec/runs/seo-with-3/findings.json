@@ -1,0 +1,139 @@
+{
+  "broken_links": [
+    {
+      "page": "/about/",
+      "href": "/about-us/team/",
+      "target": "/about-us/team/"
+    },
+    {
+      "page": "/blog/post-17/",
+      "href": "/docs/configuraton/",
+      "target": "/docs/configuraton/"
+    },
+    {
+      "page": "/blog/post-45/",
+      "href": "/blog/post-61/",
+      "target": "/blog/post-61/"
+    },
+    {
+      "page": "/docs/setup/",
+      "href": "install/",
+      "target": "/docs/setup/install/"
+    },
+    {
+      "page": "/guides/deploy/",
+      "href": "https://new.example/guides/rollback/",
+      "target": "/guides/rollback/"
+    },
+    {
+      "page": "/landing/spring-sale/",
+      "href": "/landing/spring-faq/",
+      "target": "/landing/spring-faq/"
+    },
+    {
+      "page": "/pricing/",
+      "href": "/docs/billing/#refunds",
+      "target": "/docs/billing/"
+    }
+  ],
+  "unreachable_pages": [
+    "/blog/post-draft-q3/",
+    "/docs/legacy-api/",
+    "/guides/old-onboarding/",
+    "/landing/spring-sale/",
+    "/landing/spring-terms/"
+  ],
+  "too_deep": [
+    "/blog/page/4/",
+    "/blog/page/5/",
+    "/blog/page/6/",
+    "/blog/post-17/",
+    "/blog/post-18/",
+    "/blog/post-19/",
+    "/blog/post-20/",
+    "/blog/post-21/",
+    "/blog/post-22/",
+    "/blog/post-23/",
+    "/blog/post-24/",
+    "/blog/post-25/",
+    "/blog/post-26/",
+    "/blog/post-27/",
+    "/blog/post-28/",
+    "/blog/post-29/",
+    "/blog/post-31/",
+    "/blog/post-32/",
+    "/blog/post-33/",
+    "/blog/post-34/",
+    "/blog/post-35/",
+    "/blog/post-36/",
+    "/blog/post-37/",
+    "/blog/post-38/",
+    "/blog/post-39/",
+    "/blog/post-41/",
+    "/blog/post-42/",
+    "/blog/post-43/",
+    "/blog/post-44/",
+    "/blog/post-45/",
+    "/blog/post-46/",
+    "/blog/post-47/",
+    "/blog/post-48/"
+  ],
+  "redirect_problems": [
+    {
+      "old": "/blog/7.html",
+      "kinds": [
+        "temporary"
+      ]
+    },
+    {
+      "old": "/blog/12.html",
+      "kinds": [
+        "chain"
+      ]
+    },
+    {
+      "old": "/blog/33.html",
+      "kinds": [
+        "not_redirected"
+      ]
+    },
+    {
+      "old": "/docs/install.php",
+      "kinds": [
+        "chain"
+      ]
+    },
+    {
+      "old": "/docs/auth.php",
+      "kinds": [
+        "chain",
+        "wrong_target",
+        "map_conflict"
+      ]
+    },
+    {
+      "old": "/docs/cli.php",
+      "kinds": [
+        "temporary"
+      ]
+    },
+    {
+      "old": "/docs/webhooks.php",
+      "kinds": [
+        "wrong_target"
+      ]
+    },
+    {
+      "old": "/guides/deploy.html",
+      "kinds": [
+        "loop"
+      ]
+    },
+    {
+      "old": "/guides/scaling.html",
+      "kinds": [
+        "target_not_200"
+      ]
+    }
+  ]
+}
