@@ -170,6 +170,7 @@ def check_skill(skill_dir: Path, readme: str, rep: Report) -> None:
         rep.error("README.md", f"skill '{skill_dir.name}' is not listed in the catalog")
 
     check_references(skill_dir, body, rep)
+    check_agent_tool_fallbacks(skill_dir, rep)
     for md in skill_dir.rglob("*.md"):
         content = FENCE_RE.sub("", md.read_text(encoding="utf-8"))
         for target in LINK_RE.findall(content):
@@ -177,6 +178,27 @@ def check_skill(skill_dir: Path, readme: str, rep: Report) -> None:
                 continue
             if not (md.parent / target).resolve().exists():
                 rep.error(md, f"broken relative link: {target}")
+
+
+# Tools that exist in only some agents. AGENTS.md rule 4: name one only as an example, with a
+# fallback for agents that lack it, on the same line so the two cannot drift apart.
+AGENT_ONLY_TOOLS = ("AskUserQuestion", "TodoWrite", "ExitPlanMode", "EnterPlanMode")
+FALLBACK_RE = re.compile(
+    r"fallback|otherwise|without (it|one|such|that|this)|in chat|plain (text|message)|numbered|"
+    r"no such tool|ask in|AskQuestion|ask_user|or the equivalent|or your agent's|if your agent|"
+    r"where (available|supported)|lacks?",
+    re.I,
+)
+
+
+def check_agent_tool_fallbacks(skill_dir: Path, rep: Report) -> None:
+    """A line that names an agent-specific tool must also say what to do without it."""
+    for md in sorted(skill_dir.rglob("*.md")):
+        for number, line in enumerate(FENCE_RE.sub("", md.read_text(encoding="utf-8")).splitlines(), 1):
+            # Table rows are per-agent mappings, which are themselves the cross-agent guidance.
+            named = [t for t in AGENT_ONLY_TOOLS if t in line]
+            if named and not line.lstrip().startswith("|") and not FALLBACK_RE.search(line):
+                rep.error(md, f"line {number} names {named[0]} without a fallback for other agents (AGENTS.md rule 4)")
 
 
 TOC_RE = re.compile(r"^(#{1,3}\s+)?(table of contents|contents)\s*$", re.I | re.M)

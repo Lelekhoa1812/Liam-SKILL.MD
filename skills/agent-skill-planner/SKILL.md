@@ -1,6 +1,6 @@
 ---
 name: agent-skill-planner
-description: Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, asks which skills to use for a task, wants a skill loadout or a sequence for combining skills, or asks for a plan that says when to load each skill.
+description: Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, names the planner service, or asks for a skill loadout or a plan that says when to load each skill and wants the remote planner to produce it. Needs network access to that service; for a quick offline answer about which local skill fits, use find-skill instead.
 ---
 
 # Agent Skill Planner

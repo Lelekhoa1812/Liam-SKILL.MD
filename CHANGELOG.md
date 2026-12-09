@@ -36,6 +36,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - `build_report.py` now redacts the finished report, so secrets in free-text finding fields cannot reach `report.md`.
 
 ### Changed
+- The validator now fails a line that names an agent-only tool (for example `AskUserQuestion`) without a fallback for other agents on the same line; per-agent mapping tables are exempt.
+- find-skill and agent-skill-planner descriptions now say which to pick: find-skill works offline over the installed library, agent-skill-planner calls the remote planner service.
 - Agent Skill Planner: the request limit is now 200,000 estimated tokens (was 20,000), matching the smallest model window in the pipeline. The skill runner uses the same limit.
 
 ### Fixed

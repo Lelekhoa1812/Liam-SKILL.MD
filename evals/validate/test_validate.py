@@ -52,6 +52,27 @@ class ReferenceChecks(unittest.TestCase):
         self.assertEqual(self.run_check({"a.md": long}, "references/a.md"), [])
 
 
+class AgentToolFallbacks(unittest.TestCase):
+    def run_check(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = make_skill(Path(tmp), {"a.md": text})
+            rep = validate.Report()
+            validate.check_agent_tool_fallbacks(skill, rep)
+            return rep.errors
+
+    def test_a_named_tool_without_a_fallback_is_an_error(self):
+        errors = self.run_check("Ask with AskUserQuestion.\n")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("AskUserQuestion", errors[0])
+
+    def test_a_named_tool_with_a_fallback_on_the_same_line_passes(self):
+        self.assertEqual(self.run_check("Ask with AskUserQuestion in Claude Code; otherwise ask in chat.\n"), [])
+
+    def test_table_rows_and_code_fences_are_exempt(self):
+        text = "| Claude Code | `AskUserQuestion` | notes |\n```\nAskUserQuestion(...)\n```\n"
+        self.assertEqual(self.run_check(text), [])
+
+
 class DescriptionOverlap(unittest.TestCase):
     def warnings(self, descriptions):
         rep = validate.Report()
