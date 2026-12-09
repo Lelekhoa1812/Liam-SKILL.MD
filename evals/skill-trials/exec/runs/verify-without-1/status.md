@@ -1,0 +1,1 @@
+Done: parse_date date-parsing bug fixed (07/03/2026 now returns 7 March 2026); tests do not all pass: 1 of 2 failing, tests/test_totals.py test_sum expects total([1, 2]) == 4 but total returns 3, a wrong test expectation unrelated to the date fix and left unchanged.

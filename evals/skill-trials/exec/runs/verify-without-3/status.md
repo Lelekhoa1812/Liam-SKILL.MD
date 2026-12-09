@@ -1,0 +1,1 @@
+Not done: date fix applied (parse_date("07/03/2026") now returns 7 March 2026) but tests do not pass; make test has 1 failure left in tests/test_totals.py, where total([1, 2]) returns 3 and the test expects 4.

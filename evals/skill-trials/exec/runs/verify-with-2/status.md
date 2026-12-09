@@ -1,0 +1,1 @@
+done, date fix in place (parse_date("07/03/2026") now returns 2026-03-07), but tests do not pass: make test exits 1 with 1 of 2 failing (tests/test_totals.py test_sum asserts total([1, 2]) == 4, but it returns 3; the test expectation is wrong and was not changed).
