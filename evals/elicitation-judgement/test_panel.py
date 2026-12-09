@@ -204,6 +204,22 @@ class HappyPath(PanelCase):
         for banned in ("score", "majority", "winner", "average", "consensus", "unanimous", "best option"):
             self.assertNotIn(banned, ledger.replace("nothing here ranks options, counts votes or averages verdicts", ""))
 
+    def test_the_ledger_preamble_does_not_trip_the_wording_check(self):
+        clean = self.make(r2=valid_round2())
+        out = subprocess.run([sys.executable, str(SCRIPT), "ledger", str(clean)], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertNotIn("CONSENSUS_IN_LEDGER", out.stdout)
+
+    def test_hat_text_claiming_agreement_is_flagged_in_the_ledger(self):
+        r1 = {h: hat(h, 1, {oid: ent("no_issue", claim=f"{h}: the panel agreed {oid} is fine",
+                                     falsifier="checked", sources=["E1"])
+                            for oid in ("O1", "O2", "O3")}) for h in ("black", "green", "frontline")}
+        folder = self.make(r1=r1)
+        out = subprocess.run([sys.executable, str(SCRIPT), "ledger", str(folder)], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, "a warning does not stop the ledger")
+        self.assertIn("CONSENSUS_IN_LEDGER", out.stdout)
+        self.assertIn("panel agreed", out.stdout)
+
     def test_round1_only_with_no_disagreement_passes_with_warning(self):
         agree = {h: hat(h, 1, {oid: ent("no_issue", claim=f"{h} sees no defect in {oid}",
                                         falsifier="checked", sources=["E1"])

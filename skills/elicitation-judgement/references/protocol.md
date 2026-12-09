@@ -143,6 +143,7 @@ A sub-agent that fails the checker twice is recorded as skipped, with the halt c
 - `SEQUENTIAL_MODE`: the hats shared a context. Say so in the decision.
 - `FEW_HATS`: fewer than three hats. Add one, or say the panel is thin.
 - `ROUND2_UNNEEDED`: round two ran without a disagreement. It adds nothing; say why it was run.
+- `CONSENSUS_IN_LEDGER`: a hat's own text says something like "the panel agreed" or "majority", and it was copied into the ledger. Hats cannot speak for the panel. Do not carry the phrase into `decision.md`, where it halts as `CONSENSUS_CLAIMED`; ignore the warning only when the word means something else, such as a consensus protocol.
 
 ## Example
 

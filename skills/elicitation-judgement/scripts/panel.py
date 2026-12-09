@@ -488,12 +488,28 @@ def check_decision(panel: Path, state: dict, rep: Report) -> None:
         rep.halt("RECOMMENDATION_MISSING", where, "'Recommended option:' must name an option id or none")
 
 
+LEDGER_PREAMBLE = "Verdicts side by side. Nothing here ranks options, counts votes or averages verdicts."
+
+
+def check_ledger_wording(ledger: str, rep: Report) -> None:
+    """Hat text flows into the ledger verbatim. Warn when it claims agreement or aggregation, so the
+    orchestrator does not carry "the panel agreed" into the decision. A warning, not a halt: a hat may
+    use the word for something else (a consensus protocol, for instance)."""
+    for number, line in enumerate(ledger.splitlines(), 1):
+        if line == LEDGER_PREAMBLE:
+            continue
+        for match in FORBIDDEN.finditer(line):
+            rep.warn("CONSENSUS_IN_LEDGER", f"ledger.md:{number}",
+                     f"'{match.group(0)}' in hat text implies agreement or aggregation; check it before "
+                     "it reaches decision.md")
+
+
 def render_ledger(state: dict) -> str:
     frame = state["frame"]["raw"]
     out = [
         f"# Panel ledger: {_one_line(frame['question'])}",
         "",
-        "Verdicts side by side. Nothing here ranks options, counts votes or averages verdicts.",
+        LEDGER_PREAMBLE,
         "",
         f"- Decision owner: {_one_line(frame['owner'])}",
         f"- Reversibility: {_one_line(frame['reversibility'])}",
@@ -583,7 +599,9 @@ def main(argv: list[str]) -> int:
         print("ledger not written: fix the halts first")
         return 1
     target = panel / "ledger.md"
-    target.write_text(render_ledger(state), encoding="utf-8")
+    ledger = render_ledger(state)
+    check_ledger_wording(ledger, rep)
+    target.write_text(ledger, encoding="utf-8")
     emit(rep)
     print(f"wrote {target}")
     return 0
