@@ -102,6 +102,9 @@ class LabCase(unittest.TestCase):
             if stage in ("Evaluate", "Audit"):
                 self.ok("stage", stage, "done", "--summary", f"{stage} ran and found nothing", "--findings", "0")
             elif stage == "Revalidate":
+                if progress == "yes":
+                    self.ok("source", "add", "--title", "A checked paper", "--doi", "10.1000/x", "--status", "verified",
+                            "--how", "scholar.py verify --doi: title match 0.98; read section 2")
                 self.ok("stage", stage, "done", "--summary", "re-ran from a clean state", "--progress", progress,
                         "--signature", signature)
             elif stage in ("Repair", "Refine"):
@@ -219,7 +222,7 @@ class Hypotheses(LabCase):
     def test_cannot_mark_supported_without_result(self):
         self.init()
         hyp = self.add_hyp()
-        self.refused("hyp", "set", hyp, "--status", "supported", "--reason", "it feels right", contains="without a recorded")
+        self.refused("hyp", "set", hyp, "--status", "supported", "--reason", "it feels right", contains="without a confirmed")
         self.ok("hyp", "set", hyp, "--status", "parked", "--reason", "lower value than H-2")
 
 
@@ -286,7 +289,7 @@ class Results(LabCase):
         exp = self.prereg(self.add_hyp())
         runs = self.write_runs(exp, (1, 2), plan_sha="0" * 64)
         self.refused("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--run", *runs,
-                     contains="different plan hash")
+                     contains="locked plan")
 
     def test_value_must_match_logs(self):
         self.init()
@@ -341,9 +344,13 @@ class Freezing(LabCase):
         scorer = self.tmp / "score.py"
         scorer.write_text("x = 1\n")
         self.ok("freeze", "--file", str(scorer), "--reason", "the scorer")
-        q = self.ok("ask", "--question", "May I fix the scorer bug?", "--options", "Yes, fix it|No")["id"]
+        vague = self.ok("ask", "--question", "May I fix a bug?", "--options", "Yes, fix it|No")["id"]
+        q = self.ok("ask", "--question", "May I fix the bug in score.py?", "--options", "Yes, fix it|No")["id"]
         self.refused("unfreeze", "--file", str(scorer), "--approved", q, contains="approval")
-        self.ok("answer", q, "--choice", "Yes, fix it")
+        self.refused("answer", q, "--choice", "Sure", "--verbatim", "Sure", contains="offered options")
+        self.ok("answer", q, "--choice", "Yes, fix it", "--verbatim", "Yes, fix it")
+        self.ok("answer", vague, "--choice", "Yes, fix it", "--verbatim", "Yes, fix it")
+        self.refused("unfreeze", "--file", str(scorer), "--approved", vague, contains="does not name score.py")
         self.ok("unfreeze", "--file", str(scorer), "--approved", q)
         scorer.write_text("x = 2\n")
         self.assertEqual(self.run_lab("audit")[0], 0)
@@ -400,7 +407,10 @@ class Claims(LabCase):
         e1 = self.confirmed_experiment(hyp)
         e2 = self.confirmed_experiment(hyp, seeds=(3, 4))
         self.ok("claim", "add", "--statement", "X improves Y", "--evidence", f"{e1},{e2}", "--grade", "replicated")
-        self.ok("claim", "audit", "C-1", "--verdict", "pass", "--independent", "--notes", "tried leakage and seed swap; held")
+        self.refused("claim", "audit", "C-1", "--verdict", "pass", "--independent", "--notes", "tried leakage and seed swap; held",
+                     contains="self-review")
+        self.ok("claim", "audit", "C-1", "--verdict", "pass", "--independent", "--by", "fresh-context subagent R-1",
+                "--notes", "tried leakage and seed swap; held")
         e3 = self.prereg(hyp)
         runs = self.write_runs(e3, (5, 6), metric=0.1)
         self.ok("result", e3, "--outcome", "refuted", "--summary", "acc far below threshold", "--run", *runs)
@@ -411,18 +421,21 @@ class Claims(LabCase):
         self.ok("claim", "add", "--statement", "maybe", "--grade", "speculative")
         self.refused("criterion", "met", "K-1", "--evidence", "C-1", contains="supported or higher")
 
-    def test_criterion_drop_needs_duplicate_or_human_approval(self):
+    def test_criterion_drop_needs_human_approval_naming_it(self):
         self.init("--success", "second criterion")
-        self.refused("criterion", "drop", "K-2", "--reason", "too hard", contains="changes what done means")
-        self.refused("criterion", "drop", "K-2", "--reason", "dup", "--duplicate-of", "K-2", contains="another live")
-        q = self.ok("ask", "--question", "Drop K-2?", "--options", "Yes|No")["id"]
-        self.refused("criterion", "drop", "K-2", "--reason", "agreed", "--approved", q, contains="not an answered")
-        self.ok("criterion", "drop", "K-2", "--reason", "duplicates K-1", "--duplicate-of", "K-1")
-        self.refused("criterion", "drop", "K-2", "--reason", "again", "--duplicate-of", "K-1", contains="already dropped")
-        self.refused("criterion", "drop", "K-1", "--reason", "last one", "--approved", q, contains="not an answered")
-        self.ok("answer", q, "--choice", "Yes")
-        self.refused("criterion", "drop", "K-1", "--reason", "last one", "--approved", q, contains="last live")
-        self.refused("criterion", "met", "K-2", "--evidence", "C-1", contains="unknown claim")
+        self.refused("criterion", "drop", "K-2", "--reason", "dup", "--duplicate-of", "K-1", "--approved", "Q-9",
+                     contains="human's approval")
+        self.refused("criterion", "drop", "K-2", "--reason", "dup", "--duplicate-of", "K-2", "--approved", "Q-9",
+                     contains="another live")
+        q = self.ok("ask", "--question", "Drop K-2, which duplicates K-1?", "--options", "Yes|No")["id"]
+        self.refused("criterion", "drop", "K-2", "--reason", "agreed", "--approved", q, contains="human's approval")
+        self.ok("answer", q, "--choice", "Yes", "--verbatim", "Yes, drop it")
+        self.refused("criterion", "drop", "K-1", "--reason", "wrong one", "--approved", q, contains="about K-2 first")
+        self.ok("criterion", "drop", "K-2", "--reason", "duplicates K-1", "--duplicate-of", "K-1", "--approved", q)
+        self.refused("criterion", "drop", "K-2", "--reason", "again", "--approved", q, contains="already dropped")
+        q2 = self.ok("ask", "--question", "Drop K-1 too?", "--options", "Yes|No")["id"]
+        self.ok("answer", q2, "--choice", "Yes", "--verbatim", "Yes")
+        self.refused("criterion", "drop", "K-1", "--reason", "last one", "--approved", q2, contains="last live")
 
 
 class Questions(LabCase):
@@ -435,9 +448,9 @@ class Questions(LabCase):
         self.refused("prereg", "--hypothesis", h1, "--metric", "m", "--prediction", "p", "--analysis", "a",
                      contains="blocking human question")
         self.prereg(h2)
-        self.ok("answer", q, "--choice", "No")
+        self.ok("answer", q, "--choice", "No", "--verbatim", "No, keep it public-only")
         self.prereg(h1)
-        self.refused("answer", q, "--choice", "Yes", contains="already answered")
+        self.refused("answer", q, "--choice", "Yes", "--verbatim", "Yes", contains="already answered")
 
     def test_question_needs_two_options(self):
         self.init()
@@ -504,9 +517,94 @@ class Decide(LabCase):
         self.ok("stop", "--reason", "pause over the weekend")
         self.assertEqual(self.ok("decide")["decision"], "stopped")
         self.refused("stage", "Investigate", "done", "--summary", "trying to keep going", contains="paused")
-        self.ok("resume")
+        self.refused("resume", contains="human's approval")
+        q = self.ok("ask", "--question", "May I resume the programme?", "--options", "Yes|No")["id"]
+        self.ok("answer", q, "--choice", "Yes", "--verbatim", "Yes, carry on")
+        self.ok("resume", "--approved", q)
         self.assertEqual(self.ok("decide")["decision"], "continue")
         self.refused("resume", contains="not paused")
+
+
+class ReviewRegressions(LabCase):
+    """Defects found by the adversarial review; each must stay refused."""
+
+    def test_runs_without_a_plan_hash_cannot_confirm(self):
+        self.init()
+        exp = self.prereg(self.add_hyp())
+        runs = self.write_runs(exp, (1, 2), plan_sha=None)
+        self.refused("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--metric-key", "acc",
+                     "--run", *runs, contains="locked plan")
+
+    def test_typed_value_needs_metric_key(self):
+        self.init()
+        exp = self.prereg(self.add_hyp())
+        runs = self.write_runs(exp, (1, 2))
+        self.refused("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--value", "0.123",
+                     "--run", *runs, contains="--metric-key")
+
+    def test_supported_needs_a_confirmed_result_and_no_refutation(self):
+        self.init()
+        hyp = self.add_hyp()
+        exp = self.prereg(hyp)
+        runs = self.write_runs(exp, (1, 2), metric=0.1)
+        self.ok("result", exp, "--outcome", "refuted", "--summary", "acc far below threshold", "--run", *runs)
+        self.refused("hyp", "set", hyp, "--status", "supported", "--reason", "x", contains="without a confirmed")
+        self.confirmed_experiment(hyp, seeds=(3, 4))
+        self.refused("hyp", "set", hyp, "--status", "supported", "--reason", "x", contains="also has a refuted")
+        self.ok("hyp", "set", hyp, "--status", "refuted", "--reason", "E-1 met the falsifier")
+
+    def test_init_force_archives_instead_of_erasing(self):
+        self.init()
+        self.prereg(self.add_hyp())
+        out = self.ok("init", "--question", "A new question?", "--force")
+        archive = Path(out["archived_previous"])
+        self.assertTrue((archive / "ledger.jsonl").is_file())
+        self.assertTrue((archive / "experiments" / "E-1" / "plan.md").is_file())
+        self.assertGreater(len((archive / "ledger.jsonl").read_text().splitlines()), 2)
+
+    def test_progress_yes_needs_a_knowledge_record(self):
+        self.init()
+        self.full_cycle(progress="no")
+        for stage in STAGES[:-1]:
+            if stage in ("Evaluate", "Audit"):
+                self.ok("stage", stage, "done", "--summary", f"{stage} ran and found nothing", "--findings", "0")
+            elif stage in ("Repair", "Refine"):
+                self.ok("stage", stage, "skipped", "--summary", "nothing needed this cycle")
+            else:
+                self.ok("stage", stage, "done", "--summary", f"{stage} ran with evidence recorded")
+        self.refused("stage", "Revalidate", "done", "--summary", "re-ran from a clean state", "--progress", "yes",
+                     contains="knowledge record")
+
+    def test_parallel_appends_get_unique_ids(self):
+        import subprocess
+        import sys
+        self.init()
+        procs = [subprocess.Popen([sys.executable, str(SCRIPT), "--root", str(self.root), "hyp", "add",
+                                   "--statement", f"idea {i}", "--prediction", "p", "--falsifier", "f"],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for i in range(8)]
+        for proc in procs:
+            self.assertEqual(proc.wait(), 0)
+        ids = [json.loads(line)["id"] for line in (self.root / "ledger.jsonl").read_text().splitlines()[1:]]
+        self.assertEqual(len(ids), 8)
+        self.assertEqual(len(set(ids)), 8, ids)
+
+    def test_metrics_that_are_not_an_object_are_refused(self):
+        self.init()
+        exp = self.prereg(self.add_hyp())
+        runs = self.write_runs(exp, (1, 2))
+        data = json.loads(Path(runs[0]).read_text())
+        data["metrics"] = [0.9]
+        Path(runs[0]).write_text(json.dumps(data))
+        self.refused("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--metric-key", "acc",
+                     "--run", *runs, contains="JSON object")
+
+    def test_hand_edited_ledger_reports_instead_of_crashing(self):
+        self.init()
+        with (self.root / "ledger.jsonl").open("a") as handle:
+            handle.write(json.dumps({"seq": 2, "type": "hypothesis_update", "id": "H-9", "status": "refused"}) + "\n")
+        code, _, err = self.run_lab("brief")
+        self.assertEqual(code, 1)
+        self.assertIn("edited by hand", err)
 
 
 class Robustness(LabCase):

@@ -171,13 +171,23 @@ class UsageErrors(RunnerTestCase):
         self.assertEqual(self.run_records(), [])
 
     def test_secret_looking_env_names_are_refused(self) -> None:
-        for name in ("GITHUB_TOKEN", "OPENAI_API_KEY", "db_password", "CLIENT_SECRET"):
+        for name in ("GITHUB_TOKEN", "OPENAI_API_KEY", "db_password", "CLIENT_SECRET", "DB_CREDENTIALS", "SESSION_AUTH"):
             with self.subTest(name=name):
                 code, _, err = run(*self.base_args("1"), "--env", name, "--", sys.executable, "-c", CHILD_OK)
                 self.assertEqual(code, 1)
                 self.assertIn("refusing to record secret-looking variables", err)
         self.assertFalse(self.out.exists(), "a refused command must not create the output folder")
 
+
+    def test_env_value_with_url_credentials_is_refused(self) -> None:
+        os.environ["AGENTIC_TEST_DATABASE_URL"] = "postgres://user:pw@host/db"
+        try:
+            code, _, err = run(*self.base_args("1"), "--env", "AGENTIC_TEST_DATABASE_URL", "--",
+                               sys.executable, "-c", CHILD_OK)
+        finally:
+            del os.environ["AGENTIC_TEST_DATABASE_URL"]
+        self.assertEqual(code, 1)
+        self.assertIn("refusing to record secret-looking variables", err)
 
 if __name__ == "__main__":
     unittest.main()

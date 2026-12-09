@@ -68,3 +68,10 @@ Each experiment folder ends up with: the locked `plan.md`, the code at a recorde
 ## What the scripts cannot catch
 
 The ledger enforces process, not truth. It cannot tell whether a metric measures the claim, whether a control is a real control, whether a passage supports a citation, or whether a formal statement matches the informal one. Those are the Audit stage's job, done by a fresh-context red-teamer and, for anything that will be relied on, the human.
+
+It also cannot verify identity. The things below are attestations recorded by the agent. The ledger makes each one explicit and puts it in every digest, so the human can confirm or contest it:
+
+- **Human answers.** `answer` records the option chosen and the human's verbatim reply, marked `recorded_by: agent`. An approval only counts when its question names what it approves (the frozen file, the criterion, resuming).
+- **Independent audits.** `claim audit --independent` needs a named separate reviewer, but nothing proves the reviewer did not see the conclusion. Brief red-teamers from the plan and logs only, as in `fanout.md`.
+- **Verified sources.** `source add --status verified` trusts `--how`. Record the `scholar.py` verdict and the passage read in `--how`. A `scholar.py` verdict of `exists` (no title given, or the retraction check could not run) is not `verified`.
+- **Hand edits to `ledger.jsonl`.** A line edited by hand that refers to something missing is reported as an error, but a consistent forgery is not detected. Commit the workspace every cycle so git history shows any rewrite.

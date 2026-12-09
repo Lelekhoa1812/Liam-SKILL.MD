@@ -164,6 +164,14 @@ class DoiVerification(ScholarTestCase):
         self.assertEqual(result["verdict"], "retracted")
         self.assertIs(result["retracted"], True)
 
+    def test_failed_retraction_check_fails_closed_to_exists(self) -> None:
+        self.use(CROSSREF_OK, ("api.openalex.org", (503, "")))
+        code, out, _ = run("verify", "--doi", "10.1038/nature14539", "--title", "Deep learning")
+        self.assertEqual(code, 0)
+        result = json.loads(out)["results"][0]
+        self.assertEqual(result["verdict"], "exists")
+        self.assertEqual(result["retraction_check"], "unavailable")
+
     def test_no_retraction_check_skips_the_openalex_call(self) -> None:
         web = self.use(CROSSREF_OK, ("api.openalex.org", OPENALEX_RETRACTED))
         code, out, _ = run("verify", "--doi", "10.1038/nature14539", "--title", "Deep learning",

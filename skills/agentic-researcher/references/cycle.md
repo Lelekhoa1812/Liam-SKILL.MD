@@ -113,7 +113,7 @@ lab.py stage Revalidate done --summary "fresh worktree, seed 6: val_loss -0.029,
 
 ## What counts as progress
 
-`--progress yes` when the cycle produced at least one of: a recorded result (any outcome, including refuted and inconclusive), a new or regraded claim, a hypothesis resolved or parked with a reason, a verified source that changed the plan. `--progress no` when it produced none of these, for example a cycle spent fighting the environment. Be honest: the stall detector only works on honest records.
+`--progress yes` when the cycle produced at least one of the following, and `lab.py` refuses `--progress yes` when the ledger shows none of them since the last Revalidate: a recorded result (any outcome, including refuted and inconclusive), a new or regraded claim, a hypothesis resolved or parked with a reason, a verified source that changed the plan. `--progress no` when it produced none of these, for example a cycle spent fighting the environment. Be honest: the stall detector only works on honest records.
 
 ## Pivots
 

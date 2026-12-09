@@ -37,11 +37,21 @@ class InputError(Exception):
     pass
 
 
-def parse_values(text: str) -> list[float]:
+def finite(x, where: str) -> float:
+    """A real, finite number, or a refusal: NaN, infinity and null are failed measurements, not data."""
+    if isinstance(x, bool) or x is None:
+        raise InputError(f"{where}: {x!r} is not a number")
     try:
-        return [float(x) for x in text.replace(";", ",").split(",") if x.strip()]
-    except ValueError as exc:
-        raise InputError(f"not a number in {text!r}") from exc
+        v = float(x)
+    except (TypeError, ValueError) as exc:
+        raise InputError(f"{where}: {x!r} is not a number") from exc
+    if not math.isfinite(v):
+        raise InputError(f"{where}: {x!r} is not finite; a NaN or infinite value is a failed run, so record it as one")
+    return v
+
+
+def parse_values(text: str) -> list[float]:
+    return [finite(x.strip(), "--values") for x in text.replace(";", ",").split(",") if x.strip()]
 
 
 def load_file(path: str, column: str | None) -> list[float]:
@@ -50,38 +60,80 @@ def load_file(path: str, column: str | None) -> list[float]:
         raise InputError(f"{path} not found")
     text = p.read_text(encoding="utf-8")
     if p.suffix.lower() == ".json":
-        data = json.loads(text)
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise InputError(f"{path} is not valid JSON: {exc.msg}") from exc
         if isinstance(data, dict) and column:
+            if column not in data:
+                raise InputError(f"{path} has no key {column!r}")
             data = data[column]
         if not isinstance(data, list):
             raise InputError(f"{path} must hold a JSON list (or a dict with --column)")
-        return [float(x) for x in data]
+        return [finite(x, f"{path} item {i}") for i, x in enumerate(data)]
     rows = list(csv.DictReader(text.splitlines(), delimiter="\t" if p.suffix.lower() == ".tsv" else ","))
     if not rows:
         raise InputError(f"{path} has no rows")
     col = column or next(iter(rows[0]))
     if col not in rows[0]:
         raise InputError(f"column {col!r} not in {path}; columns: {', '.join(rows[0])}")
-    out = []
-    for row in rows:
+    out, bad = [], []
+    for number, row in enumerate(rows, start=2):
         try:
-            out.append(float(row[col]))
-        except (TypeError, ValueError):
-            continue
+            out.append(finite(row[col], f"{path} row {number}"))
+        except InputError:
+            bad.append(f"row {number}: {row[col]!r}")
+    if bad:
+        # silently dropping failed rows is survivorship bias; make the caller decide
+        raise InputError(f"{len(bad)} of {len(rows)} values in column {col!r} are not finite numbers "
+                         f"({'; '.join(bad[:3])}{'; ...' if len(bad) > 3 else ''}). Treat them as failures, "
+                         "or filter them in a separate, logged step")
     return out
 
 
-def load_runs(paths: list[str], metric: str) -> list[float]:
-    values = []
+def load_runs_seeded(paths: list[str], metric: str) -> list[tuple[object, float]]:
+    pairs, seen = [], {}
     for raw in paths:
-        data = json.loads(Path(raw).read_text(encoding="utf-8"))
+        p = Path(raw)
+        if not p.is_file():
+            raise InputError(f"{raw} not found")
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise InputError(f"{raw} is not valid JSON: {exc.msg}") from exc
+        if not isinstance(data, dict):
+            raise InputError(f"{raw} is not a runner.py record")
         if data.get("exit_code") != 0 or data.get("timed_out"):
             raise InputError(f"{raw} is a failed or timed-out run; do not average it in")
         metrics = data.get("metrics") or {}
-        if metric not in metrics:
+        if not isinstance(metrics, dict) or metric not in metrics:
             raise InputError(f"{raw} has no metric {metric!r}")
-        values.append(float(metrics[metric]))
-    return values
+        seed = data.get("seed")
+        if seed is not None:
+            if seed in seen:
+                raise InputError(f"{raw} repeats seed {seed} (also {seen[seed]}); repeated seeds are not independent runs")
+            seen[seed] = raw
+        pairs.append((seed, finite(metrics[metric], f"{raw} metric {metric!r}")))
+    return pairs
+
+
+def load_runs(paths: list[str], metric: str) -> list[float]:
+    return [v for _, v in load_runs_seeded(paths, metric)]
+
+
+def paired_by_seed(a_paths: list[str], b_paths: list[str], metric: str) -> tuple[list[float], list[float]]:
+    """Pair run files by their recorded seed, never by list order."""
+    a = load_runs_seeded(a_paths, metric)
+    b = load_runs_seeded(b_paths, metric)
+    if any(seed is None for seed, _ in a + b):
+        raise InputError("--paired with run files needs every run.json to record its seed")
+    da, db = dict(a), dict(b)
+    only_a, only_b = sorted(set(da) - set(db), key=str), sorted(set(db) - set(da), key=str)
+    if only_a or only_b:
+        raise InputError(f"--paired needs the same seeds in both arms; only in a: {only_a or 'none'}, "
+                         f"only in b: {only_b or 'none'}")
+    seeds = sorted(da, key=lambda s: (str(type(s)), s))
+    return [da[s] for s in seeds], [db[s] for s in seeds]
 
 
 def describe(xs: list[float]) -> dict:
@@ -177,7 +229,8 @@ def compare(a: list[float], b: list[float], direction: str, rng: random.Random, 
                                   "(preregister them as a new experiment)")
     return {**extra,
         "a": describe(a), "b": describe(b), "difference_a_minus_b": diff,
-        "ci": [lo, hi], "ci_level": level, "permutation_p": p, "paired": paired,
+        "ci": [lo, hi], "ci_level": level, "ci_excludes_zero": lo > 0 or hi < 0,
+        "permutation_p": p, "paired": paired,
         "hedges_g": hedges_g(a, b), "cliffs_delta": cliffs_delta(a, b),
         "direction": direction, "verdict": verdict,
         "note": "verdict uses the bootstrap CI of the difference; with few runs the CI is wide, so add runs before claiming",
@@ -282,9 +335,15 @@ def main(argv: list[str] | None = None) -> int:
                     raise InputError("--metric is required")
                 out = {"values": xs, **describe(xs)}
             else:
-                out = compare(sample(args, "a_"), sample(args, "b_"), args.direction, rng, args.reps, args.level, args.paired,
+                if args.paired and args.a_runs and args.b_runs:
+                    if not args.metric:
+                        raise InputError("--metric is required with run files")
+                    a, b = paired_by_seed(args.a_runs, args.b_runs, args.metric)
+                else:
+                    a, b = sample(args, "a_"), sample(args, "b_")
+                out = compare(a, b, args.direction, rng, args.reps, args.level, args.paired,
                               args.sesoi)
-    except (InputError, json.JSONDecodeError, KeyError) as exc:
+    except (InputError, json.JSONDecodeError, KeyError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
     print(json.dumps(out, indent=2))

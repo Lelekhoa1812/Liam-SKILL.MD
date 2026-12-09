@@ -26,6 +26,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -103,6 +104,7 @@ class Workspace:
     def __init__(self, root: Path):
         self.root = root
         self.ledger = root / "ledger.jsonl"
+        self.held = False  # True while main() holds the lock for a whole command
 
     # reading ---------------------------------------------------------------
     def events(self) -> list[dict]:
@@ -121,11 +123,16 @@ class Workspace:
         return events
 
     def append(self, event: dict) -> dict:
+        if self.held:
+            return self._append(event)
         with locked(self.ledger):
-            seq = sum(1 for line in self.ledger.read_text(encoding="utf-8").splitlines() if line.strip())
-            event = {"seq": seq + 1, "ts": now(), **event}
-            with self.ledger.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(event, ensure_ascii=False) + "\n")
+            return self._append(event)
+
+    def _append(self, event: dict) -> dict:
+        seq = sum(1 for line in self.ledger.read_text(encoding="utf-8").splitlines() if line.strip())
+        event = {"seq": seq + 1, "ts": now(), **event}
+        with self.ledger.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(event, ensure_ascii=False) + "\n")
         return event
 
 
@@ -149,7 +156,27 @@ class State:
         for index, crit in enumerate(self.init.get("success", []), start=1):
             self.criteria[f"K-{index}"] = {"id": f"K-{index}", "text": crit, "met": False, "evidence": None}
         for event in events[1:]:
-            self._apply(event)
+            try:
+                self._apply(event)
+            except (KeyError, TypeError, AttributeError) as exc:
+                raise FileProblem(f"ledger record seq {event.get('seq')} ({event.get('type')}) refers to something "
+                                  f"that does not exist ({exc!r}); the ledger was edited by hand. Restore it from git") from exc
+
+    def knowledge_events_since_last_revalidate(self) -> list[dict]:
+        start = 0
+        for index, e in enumerate(self.events):
+            if e.get("type") == "stage" and e.get("stage") == "Revalidate":
+                start = index + 1
+        found = []
+        for e in self.events[start:]:
+            kind = e.get("type")
+            if kind in ("result", "claim", "claim_update"):
+                found.append(e)
+            elif kind == "hypothesis_update" and e.get("status") in ("supported", "refuted", "inconclusive", "parked"):
+                found.append(e)
+            elif kind in ("source", "source_update") and e.get("status") in ("verified", "retracted", "rejected"):
+                found.append(e)
+        return found
 
     def _apply(self, e: dict) -> None:
         kind = e.get("type")
@@ -372,12 +399,25 @@ def cmd_init(ws: Workspace, args) -> dict:
         raise Refused("--question must state the research question in one sentence")
     if ws.ledger.exists() and not args.force:
         raise Refused(f"{ws.ledger} already exists; use brief to resume, or --force to start over")
+    archived = None
+    if ws.ledger.exists():
+        # never erase a record: move the old ledger and experiments aside
+        stamp = now().replace(":", "").replace("-", "")
+        archive = ws.root / "archive" / stamp
+        archive.mkdir(parents=True, exist_ok=False)
+        with locked(ws.ledger):
+            ws.ledger.rename(archive / "ledger.jsonl")
+        for sub in ("experiments", "digests"):
+            if (ws.root / sub).is_dir():
+                (ws.root / sub).rename(archive / sub)
+        archived = str(archive)
     for sub in ("experiments", "sources", "digests", "notes"):
         (ws.root / sub).mkdir(parents=True, exist_ok=True)
     event = {
         "seq": 1, "ts": now(), "type": "init", "question": args.question.strip(), "domain": args.domain,
         "success": [s.strip() for s in args.success if s.strip()],
         "digest_every": args.digest_every, "digest_hours": args.digest_hours, "stall_after": args.stall_after,
+        "archived_previous": archived,
     }
     ws.ledger.write_text(json.dumps(event, ensure_ascii=False) + "\n", encoding="utf-8")
     charter = ws.root / "charter.md"
@@ -389,7 +429,10 @@ def cmd_init(ws: Workspace, args) -> dict:
     gitignore = ws.root / ".gitignore"
     if not gitignore.exists():
         gitignore.write_text("ledger.lock\n**/runs/**/stdout.txt\n**/runs/**/stderr.txt\n", encoding="utf-8")
-    return {"ok": True, "workspace": str(ws.root), "next": "fill charter.md, then run brief"}
+    out = {"ok": True, "workspace": str(ws.root), "next": "fill charter.md, then run brief"}
+    if archived:
+        out["archived_previous"] = archived
+    return out
 
 
 def cmd_stage(ws: Workspace, st: State, args) -> dict:
@@ -420,6 +463,9 @@ def cmd_stage(ws: Workspace, st: State, args) -> dict:
     if stage == "Revalidate":
         if args.progress not in ("yes", "no"):
             raise Refused("Revalidate needs --progress yes|no: did this cycle add knowledge (a result, a graded claim, a refuted idea or a verified source)?")
+        if args.progress == "yes" and not st.knowledge_events_since_last_revalidate():
+            raise Refused("--progress yes needs a knowledge record in this cycle: a result, a new or regraded claim, "
+                          "a hypothesis resolved or parked, or a verified source. None was recorded, so record --progress no")
         if args.status == "done":
             failed = [r["stage"] for r in records if r["stage"] in ("Execute", "Test") and r["status"] == "failed"]
             repaired = any(r["stage"] == "Repair" and r["status"] == "done" for r in records)
@@ -450,9 +496,14 @@ def cmd_hyp(ws: Workspace, st: State, args) -> dict:
         if args.id not in st.hyps:
             raise Refused(f"unknown hypothesis {args.id}")
         if args.status in ("supported", "refuted"):
-            exps = [e for e, p in st.preregs.items() if p["hypothesis"] == args.id and st.latest_result(e)]
-            if not exps:
-                raise Refused(f"{args.id} cannot be marked {args.status} without a recorded experiment result")
+            wanted = "confirmed" if args.status == "supported" else "refuted"
+            outcomes = [st.latest_result(e)["outcome"] for e, p in st.preregs.items()
+                        if p["hypothesis"] == args.id and st.latest_result(e)]
+            if wanted not in outcomes:
+                raise Refused(f"{args.id} cannot be marked {args.status} without a {wanted} experiment result "
+                              f"(recorded outcomes: {', '.join(outcomes) or 'none'})")
+            if args.status == "supported" and "refuted" in outcomes:
+                raise Refused(f"{args.id} also has a refuted result; mark it inconclusive, or narrow it into a new hypothesis")
         if not args.reason.strip():
             raise Refused("--reason is required")
         return ws.append({"type": "hypothesis_update", "id": args.id, "status": args.status, "reason": args.reason.strip()})
@@ -526,6 +577,10 @@ def read_runs(paths: list[str]) -> list[dict]:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise Refused(f"run file {raw} is not valid JSON: {exc.msg}") from exc
+        if not isinstance(data, dict):
+            raise Refused(f"run file {raw} is not a runner.py record (expected a JSON object)")
+        if not isinstance(data.get("metrics") or {}, dict):
+            raise Refused(f"run file {raw}: metrics must be a JSON object of name to number")
         runs.append({"file": raw, "seed": data.get("seed"), "exit_code": data.get("exit_code"),
                      "timed_out": data.get("timed_out", False), "plan_sha256": data.get("plan_sha256"),
                      "inputs": data.get("inputs_resolved") or {}, "metrics": data.get("metrics") or {}})
@@ -561,9 +616,10 @@ def cmd_result(ws: Workspace, st: State, args) -> dict:
         broken = [r["file"] for r in runs if r["exit_code"] != 0 or r["timed_out"]]
         if broken:
             raise Refused(f"run(s) {', '.join(broken)} failed or timed out; record the outcome as invalid or inconclusive")
-        stale = [r["file"] for r in runs if r["plan_sha256"] and r["plan_sha256"] != pre["sha256"]]
+        stale = [r["file"] for r in runs if r["plan_sha256"] != pre["sha256"]]
         if stale:
-            raise Refused(f"run(s) {', '.join(stale)} were made under a different plan hash")
+            raise Refused(f"run(s) {', '.join(stale)} were not made under this experiment's locked plan; "
+                          f"run them with runner.py --plan {pre['plan']}")
         seeds = {r["seed"] for r in runs}
         runs_short = len(seeds) < pre["seeds"]
         for path, digest in st.frozen.items():
@@ -571,6 +627,8 @@ def cmd_result(ws: Workspace, st: State, args) -> dict:
             if missing:
                 raise Refused(f"run(s) {', '.join(missing)} did not fingerprint the frozen file {path} with its frozen hash; "
                               "pass it to runner.py with --input")
+    if value is not None and not args.metric_key:
+        raise Refused("--value needs --metric-key, so the number is computed from the run logs rather than typed")
     if args.metric_key:
         found = [r["metrics"].get(args.metric_key) for r in runs]
         if not found or any(not isinstance(v, (int, float)) for v in found):
@@ -629,6 +687,11 @@ def cmd_claim(ws: Workspace, st: State, args) -> dict:
             raise Refused(f"unknown claim {args.id}")
         if len((args.notes or "").strip()) < 12:
             raise Refused("--notes must say what the reviewer tried to break and what happened")
+        if args.independent:
+            by = (args.by or "").strip().lower()
+            if by in ("", "reviewer", "self", "me", "agent", "producer", "same agent", "author", "lead"):
+                raise Refused("--independent needs --by naming the separate reviewer (for example 'fresh-context "
+                              "subagent R-2' or the human's role); a self-review is not independent")
         return ws.append({"type": "claim_audit", "id": args.id, "verdict": args.verdict, "by": args.by,
                           "independent": args.independent, "notes": args.notes.strip()})
     raise Refused("use claim add, claim set or claim audit")
@@ -651,9 +714,32 @@ def cmd_ask(ws: Workspace, st: State, args) -> dict:
 def cmd_answer(ws: Workspace, st: State, args) -> dict:
     if args.id not in st.questions:
         raise Refused(f"unknown question {args.id}")
-    if st.questions[args.id]["answer"] is not None:
+    question = st.questions[args.id]
+    if question["answer"] is not None:
         raise Refused(f"{args.id} is already answered")
-    return ws.append({"type": "answer", "id": args.id, "choice": args.choice.strip(), "by": "human"})
+    choice = args.choice.strip()
+    if choice not in question.get("options", []) and not choice.lower().startswith("other:"):
+        raise Refused(f"--choice must be one of the offered options ({' | '.join(question.get('options', []))}) "
+                      "or 'Other: <the human's words>'")
+    if len((args.verbatim or "").strip()) < 2:
+        raise Refused("--verbatim must hold what the structured question tool returned, word for word; "
+                      "the ledger cannot check who answered, so it keeps the human's own words for review")
+    return ws.append({"type": "answer", "id": args.id, "choice": choice, "verbatim": args.verbatim.strip(),
+                      "via": args.via, "recorded_by": "agent",
+                      "note": "recorded by the agent from the human's reply; the ledger cannot authenticate the human"})
+
+
+def approval(st: State, qid: str | None, must_mention: list[str], action: str) -> dict:
+    """An answered question that names what it approves."""
+    question = st.questions.get(qid or "")
+    if question is None or question["answer"] is None:
+        raise Refused(f"{action} needs the human's approval: register it with ask (naming {', '.join(must_mention)}), "
+                      "put it to them through the structured question tool, record answer, then pass --approved Q-n")
+    text = question["question"]
+    missing = [m for m in must_mention if m not in text]
+    if missing:
+        raise Refused(f"{qid} does not name {', '.join(missing)}; an approval must say exactly what it approves")
+    return question
 
 
 def cmd_criterion(ws: Workspace, st: State, args) -> dict:
@@ -682,13 +768,11 @@ def cmd_criterion(ws: Workspace, st: State, args) -> dict:
         if duplicate_of is not None and (duplicate_of not in st.criteria or duplicate_of == args.id
                                          or st.criteria[duplicate_of].get("dropped")):
             raise Refused("--duplicate-of must name another live criterion")
-        if duplicate_of is None and args.approved is None:
-            raise Refused("dropping a success criterion changes what done means: pass --duplicate-of K-n for a "
-                          "duplicate, or --approved Q-n naming the human's answered question")
-        if args.approved is not None:
-            q = st.questions.get(args.approved)
-            if q is None or q["answer"] is None:
-                raise Refused(f"{args.approved} is not an answered question")
+        # dropping a criterion changes what done means, so it is always the human's decision
+        question = approval(st, args.approved, [args.id], f"dropping {args.id}")
+        named = re.findall(r"\bK-\d+\b", question["question"])
+        if named and named[0] != args.id:
+            raise Refused(f"{args.approved} is about {named[0]} first; ask a question that names {args.id} as the one to drop")
         if not live:
             raise Refused("cannot drop the last live success criterion; add its replacement first")
         return ws.append({"type": "criterion_drop", "id": args.id, "reason": args.reason.strip(),
@@ -793,7 +877,14 @@ def cmd_digest(ws: Workspace, st: State, args) -> dict:
     section("Claims", "claim", lambda e: f"{e['id']} [{e['grade']}] {e['statement']} (evidence: {', '.join(e['evidence']) or 'none'})")
     section("Claim grade changes", "claim_update", lambda e: f"{e['id']} -> {e['grade']}")
     section("New hypotheses", "hypothesis", lambda e: f"{e['id']} {e['statement']}")
-    section("Sources", "source", lambda e: f"{e['id']} [{e['status']}] {e['title']}")
+    section("Sources", "source", lambda e: f"{e['id']} [{e['status']}] {e['title']} (checked: {e.get('how') or 'not yet'})")
+    # everything recorded in the human's name or as independent, so the human can confirm or contest it
+    section("Answers recorded as yours (check them)", "answer",
+            lambda e: f"{e['id']} -> {e['choice']} (your words: \"{e.get('verbatim', '')}\", via {e.get('via', '?')})")
+    section("Approvals used", "unfreeze", lambda e: f"unfroze {', '.join(e['files'])} on {e['approved']}")
+    section("Criteria dropped", "criterion_drop", lambda e: f"{e['id']} on {e['approved']}: {e['reason']}")
+    section("Adversarial audits", "claim_audit",
+            lambda e: f"{e['id']} {e['verdict']} by {e['by']}{' (independent)' if e.get('independent') else ''}: {e['notes']}")
     lines.append("## Waiting on the human")
     pending = st.pending_questions()
     lines.extend(f"- {q['id']}{' (blocking)' if q.get('blocking') else ''}: {q['question']} options: {' | '.join(q['options'])}" for q in pending) if pending else lines.append("- nothing")
@@ -858,14 +949,11 @@ def cmd_freeze(ws: Workspace, st: State, args) -> dict:
 
 
 def cmd_unfreeze(ws: Workspace, st: State, args) -> dict:
-    question = st.questions.get(args.approved)
-    if question is None or question["answer"] is None:
-        raise Refused("unfreezing the instrument needs the human's approval: register it with ask, put it to them "
-                      "through the structured question tool, record answer, then pass --approved Q-n")
     files = [str(Path(raw).resolve()) for raw in args.file]
     unknown = [f for f in files if f not in st.frozen]
     if unknown:
         raise Refused(f"not frozen: {', '.join(unknown)}")
+    question = approval(st, args.approved, [Path(f).name for f in files], "unfreezing the instrument")
     return ws.append({"type": "unfreeze", "files": files, "approved": args.approved, "answer": question["answer"]})
 
 
@@ -878,7 +966,9 @@ def cmd_stop(ws: Workspace, st: State, args) -> dict:
 def cmd_resume(ws: Workspace, st: State, args) -> dict:
     if not st.stopped:
         raise Refused("the programme is not paused")
-    return ws.append({"type": "resume", "reason": args.reason.strip()})
+    if st.stopped.get("by", "human") == "human":
+        approval(st, args.approved, ["resume"], "resuming after the human's stop")
+    return ws.append({"type": "resume", "reason": args.reason.strip(), "approved": args.approved})
 
 
 def cmd_note(ws: Workspace, st: State, args) -> dict:
@@ -1003,7 +1093,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("answer", help="record the human's answer")
     s.add_argument("id")
-    s.add_argument("--choice", required=True)
+    s.add_argument("--choice", required=True, help="one of the offered options, or 'Other: <text>'")
+    s.add_argument("--verbatim", required=True, help="the human's reply exactly as the question tool returned it")
+    s.add_argument("--via", default="structured-tool", choices=("structured-tool", "chat-fallback", "standing-instruction"))
 
     s = sub.add_parser("criterion", help="success criteria")
     ks = s.add_subparsers(dest="crit_cmd", required=True)
@@ -1016,7 +1108,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("id")
     a.add_argument("--reason", required=True)
     a.add_argument("--duplicate-of", help="the live criterion this one duplicates")
-    a.add_argument("--approved", help="an answered question Q-n in which the human agreed to drop it")
+    a.add_argument("--approved", required=True, help="an answered question Q-n, naming this criterion, in which the human agreed to drop it")
 
     s = sub.add_parser("digest", help="summarise progress since the last digest")
     s.add_argument("--write", action="store_true", help="save to digests/ and record it")
@@ -1027,6 +1119,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--by", default="human")
     s = sub.add_parser("resume", help="resume after a stop")
     s.add_argument("--reason", default="resumed by the human")
+    s.add_argument("--approved", help="after a human stop: an answered question Q-n that mentions 'resume'")
 
     s = sub.add_parser("note", help="free-form log entry (pivot, insight, dead end)")
     s.add_argument("--text", required=True)
@@ -1048,27 +1141,38 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "init":
             emit(cmd_init(ws, args), args.as_text)
             return EXIT_OK
-        st = State(ws.events())
-        if args.cmd == "audit":
-            result = audit(ws, st)
-            emit(result, args.as_text)
-            return EXIT_OK if result["ok"] else EXIT_REFUSED
-        if args.cmd == "decide":
-            emit(decide(st), args.as_text)
-            return EXIT_OK
-        handlers = {
-            "brief": cmd_brief, "stage": cmd_stage, "hyp": cmd_hyp, "prereg": cmd_prereg, "amend": cmd_amend,
-            "result": cmd_result, "source": cmd_source, "claim": cmd_claim, "ask": cmd_ask, "answer": cmd_answer,
-            "criterion": cmd_criterion, "digest": cmd_digest, "freeze": cmd_freeze, "unfreeze": cmd_unfreeze, "stop": cmd_stop, "resume": cmd_resume, "note": cmd_note,
-        }
-        emit(handlers[args.cmd](ws, st, args), args.as_text)
-        return EXIT_OK
+        if args.cmd not in ("audit", "decide", "brief") and ws.ledger.is_file():
+            # read, decide and append under one lock, so parallel writers cannot reuse an id
+            with locked(ws.ledger):
+                ws.held = True
+                try:
+                    return run_command(ws, State(ws.events()), args)
+                finally:
+                    ws.held = False
+        return run_command(ws, State(ws.events()), args)
     except Refused as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return EXIT_REFUSED
     except FileProblem as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_FILE
+
+
+def run_command(ws: Workspace, st: State, args) -> int:
+    if args.cmd == "audit":
+        result = audit(ws, st)
+        emit(result, args.as_text)
+        return EXIT_OK if result["ok"] else EXIT_REFUSED
+    if args.cmd == "decide":
+        emit(decide(st), args.as_text)
+        return EXIT_OK
+    handlers = {
+        "brief": cmd_brief, "stage": cmd_stage, "hyp": cmd_hyp, "prereg": cmd_prereg, "amend": cmd_amend,
+        "result": cmd_result, "source": cmd_source, "claim": cmd_claim, "ask": cmd_ask, "answer": cmd_answer,
+        "criterion": cmd_criterion, "digest": cmd_digest, "freeze": cmd_freeze, "unfreeze": cmd_unfreeze, "stop": cmd_stop, "resume": cmd_resume, "note": cmd_note,
+    }
+    emit(handlers[args.cmd](ws, st, args), args.as_text)
+    return EXIT_OK
 
 
 if __name__ == "__main__":

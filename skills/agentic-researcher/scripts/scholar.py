@@ -11,7 +11,8 @@ Commands:
   batch refs.jsonl                                              one JSON object per line with doi/arxiv/title
   search "query words" --source openalex|arxiv|crossref [--limit 10]
 
-Verdicts: verified (found, and the title matches when one is given), exists (found, no title to compare),
+Verdicts: verified (found, and the title matches when one is given), exists (found, no title to compare,
+  or the retraction check could not run),
 mismatch (found, but the title does not match), retracted, not_found, error. A verified citation still has
 to be READ before a claim relies on it: this script checks existence, not that the paper says what you claim.
 
@@ -148,6 +149,13 @@ def verify_doi(doi: str, title: str | None, check_retraction: bool = True) -> di
         result["retracted"] = retracted
         if retracted:
             result["verdict"] = "retracted"
+        elif retracted is None:
+            # fail closed: an unchecked retraction status is not a clean bill of health
+            result["retraction_check"] = "unavailable"
+            if result["verdict"] == "verified":
+                result["verdict"] = "exists"
+                result["note"] = ("title matches, but the retraction check could not run; re-check later or "
+                                  "confirm on the publisher page before treating it as verified")
     return result
 
 

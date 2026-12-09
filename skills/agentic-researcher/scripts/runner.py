@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import signal
 import subprocess
 import sys
@@ -34,6 +35,8 @@ import time
 from pathlib import Path
 
 EXIT_OK, EXIT_USAGE, EXIT_RUN_FAILED = 0, 1, 4
+# names that usually hold credentials; values with user:password@ in a URL are refused too
+SECRET_WORDS = ("KEY", "TOKEN", "SECRET", "PASSW", "CREDENTIAL", "AUTH", "COOKIE", "SESSION", "PRIVATE", "DSN")
 
 
 def sha256_file(path: Path) -> str:
@@ -191,7 +194,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: input {raw} not found", file=sys.stderr)
             return EXIT_USAGE
         inputs[str(path.resolve())] = sha256_file(path)
-    secret_like = [k for k in args.env if any(w in k.upper() for w in ("KEY", "TOKEN", "SECRET", "PASSWORD"))]
+    secret_like = [k for k in args.env if any(w in k.upper() for w in SECRET_WORDS)
+                   or re.search(r"://[^/\s]*:[^/\s]*@", os.environ.get(k, ""))]
     if secret_like:
         print(f"error: refusing to record secret-looking variables: {', '.join(secret_like)}", file=sys.stderr)
         return EXIT_USAGE

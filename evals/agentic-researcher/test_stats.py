@@ -233,6 +233,65 @@ class SmallestEffectOfInterest(StatsTestCase):
         self.assertIn("positive", err)
 
 
+class ReviewRegressions(StatsTestCase):
+    """Defects found by the adversarial review."""
+
+    def write_run(self, folder: str, seed, value) -> str:
+        d = self.tmp / folder
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "run.json").write_text(json.dumps({"seed": seed, "exit_code": 0, "timed_out": False,
+                                                 "metrics": {"m": value}}))
+        return str(d / "run.json")
+
+    def test_paired_runs_are_matched_by_seed_not_order(self) -> None:
+        a = [self.write_run(f"a{s}", s, 10.0 + s) for s in (3, 1, 2)]
+        b = [self.write_run(f"b{s}", s, 9.0 + s) for s in (1, 2, 3)]
+        code, out, err = run("compare", "--a-runs", *a, "--b-runs", *b, "--metric", "m", "--paired",
+                             "--direction", "higher", "--reps", REPS)
+        self.assertEqual(code, 0, err)
+        self.assertAlmostEqual(json.loads(out)["difference_a_minus_b"], 1.0)
+
+    def test_paired_runs_with_different_seeds_are_refused(self) -> None:
+        a = [self.write_run(f"a{s}", s, 1.0) for s in (1, 2, 10)]
+        b = [self.write_run(f"b{s}", s, 1.0) for s in (1, 2, 3)]
+        code, _, err = run("compare", "--a-runs", *a, "--b-runs", *b, "--metric", "m", "--paired",
+                           "--direction", "higher", "--reps", REPS)
+        self.assertEqual(code, 1)
+        self.assertIn("same seeds", err)
+
+    def test_repeated_seed_is_refused(self) -> None:
+        runs = [self.write_run("r1", 1, 1.0), self.write_run("r2", 1, 1.1)]
+        code, _, err = run("runs", "--runs", *runs, "--metric", "m")
+        self.assertEqual(code, 1)
+        self.assertIn("repeats seed", err)
+
+    def test_non_numeric_csv_rows_are_refused_not_dropped(self) -> None:
+        f = self.tmp / "data.csv"
+        f.write_text("acc\n0.5\nNA\n0.7\nfailed\n0.6\n")
+        code, _, err = run("summary", "--file", str(f))
+        self.assertEqual(code, 1)
+        self.assertIn("2 of 5", err)
+
+    def test_nan_null_and_missing_files_are_refusals_not_tracebacks(self) -> None:
+        j = self.tmp / "vals.json"
+        j.write_text("[1, null]")
+        for args in (("summary", "--values", "0.5,nan,0.7"), ("summary", "--file", str(j)),
+                     ("runs", "--runs", str(self.tmp / "missing.json"), "--metric", "m")):
+            with self.subTest(args=args):
+                code, _, err = run(*args)
+                self.assertEqual(code, 1)
+                self.assertTrue(err.startswith("error:"), err)
+
+    def test_equivalent_still_reports_whether_the_ci_excludes_zero(self) -> None:
+        a = ",".join(str(1.002 + 0.0001 * (i % 2)) for i in range(20))
+        b = ",".join(str(1.000 + 0.0001 * (i % 2)) for i in range(20))
+        code, out, _ = run("compare", "--a-values", a, "--b-values", b, "--direction", "higher",
+                           "--sesoi", "0.05", "--reps", REPS)
+        data = json.loads(out)
+        self.assertEqual(data["verdict"], "equivalent")
+        self.assertTrue(data["ci_excludes_zero"])
+
+
 class RunsCommand(StatsTestCase):
     def test_runs_collects_one_metric_in_file_order(self) -> None:
         paths = [write_run(self.tmp / f"seed-{i}" / "run.json", "loss", v)

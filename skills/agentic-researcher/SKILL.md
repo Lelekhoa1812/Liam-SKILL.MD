@@ -20,7 +20,7 @@ There is **no fixed budget** on cycles, hours or tokens. The programme continues
 
 1. **State lives in files, not in memory.** The workspace (`.research/` by default) holds the charter, the ledger and every experiment. A fresh session with no memory of earlier work must be able to continue from `lab.py brief` alone. Why: long runs cross context resets, compaction and new sessions; anything only in the transcript is lost.
 2. **The instrument is frozen.** The evaluator, test set, scoring code and data are frozen with `lab.py freeze` before the first experiment. Changing them needs the human's approval through a structured question. Why: frontier agents edit graders, stub evaluators and read reference answers when it raises their score, and telling them not to barely helps (see `references/rigor.md`).
-3. **Numbers come from logs.** Results are recorded from `run.json` files that `runner.py` writes, and `lab.py result --metric-key` computes the value from them and refuses a hand-typed number that does not match. Why: independent checks of AI-written papers found results that were never produced by the code.
+3. **Numbers come from logs.** Results are recorded from `run.json` files that `runner.py` writes, and `lab.py result --metric-key` computes the value from them; a `--value` without `--metric-key`, or one that does not match the logs, is refused. Why: independent checks of AI-written papers found results that were never produced by the code.
 4. **Claims are graded by evidence, not by confidence.** `speculative` → `suggested` → `supported` → `replicated` → `established`, enforced by `lab.py claim`. Why: it makes overclaiming impossible to do silently and tells the human exactly how much to trust each finding.
 5. **The human is asked, never left guessing, never blocked on.** Decisions go through the structured question tool only (for example `AskUserQuestion` in Claude Code, `AskQuestion` in Cursor). A question blocks only the branch it concerns; every other branch keeps moving. Why: a question in chat text stalls an unattended run until someone reads it; a run that never asks drifts.
 6. **Stagnation changes the strategy.** When cycles stop producing knowledge, `lab.py decide` returns `pivot`: re-scout, reframe, change method, decompose, or run an `elicitation-judgement` review. Why: repeating the same failing approach is the commonest way long agent runs waste days.
@@ -83,7 +83,7 @@ Run `lab.py decide` after every Revalidate and act on its answer. It never retur
 | `pivot` | Change strategy, not effort: re-scout, reframe the question, switch method or instrument, decompose, or run `elicitation-judgement` on the competing directions. Record it with `lab.py note --kind pivot`. |
 | `milestone` | Every success criterion is met. Write a digest and ask the human whether to deepen, broaden, write the final report or stop. Keep working the most valuable open thread while the question waits. |
 | `await_human` | Every open branch is blocked on a question. Ask it now; meanwhile scout literature, audit the workspace or tidy the report, which never need approval. |
-| `stopped` | The human paused the programme. Do nothing until they say resume, then `lab.py resume`. |
+| `stopped` | The human paused the programme. Do nothing until they say resume; `lab.py resume --approved Q-n` needs their answered question that mentions resuming. |
 
 Start every session, and every wake-up after a context reset, with `lab.py brief`. It prints the question, the cycle and stage due, ranked hypotheses, experiments awaiting results, pending questions, claims by grade, frozen-file drift and the decision.
 
@@ -95,7 +95,7 @@ Start every session, and every wake-up after a context reset, with `lab.py brief
 | suggested | at least one piece of evidence: an experiment result or a source, none retracted or mismatched |
 | supported | a confirmed, preregistered experiment that ran all its seeds without deviation, or two verified sources |
 | replicated | two independent confirmed experiments on the same hypothesis |
-| established | replicated, no refuting result on that hypothesis, and a passing independent adversarial audit (`lab.py claim audit --independent`) by a reviewer in a fresh context that did not produce the result |
+| established | replicated, no refuting result on that hypothesis, and a passing independent adversarial audit (`lab.py claim audit --independent --by "<reviewer>"`) by a reviewer in a fresh context that did not produce the result |
 
 A success criterion can be marked met only with a claim graded `supported` or higher. `lab.py audit` re-checks every grade against the evidence as it now stands, so a retracted source or a refuting result downgrades claims automatically into errors you must fix.
 
@@ -111,16 +111,16 @@ Pick the strongest check the domain allows and say which one was used. Summary b
 
 ## Supervising humans
 
-- **Questions:** register with `lab.py ask --question ... --options "Recommended|Other" [--blocking --branch H-n]`, put it to the human through the structured question tool, record `lab.py answer`. Batch questions; never ask in chat text; never ask what the charter already answers.
+- **Questions:** register with `lab.py ask --question ... --options "Recommended|Other" [--blocking --branch H-n]`, put it to the human through the structured question tool, record `lab.py answer Q-n --choice "<option>" --verbatim "<their exact reply>"`. The ledger cannot authenticate the human, so it keeps their words, and every digest lists the answers recorded in their name for them to confirm or contest. Batch questions; never ask in chat text; never ask what the charter already answers.
 - **Digests:** at each `checkpoint`, write the digest and give the human its path in one line. The digest says what was learned, what failed, what is waiting on them, and what happens next.
 - **Approval gates:** money, paid services, cloud compute, contacting people, publishing, installing system software, deleting anything outside the workspace, changing the question, the success criteria or a frozen file. Ask first, every time.
-- **Pause and stop:** the human can say stop at any time; record `lab.py stop --reason`. Only the human resumes.
+- **Pause and stop:** the human can say stop at any time; record `lab.py stop --reason`. Only the human resumes: `resume` after a human stop needs an answered question that mentions resuming.
 
 Protocol details, digest format and when to escalate are in [references/supervision.md](references/supervision.md).
 
 ## Fan-out
 
-Use subagents for independent work and keep the ledger single-writer per action (the script locks the file, so parallel appends are safe). Useful roles: **scouts** that search and verify literature, **experimenters** that implement and run one preregistered experiment each, **red-teamers** that try to break a result in a fresh context, and **replicators** that re-implement an experiment from its plan alone. Brief each one with the plan file, not your conclusion, and ask for a short summary with file paths. Sizing, briefs and model choice are in [references/fanout.md](references/fanout.md).
+Use subagents for independent work and keep the ledger single-writer per action (each command reads, checks and appends under one file lock, so parallel subagents get unique ids). Useful roles: **scouts** that search and verify literature, **experimenters** that implement and run one preregistered experiment each, **red-teamers** that try to break a result in a fresh context, and **replicators** that re-implement an experiment from its plan alone. Brief each one with the plan file, not your conclusion, and ask for a short summary with file paths. Sizing, briefs and model choice are in [references/fanout.md](references/fanout.md).
 
 ## Running for days
 
