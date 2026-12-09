@@ -312,6 +312,29 @@ class Results(LabCase):
                      contains="fewer seeds")
 
 
+    def test_unfrozen_run_inputs_are_recorded_not_refused(self):
+        self.init()
+        data = self.tmp / "data.csv"
+        data.write_text("x\n1\n")
+        exp = self.prereg(self.add_hyp())
+        inputs = {str(data.resolve()): lab.sha256_file(data)}
+        runs = self.write_runs(exp, (1, 2), inputs=inputs)
+        res = self.ok("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--run", *runs)
+        self.assertEqual(res["unfrozen_inputs"], [str(data.resolve())])
+        self.assertIn("not frozen", res["unfrozen_note"])
+
+    def test_frozen_run_inputs_leave_no_unfrozen_note(self):
+        self.init()
+        data = self.tmp / "data.csv"
+        data.write_text("x\n1\n")
+        self.ok("freeze", "--file", str(data), "--reason", "the held-out data")
+        exp = self.prereg(self.add_hyp())
+        inputs = {str(data.resolve()): lab.sha256_file(data)}
+        runs = self.write_runs(exp, (1, 2), inputs=inputs)
+        res = self.ok("result", exp, "--outcome", "confirmed", "--summary", "acc above threshold", "--run", *runs)
+        self.assertEqual(res["unfrozen_inputs"], [])
+        self.assertNotIn("unfrozen_note", res)
+
 class Freezing(LabCase):
     def test_frozen_file_change_blocks_results_and_fails_audit(self):
         self.init()

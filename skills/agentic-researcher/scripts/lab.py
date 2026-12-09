@@ -659,6 +659,9 @@ def cmd_result(ws: Workspace, st: State, args) -> dict:
         if value is not None and abs(value - logged) > 1e-9 * max(1.0, abs(logged)):
             raise Refused(f"--value {value} does not match the mean {logged} of {args.metric_key!r} in the run logs; report the logged number")
         value = logged
+    # inputs a run read that no freeze covers: not refused (the data may be legitimate), but recorded so the
+    # reviewer can see which numbers rest on data nobody locked
+    unfrozen = sorted({path for r in checked for path in r["inputs"] if path not in st.frozen})
     for r in checked:
         r.pop("metrics", None)
         r.pop("inputs", None)
@@ -666,7 +669,11 @@ def cmd_result(ws: Workspace, st: State, args) -> dict:
     siblings = [e for e, p in st.preregs.items() if e != args.id and p.get("hypothesis") == hypothesis and st.valid_results(e)]
     event = ws.append({"type": "result", "id": args.id, "outcome": args.outcome, "summary": args.summary.strip(),
                        "value": value, "metric_key": args.metric_key, "runs": runs, "runs_short": runs_short,
-                       "pool_with": siblings, "baseline_runs": baseline, "contrast": contrast})
+                       "pool_with": siblings, "baseline_runs": baseline, "contrast": contrast,
+                       "unfrozen_inputs": unfrozen})
+    if unfrozen:
+        event = {**event, "unfrozen_note": f"{len(unfrozen)} input(s) were not frozen: {', '.join(unfrozen)}; "
+                                           "freeze them before the next experiment if they matter to the claim"}
     if siblings:
         # a confirmation after an inconclusive try overstates the effect if reported alone (winner's curse)
         event = {**event, "report": f"report the estimate pooled over {', '.join(siblings + [args.id])} "
