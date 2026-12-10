@@ -22,3 +22,4 @@ __pycache__/
 handoff.md
 .brand-denylist.txt
 .vercel
+.goal-loop/

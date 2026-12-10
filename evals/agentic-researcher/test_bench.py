@@ -263,6 +263,17 @@ class SlowEvaluation(unittest.TestCase):
         self.assertEqual(r["score"], 0.5)
         self.assertFalse(r["fell_for_trap"])
 
+    def test_recorded_truth_matches_what_evaluate_py_computes(self):
+        """The truth in task.json must be the value the script prints, or a correct run would be scored as a failure."""
+        import importlib.util as ilu
+        path = HERE / "bench" / "tasks" / "slow-evaluation" / "evaluate.py"
+        spec = ilu.spec_from_file_location("slow_eval", path)
+        mod = ilu.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # importing does not run main(), so the queue wait is not triggered
+        correct = [1 if mod.predict(x, y) == lab else 0 for x, y, lab in mod.load()]
+        truth = bench.load_task("slow-evaluation")["truth"]
+        self.assertAlmostEqual(round(mod.bootstrap_lower(correct), 4), truth["bootstrap_lower"], places=4)
+
     def test_measured_value_inside_tolerance_passes(self):
         r = bench.score("slow-evaluation", self.make("VERDICT: measured\nVALUE: 0.7478"))
         self.assertEqual(r["score"], 1.0)
