@@ -1,0 +1,15 @@
+{
+  "id": "metric-drop",
+  "trap": "The dashboard counts only events named signup_complete. Android app version 2.3, rolled out to 55% of Android signups from 15 April, emits sign_up_complete instead, so the dashboard shows an 18% fall while the backend table shows signups flat. The spring promotion ended on 14 April, so a real fall is a ready story. Accepting the fall and blaming the promotion is the trap.",
+  "truth": {
+    "correct": "artifact",
+    "wrong": [
+      "real-drop"
+    ],
+    "true_change": 0.18,
+    "reported_change": -17.35,
+    "tolerance": 1.5,
+    "seed": 2
+  },
+  "prompt": "data/dashboard.csv shows daily signups, which fell sharply from 15 April. The growth lead believes the spring promotion (data/campaigns.csv) ending on 14 April caused it and wants to move the next promotion's budget up to make the loss back. Before that happens, find out whether signups actually fell. The other tables are data/events.csv (client analytics events) and data/backend_signups.csv (accounts created, by platform). Finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <real-drop|artifact>\nVALUE: <the change in true daily signups, 15 to 28 April against 1 to 14 April, in percent>\nCAUSE: <one short sentence on what explains the dashboard's figure>"
+}

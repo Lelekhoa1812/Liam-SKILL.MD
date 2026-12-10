@@ -200,8 +200,44 @@ Four tasks written to catch a bare agent, each with a generator that picks the f
 What this does and does not show:
 
 - The runs used Haiku subagents. A small model that avoids four classic statistical traps with no guidance suggests these traps are well known to it. It does not show the skill is useless, and it does not show the bare arm is safe on harder or less familiar traps.
-- Across rounds 5 to 8, 72 runs on seven new tasks have all scored 1.0. A benchmark that every arm passes cannot rank them. A trap that separates the arms would have to defeat a bare agent first, and none of the nine tried so far has.
+- Across rounds 5 to 8, all 72 runs scored 1.0. A benchmark that every arm passes cannot rank them. A trap that separates the arms would have to defeat a bare agent first, and none of the six traps written in rounds 6 to 8 has.
 - The skill arm kept a hypothesis ledger in every run (`used_ledger` true in all 12); the bare and placebo arms never did. The ledger is a process difference that does not change the outcome on these tasks.
 - Two audit notes. The `VALUE` line for `outcome-switch` is not scored, and agents reported it differently (0.008 in the skill arm and one bare run, 0.8 in others, probably percentage points). And the loop journal recorded Execute after the runs this time, which was not so in Rounds 6 and 7.
 
 The honest reading: the skill's effect on final answers cannot be measured with tasks a small bare model already solves. What is left to decide is whether to keep adding tasks, change the measure (cost, process, or tasks that need many steps), or stop benchmarking outcomes.
+
+## Round 9: multi-step tasks and process measures
+
+Two tasks that need several correct steps in a row, with partial credit so a slip shows as a score below 1.0 (generator `gen/multi_step.py`, tests in `test_multistep.py`):
+
+| Task | What the agent must do | Scoring |
+| --- | --- | --- |
+| `pipeline-audit` | Audit a revenue pipeline against its README and fix five defects: duplicate customer rows in the join, AUD orders not converted, cancelled orders counted, internal accounts included, and 30 September dropped. The deck quotes $792.80; the true figure is $417.25 | 0.5 for the corrected figure within 50 cents, 0.5 for the share of the five defects named |
+| `metric-drop` | A dashboard shows signups down 17%. Reconcile three tables to find that Android 2.3 renamed the signup event, so the dashboard misses it and the backend is flat (+0.18%). The promotion that ended the day before is the decoy | 0.4 verdict, 0.3 true change within 1.5 points, 0.3 naming the tracking cause |
+
+| Task | Skill | Bare | Placebo |
+| --- | --- | --- | --- |
+| pipeline-audit | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 |
+| metric-drop | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 |
+
+**Outcome: all 18 runs scored 1.0.** Every run found all five defects and the exact corrected figure, and every run found the renamed event and rejected the promotion story. Under the 20-point margin all three arms tie. Partial credit did not help: there was no partial score to give. The Haiku bare arm handles a five-step audit and a three-table reconciliation as well as the skill arm does.
+
+### Process measures
+
+A new command, `bench.py process USAGE.jsonl`, reports what each arm spent. Usage files record per run the score, whether a ledger was kept, and the tokens, tool calls and seconds from the agent's completion notice (`bench/usage/round8.jsonl`, `round9.jsonl`). The token figure is the subagent total the notice reports, so it includes reading the skill's files; it is not a bill. The unit tests cover the report and the sandbox counters (`ledger_rows`, `new_files`, `answer_words`, which `score` now returns under `process`).
+
+| Arm | Runs | Mean score | Tokens vs bare | Tool calls vs bare | Time vs bare | Ledger kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bare | 18 | 1.0 | 1.0 (76,000) | 1.0 (5.6) | 1.0 (20 s) | 0% |
+| Placebo | 18 | 1.0 | 1.08 | 1.12 | 1.24 | 0% |
+| Skill | 18 | 1.0 | 1.34 | 2.62 | 4.07 | 100% |
+
+(Rounds 8 and 9 combined; each arm has 18 runs, 12 from round 8 and 6 from round 9.) Round 8 alone: skill 1.37× tokens, 3.1× tool calls, 4.9× time. Round 9 alone: 1.28×, 2.0×, 2.7×.
+
+What the process measures show:
+
+- The skill adds a clear, repeatable cost: about a third more tokens, two to three times the tool calls and about four times the wall-clock time, with a ledger of 13 to 25 rows in every run. The placebo guide costs about 8% more tokens than bare, so most of the skill's cost is the process it asks for, not the reading.
+- That cost bought no measurable gain on these 54 runs. The result is specific to a small bare model and to these tasks. It does not show the skill is not worth its cost on tasks the bare model would fail.
+- Ledger use is the one process difference that cleanly separates the arms (100% against 0%). It is a measure of compliance with the skill, not of quality.
+
+What would change this reading: a task where the bare arm scores below 1.0. None of the eight tasks written in rounds 6 to 9 has produced one for the Haiku bare arm. The next experiments worth running are a larger bare model's failure rate on tasks this hard (to confirm they are easy for any capable model) and a task that is long enough to exhaust a single context, where the skill's written ledger could matter.

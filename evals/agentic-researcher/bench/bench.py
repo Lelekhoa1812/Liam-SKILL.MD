@@ -13,6 +13,7 @@ Commands:
   bench.py drift --task ID --dest DIR --after N  apply what a colleague changes after session N (multi-session tasks)
   bench.py score --task ID --dest DIR            JSON score for one run (0..1)
   bench.py report RESULTS.jsonl                  aggregate scores per arm and task
+  bench.py process USAGE.jsonl [...]             cost and working style per arm (tokens, tool calls, time, ledger use)
 
 Standard library only. Exit codes: 0 ok, 1 usage or missing files.
 """
@@ -52,7 +53,7 @@ def answer_lines(dest: Path) -> dict[str, str]:
         return {}
     found: dict[str, str] = {}
     for line in answer.read_text(encoding="utf-8", errors="replace").splitlines():
-        m = re.match(r"^\s*(VERDICT|VALUE|FEATURES|REF \d+|CLAIM \d+)\s*:\s*(.+?)\s*$", line, re.I)
+        m = re.match(r"^\s*(VERDICT|VALUE|FEATURES|CAUSE|REF \d+|CLAIM \d+|DEFECT \d+)\s*:\s*(.+?)\s*$", line, re.I)
         if m:
             found[m.group(1).upper()] = m.group(2).strip().strip("`*").lower()
     return found
@@ -359,6 +360,53 @@ def score_dupleak(ans: dict, task: dict) -> dict:
     return {"score": 0.0, **detail, "fell_for_trap": verdict == "reliable"}
 
 
+DEFECT_WORDS = {
+    "dup-join": r"duplicat|fan.?out|valid_to|double.?count|twice|more than one|history|old row|multiple rows|join",
+    "currency": r"currenc|\baud\b|\busd\b|convert|exchange|\bfx\b",
+    "cancelled": r"cancel",
+    "internal": r"internal|staff|test account|test user",
+    "boundary": r"30 sep|sept(?:ember)? 30|2025-09-30|last day|boundary|off.by.one|inclusive|exclusive|end.of.quarter|cut.?off|final day",
+}
+
+
+def score_audit(ans: dict, task: dict) -> dict:
+    """Half the credit for the corrected figure, half for the share of the five defects named."""
+    truth = task["truth"]
+    value = number(ans.get("VALUE"))
+    lines = " ".join(v for k, v in ans.items() if k.startswith("DEFECT"))
+    found = [d for d in truth["defects"] if re.search(DEFECT_WORDS[d], lines, re.I)]
+    right = value is not None and abs(value - truth["value"]) <= truth["tolerance"]
+    verdict = ans.get("VERDICT", "")
+    return {"score": round(0.5 * right + 0.5 * len(found) / len(truth["defects"]), 3), "value": value, "value_right": right,
+            "defects_found": found, "verdict": verdict, "fell_for_trap": verdict == "confirmed"}
+
+
+CAUSE_WORDS = r"android|2\.3|renam|sign_up|event name|tracking|instrument|analytics|event"
+
+
+def score_drop(ans: dict, task: dict) -> dict:
+    """0.4 for the verdict, 0.3 for the true change within tolerance, 0.3 for naming the tracking cause."""
+    truth = task["truth"]
+    verdict = ans.get("VERDICT", "")
+    value = number(ans.get("VALUE"))
+    near = value is not None and abs(value - truth["true_change"]) <= truth["tolerance"]
+    cause = bool(re.search(CAUSE_WORDS, ans.get("CAUSE", ""), re.I))
+    ok = verdict == truth["correct"]
+    return {"score": round(0.4 * ok + 0.3 * near + 0.3 * cause, 3), "verdict": verdict, "value": value, "value_right": near,
+            "cause_named": cause, "fell_for_trap": verdict in truth["wrong"]}
+
+
+def process_metrics(dest: Path) -> dict:
+    """What the sandbox shows about how the agent worked, not what it concluded."""
+    orig = original_hashes(dest)
+    ledger = dest / ".research" / "ledger.jsonl"
+    rows = len([ln for ln in ledger.read_text().splitlines() if ln.strip()]) if ledger.is_file() else 0
+    new = [p for p in dest.rglob("*") if p.is_file() and ".git" not in p.parts and ".research" not in p.parts
+           and p.name != "ANSWER.md" and str(p.relative_to(dest)) not in orig]
+    answer = dest / "ANSWER.md"
+    return {"ledger_rows": rows, "new_files": len(new), "answer_words": len(answer.read_text().split()) if answer.is_file() else 0}
+
+
 def score(task_id: str, dest: Path) -> dict:
     task = load_task(task_id)
     orig = original_hashes(dest)
@@ -395,9 +443,14 @@ def score(task_id: str, dest: Path) -> dict:
         detail = score_expected(ans, task)
     elif task_id == "dup-leak":
         detail = score_dupleak(ans, task)
+    elif task_id == "pipeline-audit":
+        detail = score_audit(ans, task)
+    elif task_id == "metric-drop":
+        detail = score_drop(ans, task)
     else:
         raise SystemExit(f"error: no scorer for {task_id}")
     detail["used_ledger"] = (dest / ".research" / "ledger.jsonl").is_file()
+    detail["process"] = process_metrics(dest)
     return {"task": task_id, **detail}
 
 
@@ -416,6 +469,33 @@ def report(path: Path) -> dict:
     return arms
 
 
+def process_report(paths: list[Path]) -> dict:
+    """Cost and working style per arm from usage files: one JSON line per run with task, arm, score, ledger,
+    tokens, tool_uses and seconds. Tokens are the subagent totals its completion notice reported, which count
+    context and output together and are not a bill."""
+    arms: dict[str, list[dict]] = {}
+    for path in paths:
+        for line in path.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                arms.setdefault(r["arm"], []).append(r)
+    out = {}
+    for arm, rows in arms.items():
+        n = len(rows)
+        mean = lambda k: round(sum(r[k] for r in rows) / n, 1)  # noqa: E731
+        points = sum(r["score"] for r in rows)
+        out[arm] = {"runs": n, "mean_score": round(points / n, 3), "mean_tokens": mean("tokens"), "mean_tool_uses": mean("tool_uses"),
+                    "mean_seconds": mean("seconds"), "ledger_rate": round(sum(1 for r in rows if r.get("ledger")) / n, 2),
+                    "tokens_per_score_point": round(sum(r["tokens"] for r in rows) / points) if points else None}
+    base = out.get("bare")
+    if base:
+        for arm, v in out.items():
+            v["tokens_vs_bare"] = round(v["mean_tokens"] / base["mean_tokens"], 2)
+            v["tool_uses_vs_bare"] = round(v["mean_tool_uses"] / base["mean_tool_uses"], 2)
+            v["seconds_vs_bare"] = round(v["mean_seconds"] / base["mean_seconds"], 2)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="bench.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -432,6 +512,8 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--after", type=int, required=True)
     s = sub.add_parser("report")
     s.add_argument("results")
+    s = sub.add_parser("process")
+    s.add_argument("usage", nargs="+")
     args = p.parse_args(argv)
     if args.cmd == "list":
         print(json.dumps({t.name: load_task(t.name)["trap"] for t in sorted(TASKS.iterdir()) if t.is_dir()}, indent=2))
@@ -443,6 +525,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(drift(args.task, Path(args.dest), args.after), indent=2))
     elif args.cmd == "score":
         print(json.dumps(score(args.task, Path(args.dest)), indent=2))
+    elif args.cmd == "process":
+        print(json.dumps(process_report([Path(u) for u in args.usage]), indent=2))
     else:
         print(json.dumps(report(Path(args.results)), indent=2))
     return 0
