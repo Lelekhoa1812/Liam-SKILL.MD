@@ -1,0 +1,16 @@
+WARN  create_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+WARN  create_expense: concurrency control is declared but no conflict error (409, 412 or 428) is
+WARN  update_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+ERROR update_expense: idempotency names no mechanism (key, natural key, deduplication) and no justification
+WARN  submit_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+ERROR submit_expense: idempotency names no mechanism (key, natural key, deduplication) and no justification
+WARN  submit_expense: no validation error (400 or 422) declared for a request body
+WARN  approve_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+ERROR approve_expense: approval_window_closed (403) is marked retryable, but repeating the same request cannot change that outcome
+WARN  approve_expense: no validation error (400 or 422) declared for a request body
+ERROR approve_expense: 'expense.approved' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+WARN  reimburse_expense: downstream 'payout_provider' backs off without jitter; synchronised retries arrive in waves
+ERROR reimburse_expense: 'expense.reimbursed' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+WARN  payout_webhook: unknown fields are stripped silently; rejecting them surfaces client mistakes
+WARN  payout_webhook: concurrency control is declared but no conflict error (409, 412 or 428) is
+9 operation(s): 5 error(s), 10 warning(s)

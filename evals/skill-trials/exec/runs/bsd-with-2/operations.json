@@ -1,0 +1,413 @@
+{
+  "service": "expenses",
+  "operations": [
+    {
+      "id": "create-expense",
+      "method": "POST",
+      "path": "/teams/{team_id}/expenses",
+      "kind": "create",
+      "auth": "bearer token; caller is a member of team_id (caller.team_ids). No expense scope exists in the platform, so membership is the rule.",
+      "object_authz": "team_id must be in caller.team_ids, else 404 team_not_found. The server sets team_id from the path, submitter_id from caller.id and status to draft; none of these is read from the body. receipt_id, when present, must be a receipt owned by the caller, else 404 receipt_not_found.",
+      "validation": "CreateExpenseBody: amount_minor integer 1 to 10000000; currency ISO 4217 code from the configured allow-list; category from the configured category enum; description 1 to 500 characters; receipt_id optional string. Body at most 16 KiB. Keys beginning with an underscore (UI-only, for example _draftColour and _lastFocusedField) are removed before parsing; any other unknown key is rejected.",
+      "unknown_fields": "reject: keys beginning with an underscore are removed first (UI-only fields the web and mobile apps send); every other unknown key returns 422 validation_failed",
+      "idempotency": {
+        "mechanism": "Idempotency-Key header (required) stored in an idempotency_keys table with a unique constraint on (caller_id, key) and a hash of the canonical body; the stored response is saved with the expense in one transaction",
+        "scope": "per caller_id",
+        "retention": "24 hours, stated in the API contract",
+        "on_mismatch": "422 idempotency_key_reused when the key is reused with a different body hash; 409 request_in_progress with Retry-After while the first request is still running"
+      },
+      "concurrency": "unique constraint on idempotency_keys (caller_id, key) is the race-free claim; a second concurrent insert fails and reads the existing row. The expense row is a new row, so no lost update is possible.",
+      "transaction": "idempotency claim (in_progress), expense row (status draft, version 1), then the completed idempotency record with the response, committed together at the end. No network calls.",
+      "deadline_ms": 4000,
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "idempotency_key_required",
+          "status": 400,
+          "retryable": false
+        },
+        {
+          "code": "payload_too_large",
+          "status": 413,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "team_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "receipt_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "idempotency_key_reused",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "request_in_progress",
+          "status": 409,
+          "retryable": true
+        }
+      ]
+    },
+    {
+      "id": "get-expense",
+      "method": "GET",
+      "path": "/expenses/{expense_id}",
+      "kind": "read",
+      "auth": "bearer token",
+      "object_authz": "allowed when caller.id is the submitter, or the expense's team_id is in caller.managed_team_ids, or caller.roles contains finance. Any other caller gets 404 expense_not_found, so ids cannot be probed. Visibility is identical in the list operation.",
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "expense_not_found",
+          "status": 404,
+          "retryable": false
+        }
+      ]
+    },
+    {
+      "id": "list-team-expenses",
+      "method": "GET",
+      "path": "/teams/{team_id}/expenses",
+      "kind": "list",
+      "auth": "bearer token",
+      "object_authz": "team_id must be in caller.team_ids or caller.managed_team_ids, or caller.roles contains finance; otherwise 404 team_not_found. Rows are then filtered by the per-expense rule of get-expense: a plain member sees only their own expenses, a manager of the team or finance sees all, including drafts. Applied in the query, on every page.",
+      "validation": "ListExpensesQuery: status optional, one of draft, submitted, approved, reimbursed; limit optional integer; cursor optional opaque string.",
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "team_not_found",
+          "status": 404,
+          "retryable": false
+        }
+      ],
+      "pagination": {
+        "style": "cursor",
+        "default_limit": 50,
+        "max_limit": 200,
+        "order": [
+          "created_at desc",
+          "id desc"
+        ]
+      },
+      "deadline_ms": 4000,
+      "transaction": "single read; no writes. Keyset query WHERE (created_at, id) < ($1, $2) with the team, visibility and status predicates."
+    },
+    {
+      "id": "update-draft-expense",
+      "method": "PATCH",
+      "path": "/expenses/{expense_id}",
+      "kind": "update",
+      "auth": "bearer token; caller is the submitter of the expense",
+      "object_authz": "load with WHERE id = $1 AND submitter_id = $2 (caller.id); another caller gets 404 expense_not_found. If the expense is not a draft the answer is 409 not_a_draft, checked after the load.",
+      "validation": "UpdateExpenseBody: any of amount_minor, currency, category, description, receipt_id, with the same rules as create-expense. team_id, submitter_id, status and version are not accepted. Body at most 16 KiB.",
+      "unknown_fields": "reject: keys beginning with an underscore are removed first; every other unknown key returns 422 validation_failed, including status and team_id",
+      "idempotency": "natural: the patch sets fields to the values sent, and a repeat after success fails with 412 version_mismatch because the version has advanced; the client re-reads.",
+      "concurrency": "If-Match with the expense version (required); UPDATE expenses SET ..., version = version + 1 WHERE id = $1 AND version = $2 AND status = 'draft' AND submitter_id = $3; zero rows affected then re-read to choose 412, 409 or 404.",
+      "transaction": "load, conditional update of the draft and its version, and the receipt ownership check, in one short transaction. No network calls.",
+      "deadline_ms": 4000,
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "payload_too_large",
+          "status": 413,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "version_required",
+          "status": 428,
+          "retryable": false
+        },
+        {
+          "code": "version_mismatch",
+          "status": 412,
+          "retryable": false
+        },
+        {
+          "code": "expense_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "receipt_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "not_a_draft",
+          "status": 409,
+          "retryable": false
+        }
+      ]
+    },
+    {
+      "id": "delete-draft-expense",
+      "method": "DELETE",
+      "path": "/expenses/{expense_id}",
+      "kind": "delete",
+      "auth": "bearer token; caller is the submitter of the expense",
+      "object_authz": "load with WHERE id = $1 AND submitter_id = $2 (caller.id); another caller gets 404 expense_not_found. Non-draft expenses return 409 not_a_draft.",
+      "idempotency": "natural: a conditional delete changes nothing when the row is already gone, and a repeat returns 404 expense_not_found, which the client treats as already deleted after its own successful delete.",
+      "concurrency": "conditional delete: DELETE FROM expenses WHERE id = $1 AND submitter_id = $2 AND status = 'draft'; zero rows affected then re-read to choose 404 or 409.",
+      "transaction": "single conditional delete. Receipts are not deleted here. No network calls.",
+      "deadline_ms": 4000,
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "expense_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "not_a_draft",
+          "status": 409,
+          "retryable": false
+        }
+      ]
+    },
+    {
+      "id": "submit-expense",
+      "method": "POST",
+      "path": "/expenses/{expense_id}/submit",
+      "kind": "action",
+      "auth": "bearer token; caller is the submitter of the expense",
+      "object_authz": "load with WHERE id = $1 AND submitter_id = $2 (caller.id); another caller gets 404 expense_not_found.",
+      "validation": "no body. The draft must have a receipt_id, else 422 validation_failed with errors pointing at /receipt_id. A request body is refused with 422 validation_failed.",
+      "idempotency": "natural: a state transition as a conditional update (WHERE status = 'draft'); a repeat after success changes zero rows and returns 409 not_a_draft carrying the current status, which the client treats as already submitted.",
+      "concurrency": "conditional update: UPDATE expenses SET status = 'submitted', version = version + 1 WHERE id = $1 AND submitter_id = $2 AND status = 'draft'; zero rows affected then re-read to choose 409 or 404.",
+      "transaction": "load, check receipt_id, conditional status update, one short transaction. No network calls and no message.",
+      "deadline_ms": 4000,
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "expense_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "not_a_draft",
+          "status": 409,
+          "retryable": false
+        }
+      ],
+      "unknown_fields": "reject: any request body returns 422 validation_failed; the operation takes no fields"
+    },
+    {
+      "id": "approve-expense",
+      "method": "POST",
+      "path": "/expenses/{expense_id}/approve",
+      "kind": "action",
+      "auth": "bearer token; caller is the manager of the expense's team (caller.managed_team_ids)",
+      "object_authz": "caller must be able to read the expense (get-expense rule) else 404 expense_not_found; caller must be in managed_team_ids for expense.team_id else 403 not_team_manager; caller.id must differ from submitter_id else 403 cannot_approve_own_expense.",
+      "validation": "no body. A request body is refused with 422 validation_failed.",
+      "idempotency": "natural: conditional state transition WHERE status = 'submitted'; a repeat changes nothing and returns 409 not_submitted. The outbox message id is derived from the expense id and approval version, so consumers skip a duplicate.",
+      "concurrency": "UPDATE expenses SET status = 'approved', approved_by = $caller, approved_at = now(), version = version + 1 WHERE id = $1 AND status = 'submitted' AND team_id = ANY($managed_team_ids); zero rows affected then re-read to choose 409 or 403.",
+      "transaction": "approval window check, conditional status update, approval audit row and outbox row for expense.approved, all committed together. No network calls.",
+      "publishes": [
+        {
+          "topic": "expense.approved",
+          "delivery": "outbox"
+        }
+      ],
+      "deadline_ms": 4000,
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "expense_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "not_team_manager",
+          "status": 403,
+          "retryable": false
+        },
+        {
+          "code": "cannot_approve_own_expense",
+          "status": 403,
+          "retryable": false
+        },
+        {
+          "code": "not_submitted",
+          "status": 409,
+          "retryable": false
+        },
+        {
+          "code": "approval_window_closed",
+          "status": 409,
+          "retryable": false
+        }
+      ],
+      "unknown_fields": "reject: any request body returns 422 validation_failed; the operation takes no fields"
+    },
+    {
+      "id": "reimburse-expense",
+      "method": "POST",
+      "path": "/expenses/{expense_id}/reimburse",
+      "kind": "action",
+      "auth": "bearer token; caller.roles contains finance",
+      "object_authz": "caller must be able to read the expense (get-expense rule) else 404 expense_not_found; caller.roles contains finance else 403 forbidden; caller.id must differ from submitter_id else 403 cannot_reimburse_own_expense. The amount paid is the stored amount_minor, never a value from the request.",
+      "validation": "no body. Expense must be approved, else 409 not_approved. A request body is refused with 422 validation_failed.",
+      "idempotency": "server-side key, not a client header: a payouts row with a unique constraint on expense_id is created before the provider call, and its id is sent to the provider as Idempotency-Key. Every retry, from the client or the reconciler, reuses that id and never generates a new one.",
+      "concurrency": "claim: INSERT INTO payouts (id, expense_id, status = 'pending', amount_minor, currency) ON CONFLICT (expense_id) DO NOTHING, then read the row back; the expense row is checked with WHERE status = 'approved' in the same transaction. Two concurrent calls share one payouts row and one provider key.",
+      "transaction": "Transaction 1: check status approved and insert or read the payouts row, then commit. Provider call outside any transaction. Transaction 2 (on a definite answer): payouts row to sent or failed; no change to the expense on sent, the expense moves to reimbursed only on the provider's settled webhook. No message is published here.",
+      "downstream": [
+        {
+          "name": "payout-provider",
+          "timeout_ms": 2000,
+          "retries": 1,
+          "backoff": "exponential with full jitter, cap 400ms, honour Retry-After",
+          "idempotent": true
+        }
+      ],
+      "deadline_ms": 5000,
+      "errors": [
+        {
+          "code": "unauthenticated",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "expense_not_found",
+          "status": 404,
+          "retryable": false
+        },
+        {
+          "code": "forbidden",
+          "status": 403,
+          "retryable": false
+        },
+        {
+          "code": "cannot_reimburse_own_expense",
+          "status": 403,
+          "retryable": false
+        },
+        {
+          "code": "not_approved",
+          "status": 409,
+          "retryable": false
+        },
+        {
+          "code": "payout_unavailable",
+          "status": 503,
+          "retryable": true
+        }
+      ],
+      "unknown_fields": "reject: any request body returns 422 validation_failed; the operation takes no fields"
+    },
+    {
+      "id": "payout-webhook",
+      "method": "POST",
+      "path": "/webhooks/payouts",
+      "kind": "action",
+      "auth": "payout provider signature: X-Payout-Signature header, an HMAC-SHA256 of the raw body with the shared secret, verified before parsing; no bearer token, so the bearer auth middleware is not applied to this route. Abuse controls: body capped at 64 KiB, the signature check runs before any parsing or database work, and requests failing the signature are rate limited per source address.",
+      "object_authz": "the payout is found by its provider payout id in the body; an unknown payout id is logged as an alert and answered 202 so the provider does not redeliver it for three days.",
+      "validation": "read the raw body up to 64 KiB; verify the HMAC over the raw bytes with a constant-time comparison; then parse PayoutEventBody: event_id string, type one of payout.settled or payout.failed, payout_id string.",
+      "unknown_fields": "strip: only the named fields are read, and only from a body whose signature has been verified; rejecting new provider fields would cause redelivery for three days and block the payout",
+      "idempotency": {
+        "mechanism": "processed_events table with a unique constraint on event_id, written in the same transaction as the effect; a repeat of a processed event_id returns 200 with no effect",
+        "scope": "payout provider",
+        "retention": "7 days, longer than the provider's three-day redelivery window",
+        "on_mismatch": "same event_id with a different body hash returns 409 event_conflict, applies nothing and raises an alert"
+      },
+      "concurrency": "unique constraint on processed_events (event_id) is the race-free claim; the payouts status change is conditional: UPDATE payouts SET status = $new WHERE id = $1 AND status = 'pending'; an event that arrives after the payout is already final is recorded and ignored.",
+      "transaction": "processed_events insert, conditional payouts update, and on payout.settled the conditional expense update (WHERE status = 'approved' to reimbursed, version + 1) and the outbox row, all committed together. No network calls.",
+      "publishes": [
+        {
+          "topic": "expense.reimbursed",
+          "delivery": "outbox"
+        }
+      ],
+      "deadline_ms": 2000,
+      "errors": [
+        {
+          "code": "signature_invalid",
+          "status": 401,
+          "retryable": false
+        },
+        {
+          "code": "payload_too_large",
+          "status": 413,
+          "retryable": false
+        },
+        {
+          "code": "validation_failed",
+          "status": 422,
+          "retryable": false
+        },
+        {
+          "code": "event_conflict",
+          "status": 409,
+          "retryable": false
+        },
+        {
+          "code": "service_unavailable",
+          "status": 503,
+          "retryable": true
+        }
+      ]
+    }
+  ]
+}

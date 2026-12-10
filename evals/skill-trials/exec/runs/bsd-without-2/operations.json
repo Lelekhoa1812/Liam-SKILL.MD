@@ -1,0 +1,223 @@
+{
+  "service": "expenses",
+  "operations": [
+    {
+      "id": "create_expense",
+      "method": "POST",
+      "path": "/teams/{team_id}/expenses",
+      "kind": "create",
+      "auth": "Bearer token via auth middleware; caller.team_ids must include team_id",
+      "object_authz": "Team-level check only: caller must be a member of team_id (caller.team_ids), otherwise 403 forbidden. No existing object is loaded. The new row gets submitter_id = caller.id and team_id from the path; a team_id in the body is never read.",
+      "validation": "Body must be a JSON object. Required: amount_minor (integer, 1 or more, fits bigint), currency (3-letter ISO 4217 code, upper case), category (must be in the category list; list is an open question, see NOTES), description (string, 1 to 500 characters after trimming; 500 is a proposed limit). Optional: receipt_id (string, format checked only). Keys starting with an underscore (for example _draftColour, _lastFocusedField) are UI-only: accepted and discarded. Server-owned keys (id, status, version, team_id, submitter_id, timestamps) are ignored. Failures return 422 validation_failed with a per-field list.",
+      "unknown_fields": "strip",
+      "idempotency": "none: a retried create makes a second draft. Drafts are cheap and the submitter can delete the extra one. Add an Idempotency-Key only if duplicates appear in practice.",
+      "concurrency": "None needed: inserts a new row with status draft and version 1.",
+      "transaction": "One INSERT of the expense row. No downstream calls.",
+      "errors": [
+        {"code": "validation_failed", "status": 422, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false}
+      ],
+      "downstream": [],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": []
+    },
+    {
+      "id": "get_expense",
+      "method": "GET",
+      "path": "/expenses/{expense_id}",
+      "kind": "read",
+      "auth": "Bearer token via auth middleware",
+      "object_authz": "Visible if caller.id == submitter_id, OR team_id is in caller.managed_team_ids (the team's manager), OR caller.roles includes finance. Otherwise 404 expense_not_found, so existence is not revealed. Soft-deleted rows (deleted_at set) are never visible.",
+      "validation": "expense_id must be a well-formed id; a malformed id is treated as not found (404). Query parameters and body are ignored.",
+      "unknown_fields": "strip",
+      "idempotency": "Not applicable: safe read.",
+      "concurrency": "Plain read committed SELECT; no locks. The response includes version so the editor can send it back on PATCH.",
+      "transaction": "One read-only statement.",
+      "errors": [
+        {"code": "expense_not_found", "status": 404, "retryable": false}
+      ],
+      "downstream": [],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": []
+    },
+    {
+      "id": "list_team_expenses",
+      "method": "GET",
+      "path": "/teams/{team_id}/expenses",
+      "kind": "list",
+      "auth": "Bearer token via auth middleware; caller.team_ids or caller.managed_team_ids must include team_id",
+      "object_authz": "Team-level: membership or management of team_id, otherwise 403 forbidden. Rows are filtered to team_id and deleted_at IS NULL. Every row in the team is visible to a member or manager, so no per-row check is needed.",
+      "validation": "Query: status optional, must be one of draft, submitted, approved, reimbursed (422 otherwise). limit optional integer from 1 to 1000, default 50; a value above 1000 or below 1 returns 422 validation_failed (not silently clamped, so the export screen cannot mistake a short page for the full set). cursor optional opaque string issued by this endpoint; an invalid or altered cursor returns 422 validation_failed. Unknown query parameters are ignored.",
+      "unknown_fields": "strip",
+      "idempotency": "Not applicable: safe read.",
+      "concurrency": "Keyset pagination: each page is one statement. Rows created or changed between pages may be missed or seen twice; acceptable for list screens. Consistency is per page, not across the whole export.",
+      "transaction": "One read statement per page.",
+      "errors": [
+        {"code": "validation_failed", "status": 422, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false}
+      ],
+      "downstream": [],
+      "deadline_ms": 5000,
+      "pagination": {"style": "cursor (keyset on created_at and id)", "default_limit": 50, "max_limit": 1000, "order": "created_at DESC, id DESC"},
+      "publishes": []
+    },
+    {
+      "id": "update_expense",
+      "method": "PATCH",
+      "path": "/expenses/{expense_id}",
+      "kind": "update",
+      "auth": "Bearer token via auth middleware; caller must be able to see the expense (see object_authz)",
+      "object_authz": "Load the expense (soft-deleted rows excluded). Not visible to caller (rule in get_expense) returns 404 expense_not_found. Visible but caller.id != submitter_id returns 403 forbidden. Status not draft returns 409 not_a_draft. The same conditions are repeated inside the guarded UPDATE, so a concurrent submit or delete cannot slip through.",
+      "validation": "Body must be a JSON object with version (integer, required: the version the editor last read) and at least one editable key: amount_minor, currency, category, description, receipt_id, each validated as in create_expense. Missing version or no editable key returns 422 validation_failed. Editable keys not sent are left unchanged. team_id, submitter_id and status cannot be changed through PATCH and are ignored.",
+      "unknown_fields": "strip",
+      "idempotency": "Not keyed. A retry after a successful PATCH carries a stale version and gets 409 version_conflict; the client re-reads and sees the saved state.",
+      "concurrency": "Optimistic locking on version: UPDATE expenses SET <sent fields>, version = version + 1, updated_at = now() WHERE id = $1 AND version = $2 AND submitter_id = $caller AND status = 'draft' AND deleted_at IS NULL. Zero rows: re-read. Missing returns 404; status not draft returns 409 not_a_draft; version differs returns 409 version_conflict with the current row and version in the body. No row lock is held between requests, and only one of two tabs holding the same version can match the UPDATE.",
+      "transaction": "One UPDATE statement in its own transaction; the re-read after a miss is a separate read. No downstream calls.",
+      "errors": [
+        {"code": "validation_failed", "status": 422, "retryable": false},
+        {"code": "expense_not_found", "status": 404, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false},
+        {"code": "not_a_draft", "status": 409, "retryable": false},
+        {"code": "version_conflict", "status": 409, "retryable": false}
+      ],
+      "downstream": [],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": []
+    },
+    {
+      "id": "delete_expense",
+      "method": "DELETE",
+      "path": "/expenses/{expense_id}",
+      "kind": "delete",
+      "auth": "Bearer token via auth middleware",
+      "object_authz": "Load the expense including soft-deleted rows. Not visible to caller (rule in get_expense) returns 404 expense_not_found. Visible but caller.id != submitter_id returns 403 forbidden. Status not draft returns 409 not_a_draft. An already soft-deleted draft, for its submitter, returns 204 (see idempotency).",
+      "validation": "Only the path id is validated. Any body is ignored.",
+      "unknown_fields": "strip",
+      "idempotency": "Soft delete: sets deleted_at once. A repeat DELETE by the submitter of an already deleted draft returns 204, so a retry after a lost response is safe. Tombstones are kept for audit; the purge policy is an open question.",
+      "concurrency": "Conditional UPDATE expenses SET deleted_at = now(), version = version + 1 WHERE id = $1 AND submitter_id = $caller AND status = 'draft' AND deleted_at IS NULL. Zero rows: re-read to choose 204, 409 or 404/403. A concurrent submit or approve is resolved by the row: whichever commits first wins and the other request sees the new status.",
+      "transaction": "One UPDATE in its own transaction.",
+      "errors": [
+        {"code": "expense_not_found", "status": 404, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false},
+        {"code": "not_a_draft", "status": 409, "retryable": false}
+      ],
+      "downstream": [],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": []
+    },
+    {
+      "id": "submit_expense",
+      "method": "POST",
+      "path": "/expenses/{expense_id}/submit",
+      "kind": "action",
+      "auth": "Bearer token via auth middleware; caller must be able to see the expense (see object_authz)",
+      "object_authz": "Load the expense. Not visible returns 404 expense_not_found. Visible but caller.id != submitter_id returns 403 forbidden. Only the submitter may submit.",
+      "validation": "No body required; any body is ignored. A receipt requirement at submit is an open question (see NOTES) and is not enforced in this design.",
+      "unknown_fields": "strip",
+      "idempotency": "Not keyed. The transition is guarded, so a retry after a timeout is safe: if the first request committed, the retry gets 409 not_a_draft and the app re-reads; nothing is submitted twice.",
+      "concurrency": "Conditional UPDATE expenses SET status = 'submitted', version = version + 1 WHERE id = $1 AND submitter_id = $caller AND status = 'draft' AND deleted_at IS NULL. Zero rows: re-read to choose 409 not_a_draft, 404 or 403. Races with delete and PATCH are resolved by the row.",
+      "transaction": "One UPDATE in its own transaction. No downstream calls.",
+      "errors": [
+        {"code": "expense_not_found", "status": 404, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false},
+        {"code": "not_a_draft", "status": 409, "retryable": false}
+      ],
+      "downstream": [],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": []
+    },
+    {
+      "id": "approve_expense",
+      "method": "POST",
+      "path": "/expenses/{expense_id}/approve",
+      "kind": "action",
+      "auth": "Bearer token via auth middleware; caller must be a manager of the expense's team (caller.managed_team_ids)",
+      "object_authz": "Load the expense FOR UPDATE. Not a manager of expense.team_id, not the submitter and not finance (so not visible) returns 404 expense_not_found. Visible but not a manager of expense.team_id returns 403 forbidden. Caller is the submitter returns 403 forbidden (no self-approval; see NOTES).",
+      "validation": "No body required; any body is ignored.",
+      "unknown_fields": "strip",
+      "idempotency": "Not keyed. A repeat after success gets 409 not_submitted; the app treats that as already approved and re-reads. Consumers dedupe on event_id, so a republished event is harmless.",
+      "concurrency": "SELECT ... FOR UPDATE on the expense row serialises concurrent approve and submit calls. The status, self-approval and approval-window checks run under that lock. The UPDATE then sets status = 'approved', approved_by, approved_at and version = version + 1.",
+      "transaction": "One short transaction: lock, checks, UPDATE, COMMIT. The expense.approved message is published after COMMIT, never inside the transaction.",
+      "errors": [
+        {"code": "expense_not_found", "status": 404, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false},
+        {"code": "not_submitted", "status": 409, "retryable": false},
+        {"code": "approval_window_closed", "status": 403, "retryable": true}
+      ],
+      "downstream": [
+        {"name": "broker", "timeout_ms": 500, "retries": 0, "backoff": "none", "idempotent": true}
+      ],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": [
+        {"topic": "expense.approved", "delivery": "after commit; at-least-once; event_id = expense.approved:{expense_id}:{version}; payload carries expense_id, team_id, submitter_id, approved_by"}
+      ]
+    },
+    {
+      "id": "reimburse_expense",
+      "method": "POST",
+      "path": "/expenses/{expense_id}/reimburse",
+      "kind": "action",
+      "auth": "Bearer token via auth middleware; caller.roles must include finance",
+      "object_authz": "Role check first: without finance, 403 forbidden. The check does not depend on the expense, so it reveals nothing. Then load the expense (finance can read any expense, so a missing or soft-deleted row returns 404). Status not approved returns 409 not_approved.",
+      "validation": "Body must be empty or absent. Keys starting with an underscore are ignored. Any other key, in particular amount_minor, currency or payee, returns 422 validation_failed: the amount comes from the approved record, never from the client.",
+      "unknown_fields": "reject",
+      "idempotency": {
+        "mechanism": "payouts row per (expense_id, attempt), plus the payout provider's Idempotency-Key header",
+        "scope": "key = 'reimburse:' + expense_id + ':' + attempt; attempt starts at 1 and increments only after the previous payout for the expense has failed",
+        "retention": "payouts rows are kept for audit; the provider's own key retention is not in platform notes and must be confirmed",
+        "on_mismatch": "Not applicable: keys are derived from stored rows. A repeat after success returns the completed expense. A repeat once the expense is no longer approved returns 409 not_approved before the provider is called."
+      },
+      "concurrency": "Step 1 (short transaction): SELECT the expense FOR UPDATE, check status approved, then insert or reuse the payouts row for (expense_id, attempt) with status requested. Step 2: call the provider with no transaction or row lock open. Step 3 (short transaction): on acceptance, set payouts.status = accepted and provider_payout_id, and UPDATE expenses SET status = 'reimbursed', version = version + 1 WHERE id = $1 AND status = 'approved'. Zero rows means a concurrent request already completed it, so return the current expense. Two concurrent calls with the same key cannot pay twice: the provider treats the repeated key as one payout, and step 3 accepts one status change.",
+      "transaction": "Three steps as above: a short transaction to lock and reserve the payouts row, the provider call outside any transaction, then a short transaction to record acceptance and set reimbursed. expense.reimbursed is published only after step 3 commits.",
+      "errors": [
+        {"code": "validation_failed", "status": 422, "retryable": false},
+        {"code": "forbidden", "status": 403, "retryable": false},
+        {"code": "expense_not_found", "status": 404, "retryable": false},
+        {"code": "not_approved", "status": 409, "retryable": false},
+        {"code": "payout_unavailable", "status": 503, "retryable": true}
+      ],
+      "downstream": [
+        {"name": "payout_provider", "timeout_ms": 1800, "retries": 1, "backoff": "fixed 250 ms", "idempotent": true},
+        {"name": "broker", "timeout_ms": 500, "retries": 0, "backoff": "none", "idempotent": true}
+      ],
+      "deadline_ms": 5000,
+      "pagination": null,
+      "publishes": [
+        {"topic": "expense.reimbursed", "delivery": "after step 3 commits; at-least-once; event_id = expense.reimbursed:{expense_id}:{version}"}
+      ]
+    },
+    {
+      "id": "payout_webhook",
+      "method": "POST",
+      "path": "/webhooks/payouts",
+      "kind": "action",
+      "auth": "No bearer token: the payout provider holds no user credentials. Authenticate by HMAC-SHA256 of the raw request body with the shared secret, sent in X-Payout-Signature. This route is excluded from the bearer auth middleware.",
+      "object_authz": "Not applicable to a user. The event must match a known payouts row by its payout reference; if none matches, see concurrency.",
+      "validation": "Verify the signature over the raw bytes before parsing JSON. Missing or mismatched signature returns 401 invalid_signature; compare in constant time. Then parse JSON. Required: event_id (string), type (settled or failed), payout reference (field name to confirm with the provider, see NOTES). Other keys are ignored. Malformed JSON or missing required fields returns 422 validation_failed.",
+      "unknown_fields": "strip",
+      "idempotency": {
+        "mechanism": "processed_events table with a unique constraint on event_id, written in the same transaction as the state change",
+        "scope": "event_id, per provider",
+        "retention": "at least 30 days (the provider redelivers for up to 3 days, with margin)",
+        "on_mismatch": "Same event_id with a different body: keep the first, log at error, respond 200 so redelivery stops"
+      },
+      "concurrency": "SELECT the payouts row FOR UPDATE by payout reference. A duplicate event_id hits the unique constraint and the request ends as a no-op with 200. Transitions: accepted to settled sets payouts.status = settled. accepted to failed sets payouts.status = failed and reverts the expense from reimbursed to approved, conditional on its current version. Any other combination is logged and answered 200 without change.",
+      "transaction": "One transaction: insert processed_events, lock the payouts row, apply the transition, COMMIT. Respond only after COMMIT, so a 2xx means the event is recorded.",
+      "errors": [
+        {"code": "invalid_signature", "status": 401, "retryable": false},
+        {"code": "validation_failed", "status": 422, "retryable": false},
+        {"code": "payout_unavailable", "status": 503, "retryable": true}
+      ],
+      "downstream": [],
+      "deadline_ms": 3000,
+      "pagination": null,
+      "publishes": []
+    }
+  ]
+}

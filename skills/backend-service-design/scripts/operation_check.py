@@ -60,7 +60,7 @@ JUSTIFIED_NONE = re.compile(r"^\s*(not (required|needed)|none|no)\b\s*[:\-,(]\s*
 IDEMPOTENCY_MECHANISM = re.compile(
     r"\b(idempotency[- ]key|request[- ]id|operation[- ]id|client[- ]generated id|dedup\w*|"
     r"natural(ly)?( idempotent)?|unique (key|constraint|index)|upsert|on conflict|put replaces|"
-    r"same (result|state)|key)\b",
+    r"same (result|state)|key|keyed by|processed[- _](events?|messages?|ids?)|(event|message)[- _]id)\b",
     re.I,
 )
 CONCURRENCY_MECHANISM = re.compile(

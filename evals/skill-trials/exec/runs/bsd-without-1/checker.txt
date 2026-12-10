@@ -1,0 +1,11 @@
+WARN  create_expense: concurrency control is declared but no conflict error (409, 412 or 428) is
+WARN  submit_expense: no validation error (400 or 422) declared for a request body
+ERROR approve_expense: approval_window_closed (403) is marked retryable, but repeating the same request cannot change that outcome
+WARN  approve_expense: no validation error (400 or 422) declared for a request body
+ERROR approve_expense: 'expense.approved' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+WARN  reimburse_expense: no validation error (400 or 422) declared for a request body
+WARN  reimburse_expense: downstream 'payout provider POST /payouts' backs off without jitter; synchronised retries arrive in waves
+ERROR reimburse_expense: 'expense.reimbursed' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+ERROR payout_webhook: unknown request fields are accepted on a write (mass assignment)
+WARN  payout_webhook: concurrency control is declared but no conflict error (409, 412 or 428) is
+9 operation(s): 4 error(s), 6 warning(s)

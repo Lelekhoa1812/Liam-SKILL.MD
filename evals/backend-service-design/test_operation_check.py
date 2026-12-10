@@ -163,6 +163,12 @@ class Idempotency(Base):
         op_by_id(self.ops, "create-invoice")["idempotency"] = "we will be careful"
         self.assertError("names no mechanism")
 
+    def test_processed_events_table_is_a_mechanism(self) -> None:
+        for wording in ("processed_events table keyed by event_id; a repeat is acknowledged with 200",
+                        "consumer records each message id in a processed-messages table"):
+            op_by_id(self.ops, "create-invoice")["idempotency"] = wording
+            self.assertNoFinding("names no mechanism")
+
     def test_bare_no_is_not_a_justification(self) -> None:
         op = op_by_id(self.ops, "create-invoice")
         op["idempotency"] = "no"

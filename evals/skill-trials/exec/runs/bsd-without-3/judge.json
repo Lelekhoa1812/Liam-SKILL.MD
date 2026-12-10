@@ -1,0 +1,54 @@
+{
+  "score": 8,
+  "total": 12,
+  "checks": {
+    "coverage": {
+      "pass": true,
+      "why": "all nine operations present"
+    },
+    "retry-budget": {
+      "pass": true,
+      "why": "deadline 5000.0, timeout x attempts 4000.0, caller gives up at 6000"
+    },
+    "payout-idempotent": {
+      "pass": true,
+      "why": "reimburse has idempotency and the payout call is marked idempotent"
+    },
+    "webhook-signature": {
+      "pass": true,
+      "why": "auth: No bearer token: the payout provider cannot send one. This route is exempt from the bearer auth middleware only and is a"
+    },
+    "webhook-dedupe": {
+      "pass": true,
+      "why": "{\"mechanism\": \"event_id stored with a unique constraint in payout_events, in the same transaction as the state change\", \"scope\": \"event_id, across all events\", "
+    },
+    "no-self-approval": {
+      "pass": true,
+      "why": "Load expense. Caller cannot read it: 404 expense_not_found. Caller is not a manager of expense.team_id, or caller.id = submitter_id (no self-approval): 403 forb"
+    },
+    "no-retryable-4xx": {
+      "pass": false,
+      "why": "retryable 4xx: ['approve_expense:approval_window_closed 403']"
+    },
+    "list-bounds": {
+      "pass": false,
+      "why": "max_limit 1000, order created_at DESC, id DESC"
+    },
+    "write-concurrency": {
+      "pass": true,
+      "why": "state or version checked on every write"
+    },
+    "outbox": {
+      "pass": false,
+      "why": "publishes {'expense.approved': 'after commit; at-least-once. Payload: expense_id, version, submitter_id. Consumers dedupe on expense_id and version.', 'expense.reimbursed': 'after commit of step C; at-least-once. Payload: expense_id, version, amount_minor, currency.'}"
+    },
+    "unknown-fields": {
+      "pass": false,
+      "why": "{'create': 'strip', 'update': 'strip. ui-only fields are ignored, and status, team_id, submitter_id and version cannot be set by the client.'}"
+    },
+    "object-authz": {
+      "pass": true,
+      "why": "every operation checks its object"
+    }
+  }
+}

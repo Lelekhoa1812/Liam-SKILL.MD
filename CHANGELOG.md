@@ -20,7 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Routing gate: `scripts/routing_check.py` runs every trigger-queries fixture through the find-skill ranker in CI, with a ratchet file of known misses (`evals/routing/`).
 - Team overrides: a project adds rules to an installed skill in `.agents/overrides/<skill>.md`; `scripts/overrides.py` rejects overrides that loosen attribution, confirmation, secret or test rules. See `docs/team-overrides.md`.
 - `skill-authoring` gains `scripts/upstream_watch.py`, which reports when a pinned outside source has moved and which read files changed, without checking out or running it.
-- Trials for the eight new skills are in `evals/skill-trials/RESULTS.md` (round 4): 95% with the skill, 77% without; no lift for backend-service-design on its scenario, or on a harder one written for round 4b, where both arms reached the same decisions when read by hand.
+- Trials for the eight new skills are in `evals/skill-trials/RESULTS.md` (round 4): 95% with the skill, 77% without; no lift for backend-service-design on its scenario, or on a harder one written for round 4b, where both arms reached the same decisions when read by hand. An execution trial, where the agent writes the operations file, does show a lift (97% against 75% after a hand check; `exec/bsd_trial_part.py`).
 
 - Six new skills, written from scratch, each with standard-library scripts, script tests, a hygiene suite, trigger queries and a with/without trial:
   - `data-migration`: migration plan check and version-number helper (48 tests).
@@ -83,6 +83,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `build_report.py` now redacts the finished report, so secrets in free-text finding fields cannot reach `report.md`.
 
 ### Changed
+- `backend-service-design`'s checker accepts a processed-events table keyed by event or message id as an idempotency mechanism, as its own reference recommends; it reported "names no mechanism" before.
 - `qa-tester`, `test-driven-development`, `decision-records`, `security-review` and `elicitation-judgement` descriptions now cover requests they were missing (for example "try to break it", adding end-to-end tests to working features, "why is the code like this", custom static-analysis rules as a CI gate, and prototyping two options to compare). Adding tests to a feature that already works now belongs to `test-driven-development`, not `qa-tester`.
 - Brand neutrality, repo-wide. Outside project, author and company names are removed from skills, references, docs, tests, trial transcripts and `THIRD_PARTY_NOTICES.md`, and sources are described rather than named. Standards, papers and official docs stay citable. Git history is not rewritten.
 - `frontend-skill` is rewritten from scratch: every reference, `SKILL.md` and a new `scripts/ui_lint.py` (55 tests). The largest overlap with the earlier upstream is 0.4%, with a longest shared run of 10 words. `LICENSE.txt` and the licence frontmatter are removed. `prd-html` loses its provenance paragraph, since its text already showed no overlap.

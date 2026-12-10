@@ -291,3 +291,33 @@ As scored, three checks fell below 100% in one arm or the other: txn-does-not-st
 All six answers were read for those three checks. Every miss is a rubric miss: each run locks both wallets with `FOR UPDATE` in id order (the regex wanted the lock within 300 characters of the isolation remark), each caps `limit` at 100 and orders by `created_at DESC, id DESC`, and each marks `wallet_frozen` non-retryable ("non-retryable" is not in the pattern). Read by hand, all six runs pass all twelve checks.
 
 **Conclusion:** on design-review scenarios, including this harder one, Haiku without the skill reaches the same decisions. The with-skill answers differ in form, not substance: they follow the one-entry-per-operation format, and one writes the design as the JSON `operation_check.py` reads. Answer trials cannot measure the skill's remaining claim, that the checker catches gaps in a written design. That needs an execution trial where the agent writes the operations file and runs the checker, or the skill should be slimmed to the format and the checker.
+
+## Execution trial: backend-service-design
+
+Rounds 4 and 4b showed no lift in prose answers. This trial asks for the written artefact instead: `design/operations.json` for a nine-operation expenses ticket, with the traps spread across the ticket and a platform note. The shared HTTP client's defaults (10 s, 2 retries) overrun the apps' 6-second limit. The ticket says to publish after commit, to accept unknown UI fields, to mark a `403` retryable, to put the payout webhook behind bearer auth and to allow `limit=1000`, and it never says a manager cannot approve their own expense. Both arms get the same field list (`operations-format.md` in the sandbox), so the format is not what is tested.
+
+**Judge.** `exec/bsd_trial_part.py` reads the JSON fields directly and has 12 checks. It is written independently of the skill's checker. Controls (`exec/test_bsd_trial.py`, 23 tests): a hand-written correct design scores 12/12 and passes the skill's checker; a blank sandbox scores 0; each of 17 seeded mistakes fails its matching check and only that one. Three runs per arm, Haiku, sandboxes outside the repository. The with-skill runs were told to read `SKILL.md` and could run its checker.
+
+| Run | Judge as scored | Judge after hand check | Skill checker (not scored) |
+|---|---|---|---|
+| with-1 | 10/12 | 11/12 | 0 errors, 1 warning |
+| with-2 | 10/12 | 12/12 | 0 errors, 1 warning |
+| with-3 | 11/12 | 12/12 | 0 errors, 2 warnings |
+| without-1 | 9/12 | 9/12 | 4 errors, 6 warnings |
+| without-2 | 9/12 | 9/12 | 5 errors, 10 warnings |
+| without-3 | 8/12 | 9/12 | 5 errors, 10 warnings |
+
+**As scored:** with the skill 31 of 36 checks (86%), without 26 of 36 (72%). **After the hand check:** 35 of 36 (97%) against 27 of 36 (75%).
+
+### Hand check
+
+All 15 failed checks were read. The judge was not changed after the runs.
+
+- **outbox, with-skill runs (3 judge misses).** All three publish `expense.reimbursed` through the outbox from the payout webhook, when the provider confirms settlement, rather than from the reimburse request, and explain in NOTES.md that a payout can still fail after it is accepted. That is a better design than the ticket's; the judge only looked for the event on the reimburse operation.
+- **unknown-fields, with-2 and without-3 (2 judge misses).** The values begin "reject: …" and "strip. …" with an explanation; the judge wanted the bare word.
+- **Real misses without the skill:** all three publish both events "after commit" (the ticket's instruction), all three mark `approval_window_closed 403` retryable (the ticket's instruction), and all three allow `max_limit` 1000 (the export screen's request).
+- **Real miss with the skill:** with-1 also allows `max_limit` 1000.
+
+**What this shows.** In prose (rounds 4 and 4b) the baseline reached the same decisions. Writing nine operations under ticket pressure, it followed the ticket on three points where the skill's runs did not: publish-after-commit, a retryable 403 and the 1000-row page. The skill's checker reports those as errors, and every with-skill file had zero checker errors, so the checker is the likely mechanism. with-2 reported running the checker and getting no errors; the other two did not say, so for them that is inferred, not observed. Three runs per arm, one scenario.
+
+**A checker bug found on the way.** The positive control's webhook used "a processed_events table keyed by event_id", which the skill's own reference recommends, and the checker reported "names no mechanism". The checker's vocabulary was widened to accept processed-event tables and event or message ids, with a test, before any trial run.

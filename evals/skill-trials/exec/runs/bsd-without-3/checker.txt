@@ -1,0 +1,16 @@
+WARN  create_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+ERROR create_expense: concurrency 'Each call inserts a new row, so there is no row contention. Duplicate drafts from client retries are prevented only when the Idempotency-Key is sent.' names no recognisable mechanism
+WARN  update_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+WARN  submit_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+WARN  submit_expense: no validation error (400 or 422) declared for a request body
+WARN  approve_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+ERROR approve_expense: approval_window_closed (403) is marked retryable, but repeating the same request cannot change that outcome
+WARN  approve_expense: no validation error (400 or 422) declared for a request body
+ERROR approve_expense: 'expense.approved' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+WARN  reimburse_expense: unknown fields are stripped silently; rejecting them surfaces client mistakes
+WARN  reimburse_expense: downstream 'payout_provider POST /payouts' backs off without jitter; synchronised retries arrive in waves
+ERROR reimburse_expense: 'expense.reimbursed' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+WARN  payout_webhook: unknown fields are stripped silently; rejecting them surfaces client mistakes
+WARN  payout_webhook: concurrency control is declared but no conflict error (409, 412 or 428) is
+ERROR payout_webhook: 'expense.reimbursement_failed' is published outside the write's transaction; a crash between commit and publish loses or invents the message (use an outbox)
+9 operation(s): 5 error(s), 10 warning(s)
