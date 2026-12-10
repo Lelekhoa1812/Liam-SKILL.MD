@@ -14,7 +14,9 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 STAGES = (
@@ -29,6 +31,15 @@ DEFAULT_STALL_AFTER = 2
 MAX_ITERATIONS_LIMIT = 50
 STALL_AFTER_LIMIT = 10
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED = 0, 1, 2
+CONTRACT = "refine-loop-status/1"
+# How each decide() answer maps to the state an orchestrator acts on.
+STATE_OF = {
+    "continue": "running",
+    "complete": "done",
+    "stop_requested": "blocked",
+    "stop_budget": "failed",
+    "stop_stalled": "failed",
+}
 
 
 class LoopError(Exception):
@@ -254,6 +265,51 @@ def stop(path: Path, reason: str) -> dict:
     return entry
 
 
+def status(path: Path) -> dict:
+    """The machine-readable status an orchestrator reads; see references/orchestrator-contract.md."""
+    goal, entries = read_journal(path)
+    verdict_now = decide(path)
+    records = stage_records(entries)
+    done = completed_iterations(entries)
+    last = records[-1] if records else None
+    last_revalidate = done[-1] if done else None
+    stops = [e for e in entries if e.get("type") == "stop"]
+    state = STATE_OF[verdict_now["decision"]]
+    return {
+        "contract": CONTRACT,
+        "goal": goal["goal"],
+        "state": state,
+        "decision": verdict_now["decision"],
+        "reason": verdict_now["reason"],
+        "needs_human": state in ("blocked", "failed"),
+        "question": stops[-1]["reason"] if stops else None,
+        "iterations_completed": verdict_now["iterations_completed"],
+        "max_iterations": goal["max_iterations"],
+        "next": verdict_now["next"],
+        "last_stage": None if last is None else {
+            "iteration": last["iteration"], "stage": last["stage"], "status": last["status"], "summary": last["summary"],
+        },
+        "acceptance": None if last_revalidate is None else last_revalidate["acceptance"],
+        "open_findings": None if last_revalidate is None else last_revalidate["open_findings"],
+        "signature": None if last_revalidate is None else last_revalidate["signature"],
+        "updated": utc_now(),
+    }
+
+
+def write_atomic(target: Path, payload: dict) -> None:
+    """Write the status file so a reader never sees half of it."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".status-", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        os.replace(tmp, target)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Journal and gatekeeper for a continuous refine loop.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -281,6 +337,10 @@ def build_parser() -> argparse.ArgumentParser:
     dec = commands.add_parser("decide", help="say whether the loop continues, completes or stops")
     dec.add_argument("journal", type=Path)
 
+    stat = commands.add_parser("status", help="print the orchestrator status contract as JSON")
+    stat.add_argument("journal", type=Path)
+    stat.add_argument("--write", type=Path, help="also write it atomically to this file")
+
     halt = commands.add_parser("stop", help="end the loop and record why")
     halt.add_argument("journal", type=Path)
     halt.add_argument("--reason", required=True)
@@ -303,6 +363,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(next_stage(args.journal)))
         elif args.command == "decide":
             print(json.dumps(decide(args.journal), indent=2))
+        elif args.command == "status":
+            payload = status(args.journal)
+            if args.write:
+                write_atomic(args.write, payload)
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
         elif args.command == "stop":
             stop(args.journal, args.reason)
             print("stopped")

@@ -5,6 +5,23 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Eight new skills, written from scratch after a gap review of two public skill libraries (nothing copied; every file passed the copy check), each with standard-library scripts, script tests, a hygiene suite, trigger queries and a with/without trial:
+  - `agent-instructions`: sets up, audits and prunes AGENTS.md and similar files, with an instructions linter and a long-document splitter (102 tests).
+  - `codebase-tracing`: anchored, evidence-marked tracing notes, with an anchor checker and an entry-point finder (124).
+  - `large-scale-change`: done-search, per-unit ledger and gate for cross-cutting changes (74).
+  - `technology-selection`: option matrix with vetoes, dated evidence and a sensitivity check (88).
+  - `security-remediation`: findings ledger from triage to independent verification (77).
+  - `delivery-retrospective`: git-history measures and an action-item checker (92).
+  - `backend-service-design`: per-operation checker for idempotency, concurrency, errors, retries and limits (96).
+  - `ai-chat-experience`: chat states-spec checker and an unsafe-rendering scan (121).
+- `continuous-refine-loop` can run hands-off for an orchestrator: `loop_state.py status` writes a versioned status file, and `references/orchestrator-contract.md` sets the hand-over rules.
+- `project-planner` checks a ticket tree (initiatives, epics, stories and their dependencies), prints a build order and the impact of a change with `scripts/tree_check.py`.
+- `pr-review-and-description` walks a reviewer through a change in reading order, with `scripts/reading_order.py`.
+- Routing gate: `scripts/routing_check.py` runs every trigger-queries fixture through the find-skill ranker in CI, with a ratchet file of known misses (`evals/routing/`).
+- Team overrides: a project adds rules to an installed skill in `.agents/overrides/<skill>.md`; `scripts/overrides.py` rejects overrides that loosen attribution, confirmation, secret or test rules. See `docs/team-overrides.md`.
+- `skill-authoring` gains `scripts/upstream_watch.py`, which reports when a pinned outside source has moved and which read files changed, without checking out or running it.
+- Trials for the eight new skills are in `evals/skill-trials/RESULTS.md` (round 4): 95% with the skill, 77% without; no lift for backend-service-design on its scenario.
+
 - Six new skills, written from scratch, each with standard-library scripts, script tests, a hygiene suite, trigger queries and a with/without trial:
   - `data-migration`: migration plan check and version-number helper (48 tests).
   - `ci-pipeline-design`: path-scope planner, JUnit summary and an aggregate gate (51).
@@ -66,6 +83,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `build_report.py` now redacts the finished report, so secrets in free-text finding fields cannot reach `report.md`.
 
 ### Changed
+- `qa-tester`, `test-driven-development`, `decision-records`, `security-review` and `elicitation-judgement` descriptions now cover requests they were missing (for example "try to break it", adding end-to-end tests to working features, "why is the code like this", custom static-analysis rules as a CI gate, and prototyping two options to compare). Adding tests to a feature that already works now belongs to `test-driven-development`, not `qa-tester`.
 - Brand neutrality, repo-wide. Outside project, author and company names are removed from skills, references, docs, tests, trial transcripts and `THIRD_PARTY_NOTICES.md`, and sources are described rather than named. Standards, papers and official docs stay citable. Git history is not rewritten.
 - `frontend-skill` is rewritten from scratch: every reference, `SKILL.md` and a new `scripts/ui_lint.py` (55 tests). The largest overlap with the earlier upstream is 0.4%, with a longest shared run of 10 words. `LICENSE.txt` and the licence frontmatter are removed. `prd-html` loses its provenance paragraph, since its text already showed no overlap.
 - `accessibility-audit` description: a colon made the YAML invalid and broke the planner catalog build. The planner knowledge file is regenerated, from a stale 29 skills to 57, and so is the site catalog.

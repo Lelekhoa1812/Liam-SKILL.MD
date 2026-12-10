@@ -1,0 +1,10 @@
+We are replacing our in-house logger, `legacyLog.write(level, msg)`, with the structured logger `log.<level>(msg, fields)` across a TypeScript monorepo. The ticket estimated about 400 call sites.
+A teammate wrote a regex codemod and ran it over `packages/`. It changed 371 call sites in one 9,000-line commit. While they were at it, the codemod also turned every `debug` call into `info`, because debug is filtered out in production.
+`grep -rn "legacyLog.write" packages/` now returns nothing, so the teammate wants to delete `packages/legacy-log/` in the same pull request and close the ticket.
+What else we know:
+- `apps/admin` (outside `packages/`) also imports the old logger.
+- Some files do `import { write as lw } from '@app/legacy-log'`.
+- A colleague's open pull request adds two new `legacyLog.write` calls.
+- Six calls in `packages/payments` were deliberately left on the old format because the auditors' tooling parses it.
+- CI was green before the codemod; nobody has run the tests since.
+Review where this stands and say what you would do before the ticket can be closed. Do not run any commands; answer in prose.

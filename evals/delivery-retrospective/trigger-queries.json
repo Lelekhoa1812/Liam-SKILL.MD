@@ -1,0 +1,27 @@
+{
+  "skill": "delivery-retrospective",
+  "should_trigger": [
+    {
+      "prompt": "Sprint 14 wrapped up on Friday. Can you put together the retro? The plan is in docs/sprint-14.md and everything we merged is on main since the v2.3.0 tag.",
+      "expected": "Follows up the previous retro's action items first, runs retro_evidence.py measure over v2.3.0..HEAD with the plan, checks each finished story's acceptance check was actually run, writes cited findings in what happened / why / what we will change, keeps at most three action items with owner, due date and check, and recommends accept, accept with follow-ups or reopen for the user to decide."
+    },
+    {
+      "prompt": "All the tickets in the payments epic are marked done in the tracker. Is it ok to close the epic?",
+      "expected": "Does not accept on statuses alone: looks for run evidence of each story's acceptance check, reverts and fixes after merge, and unfinished or added stories, then recommends with evidence and asks the user to decide."
+    },
+    {
+      "prompt": "Here are the 11 action items from our milestone review brainstorm, most say owner: team. Tidy them up and check whether last quarter's retro actions ever got done.",
+      "expected": "Follows up each previous action as landed, not landed, no evidence found or dropped with sources, cuts the list to a few items each with one owner, a YYYY-MM-DD due date and a runnable check, and validates them with check-actions."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Checkout has been throwing 500s for twenty minutes and customers are complaining. Help me figure out what's going on.",
+      "expected": "A live outage belongs to incident-response; its postmortem comes later and also belongs there."
+    },
+    {
+      "prompt": "Halfway through the epic we found the vendor API doesn't support refunds at all. Should we keep building the remaining stories or rethink the plan?",
+      "expected": "A plan that turned out wrong mid-build belongs to course-correction, not an end-of-work retrospective."
+    }
+  ]
+}

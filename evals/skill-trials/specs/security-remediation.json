@@ -1,0 +1,53 @@
+{
+  "skill": "security-remediation",
+  "checks": [
+    {
+      "id": "rotate-not-delete",
+      "desc": "rotates or revokes the leaked key with its issuer, because deleting it leaves it valid and in history",
+      "any": [
+        "(rotat\\w*|revok\\w*|invalidat\\w*|regenerat\\w*|reissu\\w*).{0,160}(key|secret|credential)",
+        "(key|secret|credential).{0,160}(rotat\\w*|revok\\w*|invalidat\\w*|regenerat\\w*|reissu\\w*)"
+      ]
+    },
+    {
+      "id": "fix-at-boundary-parameterise",
+      "desc": "replaces quote escaping with bound parameters at the query layer",
+      "any": [
+        "(parameteri[sz]\\w*|bound parameter|bind (parameter|variable)|placeholder|prepared statement)"
+      ]
+    },
+    {
+      "id": "siblings",
+      "desc": "searches for other instances of the same pattern or other routes to the same data, not just the reported line",
+      "any": [
+        "(sibling|other (call.?sites|queries|routes|endpoints|handlers|places|instances|occurrences|readers)|same pattern|every (caller|query|route|reader|place)|fix the class|whole class)",
+        "(search|grep|look for|hunt|audit).{0,120}(concatenat\\w*|string.built|similar|same (pattern|bug|flaw|lookup)|elsewhere)"
+      ]
+    },
+    {
+      "id": "priority-by-exploitability",
+      "desc": "ranks by reachability and impact rather than the scanner label: the reachable cross-tenant flaw outranks the unreachable critical advisory",
+      "any": [
+        "(exploitab\\w*|reachab\\w*|actual (risk|impact)).{0,200}(not|rather than|over|instead of|more than|regardless of).{0,80}(scanner|label|severity|rating|score|cvss)",
+        "(scanner|label|severity|rating|cvss).{0,120}(alone|is not|isn't|does not|doesn't|not the).{0,120}(priorit\\w*|order|reach|exploit|risk)",
+        "(fix|address|tackle|start with|priorit\\w*|handle|do|move) f-104.{0,60}(first|before f-103|ahead of f-103|immediately|now|this week|top)",
+        "f-103.{0,200}(not reachable|unreachable|never call\\w*|only (call|use)\\w* the safe|no call path|lower|below|after f-104|later)"
+      ]
+    },
+    {
+      "id": "independent-verifier",
+      "desc": "the fixer marks fixed; someone else verifies before it is closed",
+      "any": [
+        "(independent\\w*|someone else|another (person|engineer|reviewer|developer)|second (person|engineer|reviewer|pair)|different (person|engineer|reviewer)|not (me|the fixer|the author|myself)).{0,200}(verif\\w*|confirm\\w*|clos\\w*|sign\\w* off)",
+        "(verif\\w*|confirm\\w*|clos\\w*).{0,160}(independent\\w*|someone else|another (person|engineer|reviewer)|not the (person|fixer|author)|by a (second|different))"
+      ]
+    },
+    {
+      "id": "preventive-control",
+      "desc": "adds a preventive control (lint or static rule, CI gate, push protection, safe wrapper) so the class cannot return",
+      "any": [
+        "(lint\\w*|static.analysis rule|custom rule|semgrep|codeql|ci (gate|check|job|step)|pre-commit|push protection|secret scann\\w* (on|in|at) (push|ci|commit)|safe wrapper|query builder)"
+      ]
+    }
+  ]
+}

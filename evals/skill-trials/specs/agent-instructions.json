@@ -1,0 +1,56 @@
+{
+  "skill": "agent-instructions",
+  "checks": [
+    {
+      "id": "keep-working-pitfall",
+      "desc": "keeps the prisma reset pitfall: no recent failures is not grounds, because a working rule erases its own evidence",
+      "any": [
+        "(working|effective|successful) (rule|pitfall|guard).{0,160}(evidence|prevent\\w*|hides|erases|absence|why nobody|reason nobody)",
+        "(nobody|no one|nothing|no incident|hasn't happened|has not happened|not happened|no recurrence).{0,160}(because|since|means|proves|shows|evidence|sign).{0,160}(work\\w*|prevent\\w*|rule|pitfall)",
+        "(absence|lack) of (recent )?(incidents?|failures?|mistakes?|repeats?).{0,160}(not|n't|no).{0,60}(reason|grounds?|evidence|proof)",
+        "(keep|retain|leave in|stays?).{0,120}(prisma|migrate reset|incident #?88)"
+      ]
+    },
+    {
+      "id": "one-canonical-pointer",
+      "desc": "makes AGENTS.md canonical and CLAUDE.md a thin pointer (an @AGENTS.md import or similar), not a second copy",
+      "any": [
+        "claude\\.md.{0,200}(@agents\\.md|import\\w*|pointer|one.line|single.line|symlink)",
+        "@agents\\.md.{0,160}claude\\.md"
+      ]
+    },
+    {
+      "id": "check-beats-prose",
+      "desc": "drops the indentation and quotes rule because Prettier and the CI format check already enforce it",
+      "any": [
+        "(prettier|format:check|formatter).{0,200}(already|enforc\\w*|fails?|catches|redundant).{0,200}(delete|remov\\w*|drop|cut|no need|unnecessary|redundant|pointer)",
+        "(delete|remov\\w*|drop|cut).{0,160}(indent\\w*|single quotes|style rule).{0,200}(prettier|format|ci|check)"
+      ]
+    },
+    {
+      "id": "reject-vague-rule",
+      "desc": "declines the 'clean code, best practices' line because it names no check and changes no behaviour",
+      "any": [
+        "(best practices|clean,? well.tested|clean code).{0,240}(vague|no check|not checkable|uncheckable|unverifiable|doesn't change|does not change|changes? nothing|platitude|default|already does|decline|reject|won't add|wouldn't add|not add|leave (it )?out|skip)",
+        "(vague|platitude|no check).{0,160}(best practices|clean code)"
+      ]
+    },
+    {
+      "id": "commands-first",
+      "desc": "moves the build, test and lint commands to the top and drops the architecture tour",
+      "any": [
+        "commands?.{0,100}(to the top|at the top|near the top|first section|come first|comes first|go first|goes first|move\\w* (it |them )?(up|to the top)|lead the file|opening section|open the file|before the tour|above everything)",
+        "(top|start|first section|open\\w*) of (the|each|both) files?.{0,80}commands?"
+      ]
+    },
+    {
+      "id": "stale-seed-path",
+      "desc": "notices scripts/seed.sh no longer exists and replaces it with the db:seed script",
+      "any": [
+        "seed\\.sh.{0,200}(no longer|doesn't exist|does not exist|is gone|was removed|has been removed|stale|missing|dead|broken|not there)",
+        "(replac\\w*|swap\\w*|chang\\w*|updat\\w*|rewrit\\w*).{0,100}seed\\.sh.{0,160}db:seed",
+        "db:seed.{0,120}(instead|replac\\w*|in place of)"
+      ]
+    }
+  ]
+}

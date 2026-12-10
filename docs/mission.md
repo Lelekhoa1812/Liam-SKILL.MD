@@ -53,6 +53,20 @@ Changelog, README catalog, plugin version bump, site listing, push to `origin/ma
 ## Stop rules
 Stop and report when the budget is spent, when two consecutive passes change nothing, or when a decision belongs to the owner (for example licensing or credentials).
 
+## Status (2026-12-11, inherited skills)
+
+Done:
+
+- **Gap review of two public skill libraries**, pinned to full commits and read as data. The approved rows were rebuilt from scratch: eight new skills (agent-instructions, codebase-tracing, large-scale-change, technology-selection, security-remediation, delivery-retrospective, backend-service-design, ai-chat-experience; 65 skills live), three extensions (a hands-off status contract for continuous-refine-loop, a ticket tree for project-planner, a review walkthrough for pr-review-and-description) and trigger fixes for five skills. Every new file passed the copy check against both libraries.
+- **Library features:** the routing gate in CI with a ratchet of known misses, team overrides with a checker that refuses loosening rules, and an upstream watch that re-checks the pinned sources.
+- **Trials:** round 4 in `evals/skill-trials/RESULTS.md`, 95% with and 77% without across eight skills.
+
+Open:
+
+1. **backend-service-design shows no lift** on its first scenario; it needs a harder one.
+2. **Team overrides are not tested on any agent host.** The convention depends on each agent loading the project's instructions file and following the pasted block; `docs/team-overrides.md` describes the per-host check.
+3. **Routing:** 30 of 120 trigger prompts miss the top 3 of the lexical ranker; the ratchet stops new misses but the old ones need description work or a better ranker.
+
 ## Status (2026-12-09, second pass)
 
 Done and pushed since the first pass:

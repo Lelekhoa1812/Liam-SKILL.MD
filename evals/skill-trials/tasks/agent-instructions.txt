@@ -1,0 +1,9 @@
+You look after the agent instruction files of a TypeScript monorepo. The team uses Claude Code and Cursor. The root `AGENTS.md` (180 lines) and `CLAUDE.md` (170 lines) are near copies of each other that have drifted. Both open with an architecture tour (folder list, tech stack) and put the Commands section at the bottom. A teammate wants them tidied and sent these notes:
+
+1. Delete the pitfall "Never run `prisma migrate reset` against the shared dev database; it wipes everyone's data (2025-11-04, incident #88)". Nobody has done it in over a year, so it is dead weight.
+2. Keep "Use 2-space indentation and single quotes". Prettier is configured and `pnpm format:check` runs in CI, but agents should still be told.
+3. Add "Always write clean, well-tested code following best practices."
+4. Leave the Commands section at the bottom, since the tour gives context first.
+5. Leave "Run `scripts/seed.sh` to load fixtures" as it is. (`scripts/` now holds only `deploy.sh` and `reset-db.ts`, and `package.json` has a `db:seed` script.)
+
+Propose the new layout of both files and say what you would do with each note, and why. Do not run any commands; answer in prose.

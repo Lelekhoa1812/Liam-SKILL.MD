@@ -1,6 +1,6 @@
 ---
 name: pr-review-and-description
-description: Write a pull request description a reviewer can act on, size and split a change into reviewable pull requests, and review someone else's pull request in priority order (correctness, tests, design, style) with clear blocking versus non-blocking comments. Use when the user says write a PR description, PR body, pull request summary, describe this PR, split this PR, is this PR too big, review this PR, review my pull request, or request changes. Includes a PR description template. Do not use for a commit message on its own, changelog or release notes, or a review of uncommitted local code with no pull request.
+description: Write a pull request description a reviewer can act on, size and split a change into reviewable pull requests, review someone else's pull request in priority order (correctness, tests, design, style) with clear blocking versus non-blocking comments, and walk a reviewer through a change in reading order. Use when the user says write a PR description, PR body, pull request summary, describe this PR, split this PR, is this PR too big, review this PR, review my pull request, walk me through this PR or change, or request changes. Includes a PR description template. Do not use for a commit message on its own, changelog or release notes, or a review of uncommitted local code with no pull request.
 ---
 
 # Pull request descriptions and reviews
@@ -12,6 +12,7 @@ A pull request asks for a decision: merge this, or change it first. The descript
 - The user asks for a PR title, a PR body, or a summary to paste into a pull request.
 - The user asks whether a change is too large, or how to split it into smaller pull requests.
 - The user asks you to review a pull request, or to draft review comments on one.
+- The user asks to be walked through a commit, pull request, branch or folder in reading order so they can review it themselves. Follow [references/walkthrough.md](references/walkthrough.md) and order the files with `scripts/reading_order.py`.
 - Do not use this for a commit message alone (use your commit guidance), for changelog or release notes (use the release skill), or for reviewing uncommitted local code that has no pull request.
 
 ## Workflow: write the description
@@ -143,6 +144,7 @@ Looks good: the error code and the partial-import behaviour match the descriptio
 ## References
 
 - [references/template.md](references/template.md): the PR description template. Copy it when writing a description.
+- [references/walkthrough.md](references/walkthrough.md): a guided walkthrough of a change for a human reviewer: fix the scope at the merge base, order the files with `scripts/reading_order.py` (contract, core, wiring, UI, tests, docs, skim), open with the map, walk in small steps, and close with what only the reviewer can decide. Read this when someone wants to understand a change rather than receive your review.
 
 ## Git attribution
 

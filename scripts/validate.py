@@ -82,6 +82,26 @@ class Report:
             return str(where)
 
 
+def text_of_key(path: Path, key: str) -> str:
+    """The raw single-line value of a top-level frontmatter key, as written."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    end = text.find("\n---", 4)
+    for line in text[4:end if end != -1 else None].splitlines():
+        if line.startswith(key + ":"):
+            return line[len(key) + 1:].strip()
+    return ""
+
+
+def unsafe_plain_scalar(value: str) -> bool:
+    """True when an unquoted YAML scalar holds text that strict parsers read as a mapping or comment."""
+    if not value or value[0] in "\"'>|":
+        return False
+    return ": " in value or " #" in value or value.endswith(":")
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, str] | None, str]:
     """Minimal YAML frontmatter reader: scalars, folded (>) and literal (|) blocks."""
     if not text.startswith("---\n"):
@@ -159,6 +179,8 @@ def check_skill(skill_dir: Path, readme: str, rep: Report) -> None:
         rep.error(skill_md, f"description is {len(desc)} chars; the portable limit is 1024")
     elif len(desc) < 80:
         rep.warn(skill_md, "description is very short; say what the skill does and when to use it")
+    if unsafe_plain_scalar(text_of_key(skill_md, "description")):
+        rep.error(skill_md, "description contains ': ' or ' #' without quotes; strict YAML parsers reject it, so wrap it in double quotes")
 
     if body.count("\n") + 1 > 500:
         rep.warn(skill_md, "SKILL.md body exceeds 500 lines; move detail into references/")

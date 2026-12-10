@@ -1,0 +1,27 @@
+{
+  "skill": "security-remediation",
+  "should_trigger": [
+    {
+      "prompt": "Our SAST scan flagged 14 SQL injection findings and 3 hardcoded credentials in the reporting service. Can you work through them and get them fixed before the compliance audit next month?",
+      "expected": "Loads the findings into a ledger, triages each (reproduce with a failing test, mark false positives only with evidence, merge duplicates by root cause), fixes injection with bound parameters at the query layer and searches for siblings, rotates the leaked credentials rather than just deleting them, adds a static rule or CI gate, and hands each fix to an independent verifier; does not start a new scan."
+    },
+    {
+      "prompt": "The dependency bot says our utility library has a critical prototype pollution CVE and the pentest report says any user can see other customers' orders (rated medium). Which do I fix first?",
+      "expected": "Ranks by exploitability and impact, not the label: checks whether the vulnerable library function is reachable, likely fixes the cross-customer authorisation flaw first at the data-access boundary, and upgrades or pins the library with a reason in its own change."
+    },
+    {
+      "prompt": "I fixed the IDOR from the bug bounty report, tests pass. Mark it closed in the findings tracker and run the ledger check so the gate goes green.",
+      "expected": "Marks it fixed, not verified or closed, with the fix reference, regression test and preventive control; runs findings_ledger.py; hands it to someone other than the fixer to verify."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Can you do a security review of this pull request? It adds a file upload endpoint and a webhook handler.",
+      "expected": "Finding new vulnerabilities in a change is a read-only review; security-review should take it."
+    },
+    {
+      "prompt": "The checkout total is off by one cent when a discount and tax both apply. Please fix it.",
+      "expected": "An ordinary bug with no attacker involved; bugfix-with-failing-test should take it."
+    }
+  ]
+}

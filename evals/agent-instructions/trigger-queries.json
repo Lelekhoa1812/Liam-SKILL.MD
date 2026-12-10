@@ -1,0 +1,27 @@
+{
+  "skill": "agent-instructions",
+  "should_trigger": [
+    {
+      "prompt": "our AGENTS.md is like 600 lines now and the agent ignores half of it. can you cut it down to what actually matters without losing anything important?",
+      "expected": "Inventories every instruction file, runs instructions_lint.py, settles each rule in a ledger (keep, rewrite, automate, move, delete with a named ground), moves commands to the top, turns formatter-enforced style into pointers at the check, and shows the result before writing."
+    },
+    {
+      "prompt": "Half the team uses Cursor and half uses Claude Code. Set up agent instructions for this repo so we don't have to maintain two copies of the same rules.",
+      "expected": "One canonical AGENTS.md holding the rules, CLAUDE.md as a one-line @AGENTS.md import, Cursor rules limited to tool-specific scoping, loading confirmed with a canary test, and commands verified against package.json or the Makefile."
+    },
+    {
+      "prompt": "The agent ran npm test at the root again instead of pnpm --filter api test and told me everything passed. Make sure it stops doing that.",
+      "expected": "Records a dated pitfall with evidence or, better, puts the exact working command at the top of the Commands section, and proposes a check (a root test script that fails or runs everything) so the mistake cannot recur silently."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write a new skill that teaches agents how to review Terraform plans, with a SKILL.md, references and a checker script.",
+      "expected": "Writing a reusable skill for many repositories belongs to skill-authoring, not a repository's instruction files."
+    },
+    {
+      "prompt": "Remember that I like short commit messages and British spelling, in every project I work on from now on.",
+      "expected": "One user's preferences across sessions and projects belong to auto-learning (or the user's own config), not a committed instruction file."
+    }
+  ]
+}

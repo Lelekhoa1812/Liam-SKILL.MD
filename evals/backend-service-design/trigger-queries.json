@@ -1,0 +1,27 @@
+{
+  "skill": "backend-service-design",
+  "should_trigger": [
+    {
+      "prompt": "Add a POST /orders/{id}/refunds endpoint to our Node API. It calls the payment provider to issue the refund and should publish a refund.created event to the event bus so the ledger service picks it up.",
+      "expected": "Designs the operation before coding: parsed body with unknown fields rejected, object-level check that the caller owns the order, an idempotency key with scope and retention passed through to the provider, the provider timeout treated as unknown and reconciled, the event written through an outbox in the same transaction, stable error codes with retryable flags, a deadline that fits the provider timeout and retries, and tests per decision."
+    },
+    {
+      "prompt": "Two support agents editing the same ticket keep overwriting each other's changes through our PATCH /tickets/:id handler. How should I fix the handler?",
+      "expected": "A lost update: add a version or ETag checked with If-Match in the UPDATE's WHERE clause, return 412 (428 when the precondition is missing), and add a concurrency test with barriers; notes that a transaction alone does not prevent it."
+    },
+    {
+      "prompt": "I'm writing the list endpoint for audit logs in our Go service. Product wants infinite scroll. What should the handler look like?",
+      "expected": "Cursor pagination with a default and maximum page size, an order ending in a unique tie-breaker, an opaque cursor validated and bound to the filter, the tenant filter applied on every page, and the operations design checked with operation_check.py."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Here's our openapi.yaml for the partner API. Can you review it against OWASP and tell me if the v2 changes are breaking before we publish?",
+      "expected": "A read-only review of an existing spec and a breaking-change check belong to api-audit."
+    },
+    {
+      "prompt": "We need to change the tickets.status column from a string to an enum table. There are 12 million rows and the old worker still writes strings. Plan it.",
+      "expected": "Changing stored data with existing writers is data-migration: expand, migrate, contract with fencing and a backfill."
+    }
+  ]
+}

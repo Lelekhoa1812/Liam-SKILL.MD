@@ -49,3 +49,7 @@ Some agents also read an instructions file in the repository root. This reposito
 2. Start a new session so the agent rescans its skills.
 3. Ask for something the description should match without naming the skill, and check that it loads.
 4. Confirm the result against the skill's own checklist.
+
+## Team overrides
+
+A project can add rules to an installed skill without forking it, through `.agents/overrides/<skill-name>.md` and one block in its own instructions file. See [team-overrides.md](team-overrides.md) for the convention, the protected rules an override cannot relax, and `scripts/overrides.py`, which checks the folder. Test each agent before relying on it, as described there.

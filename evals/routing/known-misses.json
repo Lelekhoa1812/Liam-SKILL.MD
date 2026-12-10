@@ -1,0 +1,40 @@
+{
+  "note": "Requests the finder does not yet route to their skill. Shrink this list; never grow it to make a failing check pass without saying why in the commit.",
+  "misses": [
+    "agent-instructions:97af42a999",
+    "backend-service-design:b64f6064cd",
+    "codebase-tracing:305ab707de",
+    "codebase-tracing:6829cf673c",
+    "codebase-tracing:d8b01195bd",
+    "course-correction:0e2813e1a9",
+    "data-migration:eb2f13c93b",
+    "incident-response:02c2b2d6d0",
+    "large-scale-change:ce20b3ea32",
+    "performance-investigation:5715ccc628",
+    "performance-investigation:d25073ccc1",
+    "qa-tester:03ce1b8946",
+    "qa-tester:07914f88ff",
+    "qa-tester:6d3d3df2d1",
+    "qa-tester:9a17ef471a",
+    "qa-tester:9e77ecbcea",
+    "qa-tester:9ef6e1971e",
+    "qa-tester:b3679ba9e7",
+    "qa-tester:c6c6d4a126",
+    "security-remediation:4f9cf0736e",
+    "security-remediation:e25de358c5",
+    "security-review:f61ddbf773",
+    "seo-audit:e0b69f18bc",
+    "stack-diagram:987ef579c0",
+    "systematic-debugging:2dfc19897d",
+    "systematic-debugging:5556155fb8",
+    "technology-selection:ecb97665ca",
+    "technology-selection:ffc9dca843",
+    "verification-before-completion:f453ef2ca3",
+    "verification-before-completion:f5ff948fcb"
+  ],
+  "near_miss_hits": [
+    "accessibility-audit:ad28932427",
+    "accessibility-audit:d547506996",
+    "agentic-researcher:e965aee217"
+  ]
+}

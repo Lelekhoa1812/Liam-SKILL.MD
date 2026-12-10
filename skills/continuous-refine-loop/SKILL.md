@@ -1,6 +1,6 @@
 ---
 name: continuous-refine-loop
-description: Runs a goal loop from any coding agent. State the goal and its acceptance checks, then keep cycling Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, recording each stage in a journal, until the checks pass on a fresh run or a stop rule applies. Use when the user asks for a /goal loop, says keep going until the tests, audit or acceptance criteria pass, or wants a change carried through to verified completion rather than declared done after one pass.
+description: "Runs a goal loop from any coding agent. State the goal and its acceptance checks, then keep cycling Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, recording each stage in a journal, until the checks pass on a fresh run or a stop rule applies. Also runs hands-off for an orchestrator: builds one story, ticket or bug fix end to end without questions and writes a machine-readable status (running, done, blocked, failed). Use when the user asks for a /goal loop, says keep going until the tests, audit or acceptance criteria pass, wants a change carried through to verified completion rather than declared done after one pass, or hands over a story to implement end to end autonomously. For a large change across many files use large-scale-change."
 ---
 
 # Continuous refine loop
@@ -73,6 +73,10 @@ The script exits with code 2 and a reason when a record is refused, so read its 
 - On `stop_requested`: give the reason recorded in the journal.
 
 Do not claim the goal is met unless the journal shows a passing Revalidate with no open findings.
+
+## Running hands-off
+
+When another agent, a scheduler or a CI job hands over one story or fix and nobody is watching, the cycle is the same, but the run never asks mid-way: a decision only a person can make becomes `stop --reason "<the exact question>"`. After every `decide`, write the status the caller reads with `loop_state.py status <journal> --write <status-file>`. Read [references/orchestrator-contract.md](references/orchestrator-contract.md) before a hands-off run: it lists what the hand-over must contain, the status fields, how each decision maps to `running`, `done`, `blocked` or `failed`, and the final report.
 
 ## Git attribution
 

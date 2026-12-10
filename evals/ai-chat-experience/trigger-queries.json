@@ -1,0 +1,27 @@
+{
+  "skill": "ai-chat-experience",
+  "should_trigger": [
+    {
+      "prompt": "Our assistant's Stop button just hides the spinner and aborts the fetch, but people say the agent still sent the email after they pressed it. How should stop work in the chat UI?",
+      "expected": "Stop is client abort plus a server cancel that ends generation and the running tool, a cancelled state confirmed by the server, an honest report when the effect was already committed, and the states checker's cancels_server rule."
+    },
+    {
+      "prompt": "We're adding a delete_records tool to our agent. Design what the user sees in the chat before it runs, and what happens if they say no.",
+      "expected": "Side-effecting tool gets an approval card with readable arguments, consequence and named buttons; approval binds those exact arguments; deny tells the agent and the run continues; spec checked with chat_states_check.py."
+    },
+    {
+      "prompt": "Can you build our support bot so it works in both Slack and Teams? Right now it posts a new message for every chunk of the reply and errors show up in the channel.",
+      "expected": "One core with an adapter per platform, replies in threads edited in place within edit-rate limits, cards with text fallbacks, errors sent privately, idempotent event handling."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our pricing page feels cluttered and the hero section has too many fonts. Can you tidy up the layout and typography?",
+      "expected": "General interface layout and typography belong to frontend-skill; there is no conversation or agent state involved."
+    },
+    {
+      "prompt": "The RAG answers keep citing the wrong policy version. Can you fix the retrieval and set up an eval set so we can measure it?",
+      "expected": "Retrieval quality and the evaluation pipeline belong to ai-dev-skills; ai-chat-experience only covers how citations are shown."
+    }
+  ]
+}

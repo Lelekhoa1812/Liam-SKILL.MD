@@ -10,6 +10,7 @@ Read this when the user points at someone else's skill, prompt pack or agent ins
 4. Write the change in your own words
 5. Prove it with the copy check
 6. What to record
+7. Watch the pins for changes
 
 ## 1. Pin what you read
 
@@ -65,3 +66,18 @@ When a file fails, find the shared passage and rewrite it from the idea; do not 
 ## 6. What to record
 
 Report to the user in chat, not in the repository, a commit message or a pull request (those are public and would name the source): the gap table with the approved rows marked, the pinned commit and licence name, the copy-check result for each file, and the checks you ran. The commit itself describes the change in this library's terms only. Do not claim the external project was reviewed in full if you read only part of it; say which paths you read.
+
+## 7. Watch the pins for changes
+
+A source you adapted from keeps changing: it fixes mistakes and adds ideas you may want. Keep the pins from step 1 in a JSON file outside the repository, or in an ignored folder such as `.upstream/`, because it names the sources and this library does not. `python3 <skill-dir>/scripts/upstream_watch.py example` prints the shape: one entry per source, with its URL, branch, full commit, the paths you read, the date you read them and the skills here that took ideas from it.
+
+Re-check the pins on a schedule (monthly is plenty) or before revising a skill that adapted them:
+
+```text
+python3 <skill-dir>/scripts/upstream_watch.py check --pins .upstream/pins.json --clone-root .upstream/cache --max-age-days 180
+```
+
+It reports each pin as `current`, `moved` (with the watched files that changed), `moved-no-watched-change`, `due-for-reread` or `unreachable`, and exits 1 unless every pin is current. It runs only `git ls-remote`, a metadata-only bare clone or fetch, and `git diff --name-status`; it never checks out or runs the source.
+
+A changed file is a reason to read the change, not to take it. Treat it as a new gap-table row (step 3) and ask before adopting anything. After re-reading, move the pin with `upstream_watch.py bump --pins <file> --id <id> --to <full-commit>`, so the next check compares from what you actually read.
+

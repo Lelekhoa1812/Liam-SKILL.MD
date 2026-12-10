@@ -102,3 +102,25 @@ class FileListing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlainScalars(unittest.TestCase):
+    def test_colon_space_in_unquoted_value_is_unsafe(self):
+        self.assertTrue(validate.unsafe_plain_scalar("Runs a loop in two modes: hands-off and guided."))
+
+    def test_hash_after_space_is_unsafe(self):
+        self.assertTrue(validate.unsafe_plain_scalar("Checks issue #12 style refs"))
+
+    def test_quoted_and_block_values_are_safe(self):
+        self.assertFalse(validate.unsafe_plain_scalar('"Two modes: a and b."'))
+        self.assertFalse(validate.unsafe_plain_scalar(">"))
+
+    def test_plain_value_without_markers_is_safe(self):
+        self.assertFalse(validate.unsafe_plain_scalar("Writes a handoff file for the next session, e.g. after a long run."))
+
+    def test_text_of_key_reads_raw_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "SKILL.md"
+            path.write_text('---\nname: x\ndescription: "a: b"\n---\nbody\n', encoding="utf-8")
+            self.assertEqual(validate.text_of_key(path, "description"), '"a: b"')
+

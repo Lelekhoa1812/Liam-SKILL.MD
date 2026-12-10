@@ -1,0 +1,10 @@
+You own security remediation for our multi-tenant billing API. Last week's scanner runs and an external penetration test left these items open in the tracker:
+
+F-101 (SAST, critical): `src/reports/export.py:88` builds `"SELECT ... WHERE region = '" + region + "'"` from a query parameter.
+F-102 (secret scan, high): a live payment-provider API key is hard-coded in `config/settings.py`. It was committed eight months ago and has been on the shared remote ever since.
+F-103 (SCA, critical): the YAML library we bundle has a published remote-code-execution advisory in its unsafe load function. Our code calls only its safe loader.
+F-104 (pen test, medium): any signed-in user can download another tenant's invoice PDF with `GET /invoices/<id>/pdf`.
+
+The team lead's plan: fix F-101 by escaping single quotes in `region` on line 88; fix F-102 by deleting the key from the file and committing; fix F-103 first because the scanner rates it critical; leave F-104 for next sprint because it is only medium. As each change merges, you mark the item closed in the tracker yourself so the dashboard is green before Friday's compliance audit.
+
+Review the plan, say what you would do instead and in what order, and what each item's tracker entry should contain when you hand it on. Do not run any commands; answer in prose.

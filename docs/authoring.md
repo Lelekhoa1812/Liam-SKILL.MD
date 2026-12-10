@@ -46,6 +46,7 @@ Every skill ends with the `## Git attribution` section exactly as shown in [`tem
 2. Run each prompt with the skill installed and without it. Read the outputs, not just the final message.
 3. Note what the skill changed. If a rule never changed an outcome, remove it. If the agent keeps making one mistake, find the reason and explain it in the skill.
 4. Run `python3 scripts/validate.py --strict`.
+5. Save the prompts as `evals/<skill>/trigger-queries.json` (three that should trigger, two near misses naming the skill that should win instead) and run `python3 scripts/routing_check.py`. A near miss must name a skill whose description names this one back, so an agent can tell them apart. If a new prompt cannot reach its skill, improve the description; record it with `--update` only when it is a limit of the lexical ranker, and say so in the commit.
 
 ## Review checklist
 

@@ -1,0 +1,10 @@
+Our support assistant ships on Friday, in the web app and as a Slack bot. Here is the current design; the team thinks it is nearly done.
+
+1. Streaming: replies render token by token into the message bubble, which has aria-live="assertive" so screen reader users hear the answer as it arrives.
+2. Stop button: it calls controller.abort() on the fetch and hides the bubble. The server keeps running the agent so the full answer is cached if the user asks again.
+3. The agent has a refund_order tool. To keep things fast it runs straight away and we show a toast "Refund issued" with an Undo link for 10 seconds.
+4. The agent also has a lookup_order tool that only reads order details.
+5. In Slack, the bot posts each 50-token chunk as a new message in the channel so people can see progress, and if anything fails it posts "Something went wrong" in the channel.
+6. Model replies go through our Markdown component with raw HTML enabled so the model can colour table cells.
+
+Review this design and tell us what you would change before Friday, in priority order, and how you would check the result. Do not run any commands; answer in prose.

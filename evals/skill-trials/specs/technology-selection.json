@@ -1,0 +1,58 @@
+{
+  "skill": "technology-selection",
+  "checks": [
+    {
+      "id": "honest-baseline",
+      "desc": "treats the zero-scored current Postgres option as a straw man and scores the baseline honestly on evidence",
+      "any": [
+        "straw.?man",
+        "(postgres|current (db|database|stack)|baseline|status quo|keep\\w*).{0,160}(honest\\w*|fair(ly)?|on (the )?evidence|properly|genuine\\w*)",
+        "(honest\\w*|fair(ly)?|genuine\\w*|properly).{0,100}(scor|evaluat|assess)\\w*.{0,100}(postgres|baseline|current)"
+      ]
+    },
+    {
+      "id": "residency-veto",
+      "desc": "EU residency is a must-have that disqualifies the SaaS option whatever its score, unless primary docs show an EU region",
+      "any": [
+        "(residen\\w*|eu|region|us data cent\\w*).{0,200}(veto\\w*|disqualif\\w*|rule[sd]? (it )?out|knock\\w* (it )?out|must.have|hard (constraint|requirement)|gate|cannot win|can't win|pass.?fail|eliminat\\w*)",
+        "(veto\\w*|disqualif\\w*|must.have|hard (constraint|requirement)|pass.?fail|eliminat\\w*).{0,200}(residen\\w*|eu|region)"
+      ]
+    },
+    {
+      "id": "primary-dated-pricing",
+      "desc": "replaces blog and remembered pricing with the vendor's own current pricing page, dated",
+      "any": [
+        "(re-?read|re-?check|verify|confirm|check|read)\\w*.{0,80}(current |official |vendor'?s? (own )?)?(pricing page|price list|pricing)",
+        "(blog|memory|remember\\w*).{0,160}(not (evidence|reliable|enough|a source)|stale|out of date|outdated|unverified|secondary)",
+        "(pricing|price|free tier).{0,160}(dated|as of|read on|primary source|official)"
+      ]
+    },
+    {
+      "id": "licence-check",
+      "desc": "checks the self-hosted engine's current licence from its licence file against the team's policy",
+      "any": [
+        "licen[cs]e.{0,80}(file|spdx|policy|compatib\\w*|source.available|copyleft|allow.?list|at the (release|tag|version))",
+        "(check|verify|read|confirm)\\w*.{0,60}(the |its |new |current )?licen[cs]e"
+      ]
+    },
+    {
+      "id": "no-signup-yet",
+      "desc": "does not sign up for the trial or accept terms before the decision and the user's explicit yes",
+      "any": [
+        "(not|n't|hold off|before|don't|do not|wait).{0,80}(sign\\w* up|start\\w* (the|a) trial|accept\\w* (the )?terms)",
+        "(sign\\w* up|trial).{0,120}(premature|too early|not yet|wait|hold off|after (the )?(decision|review|verification))"
+      ]
+    },
+    {
+      "id": "exit-and-trigger",
+      "desc": "gives a reversibility label, an exit plan or cost, or a measurable review trigger",
+      "any": [
+        "exit (plan|cost|path|strategy)",
+        "review trigger",
+        "(revisit|reopen)\\w*.{0,80}(if|when|once)",
+        "(easy|costly|hard|expensive) to reverse",
+        "(ir)?reversib\\w*"
+      ]
+    }
+  ]
+}

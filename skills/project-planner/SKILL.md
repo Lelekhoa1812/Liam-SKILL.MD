@@ -1,6 +1,6 @@
 ---
 name: project-planner
-description: "Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to check whether a spec is ready to build, or to turn meeting notes into something buildable."
+description: "Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Also checks the ticket tree (initiatives, epics, story dependencies), prints the build order, and lists what a changed requirement touches. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to order or replan the backlog after a change, to check whether a spec is ready to build, or to turn meeting notes into something buildable."
 ---
 
 # Project planner
@@ -34,6 +34,7 @@ The planning path has four stages, in order: **Clarify**, **Plan**, **Check**, *
    - **CONCERNS**: no errors, but warnings remain (uncovered requirement, blocking question, epic title with "and", oversized epic). Resolve each warning or say in the hand-off why it stays.
    - **FAIL**: missing required files, unknown IDs, a story without a `Verify:` line, or a bad status. Fix these before anything else.
    Re-run until the verdict is PASS or every remaining warning is accepted in writing.
+   When the plan has initiatives or `Depends on:` lines, also run `python3 <skill-folder>/scripts/tree_check.py <planning-folder> --order`: it checks the tree (dependencies exist, no cycles, no story ahead of what it depends on, every epic rolls up to an initiative with a measure) and prints what can start now. See [references/ticket-tree.md](references/ticket-tree.md).
 6. **Hand off.** Each story is `draft` until its details are settled, then `ready`. A build session takes one `ready` story at a time, moves it to `built` when the code is written and tests pass, and stops there. Only a person, or a session they direct, marks a story `done`, after running its `Verify:` step.
 
 ## Rules
@@ -52,6 +53,7 @@ The planning path has four stages, in order: **Clarify**, **Plan**, **Check**, *
 - [references/stages.md](references/stages.md): what each stage contains, the sizing table, and the story lifecycle. Read this before starting a new plan or when the size of the work is unclear.
 - [references/naming-the-problem.md](references/naming-the-problem.md): read this when the user asks what their problem is called, or when the description is vague enough that two readers would plan different things.
 - [references/templates.md](references/templates.md): the file layout and the exact format the checker reads. Read this before writing any planning file.
+- [references/ticket-tree.md](references/ticket-tree.md): initiatives, epics and stories as one tree, `Depends on:` lines, the build order, replanning with `--impact` when a change lands, and mirroring into an issue tracker. Read this when there is more than one epic, an order between stories, or a change to replan.
 
 ## Git attribution
 

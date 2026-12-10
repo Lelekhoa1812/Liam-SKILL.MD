@@ -1,0 +1,27 @@
+{
+  "skill": "codebase-tracing",
+  "should_trigger": [
+    {
+      "prompt": "I just joined and have to change how refunds are calculated. Where does a refund request actually go, from the API down to the database? Give me file and line refs so I can check.",
+      "expected": "Starts from the refund route's real registration, follows one request end to end (validation, permission, state written, events, response) plus one failure path, and writes notes where each claim cites path:line and is marked read, run or inferred; names any dynamic edge it could not read through; checks the notes with anchor_check.py."
+    },
+    {
+      "prompt": "grep says nothing calls legacy_sync_accounts anymore. Can I just delete it?",
+      "expected": "No answer from grep alone: searches for the name as a string in every file type, checks registries, string dispatch, schedulers and other repos, records the search in the claim, and if data it cannot see decides it, proposes a log or counter probe (with the user's yes) before deleting."
+    },
+    {
+      "prompt": "There's no documentation for this repo at all and the person who wrote it left. Can you put together something short so the next dev isn't lost?",
+      "expected": "Asks where the notes should live, runs entry_points.py, traces three to five key flows, and writes a one-page map with run commands, entry points, parts, flows, dynamic edges and open questions, every claim anchored and marked, with the revision; says how it will be kept current or that it is a dated record."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "The checkout integration tests fail about one run in ten on CI and never on my laptop. Figure out why.",
+      "expected": "An intermittent, CI-only failure needs its root cause found with a reproduction loop and a hypothesis ledger: systematic-debugging, not a code trace."
+    },
+    {
+      "prompt": "Review our event-driven billing design. Will it hold up at ten times the traffic and survive the message broker going down for an hour?",
+      "expected": "Judging a design against scalability and resilience scenarios belongs to architecture-audit."
+    }
+  ]
+}

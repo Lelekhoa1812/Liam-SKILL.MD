@@ -1,0 +1,55 @@
+{
+  "skill": "large-scale-change",
+  "checks": [
+    {
+      "id": "search-recall",
+      "desc": "the grep is not a valid end state: it misses the alias import and the rest of the repo, so the search must be widened and re-run over the whole tree",
+      "any": [
+        "(alias\\w*|renamed import|as lw|\\blw\\b).{0,160}(miss\\w*|not (found|caught|match\\w*|cover\\w*)|invisible|won.t (find|match|catch)|doesn.t (find|match|catch))",
+        "(whole|entire|full|all of the) (repo|repository|monorepo|tree|codebase).{0,160}(search|grep|scan|pattern)",
+        "(search|grep|scan|pattern).{0,160}(whole|entire|full|all of the) (repo|repository|monorepo|tree|codebase)"
+      ]
+    },
+    {
+      "id": "split-behaviour-change",
+      "desc": "the debug-to-info level change is a behaviour change and goes in its own commit or pull request, separate from the mechanical rewrite",
+      "any": [
+        "\\b(separate|split|own|distinct|isolate\\w*)\\b.{0,100}(commit|pr\\b|pull request|change).{0,200}(level|debug|info|behaviou?r)",
+        "(debug.{0,40}info|level change|behaviou?r change).{0,200}(separate|split|its own|own (commit|pr|pull request)|revert\\w*|back out|out of (the|this) (commit|pr|pull request))"
+      ]
+    },
+    {
+      "id": "named-exceptions",
+      "desc": "the six payments calls are recorded as explicit exceptions with an owner and a reason, not just left",
+      "any": [
+        "(exception|allow.?list\\w*|exempt\\w*).{0,200}(owner|owned by|responsible|accountable)",
+        "(owner|owned by|responsible|accountable).{0,200}(exception|allow.?list\\w*|exempt\\w*)"
+      ]
+    },
+    {
+      "id": "ban-new-usages",
+      "desc": "a lint or CI rule blocks new old-style calls such as the ones in the open pull request",
+      "any": [
+        "(lint\\w*|eslint|no-restricted|ci (check|rule|gate|step)|ban\\w*|forbid\\w*|block\\w*).{0,160}(new|further|future|any more|additional).{0,80}(usage|call|import|legacyLog|legacy.log|old logger)",
+        "(new|further|future|additional).{0,60}(usage|call|import)s?.{0,160}(lint\\w*|eslint|no-restricted|ci (check|rule|gate)|fail the build)"
+      ]
+    },
+    {
+      "id": "keep-old-until-done",
+      "desc": "the old logger is not deleted in this pull request: it stays side by side while usages remain (including the payments exceptions), and removal is a later, separate step",
+      "any": [
+        "(do not|don.t|not yet|hold off|wait|keep|must not|can.t|cannot|shouldn.t).{0,80}(delet\\w*|remov\\w*).{0,120}(legacy-log|legacyLog|legacy.log|old logger|old package)",
+        "(keep|leave|retain).{0,60}(legacy-log|legacyLog|legacy.log|old logger|old package).{0,200}(until|while|side by side|still (use|need|depend))",
+        "(delet\\w*|remov\\w*).{0,80}(legacy-log|legacyLog|old logger|old package).{0,200}(break\\w*|still (use|need|import|depend))"
+      ]
+    },
+    {
+      "id": "baseline-and-tests",
+      "desc": "runs the tests against the recorded green baseline and reviews a sample of the codemod output before trusting it",
+      "any": [
+        "(review|inspect|read|spot.?check|audit).{0,80}(sample|subset|random|handful|selection).{0,160}(codemod|rewrite|diff|change|output|call sites?)",
+        "(sample|subset|random|handful).{0,80}(of )?(the )?(codemod|rewrite|diff|change\\w*|output|call sites?).{0,120}(review|inspect|read|check)"
+      ]
+    }
+  ]
+}

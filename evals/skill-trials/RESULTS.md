@@ -242,3 +242,36 @@ Three runs per arm on Haiku. The with-skill runs were told to read `SKILL.md` fi
 - **Cost was similar**: 105k to 112k tokens a run in both arms, and 70 to 107 seconds.
 
 **What this shows.** On this fixture the scripts make the audit correct on an edge case that home-grown crawlers get wrong. They do not help with finding the defects, which a capable baseline does on its own when it can write code. I wrote the decoys knowing what the script handles, so the decoy set favours the script. A fixture built by someone else might have different edges. Other limits: three runs per arm, one fixture, sandboxing by instruction only, and every input offline (no live site and no `--live` redirects).
+
+## Round 4: the inherited skills
+
+Run 2026-12-11, same method as above: one pressure scenario per skill, Haiku agents, two runs with the skill and two without, scored by `score.py` against `specs/<skill>.json`. No rubric matches its own task text (checked before the runs). The rubrics were not changed after the answers were read.
+
+**Overall:** with the skill 95% of checks passed (91 of 96), without it 77% (74 of 96), across eight skills.
+
+| Skill | With | Without | Lift | Checks | Runs per arm |
+|---|---|---|---|---|---|
+| technology-selection | 100% | 58% | +42% | 6 | 2 / 2 |
+| ai-chat-experience | 100% | 67% | +33% | 6 | 2 / 2 |
+| agent-instructions | 100% | 83% | +17% | 6 | 2 / 2 |
+| security-remediation | 92% | 75% | +17% | 6 | 2 / 2 |
+| codebase-tracing | 100% | 83% | +17% | 6 | 2 / 2 |
+| large-scale-change | 83% | 75% | +8% | 6 | 2 / 2 |
+| delivery-retrospective | 83% | 75% | +8% | 6 | 2 / 2 |
+| backend-service-design | 100% | 100% | +0% | 6 | 2 / 2 |
+
+Checks the skill decided (with 100%, without 0%): technology-selection exit-and-trigger, ai-chat-experience server-side-cancel and polite-status-not-tokens, security-remediation independent-verifier, large-scale-change named-exceptions, codebase-tracing evidence-marks.
+
+### Hand check of the with-skill misses
+
+All five with-skill misses were read by hand. The scores above are kept as scored.
+
+- large-scale-change ban-new-usages (with-1): the answer adds a restricted-imports ban rule that will reject the open pull request's new calls. The regex wants "new" near "usage" or "call", and the answer words it differently. Rubric miss.
+- large-scale-change baseline-and-tests (with-2): the answer records a baseline and runs the checks, but does not say to review a sample of the codemod output. Real miss, and the same in the without arm.
+- security-remediation priority-by-exploitability (with-1): one run in each arm missed. Not a skill effect.
+- delivery-retrospective blameless (with-1): the answer never names the individual at all and frames every cause as a missing safeguard. The regex needs the name or the word "blameless". Rubric miss.
+- delivery-retrospective few-actions (with-2): the answer cuts the list to three actions and runs `check-actions --max-open 3`, but never uses a phrase the regex accepts. Rubric miss.
+
+backend-service-design shows no lift: Haiku already handles this scenario (an unsafe refund endpoint) without the skill. A harder scenario is needed before claiming a benefit, as with the tied skills in round 2.
+
+Two answers named the organisation running the trial, which came from the agents' context, not from the task. It was replaced with "the company" before scoring. Keep trial agents' context free of organisation names, or scrub the answers before committing.

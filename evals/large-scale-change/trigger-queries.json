@@ -1,0 +1,27 @@
+{
+  "skill": "large-scale-change",
+  "should_trigger": [
+    {
+      "prompt": "we're dropping our homegrown logger for the structured one. there are something like 400 calls to logger.write across the monorepo. can you do the swap?",
+      "expected": "Defines the end state as an empty search, records the test baseline, builds an inventory ledger, prefers a codemod with a reviewed sample, keeps old and new side by side, converts in small tested batches, adds a lint rule against new old-style calls, and gives every unconverted call an owner and reason."
+    },
+    {
+      "prompt": "formatDate() has been deprecated for two years. Please remove it for good. Last time someone tried, a bunch of call sites got left behind and it was never deleted.",
+      "expected": "Inventory of every remaining call site including aliases and string references, a ledger with statuses, exceptions named with owner and reason, a ban rule, and deletion of formatDate only as its own commit once the gate passes and the user agrees."
+    },
+    {
+      "prompt": "Port the pricing engine module from Python to Go. It's about 6k lines and has to give exactly the same quotes as today.",
+      "expected": "Parity tests recorded from the Python module first (including error paths), a front door that falls back to Python, slice-by-slice port tracked in a ledger, and optimisation only against a measured baseline."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "We're splitting the customers.address text column into street, city and postcode columns. About 12 million rows, and two services write to it. Plan it.",
+      "expected": "A change to stored data and the services that write it belongs to data-migration."
+    },
+    {
+      "prompt": "Bump the HTTP client library from 2.x to 3.x and make sure nothing breaks.",
+      "expected": "Upgrading one dependency version belongs to dependency-upgrade-safety; come back to large-scale-change only if the new version forces edits at many call sites."
+    }
+  ]
+}

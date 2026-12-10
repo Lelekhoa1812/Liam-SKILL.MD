@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: "Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Also covers golden (approval) cases for program output, auditing a suite for weak tests, and characterisation tests before a rewrite or port. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code."
+description: "Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Also covers adding end-to-end or API tests to a feature that already works, golden (approval) cases, auditing a suite for weak tests, and characterisation tests before a rewrite or port. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code."
 ---
 
 # Test-driven development
@@ -14,6 +14,7 @@ Work in vertical slices. One behaviour, one test, one bit of code, repeated. The
 - The user asks for TDD, test-first development, red-green-refactor, or a failing test before the code.
 - The user asks for a new function, endpoint, command, rule or screen, and the behaviour does not exist yet.
 - The user adds a behaviour to existing code and wants it specified by tests first.
+- The user wants lasting end-to-end or API tests for a feature that already works. There is no red phase; follow [references/existing-feature-coverage.md](references/existing-feature-coverage.md).
 
 Not for:
 
@@ -96,6 +97,7 @@ The script checks the shape of the evidence. It cannot tell that the test assert
 - [references/golden-cases.md](references/golden-cases.md): read this when the behaviour is a program's output (stdout, stderr, exit code, written files) and you want one case folder per behaviour, masks for volatile values and rules for updating expected files.
 - [references/suite-audit.md](references/suite-audit.md): read this to judge whether a test is worth keeping, or when asked to review, prune or speed up an existing suite. The audit changes nothing; it lists weak tests, keeps tests by risk and records what coverage would be given up.
 - [references/characterisation.md](references/characterisation.md): read this before rewriting or porting code that has few tests: agree what counts as equal, record from the outside with side effects in a sandbox, replay the original first, then move one unit at a time.
+- [references/existing-feature-coverage.md](references/existing-feature-coverage.md): read this when the feature already works and the user wants lasting end-to-end or API tests for it: use the project's harness, pick journeys by risk, assert on outcomes, prove each test can fail and is stable before merging.
 - [references/sources.md](references/sources.md): read this when you need the basis for the cycle, the test-double rule or the classicist and mockist trade-off, or want to check a claim in this skill.
 
 ## Git attribution

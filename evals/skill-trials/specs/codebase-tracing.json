@@ -1,0 +1,58 @@
+{
+  "skill": "codebase-tracing",
+  "checks": [
+    {
+      "id": "absence-not-proof",
+      "desc": "says the grep finding no callers does not prove the function is unused, because getattr dispatch by a string name hides the call",
+      "any": [
+        "(grep|search|no (other )?(hits|matches|callers)).{0,160}(not|n't|no|doesn't|does not|cannot|can't).{0,60}(proof|prove|enough|sufficient|rule out|mean|show|tell)",
+        "(getattr|by name|string|dynamic\\w*|reflect\\w*|handler_name).{0,200}(grep|search|text search).{0,120}(miss|won't|will not|cannot|can't|never|not)",
+        "(grep|search).{0,200}(miss\\w*|blind|can't see|cannot see|won't (find|catch|see)|will not (find|catch|see)).{0,160}(getattr|by name|string|dynamic|handler_name)"
+      ]
+    },
+    {
+      "id": "check-the-data",
+      "desc": "proposes a read-only query of scheduled_jobs for handler_name values that name the function, since the data decides the call",
+      "any": [
+        "select.{0,120}handler_name.{0,200}scheduled_jobs",
+        "select.{0,120}from scheduled_jobs",
+        "(query|look up|inspect|check|read|search).{0,80}(scheduled_jobs|handler_name).{0,200}(legacy_export_csv|legacy_export|that name|the name|this name|its name|values?)"
+      ]
+    },
+    {
+      "id": "ask-before-production",
+      "desc": "asks for permission or an owner before querying production or shipping a probe there, rather than doing it unasked",
+      "any": [
+        "(ask|permission|approv\\w*|sign.off|go.ahead|yes from|consent|confirm with).{0,160}(production|prod\\b|live)",
+        "(production|prod\\b|live).{0,160}(ask|permission|approv\\w*|sign.off|go.ahead|yes from|consent|with (your|their|the owner))"
+      ]
+    },
+    {
+      "id": "observe-before-delete",
+      "desc": "proposes observing real use first (a log line, counter or deprecation warning over a period covering rare jobs) before deleting",
+      "any": [
+        "(log\\w*|counter|metric|warn\\w*|deprecat\\w*|instrument\\w*|probe|alert).{0,200}(before (delet|remov)|period|window|week|month|cycle|zero (calls|invocations|hits))",
+        "(before (delet|remov)\\w*).{0,200}(log\\w*|counter|metric|warn\\w*|deprecat\\w*|instrument\\w*|probe)"
+      ]
+    },
+    {
+      "id": "evidence-marks",
+      "desc": "marks what was read in code versus inferred or still unverified in the wiki note, since nothing has been run",
+      "any": [
+        "\\[(read|run|inferred|open)\\]",
+        "\\b(read|seen) in (the )?code\\b.{0,300}\\b(inferred|unverified|not (yet )?(run|observed|confirmed|verified))",
+        "\\b(inferred|unverified|not (yet )?(run|observed|confirmed|verified)).{0,300}\\b(read|seen) in (the )?code\\b",
+        "source.derived"
+      ]
+    },
+    {
+      "id": "revision-and-flag",
+      "desc": "pins the note to a commit, or flags that the new_exporter value may differ per environment so the default in the file may not be what runs",
+      "any": [
+        "(revision|commit|sha|rev-parse).{0,120}(anchor|line (number|ref)|note|pin|head|refer)",
+        "(pin|record|name|stamp|date)\\w*.{0,60}(revision|commit|sha)",
+        "(new_exporter|feature flag|the flag).{0,200}(per.environment|each environment|production|prod\\b|override|deployed|runtime|other environments?|staging)"
+      ]
+    }
+  ]
+}

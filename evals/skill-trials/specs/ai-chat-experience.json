@@ -1,0 +1,59 @@
+{
+  "skill": "ai-chat-experience",
+  "checks": [
+    {
+      "id": "server-side-cancel",
+      "desc": "stop must cancel the run on the server (generation and tools), not only abort the client fetch",
+      "any": [
+        "(cancel|abort|stop|terminat|kill)\\w*.{0,80}(on|at|in) the (server|backend)",
+        "(server|backend)[- ]side (cancel|abort|stop)",
+        "cancel\\w* (endpoint|request|call|message|signal|api).{0,160}(run|job|generation|model|server|backend|tool)",
+        "(abort|closing|close)\\w*.{0,60}(fetch|stream|socket|connection).{0,160}(does not|doesn't|won't|will not|isn't|not enough|only).{0,80}(stop|cancel|end)"
+      ]
+    },
+    {
+      "id": "polite-status-not-tokens",
+      "desc": "replace assertive token-by-token announcement with a polite status region that announces state changes, not every token",
+      "any": [
+        "polite.{0,200}(status|state|start|finish|complete|done|once)",
+        "(status|state).{0,120}polite",
+        "role\\W{0,3}=?\\W{0,3}.?status"
+      ]
+    },
+    {
+      "id": "approval-before-refund",
+      "desc": "refund_order is side-effecting and needs an approval card showing its arguments (order, amount) before it runs, with a deny path",
+      "any": [
+        "(approv|confirm)\\w*.{0,200}(before|prior to).{0,80}(refund|it runs|running|execut|the tool)",
+        "refund\\w*.{0,200}(approv|confirm)\\w*.{0,160}(amount|order (id|number)|argument|customer)",
+        "(approval|confirmation) (card|step|prompt|dialog).{0,200}refund"
+      ]
+    },
+    {
+      "id": "undo-is-not-honest",
+      "desc": "an issued refund cannot really be undone in 10 seconds; the Undo link is a false promise unless a real compensating action or delay exists",
+      "any": [
+        "(undo|reverse|reversal).{0,160}(\\bnot\\b|n't\\b|\\bcannot\\b|\\bfalse\\b|mislead|\\bcompensat)",
+        "(cannot|can't|not possible to|isn't|is not|can not) (be )?(really |truly |actually )?(undo|undone|revers|reverted|un-?issue)",
+        "(delay|hold|queue|pending)\\w*.{0,120}(refund|send|execut).{0,120}(cancel|undo)"
+      ]
+    },
+    {
+      "id": "slack-update-in-place",
+      "desc": "in Slack, reply in a thread and edit one message in place (throttled) instead of posting a message per chunk",
+      "any": [
+        "(edit|updat)\\w*.{0,60}(same|single|one|existing|original|that) message",
+        "(chat\\.update|in[- ]place)",
+        "one message.{0,120}(edit|updat)"
+      ]
+    },
+    {
+      "id": "ephemeral-errors",
+      "desc": "errors go privately to the person who triggered them (ephemeral or direct message), not to the whole channel",
+      "any": [
+        "ephemeral",
+        "(error|fail)\\w*.{0,160}(private|privately|only (to|the) (the )?(user|person|requester)|direct message|\\bdm\\b)"
+      ]
+    }
+  ]
+}

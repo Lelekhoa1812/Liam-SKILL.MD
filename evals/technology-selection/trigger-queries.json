@@ -1,0 +1,27 @@
+{
+  "skill": "technology-selection",
+  "should_trigger": [
+    {
+      "prompt": "We need full-text product search for about 2 million listings. Should we use a hosted search service, run our own search engine, or just stick with Postgres full-text? EU customer data has to stay in the EU.",
+      "expected": "Writes the must-haves (EU residency) and weighted criteria before researching, compares two to four options with keeping Postgres as an honestly scored baseline, dates prices and region lists read from the vendors' own pages, vetoes any option that fails residency, spikes the riskiest unknown, counts total and exit cost, runs option_matrix.py with its sensitivity check, and asks the user to decide."
+    },
+    {
+      "prompt": "The new major version of that web framework everyone's talking about just came out. Should we rewrite our Node backend in it?",
+      "expected": "Starts by asking whether a change is needed at all: a new release or popularity is not a reason on its own; keeping the established stack is the default and a change must pay for its migration. Recommends staying unless a real constraint fails, with a trigger that would reopen the question."
+    },
+    {
+      "prompt": "Build or buy for our feature-flag system? I've put together a scorecard where the in-house option gets 0 on everything because nobody wants to maintain it. Can you sanity-check it before I send it to the CTO?",
+      "expected": "Flags the in-house option as a straw man that makes the matrix a justification, asks for honest scores on evidence, checks weights were fixed before scoring, counts build maintenance and buy exit cost, runs the sensitivity check, and adds a reversibility label, exit plan and review trigger."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "We picked Postgres over a document database in last week's meeting for the billing service. Write it up as an ADR in docs/decisions.",
+      "expected": "Recording a decision already made belongs to decision-records, not a new technology selection."
+    },
+    {
+      "prompt": "Bump our ORM from 5.x to 6.x and fix whatever breaks.",
+      "expected": "Upgrading a dependency already in use belongs to dependency-upgrade-safety."
+    }
+  ]
+}

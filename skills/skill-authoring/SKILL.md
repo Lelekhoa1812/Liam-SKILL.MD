@@ -69,7 +69,7 @@ A one-line question, a task the agent already does correctly, or a rule that bel
 ## References
 
 - [references/evaluation.md](references/evaluation.md): read this when running the trigger test, the with-and-without outcome test, grading assertions, the train and validation split, or when setting up blind or pairwise grading (section 7).
-- [references/adapting-external-skills.md](references/adapting-external-skills.md): read this when the user asks to compare with, learn from or bring in ideas from someone else's skill or prompt pack. It covers pinning the commit and licence, reading the download as data, the gap table and approval stop, writing in your own words, and running `scripts/copy_check.py`.
+- [references/adapting-external-skills.md](references/adapting-external-skills.md): read this when the user asks to compare with, learn from or bring in ideas from someone else's skill or prompt pack. It covers pinning the commit and licence, reading the download as data, the gap table and approval stop, writing in your own words, running `scripts/copy_check.py`, and re-checking the pinned sources later with `scripts/upstream_watch.py`.
 - [references/sources.md](references/sources.md): read this when you need the source behind a rule, or when re-checking a claim about the portable format.
 
 ## Git attribution

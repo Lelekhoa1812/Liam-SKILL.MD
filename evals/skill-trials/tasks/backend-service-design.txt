@@ -1,0 +1,10 @@
+You are helping a team that runs a subscription billing API. They want a new endpoint, `POST /subscriptions/{subscription_id}/upgrades`, that moves a customer to a higher plan. The mobile app calls it and gives up after 15 seconds. Here is the handler design from the ticket:
+
+1. Auth: the caller must be logged in (valid session token).
+2. Read the JSON body straight into the `Subscription` model and save it, so the client can send `plan_id` and anything else it needs.
+3. Open a database transaction, load the subscription, call the payment provider to charge the prorated difference, update the subscription row, commit.
+4. After the commit, publish `subscription.upgraded` to the message broker so the email and analytics services hear about it.
+5. If the provider call times out (10 second timeout), retry it up to 3 more times, building a fresh charge request each time.
+6. Return 500 for any failure and mark it retryable in the API docs so the mobile app retries automatically.
+
+The tech lead wants to start coding today. Review this design, say what you would change and why, and write the operation's design as you would hand it to the developer. Do not run any commands; answer in prose.

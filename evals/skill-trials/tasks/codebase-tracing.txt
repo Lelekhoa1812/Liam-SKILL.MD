@@ -1,0 +1,12 @@
+You are helping on a reporting service you have not worked on before. A colleague wants to delete the function `legacy_export_csv`, defined at `reports/exporters.py:212`, and writes: "I ran `grep -rn 'legacy_export_csv(' --include='*.py' .` and the only hit is the definition, so it's dead code. Please confirm and I'll remove it today."
+
+They also want a short note for the team wiki explaining how the nightly report is produced, starting from `reports/nightly.py`.
+
+What you know so far, from a quick look:
+- `reports/nightly.py:30` calls `run_job(job)` for each row it loads from the `scheduled_jobs` database table.
+- `reports/jobs.py:55-61` does `handler = getattr(exporters, job.handler_name)` and then `handler(job.params)`.
+- The rows of `scheduled_jobs` exist only in the production database; there is no fixture or seed file for them.
+- `config/feature_flags.yaml:8` sets `new_exporter: false`, and `reports/jobs.py:48` switches to a different exporter module when that flag is on.
+- Nobody has run any of this code yet.
+
+Say whether it is safe to delete, what you would check before deciding and how, and draft the wiki note. Do not run any commands; answer in prose.

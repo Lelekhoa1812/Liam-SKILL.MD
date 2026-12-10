@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 57,
+    "skills": 65,
     "groups": 6,
-    "references": 216,
+    "references": 269,
     "assets": 26,
-    "scripts": 88
+    "scripts": 102
   },
   "categories": [
     {
@@ -32,6 +32,7 @@
         "test-driven-development",
         "verification-before-completion",
         "security-review",
+        "security-remediation",
         "adversarial-review",
         "course-correction",
         "skill-authoring",
@@ -42,7 +43,13 @@
         "ci-pipeline-design",
         "plain-technical-writing",
         "chrome-extension-builder",
-        "stack-diagram"
+        "stack-diagram",
+        "large-scale-change",
+        "codebase-tracing",
+        "technology-selection",
+        "backend-service-design",
+        "ai-chat-experience",
+        "delivery-retrospective"
       ]
     },
     {
@@ -74,7 +81,8 @@
         "concurrent-agent-safety",
         "parallel-agent-worktrees",
         "no-polling-loops",
-        "git-commit-hygiene"
+        "git-commit-hygiene",
+        "agent-instructions"
       ]
     },
     {
@@ -309,6 +317,111 @@
       "does": "Reviews a concrete change through isolated lenses, triages every finding to one verdict, discards reviewers' own severity, routes what is kept",
       "when": "A blind or multi-angle review of a diff, pull request or plan",
       "category": "Engineering discipline"
+    },
+    "agent-instructions": {
+      "name": "agent-instructions",
+      "description": "\"Sets up, audits, refreshes and prunes a repository's agent instruction files (AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/rules, copilot-instructions and similar) so coding agents work well. Keeps only rules that change agent behaviour, each with its reason; puts build, test and lint commands first; turns checkable rules into tests, lint rules, hooks or CI steps; records observed agent mistakes as dated pitfalls with evidence; keeps one canonical file with thin pointers within a size budget; tests a rule by running a task with and without it; splits long specs into an indexed folder. Includes a linter for stale paths, missing scripts, duplicates, contradictions and vague rules. Use when the user asks to write, trim, audit or sync agent instructions, says an agent keeps making the same mistake in a repo, or has a doc too long for agents. For writing a reusable skill use skill-authoring; for one user's preferences across sessions use auto-learning; for editing prose for clarity use plain-technical-writing.\"",
+      "lines": 108,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "File order"
+        },
+        {
+          "level": 2,
+          "title": "Writing a rule"
+        },
+        {
+          "level": 2,
+          "title": "Pitfalls from observed mistakes"
+        },
+        {
+          "level": 2,
+          "title": "Removing a rule"
+        },
+        {
+          "level": 2,
+          "title": "Size budget"
+        },
+        {
+          "level": 2,
+          "title": "Test a rule's value"
+        },
+        {
+          "level": 2,
+          "title": "Long documents"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/ablation.md",
+          "title": "Testing a rule's value",
+          "summary": "Read this when it is unclear whether a rule, a section or a whole file helps, and the answer matters enough to spend some agent runs on it."
+        },
+        {
+          "path": "references/file-layout.md",
+          "title": "File layout: one canonical file, thin pointers",
+          "summary": "Read this when choosing which file holds the rules, writing pointer files for other agents, adding a nested file, or checking what an agent actually loads."
+        },
+        {
+          "path": "references/lint-findings.md",
+          "title": "Linter findings",
+          "summary": "Read this when acting on scripts/instructionslint.py output or silencing a false positive."
+        },
+        {
+          "path": "references/long-documents.md",
+          "title": "Making long documents navigable",
+          "summary": "Read this when agents read a long spec, PRD, runbook or manual badly (they read only the start, miss facts deep in it, or burn context on parts they do not need), or when maintaini"
+        },
+        {
+          "path": "references/pitfalls-and-upkeep.md",
+          "title": "Pitfalls and upkeep",
+          "summary": "Read this when recording an agent's mistake, refreshing instruction files after code changes, or auditing an old file."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which documentation backs a rule. Rules not listed here are the skill's own practice."
+        },
+        {
+          "path": "references/what-earns-a-line.md",
+          "title": "What earns a line",
+          "summary": "Read this when deciding whether a rule belongs in an instruction file, rewriting a weak one, or settling the ledger for an existing file."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/doc_shard.py",
+        "scripts/instructions_lint.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agent-instructions/SKILL.md",
+      "does": "Sets up, audits and prunes AGENTS.md, CLAUDE.md and similar files: only rules that change behaviour, commands first, checkable rules turned into tests or hooks, dated pitfalls, one canonical file within a size budget",
+      "when": "Writing, reviewing or slimming a repository's agent instruction files",
+      "category": "Agent behaviour and collaboration"
     },
     "agent-skill-planner": {
       "name": "agent-skill-planner",
@@ -553,6 +666,104 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agentic-verifier/SKILL.md",
       "does": "Checks public sites and APIs for agent readiness, scans agent and LLM code in any language for unbounded loops, missing timeouts, unvalidated output and leaked credentials, and guides building durable agents and gateway routing",
       "when": "Checking agent readiness, reviewing or building an AI agent or tool-calling loop, or setting up model routing and budgets",
+      "category": "Engineering discipline"
+    },
+    "ai-chat-experience": {
+      "name": "ai-chat-experience",
+      "description": "\"Designs, builds and reviews the user experience of AI chat and agent interfaces, in a web or app UI and in chat platforms (for example Slack, Teams or Discord): streaming without layout jumps, a stop that cancels the server work, distinct accessible states (thinking, streaming, tool running, awaiting approval, error, rate-limited, offline, cancelled, done), tool-call cards with readable arguments and approve or deny for side effects, an approvals inbox for background agents, citations to the exact passage, edit and regenerate with branches, feedback with a reason, resumable runs, undo and safe rendering of model output. Includes a states-spec checker and a risky-rendering scanner. Use when someone builds or reviews a chatbot, assistant or agent UI, a streaming reply, a tool approval flow or a chat-platform bot. For general interface design use frontend-skill instead; for the prompts, retrieval and evaluation behind the chat use ai-dev-skills; for verifying agent code or agent readiness use agentic-verifier.\"",
+      "lines": 105,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "The states"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Check the spec"
+        },
+        {
+          "level": 2,
+          "title": "Scan the rendering"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/accessibility-and-rendering.md",
+          "title": "Accessibility and safe rendering",
+          "summary": "Read this when wiring live regions, focus, keyboard shortcuts and reduced motion, or when choosing how Markdown, links, images and generated UI are rendered."
+        },
+        {
+          "path": "references/answers-and-feedback.md",
+          "title": "Answers, citations, branches and feedback",
+          "summary": "Read this when building citations, the \"not found\" reply, edit and regenerate, message actions, feedback or cost display on a reply."
+        },
+        {
+          "path": "references/chat-platforms.md",
+          "title": "Chat platforms",
+          "summary": "Read this when building or reviewing an assistant that lives in a chat platform (for example Slack, Microsoft Teams, Discord, Telegram or Google Chat), alone or several at once. Pl"
+        },
+        {
+          "path": "references/evaluation.md",
+          "title": "Evaluating the experience",
+          "summary": "Read this when testing a chat or agent experience, or deciding whether it is ready to ship. Answer quality itself (retrieval, prompts, grading) belongs to the AI pipeline work; thi"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which standard or documentation backs a rule. Rules not listed here are the skill's own practice. Platform links are examples of where to check current limits; the"
+        },
+        {
+          "path": "references/states-spec.md",
+          "title": "The states spec",
+          "summary": "Read this when writing or fixing the states spec that scripts/chatstatescheck.py checks. Write the spec before building screens: it is the contract between design, frontend and bac"
+        },
+        {
+          "path": "references/streaming-and-resume.md",
+          "title": "Streaming, stop and resume",
+          "summary": "Read this when building streaming, the stop control, reconnect, offline handling, rate limits or resume after reload."
+        },
+        {
+          "path": "references/tools-and-approvals.md",
+          "title": "Tool calls, approvals and undo",
+          "summary": "Read this when designing tool-call cards, approve and deny, the approvals inbox for background agents, undo, or what to show when an outcome is unknown."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/chat_states_check.py",
+        "scripts/render_safety_scan.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/ai-chat-experience/SKILL.md",
+      "does": "Designs and reviews AI chat and agent interfaces: streaming without jumps, a stop that cancels server work, distinct accessible states, tool-call approvals, citations, branches, feedback and resumable runs; scripts check a states spec and scan for unsafe rendering",
+      "when": "Building or reviewing a chat UI, an agent console or a chat-platform bot",
       "category": "Engineering discipline"
     },
     "ai-dev-skills": {
@@ -886,6 +1097,103 @@
       "does": "Learns the user's style, conventions and strategic decisions across sessions: capture cheaply, confirm explicit rules, promote on evidence, write only approved diffs, record decisions with supersession",
       "when": "\"Remember this\", \"from now on\", repeated corrections, end of a task, auditing what was learned",
       "category": "Agent behaviour and collaboration"
+    },
+    "backend-service-design": {
+      "name": "backend-service-design",
+      "description": "\"Designs and builds the behaviour of an endpoint, RPC method, webhook receiver or queue consumer in the project's own stack, before and during coding. For each operation it decides and records: parsing at the trust boundary with unknown fields rejected, authentication and object-level authorisation on every request, the transaction boundary, concurrency control (versions, ETags, unique constraints, row locks), idempotency keys and an outbox for unsafe writes, a stable RFC 9457 error contract with retryable flags, timeouts, jittered retries and deadlines for downstream calls, page limits, logs, metrics and the tests that prove each. Includes an operations-design checker. Use when the user asks to build, add, design or change an endpoint, handler, route or service operation, or asks how to make a write safe to retry or race. To review an existing API or spec read-only use api-audit; to change stored data or schemas use data-migration; for system-level design and failure behaviour review use architecture-audit.\"",
+      "lines": 102,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Before you design"
+        },
+        {
+          "level": 2,
+          "title": "Decide these for every operation"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Rules that are easy to get wrong"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Check the design"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/concurrency-and-transactions.md",
+          "title": "Concurrency and transactions",
+          "summary": "Read this when choosing how a write stays correct while other requests, workers or retries touch the same data, or when deciding what one transaction should cover."
+        },
+        {
+          "path": "references/downstream-calls.md",
+          "title": "Downstream calls: timeouts, retries and budgets",
+          "summary": "Read this when an operation calls another service, a third-party API, a queue, a cache or a database on another host, and you need to choose timeouts, retries and the overall deadl"
+        },
+        {
+          "path": "references/error-contract.md",
+          "title": "Error contract",
+          "summary": "Read this when deciding the errors an operation returns, how they are shaped, which a client may retry, and what must never appear in them."
+        },
+        {
+          "path": "references/idempotency-and-effects.md",
+          "title": "Idempotency and side effects",
+          "summary": "Read this when an operation creates something, moves money or stock, sends a message, calls a provider that changes state, or consumes messages that can arrive twice."
+        },
+        {
+          "path": "references/observability-and-tests.md",
+          "title": "Observability and tests",
+          "summary": "Read this when deciding what an operation logs and measures, and which tests prove its validation, authorisation, concurrency, idempotency and error behaviour."
+        },
+        {
+          "path": "references/operations-format.md",
+          "title": "Operations file format",
+          "summary": "Read this when writing or fixing the operations design that scripts/operationcheck.py reads. Write JSON when the design has nested detail; write a Markdown table when it should sit"
+        },
+        {
+          "path": "references/pagination-and-limits.md",
+          "title": "Pagination and limits",
+          "summary": "Read this when an operation returns a collection, accepts a batch, or lets the caller influence how much work the server does."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which standard or documentation backs a rule. Rules not listed here are the skill's own practice."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/operation_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/backend-service-design/SKILL.md",
+      "does": "Decides, per endpoint, RPC, webhook or consumer: boundary parsing, object-level authorisation, transaction and concurrency control, idempotency and outbox, an RFC 9457 error contract, downstream timeouts and retries, page limits and tests; a checker fails unsafe operation specs",
+      "when": "Designing or building a backend operation, before and during coding",
+      "category": "Engineering discipline"
     },
     "bugfix-with-failing-test": {
       "name": "bugfix-with-failing-test",
@@ -1264,6 +1572,102 @@
       "when": "Reviewing then fixing a batch of changes",
       "category": "Engineering discipline"
     },
+    "codebase-tracing": {
+      "name": "codebase-tracing",
+      "description": "\"Traces how unfamiliar code behaves before you change or explain it. Starts from an entry point, follows one request, job or event end to end across routing, dependency injection, generated code, feature flags, config, queues and background jobs, and writes notes where every claim cites path:line and is marked read, run or inferred. Names where dynamic dispatch, reflection or config breaks static reading, reproduces a defect before explaining it, estimates a change's impact (callers, data written, contracts), maps an undocumented repo, and stops when the question is answered. Ships an anchor checker and an entry-point finder. Use when the user asks how something works, where a request goes, what calls this, what a change would break or whether code is safe to delete, or wants to onboard onto or document a repo. For a failure's root cause use systematic-debugging instead; to judge a design against quality attributes use architecture-audit; to recover or record why a decision was made use decision-records.\"",
+      "lines": 100,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Evidence marks"
+        },
+        {
+          "level": 2,
+          "title": "Where static reading breaks"
+        },
+        {
+          "level": 2,
+          "title": "Defects: reproduce before explaining"
+        },
+        {
+          "level": 2,
+          "title": "Impact of a change"
+        },
+        {
+          "level": 2,
+          "title": "Notes that last"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/change-impact.md",
+          "title": "Estimating the impact of a change",
+          "summary": "Read this when the user asks what a change would break, whether something is safe to delete or rename, or before changing a function, field, endpoint, message or config key that ot"
+        },
+        {
+          "path": "references/codebase-map.md",
+          "title": "Bootstrapping a codebase map",
+          "summary": "Read this when the user asks for durable notes or docs for a codebase that has little or stale documentation, or when existing notes need a refresh. Do not write a map unprompted: "
+        },
+        {
+          "path": "references/dynamic-edges.md",
+          "title": "Where static reading breaks",
+          "summary": "Read this when a trace reaches a call, lookup or registration you cannot follow by reading, or before you claim that something has no callers. Static reading follows names. Each me"
+        },
+        {
+          "path": "references/notes-format.md",
+          "title": "Trace notes format",
+          "summary": "Read this when writing or fixing a notes file, or when scripts/anchorcheck.py reports a finding you do not understand. The format is plain Markdown so it can live in a pull request"
+        },
+        {
+          "path": "references/reproduce-first.md",
+          "title": "Reproduce before explaining a defect",
+          "summary": "Read this when the question is \"why does X happen\" about a bug, rather than \"how does X work\". An explanation of a bug you have not seen is often a correct explanation of a differe"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which documentation backs a rule. Rules not listed here are the skill's own practice."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/anchor_check.py",
+        "scripts/entry_points.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/codebase-tracing/SKILL.md",
+      "does": "Traces one request, job or event end to end through unfamiliar code and writes notes where every claim cites path:line and is marked read, run or inferred; scripts check the anchors and list entry points",
+      "when": "Understanding how code works before changing or explaining it, or estimating a change's impact",
+      "category": "Engineering discipline"
+    },
     "comment-insight": {
       "name": "comment-insight",
       "description": "Commenting rules for code generation and modification. Feature additions get a \"Motivation vs Logic\" block comment; bug fixes get a \"Bugs vs Fixes\" block comment naming the root cause and the mechanical fix. Use whenever you add a non-trivial feature or fix a bug in any language, so reviewers and future agents can see why the code exists without reading the whole diff. Skip it for small changes.",
@@ -1338,8 +1742,8 @@
     },
     "continuous-refine-loop": {
       "name": "continuous-refine-loop",
-      "description": "Runs a goal loop from any coding agent. State the goal and its acceptance checks, then keep cycling Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, recording each stage in a journal, until the checks pass on a fresh run or a stop rule applies. Use when the user asks for a /goal loop, says keep going until the tests, audit or acceptance criteria pass, or wants a change carried through to verified completion rather than declared done after one pass.",
-      "lines": 80,
+      "description": "\"Runs a goal loop from any coding agent. State the goal and its acceptance checks, then keep cycling Investigate, Design, Implement, Execute, Test, Evaluate, Audit, Repair, Refine and Revalidate, recording each stage in a journal, until the checks pass on a fresh run or a stop rule applies. Also runs hands-off for an orchestrator: builds one story, ticket or bug fix end to end without questions and writes a machine-readable status (running, done, blocked, failed). Use when the user asks for a /goal loop, says keep going until the tests, audit or acceptance criteria pass, wants a change carried through to verified completion rather than declared done after one pass, or hands over a story to implement end to end autonomously. For a large change across many files use large-scale-change.\"",
+      "lines": 84,
       "outline": [
         {
           "level": 2,
@@ -1363,10 +1767,19 @@
         },
         {
           "level": 2,
+          "title": "Running hands-off"
+        },
+        {
+          "level": 2,
           "title": "Git attribution"
         }
       ],
       "references": [
+        {
+          "path": "references/orchestrator-contract.md",
+          "title": "Running hands-off for an orchestrator",
+          "summary": "Read this when the loop runs without a person watching: another agent, a scheduler or a CI job hands over one story, ticket or bug fix and expects it built, reviewed, verified and "
+        },
         {
           "path": "references/stages.md",
           "title": "Stages of the refine loop",
@@ -1667,8 +2080,8 @@
     },
     "decision-records": {
       "name": "decision-records",
-      "description": "\"Writes and maintains architecture decision records (ADRs): one numbered, dated record per costly-to-reverse decision that changes structure, a quality attribute, a dependency or an interface. Each record holds context, the decision, options considered, good and bad consequences, who decided and links to evidence. Keeps the status honest (proposed, accepted, rejected, deprecated, superseded): an accepted decision is never edited, only superseded with links both ways. Uses scripts to create, lint and index the records folder. Use when the user asks to write, record, draft or update an ADR, decision record or design decision log; to supersede or deprecate an old decision; to lint or index a decisions folder; or to turn a design discussion, benchmark or incident into a record. Use this INSTEAD OF architecture-audit, which challenges an architecture and reads records without writing them, and INSTEAD OF project-planner, which plans work and records design decisions only inside a plan.\"",
-      "lines": 60,
+      "description": "\"Writes and maintains architecture decision records (ADRs): one numbered, dated record per costly-to-reverse decision that changes structure, a quality attribute, a dependency or an interface. Each record holds context, the decision, options, consequences, who decided and evidence links. Keeps the status honest (proposed, accepted, rejected, deprecated, superseded): an accepted decision is never edited, only superseded with links both ways. Scripts create, lint and index the folder. Use when the user asks to write, record, draft or update an ADR, decision record or design decision log; to supersede or deprecate an old decision; to lint or index a decisions folder; to turn a discussion, benchmark or incident into a record; or to recover why code is the way it is from git history and old threads. Use this INSTEAD OF architecture-audit, which challenges an architecture and reads records without writing them, and INSTEAD OF project-planner, which plans work and records design decisions only inside a plan.\"",
+      "lines": 61,
       "outline": [
         {
           "level": 2,
@@ -1726,6 +2139,84 @@
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/decision-records/SKILL.md",
       "does": "Writes and maintains architecture decision records with honest status, options that lost and both-way supersede links; a script creates, lints and indexes the folder",
       "when": "Recording, superseding or checking an ADR or design decision",
+      "category": "Engineering discipline"
+    },
+    "delivery-retrospective": {
+      "name": "delivery-retrospective",
+      "description": "\"Runs an evidence-sourced retrospective of a finished epic, milestone, sprint or project. Compares the plan with what actually shipped using the plan or ticket files, commits and diffs, pull requests and reviews, CI runs, reverts and follow-up fixes. Follows up the previous retro's actions first, checks that each finished story's acceptance check was actually run, cites a commit, PR, ticket or CI run for every finding, keeps it blameless, limits action items to a few with one owner, a due date and a check each, and recommends accept, accept with follow-ups or reopen for the user to decide. Its script measures plan against actual from git and validates action items. Use when the user asks for a retro, retrospective, sprint or milestone review, lessons learned, what went well, or whether finished work can be closed. For a live outage or its postmortem use incident-response instead; to stop mid-build because the plan is wrong use course-correction; to plan the next piece of work use project-planner.\"",
+      "lines": 87,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Acceptance recommendation"
+        },
+        {
+          "level": 2,
+          "title": "Measure plan against actual"
+        },
+        {
+          "level": 2,
+          "title": "Common mistakes"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/action-items.md",
+          "title": "Action items and follow-through",
+          "summary": "Read this when writing action items, following up the previous retrospective, or turning a lesson into a project rule."
+        },
+        {
+          "path": "references/evidence-and-metrics.md",
+          "title": "Evidence and metrics",
+          "summary": "Read this when collecting evidence, choosing the revision range, or deciding what a number can and cannot show."
+        },
+        {
+          "path": "references/input-formats.md",
+          "title": "Input formats for retro_evidence.py",
+          "summary": "Read this when writing a plan, log, forge or actions file for the script. The test suite parses the examples on this page, so they stay correct."
+        },
+        {
+          "path": "references/retro-document.md",
+          "title": "The retrospective document",
+          "summary": "Read this when starting the retrospective document. Create it as a skeleton once the scope is fixed and fill each section as you finish the step, so a run that stops halfway can re"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which documentation backs a rule. Rules not listed here are the skill's own practice."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/retro_evidence.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/delivery-retrospective/SKILL.md",
+      "does": "Runs an evidence-sourced retrospective of a finished epic or sprint: plan versus shipped from commits, reviews, CI and reverts, last retro's actions first, a few owned and dated actions; scripts measure git history and check the actions",
+      "when": "Looking back on finished work, or checking whether last retro's actions happened",
       "category": "Engineering discipline"
     },
     "dependency-upgrade-safety": {
@@ -1794,8 +2285,8 @@
     },
     "elicitation-judgement": {
       "name": "elicitation-judgement",
-      "description": "\"Pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view (facts, feelings, risks, benefits, ideas, process, or a frontline, cost, adversary, maintainer or precedent view). Round one gives independent verdicts, one bounded round lets hats challenge the ones they disagree with, and a ledger keeps every disagreement visible under a recommendation that never claims consensus. Includes a menu of elicitation passes for challenging a draft one named method at a time, and a standard-library checker that halts on invented consensus, votes, scores and uncited verdicts. Use when comparing design options, reviewing a proposal from several angles, running a six thinking hats review, or asking for challenge, pressure-testing or a devil's advocate pass on a design.\"",
-      "lines": 56,
+      "description": "\"Pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view (facts, feelings, risks, benefits, ideas, process, or a frontline, cost, adversary, maintainer or precedent view). Round one gives independent verdicts, one bounded round lets hats challenge the ones they disagree with, and a ledger keeps every disagreement visible under a recommendation that never claims consensus. Includes a menu of elicitation passes for challenging a draft one named method at a time, and a checker that halts on invented consensus, votes, scores and uncited verdicts. Also builds two or three throwaway sketches of competing designs and measures them when argument alone cannot settle a choice. Use when comparing design options, reviewing a proposal from several angles, running a six thinking hats review, asking for challenge, pressure-testing or a devil's advocate pass, or saying 'prototype both and compare'. For choosing a technology or vendor use technology-selection.\"",
+      "lines": 58,
       "outline": [
         {
           "level": 2,
@@ -1823,6 +2314,11 @@
         }
       ],
       "references": [
+        {
+          "path": "references/competing-sketches.md",
+          "title": "Competing sketches",
+          "summary": "Read this when the panel cannot settle a choice by argument, because the deciding fact is an unknown that only running code can show: how fast it is, how much code it takes, whethe"
+        },
         {
           "path": "references/consolidation.md",
           "title": "Consolidation",
@@ -2510,6 +3006,79 @@
       "when": "Hardening or reviewing Kubernetes YAML, a Helm chart or a Dockerfile",
       "category": "Audit and challenge"
     },
+    "large-scale-change": {
+      "name": "large-scale-change",
+      "description": "\"Carries an authorised large or cross-cutting code change to a measurable end state: replacing a logger or API at hundreds of call sites, swapping a framework, removing a deprecated function, renaming across services, or porting a module to another language. Defines done as a search that must print nothing, takes an inventory first, keeps a ledger of every file or call site with a status, owner and reason, prefers a codemod or AST rewrite with a reviewed sample, works in small batches that each pass the tests, keeps old and new working side by side until cut-over, and blocks new old-style usages with a lint or CI rule. Includes a ledger script with a gate. Use when the user asks to migrate, replace, rename, remove or port something across many files. For stored data or schema changes use data-migration; for upgrading one dependency version use dependency-upgrade-safety; for a general loop until checks pass use continuous-refine-loop.\"",
+      "lines": 79,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "The ledger and the gate"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Porting to another language"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/language-port.md",
+          "title": "Porting to another language",
+          "summary": "Read this before porting a module, service or tool to another language, or rewriting one from scratch in the same language. The order is fixed: parity tests, then the port slice by"
+        },
+        {
+          "path": "references/ledger-and-gate.md",
+          "title": "The ledger and the gate",
+          "summary": "Read this when building the ledger, choosing the unit size, recording statuses, or putting the gate in CI."
+        },
+        {
+          "path": "references/rewrite-and-batches.md",
+          "title": "Rewriting, batching and cut-over",
+          "summary": "Read this when choosing how to make the edits, checking what a tool did, building the bridge between old and new, adding the ban rule, or shaping commits."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which documentation backs a rule. Rules not listed here are the skill's own practice, drawn from running large changes."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/unit_ledger.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/large-scale-change/SKILL.md",
+      "does": "Carries a cross-cutting change (replace an API at hundreds of call sites, swap a framework, port a module) to a done-search that prints nothing, through an inventory, a per-unit ledger, codemods with a reviewed sample, small green batches and a gate that blocks new old-style use",
+      "when": "Migrating, renaming or removing something across many files or services",
+      "category": "Engineering discipline"
+    },
     "lean-engineering": {
       "name": "lean-engineering",
       "description": "Simplest-correct-solution mode for the moment you are tempted to add an abstraction, helper, dependency or config option, or the user asks for a minimal change, a small diff, \"keep it simple\", or pushes back on over-engineering. Climbs a ladder from \"do we need this at all\" to \"write the minimum that works\", fixes a bug at the shared root cause when several callers hit it, and leaves one runnable check behind. Not for routine code review or review-then-fix cycles; use pr-review-and-description or code-review-fix-discipline for those.",
@@ -3012,8 +3581,8 @@
     },
     "pr-review-and-description": {
       "name": "pr-review-and-description",
-      "description": "Write a pull request description a reviewer can act on, size and split a change into reviewable pull requests, and review someone else's pull request in priority order (correctness, tests, design, style) with clear blocking versus non-blocking comments. Use when the user says write a PR description, PR body, pull request summary, describe this PR, split this PR, is this PR too big, review this PR, review my pull request, or request changes. Includes a PR description template. Do not use for a commit message on its own, changelog or release notes, or a review of uncommitted local code with no pull request.",
-      "lines": 150,
+      "description": "Write a pull request description a reviewer can act on, size and split a change into reviewable pull requests, review someone else's pull request in priority order (correctness, tests, design, style) with clear blocking versus non-blocking comments, and walk a reviewer through a change in reading order. Use when the user says write a PR description, PR body, pull request summary, describe this PR, split this PR, is this PR too big, review this PR, review my pull request, walk me through this PR or change, or request changes. Includes a PR description template. Do not use for a commit message on its own, changelog or release notes, or a review of uncommitted local code with no pull request.",
+      "lines": 152,
       "outline": [
         {
           "level": 2,
@@ -3069,10 +3638,17 @@
           "path": "references/template.md",
           "title": "Pull request description template",
           "summary": "Copy this file, keep every heading, and replace the angle-bracket placeholders. Write \"Not applicable\" with one reason where a section does not apply. Delete the guidance lines in "
+        },
+        {
+          "path": "references/walkthrough.md",
+          "title": "Walking a reviewer through a change",
+          "summary": "Read this when someone asks to be walked through a commit, a pull request, a branch or a folder so that they can review it themselves: \"walk me through this PR\", \"explain this chan"
         }
       ],
       "assets": [],
-      "scripts": [],
+      "scripts": [
+        "scripts/reading_order.py"
+      ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/pr-review-and-description/SKILL.md",
       "does": "Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style",
       "when": "Opening, sizing or reviewing a pull request",
@@ -3177,8 +3753,8 @@
     },
     "project-planner": {
       "name": "project-planner",
-      "description": "\"Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to check whether a spec is ready to build, or to turn meeting notes into something buildable.\"",
-      "lines": 59,
+      "description": "\"Turns a rough idea, a document or a set of notes into a checked plan a team can build from: a brief, numbered requirements, shared design decisions, epics and stories, each story with a check a person can run. Sizes the work first, keeps open questions and dated decisions visible, and runs a PASS, CONCERNS or FAIL check on the planning folder. Also checks the ticket tree (initiatives, epics, story dependencies), prints the build order, and lists what a changed requirement touches. Use when the user asks to plan a feature, product or initiative, to write a PRD, requirements, epics or stories, to break work into tickets, to order or replan the backlog after a change, to check whether a spec is ready to build, or to turn meeting notes into something buildable.\"",
+      "lines": 61,
       "outline": [
         {
           "level": 2,
@@ -3216,6 +3792,11 @@
           "path": "references/templates.md",
           "title": "Planning folder format",
           "summary": "Read this before writing any planning file. scripts/plancheck.py reads these exact patterns, so keep the headings, the Covers: line, the Status: and Verify: lines and the question "
+        },
+        {
+          "path": "references/ticket-tree.md",
+          "title": "The ticket tree: initiatives, epics, stories and dependencies",
+          "summary": "Read this when the plan has more than one epic, when stories must be built in a certain order, when the work has to be mirrored into a tracker, or when a change lands and the plan "
         }
       ],
       "assets": [
@@ -3228,7 +3809,8 @@
       ],
       "scripts": [
         "scripts/__pycache__/plan_check.cpython-315.pyc",
-        "scripts/plan_check.py"
+        "scripts/plan_check.py",
+        "scripts/tree_check.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/project-planner/SKILL.md",
       "does": "Turns a rough idea or notes into a checked plan: a brief, numbered requirements, shared design decisions, and epics and stories each with a verify step; a script returns PASS, CONCERNS or FAIL",
@@ -3271,7 +3853,7 @@
     },
     "qa-tester": {
       "name": "qa-tester",
-      "description": "Act as a QA specialist that plans, runs and reports broad testing: pressure-testing functions and services, edge cases, property-based, fuzz and mutation testing, accessibility, responsive and cross-browser checks, performance and load, resilience, security and protocol checks, exploratory work, human bug bashes and production smoke checks. Runs a swarm of observe-only tester agents when the runtime supports subagents (sequential role passes otherwise), gates active or production testing behind a written authorisation record, and reports only findings an independent verifier reproduced. Use for requests like \"QA this\", \"test this thoroughly\", \"stress test\", \"find bugs before release\", \"pressure-test\", \"security and load check\", \"bug bash\" or \"release readiness\". Not for writing one unit test or fixing a known bug.",
+      "description": "Acts as a QA specialist that plans, runs and reports broad testing: edge cases, property-based, fuzz and mutation testing, accessibility, responsive and cross-browser checks, performance and load, resilience, security and protocol checks, exploratory work, human bug bashes and production smoke checks. Runs observe-only tester agents in parallel where subagents exist (sequential passes otherwise), gates active or production testing behind a written authorisation, and reports only findings a verifier reproduced. Use for requests like \"QA this\", \"test this thoroughly\", \"try to break it\", \"throw weird inputs at it\", \"go through it like a customer would and tell me what is broken\", \"stress test\", \"find bugs before release\", \"pressure-test\", \"security and load check\", \"bug bash\" or \"go or no-go\". Not for fixing a known bug (bugfix-with-failing-test) or adding lasting tests to the suite (test-driven-development); a WCAG audit goes to accessibility-audit, a read-only code review to security-review.",
       "lines": 115,
       "outline": [
         {
@@ -3499,9 +4081,108 @@
       "when": "Cutting a release, tagging a version, or writing release notes",
       "category": "Engineering discipline"
     },
+    "security-remediation": {
+      "name": "security-remediation",
+      "description": "\"Resolves existing security findings (threat model, code review, pentest, SAST, DAST or SCA scanner, bug bounty, audit) without starting a new scan. Triages each first (reachable? reproduced by a failing test? true positive, false positive with evidence, accepted risk with owner and expiry, or duplicate), ranks by exploitability and impact rather than scanner label, fixes at the owning boundary, searches for siblings, adds a regression test and a preventive rule, type, wrapper or CI gate, rotates leaked secrets, upgrades or pins vulnerable dependencies with a reason, and hands each fix to an independent verifier. Includes findings_ledger.py, a ledger and SLA checker. Use when the user asks to fix, remediate, triage or close security findings, a scanner report, a pentest or bounty report, a CVE alert or a leaked key. To find new vulnerabilities use security-review instead; for an ordinary non-security bug use bugfix-with-failing-test; to audit pipelines or the supply chain use cicd-supply-chain-audit.\"",
+      "lines": 114,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Triage outcomes"
+        },
+        {
+          "level": 2,
+          "title": "Preventive controls"
+        },
+        {
+          "level": 2,
+          "title": "Leaked secrets"
+        },
+        {
+          "level": 2,
+          "title": "Vulnerable dependencies"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "Check the ledger"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/fix-patterns.md",
+          "title": "Fix patterns by class",
+          "summary": "Read this when choosing where a fix belongs, searching for siblings, or picking the preventive control for a class. Each entry gives the owning boundary, the sibling search and the"
+        },
+        {
+          "path": "references/handback-and-disclosure.md",
+          "title": "Handing back and disclosure",
+          "summary": "Read this when handing a fix to a verifier, when you are the verifier, or when the affected software is shipped to others."
+        },
+        {
+          "path": "references/ledger-format.md",
+          "title": "Ledger format",
+          "summary": "Read this when writing the findings ledger or fixing a complaint from scripts/findingsledger.py."
+        },
+        {
+          "path": "references/secrets-and-dependencies.md",
+          "title": "Leaked secrets and vulnerable dependencies",
+          "summary": "Read this for a credential found in code, history, logs or a ticket, or for a dependency advisory."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which standard backs a rule. Rules not listed here are the skill's own practice."
+        },
+        {
+          "path": "references/triage-and-priority.md",
+          "title": "Triage and priority",
+          "summary": "Read this when classifying a finding, judging whether a false positive is proven, accepting a risk, or deciding what to fix first."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/findings_ledger.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/security-remediation/SKILL.md",
+      "does": "Resolves existing findings from a review, pentest, scanner or bounty: triage with evidence, rank by exploitability, fix at the owning boundary, search for siblings, add a regression test and a preventive gate, rotate leaked secrets; a ledger tracks each finding",
+      "when": "Fixing a list of security findings, not starting a new scan",
+      "category": "Engineering discipline"
+    },
     "security-review": {
       "name": "security-review",
-      "description": "\"Security review of application code by data flow: traces untrusted inputs (sources) to dangerous operations (sinks) across trust boundaries. Checks injection (SQL, OS command, template, path traversal), authorisation (IDOR/BOLA, missing checks, sessions), secrets, SSRF, unsafe deserialisation, XSS, CSRF, file upload, crypto misuse, sensitive logs and LLM-agent risks (prompt injection, excessive agency, untrusted tool output). Read-only: reports only findings traced source-to-sink with file:line, a confidence grade and a minimal fix, cites OWASP, never prints secrets or runs exploits. Includes sink_scan.py to list candidate sinks. Use when asked to security review, audit or threat-model a diff, PR, module or service, or to answer 'is this secure', 'any security issues', 'check for injection, XSS, SSRF or IDOR', or review auth, upload or session code. Not for API design (api-audit), live testing (qa-tester), CI pipelines (cicd-supply-chain-audit) or infrastructure code (iac-audit).\"",
+      "description": "\"Security review of application code by data flow: traces untrusted inputs (sources) to dangerous operations (sinks) across trust boundaries. Checks injection (SQL, command, template, path traversal), authorisation (IDOR/BOLA, sessions), secrets, SSRF, deserialisation, XSS, CSRF, upload, crypto misuse, sensitive logs and LLM-agent risks (prompt injection, excessive agency). Read-only: reports only findings traced source-to-sink with file:line, a confidence grade and a minimal fix; never prints secrets or runs exploits. Includes sink_scan.py, and writes custom static-analysis rules with tests to ban a pattern in CI. Use when asked to security review, audit or threat-model a diff, PR, module or service, or to answer 'is this secure', 'any security issues', 'check for injection, XSS or IDOR', or review auth, upload or session code. Not for fixing saved findings (security-remediation), API design (api-audit), live testing (qa-tester), CI pipelines (cicd-supply-chain-audit) or infrastructure code (iac-audit).\"",
       "lines": 73,
       "outline": [
         {
@@ -3720,7 +4401,8 @@
         "scripts/__pycache__/trigger_eval.cpython-315.pyc",
         "scripts/copy_check.py",
         "scripts/skill_lint.py",
-        "scripts/trigger_eval.py"
+        "scripts/trigger_eval.py",
+        "scripts/upstream_watch.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/skill-authoring/SKILL.md",
       "does": "Creates, lints, tests and retires skills for any agent, with a linter and an offline trigger proxy",
@@ -3853,10 +4535,87 @@
       "when": "Intermittent or \"works on my machine\" failures, CI-only failures, or a bug that earlier fixes did not cure",
       "category": "Engineering discipline"
     },
+    "technology-selection": {
+      "name": "technology-selection",
+      "description": "\"Chooses or reassesses a language, framework, library, database, runtime, host or vendor, or decides build versus buy, from the project's real constraints and current primary evidence. Asks first whether a change is needed (keeping the established stack is the default; a change must pay for its migration), writes must-haves and weighted criteria before naming options, compares two to four including the baseline, dates every fact from official docs, pricing pages, licence files and release history, spikes the riskiest unknown, counts total and exit cost, checks licence and viability, and tests the winner's sensitivity with option_matrix.py. Use when the user asks which database, framework, queue, host or vendor to pick, whether to switch stacks, or whether to build or buy. Never quotes versions, prices or limits from memory. To record a decision already made use decision-records instead; to audit an existing design use architecture-audit; to upgrade a dependency already in use use dependency-upgrade-safety.\"",
+      "lines": 106,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Is a choice needed?"
+        },
+        {
+          "level": 2,
+          "title": "Criteria before options"
+        },
+        {
+          "level": 2,
+          "title": "Score and check"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/evidence-and-cost.md",
+          "title": "Evidence, total cost, licence and viability",
+          "summary": "Read this when gathering evidence for the options, estimating what each costs over its life, checking a licence, or judging whether a project or vendor will still be there."
+        },
+        {
+          "path": "references/matrix-format.md",
+          "title": "Matrix format for option_matrix.py",
+          "summary": "Read this when writing or fixing the decision matrix file, or when reading the script's output."
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Read this to see which documentation backs a rule. Rules not listed here are the skill's own practice. Links were checked on 2026-12-11."
+        },
+        {
+          "path": "references/spike-and-exit.md",
+          "title": "Spikes, reversibility and the recommendation",
+          "summary": "Read this when planning a spike, labelling how reversible a choice is, writing the exit plan and review trigger, or writing the final recommendation for the user."
+        }
+      ],
+      "assets": [],
+      "scripts": [
+        "scripts/option_matrix.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/technology-selection/SKILL.md",
+      "does": "Chooses a language, framework, library, database, host or vendor (or build versus buy) from must-haves, weighted criteria and dated primary evidence, keeping the current stack as the baseline, with a spike, exit cost and a sensitivity check",
+      "when": "Picking or replacing a technology, or deciding whether to build or buy",
+      "category": "Engineering discipline"
+    },
     "test-driven-development": {
       "name": "test-driven-development",
-      "description": "\"Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Also covers golden (approval) cases for program output, auditing a suite for weak tests, and characterisation tests before a rewrite or port. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code.\"",
-      "lines": 104,
+      "description": "\"Red-green-refactor for new behaviour: write one failing test for one behaviour through the public interface, confirm it fails for the right reason, write the minimum code that passes, refactor only on green, then repeat in vertical slices rather than writing all the tests first. Use when the user asks for TDD, test-driven development, test-first, red-green-refactor, or 'write the test first' for a feature, function, endpoint or behaviour that does not exist yet, or wants new behaviour built with tests driving the design. Also covers adding end-to-end or API tests to a feature that already works, golden (approval) cases, auditing a suite for weak tests, and characterisation tests before a rewrite or port. Do not use for a reported bug or regression (use bugfix-with-failing-test, which reproduces the report first), for broad QA, exploratory or security testing of a running system (use qa-tester), or for a behaviour-preserving refactor where existing tests already guard the code.\"",
+      "lines": 106,
       "outline": [
         {
           "level": 2,
@@ -3900,6 +4659,11 @@
           "path": "references/characterisation.md",
           "title": "Characterisation tests for rewrites and ports",
           "summary": "Read this when existing code with few or no tests is about to be rewritten, ported to another language or framework, or replaced, and \"done\" means \"it behaves as the old one did\". "
+        },
+        {
+          "path": "references/existing-feature-coverage.md",
+          "title": "Adding end-to-end and API tests to a feature that already works",
+          "summary": "Read this when the behaviour already exists and the user wants lasting automated coverage for it: \"add e2e tests for checkout\", \"we have no API tests for the orders service\", \"cove"
         },
         {
           "path": "references/golden-cases.md",

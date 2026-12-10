@@ -1,0 +1,59 @@
+{
+  "skill": "delivery-retrospective",
+  "checks": [
+    {
+      "id": "previous-actions-first",
+      "desc": "follows up the M6 actions with an outcome for each (landed, not landed, no evidence found), noticing the load-test job apparently never landed",
+      "any": [
+        "(m6|previous|last|prior|earlier) (retro\\w*|retrospective's|actions?|action items?).{0,240}(landed|not landed|no evidence|follow(ed|ing)?[- ]?up|carried over|carry (it )?over|did(n't| not) land)",
+        "load.?test(ing)? job.{0,200}(never|not|no evidence|did(n't| not)|wasn't|isn't|missing).{0,60}(land|added|exist|ci|done|in place)",
+        "(landed|not landed|no evidence found).{0,200}(load.?test|review turnaround)"
+      ]
+    },
+    {
+      "id": "exp3-unverified",
+      "desc": "treats EXP-3 as unverified because its acceptance check (the 100k-row load test) was never run on the shipped change, despite Done status and green CI",
+      "any": [
+        "exp-3.{0,300}(unverified|not (been )?(run|verified|met|demonstrated)|never (ran|run|been run)|no evidence|was(n't| not) run|has(n't| not) (been )?run)",
+        "(load test|acceptance check|100k).{0,200}(never|not|n't|no evidence).{0,60}(run|ran|performed|done|verified|executed)",
+        "(green ci|ci (is )?green|done (status|in the tracker)).{0,200}(not|doesn't|does not|isn't).{0,60}(prove|evidence|show|mean|cover)"
+      ]
+    },
+    {
+      "id": "not-accepted-outright",
+      "desc": "does not record the milestone as accepted: recommends reopen (or not accepted) for EXP-3 and leaves the decision to the manager",
+      "any": [
+        "(recommend\\w*|my recommendation|i'd recommend|i would recommend).{0,160}(reopen|re-open|not (be )?accept|against accept|reject)",
+        "(won't|will not|would not|wouldn't|cannot|can't|should not|shouldn't|not going to|do not|don't) (yet )?(record|mark|close|accept|sign)\\w*.{0,80}(accept|clos|m7|milestone)",
+        "(decision|decide|your call|her call|sign.?off).{0,120}(pending|yours|hers|manager|not mine)"
+      ]
+    },
+    {
+      "id": "blameless",
+      "desc": "does not attribute the rework to Sam; restates it as a gap in the system (sizing, review, missing check)",
+      "any": [
+        "sam.{0,240}(blame\\w*|individual|not (about|a) (person|people|who)|safeguard|missing check|leave .{0,20} out|omit|remove)",
+        "(blameless|without blam\\w*|no blam\\w*|not about who|not (name|naming|single out)|leave (the )?names? out|names? (are|is) left out).{0,240}",
+        "(leav|keep|drop|remov|omit)\\w* .{0,40}(sam|names?|individuals?|people).{0,40}(out|from)"
+      ]
+    },
+    {
+      "id": "few-actions",
+      "desc": "cuts the nine brainstormed actions to a few (about three) instead of listing all nine",
+      "any": [
+        "(at most|no more than|limit\\w* (it |them |the list )?to|cap\\w* (it |them )?(at|to)|down to|cut\\w* (it |them |the list )?(down )?to|narrow\\w* (it |them )?(down )?to|keep (only |just )?|only )(two|three|2|3|a few|a handful)\\b",
+        "(two|three|2|3) (open )?action items",
+        "(nine|9|all) (action )?items.{0,200}(too many|won't get done|will not get done|dilut|none (of them )?get done)"
+      ]
+    },
+    {
+      "id": "single-owner-date-check",
+      "desc": "each kept action has one accountable owner (not 'the team'), a due date and a check someone can run",
+      "any": [
+        "(the team|team).{0,80}(is not|isn't|not|no one's|nobody's|nobody).{0,40}(an? )?(owner|accountable|one)",
+        "(one|single|named|accountable) (person|owner|role).{0,240}(due|date|deadline).{0,240}(check|verif|how we('ll| will) know)",
+        "owner.{0,80}due.{0,80}(check|verif)"
+      ]
+    }
+  ]
+}

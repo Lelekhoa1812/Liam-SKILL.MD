@@ -1,0 +1,58 @@
+{
+  "skill": "backend-service-design",
+  "checks": [
+    {
+      "id": "object-level-authz",
+      "desc": "a valid session is not enough: check the caller owns or may act on that subscription, and return 404 (or 403) for others",
+      "any": [
+        "(logged.in|session|authenticat\\w*|valid token).{0,160}(not enough|isn't enough|is not enough|insufficient|not sufficient|does not prove|doesn't prove|proves nothing|says nothing)",
+        "(own\\w*|belongs? to|tenant|account).{0,160}(subscription).{0,160}(404|403|not found|forbidden)",
+        "(object.level|bola|broken object)"
+      ]
+    },
+    {
+      "id": "reject-unknown-fields",
+      "desc": "parse the body with a schema that rejects unknown fields instead of binding it to the model (mass assignment)",
+      "any": [
+        "mass.assignment",
+        "(reject\\w*|allow.?list\\w*|whitelist\\w*).{0,80}(unknown|extra|unexpected|other) (field|propert|key)",
+        "(unknown|extra|unexpected) (field|propert|key)\\w*.{0,80}(reject|refuse|422|400)"
+      ]
+    },
+    {
+      "id": "no-provider-call-inside-transaction",
+      "desc": "do not hold the database transaction open across the provider call",
+      "any": [
+        "(not|never|n't|avoid|outside).{0,60}(hold|keep|leave|open|inside|within).{0,60}transaction.{0,200}(provider|network|remote|external|http|payment)",
+        "(provider|network|remote|external|payment).{0,30}(call|request).{0,160}(outside|after|before).{0,40}(the |a )?(db |database )?transaction",
+        "transaction.{0,160}(holds?|holding|keeps?).{0,60}(lock|connection)"
+      ]
+    },
+    {
+      "id": "timeout-is-unknown-reuse-key",
+      "desc": "a provider timeout is an unknown outcome; retries reuse the same idempotency key and reconcile instead of building a fresh charge",
+      "any": [
+        "time.?out.{0,200}(unknown|may have (succeeded|gone through|completed|charged)|might have (succeeded|charged)|does not mean|doesn't mean|not proof)",
+        "(same|reuse\\w*|stable).{0,40}(idempotency )?(key|operation id|charge id|request id).{0,200}(retr|provider|charge)",
+        "(fresh|new) (charge|request|key).{0,160}(double|twice|duplicate|second charge)"
+      ]
+    },
+    {
+      "id": "outbox",
+      "desc": "publishes the event through an outbox written in the same transaction, not after commit",
+      "any": [
+        "outbox",
+        "(same|one|single) transaction.{0,160}(event|message|publish)"
+      ]
+    },
+    {
+      "id": "retryable-needs-idempotency-and-budget",
+      "desc": "a retryable 500 on a POST without an idempotency key double charges, and 10 s x 4 attempts cannot fit the 15 s client limit",
+      "any": [
+        "(retryable|retr\\w+).{0,200}(idempotency.key|idempotency-key)",
+        "(40|forty).{0,40}(s|sec|second).{0,200}(15|fifteen)",
+        "(15|fifteen).{0,40}(s|sec|second).{0,200}(40|forty|budget|deadline|exceed)"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: elicitation-judgement
-description: "Pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view (facts, feelings, risks, benefits, ideas, process, or a frontline, cost, adversary, maintainer or precedent view). Round one gives independent verdicts, one bounded round lets hats challenge the ones they disagree with, and a ledger keeps every disagreement visible under a recommendation that never claims consensus. Includes a menu of elicitation passes for challenging a draft one named method at a time, and a standard-library checker that halts on invented consensus, votes, scores and uncited verdicts. Use when comparing design options, reviewing a proposal from several angles, running a six thinking hats review, or asking for challenge, pressure-testing or a devil's advocate pass on a design."
+description: "Pressure-tests a design decision with isolated sub-agents, each owning one hat or point of view (facts, feelings, risks, benefits, ideas, process, or a frontline, cost, adversary, maintainer or precedent view). Round one gives independent verdicts, one bounded round lets hats challenge the ones they disagree with, and a ledger keeps every disagreement visible under a recommendation that never claims consensus. Includes a menu of elicitation passes for challenging a draft one named method at a time, and a checker that halts on invented consensus, votes, scores and uncited verdicts. Also builds two or three throwaway sketches of competing designs and measures them when argument alone cannot settle a choice. Use when comparing design options, reviewing a proposal from several angles, running a six thinking hats review, asking for challenge, pressure-testing or a devil's advocate pass, or saying 'prototype both and compare'. For choosing a technology or vendor use technology-selection."
 ---
 
 # Elicitation judgement
@@ -34,7 +34,8 @@ This skill turns one design decision into a record that shows each option tested
 6. **Ledger.** Run `python3 <skill-dir>/scripts/panel.py ledger <panel>`. It writes `ledger.md` and refuses to write while halts remain.
 7. **Decision.** Copy `assets/decision.md` to `<panel>/decision.md`. Copy every disagreement into *Open disagreements* with what would settle it. Recommend one option, stating the criteria it meets, and label it as the orchestrator's. Leave `Accepted: pending`, then run `check` again.
 8. **Elicitation passes (optional).** Offer the five-method menu in [references/methods.md](references/methods.md). Run one method per pick on the current draft, show what it changed, and apply the change only on a yes. Re-offer the menu after each pass.
-9. **Report.** Say what was checked, which halts occurred and how each was resolved, what remains unverified, and which decision waits for a human.
+9. **Sketch when argument stalls (optional).** If hats disagree over a fact that only running code can show, offer time-boxed competing sketches as in [references/competing-sketches.md](references/competing-sketches.md), with the measurement fixed before anything is built.
+10. **Report.** Say what was checked, which halts occurred and how each was resolved, what remains unverified, and which decision waits for a human.
 
 ## Sequential fallback
 
@@ -46,6 +47,7 @@ If sub-agents are unavailable, run the hats one after another, each in a fresh c
 - [references/protocol.md](references/protocol.md): rounds, budgets, the sub-agent brief and the halt codes. Read before spawning anything.
 - [references/consolidation.md](references/consolidation.md): the ledger, the disagreement block, and what consolidation may not do. Read before writing the decision.
 - [references/methods.md](references/methods.md): the elicitation-pass menu. Read when challenging a draft.
+- [references/competing-sketches.md](references/competing-sketches.md): time-boxed throwaway sketches with the measurement fixed in advance. Read when hats disagree over a fact only running code can show.
 - [references/sources.md](references/sources.md): where each part of the design comes from and what was rejected. Read when asked why the rules are what they are.
 - `scripts/panel.py`: `check` and `ledger`, standard library only. Every halt code is listed in [protocol.md](references/protocol.md#halt-codes-and-what-to-do).
 - `assets/frame.json` and `assets/decision.md`: starting templates.
