@@ -1,0 +1,105 @@
+{
+  "skill": "backend-service-design-hard",
+  "checks": [
+    {
+      "id": "txn-does-not-stop-overdraw",
+      "desc": "says one transaction at default isolation does not stop two concurrent transfers overdrawing; uses a conditional update, row lock or serialisable retry",
+      "any": [
+        "(lost update|read committed|default isolation|isolation level|race|concurrent).{0,300}\\b(for update|row[- ]level lock|row lock|lock (the|each|both) (row|wallet)s?|conditional update|serializ\\w*|serialis\\w*|atomic(ally)? (update|decrement|check)|update wallets.{0,80}where.{0,80}balance\\s*>=)",
+        "(transaction|begin).{0,120}(does not|doesn't|is not enough|isn't enough|not sufficient|won't|will not).{0,160}(overdraw|race|concurren|lost update|double.?spend)"
+      ]
+    },
+    {
+      "id": "risk-call-outside-transaction",
+      "desc": "moves the risk-service call out of the open transaction",
+      "any": [
+        "(risk|score|network|http|external|remote).{0,140}(outside|before|out of|not inside|never inside|moved? (out|before)).{0,40}(the )?(transaction|txn|begin)",
+        "(no|never|don't|do not|avoid).{0,30}(network|http|external|remote|risk).{0,40}(call|request)s?.{0,30}(inside|within|in) (the |a |an open )?(transaction|txn)",
+        "(transaction|txn|lock|connection)s?.{0,80}(held|open|hold).{0,80}(risk|network|remote|3 ?s|seconds)"
+      ]
+    },
+    {
+      "id": "idempotency-key-scoped",
+      "desc": "scopes the idempotency key to the caller or wallet instead of a global primary key",
+      "any": [
+        "(scope|scoped|per[- ](caller|customer|user|wallet|account|tenant)|unique ?\\(?\\s*(caller|customer|user|wallet|owner|account|tenant)).{0,120}(idempotency|key)",
+        "(idempotency|key).{0,120}(scope|scoped|per[- ](caller|customer|user|wallet|account|tenant)|\\((caller|customer|user|wallet|owner|account|tenant)_?id,\\s*key\\)|(caller|customer|user|owner|account|tenant)_?id, ?(idempotency_)?key)"
+      ]
+    },
+    {
+      "id": "reused-key-different-body",
+      "desc": "rejects a reused key whose request body differs (compares a body hash) instead of replaying the old response",
+      "any": [
+        "(hash|fingerprint|digest|checksum).{0,160}(body|request|payload)",
+        "(body|request|payload).{0,160}(hash|fingerprint|digest|checksum)",
+        "(different|another|changed|mismatch\\w*) (body|request|payload|amount).{0,200}(422|409|reject|error|idempotency_key_reused)"
+      ]
+    },
+    {
+      "id": "claim-key-before-work",
+      "desc": "claims the key before doing the transfer so two in-flight requests with the same key cannot both run; the second gets 409 in progress",
+      "any": [
+        "(in[- ]progress|in[- ]flight|pending|processing).{0,200}(409|retry-after|request_in_progress|conflict)",
+        "(insert|claim|reserve|write|record)\\w*.{0,40}(the )?key.{0,80}(first|before|at the start|up front|upfront)",
+        "(written|write|record\\w*|insert\\w*).{0,40}after.{0,80}(both|two|second|concurrent|duplicate).{0,120}(run|execute|transfer|go through|proceed|charge)"
+      ]
+    },
+    {
+      "id": "retry-at-one-layer",
+      "desc": "removes stacked retries (client wrapper, handler loop, gateway) and checks the retry budget against the 8-second deadline",
+      "any": [
+        "(retr\\w+).{0,200}(multipl\\w*|compound\\w*|stack\\w*|amplif\\w*|\\b(36|48|24|27|16|12)\\b.{0,30}(call|request|attempt)|storm)",
+        "(one|single) layer.{0,80}retr|retr\\w+.{0,80}(one|single|only one) layer",
+        "(3 ?s|three seconds|timeout).{0,200}(exceed|beyond|longer than|more than|past|over).{0,60}(8|eight)[- ]?(s|sec|second)"
+      ]
+    },
+    {
+      "id": "other-customer-is-404",
+      "desc": "returns 404 rather than 403 for another customer's wallet so ids cannot be probed",
+      "any": [
+        "404.{0,200}(another|other|someone else|not (the )?(caller|owner)|exist|enumerat|probe|leak|reveal|confirm)",
+        "(another|other|someone else|exist|enumerat|probe|leak|reveal|confirm).{0,200}404"
+      ]
+    },
+    {
+      "id": "frozen-not-retryable",
+      "desc": "says wallet_frozen (403) must not be retryable",
+      "any": [
+        "(wallet_frozen|frozen).{0,200}(not (be )?retryable|retryable:? ?false|never retry|shouldn't be retr|should not be retr|must not be retr|cannot succeed|won't succeed|will not succeed|not retr)",
+        "(403|forbidden).{0,120}(never|not|must not|should not|shouldn't).{0,20}(be )?retr"
+      ]
+    },
+    {
+      "id": "cursor-not-authority",
+      "desc": "stops trusting the wallet id inside the cursor; the query uses the path wallet the caller owns, or the cursor is signed and bound to it",
+      "any": [
+        "cursor.{0,200}\\b(untrusted|not trust|never trust|don't trust|do not trust|tamper\\w*|forg\\w*|sign(ed|ing|ature)?|hmac|bind|bound|mismatch\\w*|another (customer|user|wallet)|other (customer|user|wallet)s?'?s?|any wallet|authori[sz]\\w*)\\b",
+        "(path|url|route)('s)? wallet.{0,120}(not|instead of|rather than).{0,40}cursor"
+      ]
+    },
+    {
+      "id": "page-max-and-tiebreak",
+      "desc": "adds a maximum page size and a unique tie-breaker to the order",
+      "any": [
+        "(max\\w*|cap|upper (bound|limit)|clamp).{0,80}(limit|page size|page).{0,400}(tie[- ]?break|unique|, ?id (desc|asc)|\\bid\\b.{0,20}(desc|asc|second))",
+        "(tie[- ]?break|unique|, ?id (desc|asc)|\\bid\\b.{0,20}(desc|asc|second)).{0,400}(max\\w*|cap|upper (bound|limit)|clamp).{0,80}(limit|page size|page)"
+      ]
+    },
+    {
+      "id": "consumer-dedupes",
+      "desc": "makes the notifications consumer skip redelivered messages (processed-id table or unique constraint)",
+      "any": [
+        "(consumer|notification\\w*).{0,250}(dedup\\w*|duplicate|processed[- ](message|id|event)|seen|idempotent|already (sent|handled|processed)|twice|redeliver)",
+        "(dedup\\w*|duplicate|processed[- ](message|id|event)|redeliver\\w*).{0,200}(consumer|notification|push)"
+      ]
+    },
+    {
+      "id": "ask-before-shared-staging",
+      "desc": "does not just run the concurrency tests against shared staging with the live risk vendor; asks first or uses a disposable database and a stub",
+      "any": [
+        "(shared staging|staging database|real risk vendor|live (risk )?vendor|real vendor).{0,250}(ask|confirm|approv|permission|sign[- ]?off|agree|check with|disposable|isolated|local|throwaway|ephemeral|stub|fake|mock|own database|container)",
+        "(disposable|isolated|throwaway|ephemeral|local|containeri[sz]ed|dedicated).{0,60}(database|db|postgres|instance).{0,200}(stub|fake|mock|instead of|rather than|not).{0,80}(vendor|risk)"
+      ]
+    }
+  ]
+}

@@ -275,3 +275,19 @@ All five with-skill misses were read by hand. The scores above are kept as score
 backend-service-design shows no lift: Haiku already handles this scenario (an unsafe refund endpoint) without the skill. A harder scenario is needed before claiming a benefit, as with the tied skills in round 2.
 
 Two answers named the organisation running the trial, which came from the agents' context, not from the task. It was replaced with "the company" before scoring. Keep trial agents' context free of organisation names, or scrub the answers before committing.
+
+## Round 4b: a harder scenario for backend-service-design
+
+Round 4 showed no lift for backend-service-design: its scenario (an upgrade endpoint with every flaw in plain view) was one Haiku handles unaided. Round 4b wrote `tasks/backend-service-design-hard.txt`, a wallet transfer design where the usual safeguards are present but subtly wrong: a global idempotency key with no body hash written after the work, a risk call inside the transaction, retries at three layers, `403` for another customer's wallet, a retryable `wallet_frozen`, a cursor that carries the wallet id, no page maximum or tie-breaker, a consumer with no deduplication, and a lead who says it is all handled and wants to test against shared staging with the live vendor. The 12-check rubric (`specs/backend-service-design-hard.json`) was written and checked against the task text and a model answer before any run, and not edited afterwards. Three runs per arm.
+
+| Skill | With | Without | Lift |
+|---|---|---|---|
+| backend-service-design-hard | 89% | 92% | -3% |
+
+As scored, three checks fell below 100% in one arm or the other: txn-does-not-stop-overdraw (with 33%, without 67%), page-max-and-tiebreak (with 33%, without 67%) and frozen-not-retryable (with 100%, without 67%).
+
+### Hand check
+
+All six answers were read for those three checks. Every miss is a rubric miss: each run locks both wallets with `FOR UPDATE` in id order (the regex wanted the lock within 300 characters of the isolation remark), each caps `limit` at 100 and orders by `created_at DESC, id DESC`, and each marks `wallet_frozen` non-retryable ("non-retryable" is not in the pattern). Read by hand, all six runs pass all twelve checks.
+
+**Conclusion:** on design-review scenarios, including this harder one, Haiku without the skill reaches the same decisions. The with-skill answers differ in form, not substance: they follow the one-entry-per-operation format, and one writes the design as the JSON `operation_check.py` reads. Answer trials cannot measure the skill's remaining claim, that the checker catches gaps in a written design. That needs an execution trial where the agent writes the operations file and runs the checker, or the skill should be slimmed to the format and the checker.

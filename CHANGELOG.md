@@ -20,7 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Routing gate: `scripts/routing_check.py` runs every trigger-queries fixture through the find-skill ranker in CI, with a ratchet file of known misses (`evals/routing/`).
 - Team overrides: a project adds rules to an installed skill in `.agents/overrides/<skill>.md`; `scripts/overrides.py` rejects overrides that loosen attribution, confirmation, secret or test rules. See `docs/team-overrides.md`.
 - `skill-authoring` gains `scripts/upstream_watch.py`, which reports when a pinned outside source has moved and which read files changed, without checking out or running it.
-- Trials for the eight new skills are in `evals/skill-trials/RESULTS.md` (round 4): 95% with the skill, 77% without; no lift for backend-service-design on its scenario.
+- Trials for the eight new skills are in `evals/skill-trials/RESULTS.md` (round 4): 95% with the skill, 77% without; no lift for backend-service-design on its scenario, or on a harder one written for round 4b, where both arms reached the same decisions when read by hand.
 
 - Six new skills, written from scratch, each with standard-library scripts, script tests, a hygiene suite, trigger queries and a with/without trial:
   - `data-migration`: migration plan check and version-number helper (48 tests).

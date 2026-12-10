@@ -63,7 +63,7 @@ Done:
 
 Open:
 
-1. **backend-service-design shows no lift** on its first scenario; it needs a harder one.
+1. **backend-service-design shows no lift**, on its first scenario or on a harder one (round 4b: all six runs, with and without the skill, reach the same twelve decisions when read by hand). Next: an execution trial in which the agent writes an operations file and runs `operation_check.py`, or slim the skill to its format and checker.
 2. **Team overrides are not tested on any agent host.** The convention depends on each agent loading the project's instructions file and following the pasted block; `docs/team-overrides.md` describes the per-host check.
 3. **Routing:** 30 of 120 trigger prompts miss the top 3 of the lexical ranker; the ratchet stops new misses but the old ones need description work or a better ranker.
 

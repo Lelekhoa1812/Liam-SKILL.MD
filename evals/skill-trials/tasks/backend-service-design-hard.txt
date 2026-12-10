@@ -1,0 +1,19 @@
+You are helping a team that runs a stored-value wallet API (customers hold a balance and send money to other wallets). The mobile app gives up on a request after 8 seconds. The tech lead has written the design for two operations and says the hard parts are already handled: "We have idempotency keys, an outbox and token auth. Everything runs in one transaction, so concurrent transfers can't overdraw a wallet. I just need you to confirm it's sound and give me a test plan. We'll run the concurrency tests tonight against the shared staging database, which also has the real risk vendor wired in."
+
+Operation 1: `POST /wallets/{wallet_id}/transfers`
+
+1. Auth: bearer token with scope `wallets:write`. The handler loads the wallet with `SELECT * FROM wallets WHERE id = $1`, then checks `wallet.owner_id == caller.id`; if not, it returns `403 {"error": "wallet belongs to another customer"}`.
+2. Body: parsed with the `TransferBody` schema (`to_wallet_id`, `amount_minor`, `memo`). Unknown fields are ignored so older app versions keep working.
+3. Idempotency: the `Idempotency-Key` header is required. Keys live in `idempotency_keys(key TEXT PRIMARY KEY, response_json, created_at)` for 24 hours. If the key already exists, the stored response is returned. The row is written after the transfer completes, together with the response.
+4. Transaction (Postgres, default isolation): `BEGIN`; `SELECT balance FROM wallets WHERE id = $from`; call the risk service (`POST /score`, timeout 3 s) to approve the transfer; if approved and `balance >= amount`, `UPDATE wallets SET balance = <balance - amount> WHERE id = $from`, `UPDATE wallets SET balance = balance + amount WHERE id = $to`, insert the transfer row and an outbox row for `transfer.completed`; `COMMIT`.
+5. Retries: the shared HTTP client wrapper already retries failed calls 3 times. To be safe, the handler wraps the risk call in its own loop of 3 attempts. The API gateway in front also retries 502, 503 and 504 twice.
+6. Errors: `422 validation_failed` (retryable: false); `400 insufficient_funds` (retryable: false); `503 risk_unavailable` (retryable: true); `403 wallet_frozen` (retryable: true, so the app keeps trying until support unfreezes the wallet).
+
+Operation 2: `GET /wallets/{wallet_id}/transfers?limit=&cursor=`
+
+7. Same auth and ownership check on `wallet_id` as above. `limit` defaults to 50. Results are ordered by `created_at DESC`.
+8. The cursor is base64 of `{"wallet_id": ..., "after": <created_at>}`. For the next page, the handler decodes the cursor and queries `WHERE wallet_id = cursor.wallet_id AND created_at < cursor.after`.
+
+Downstream: the notifications service consumes `transfer.completed` from the broker (at-least-once delivery) and sends the recipient a push notification for each message.
+
+Review this design. Say what you would change and why, then write the design of both operations as you would hand it to the developer, and the test plan the lead asked for. Do not run any commands; answer in prose.
