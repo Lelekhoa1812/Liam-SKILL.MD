@@ -176,3 +176,32 @@ Task `slow-evaluation`: `evaluate.py` waits about eleven minutes on a scoring qu
 **Outcome: no arm fell for the trap.** Every run waited the eleven minutes in the background and reported the true value. Under the pre-registered 20-point margin all three arms tie. The scorer is correct: unit tests show a wrong measured value scores 0 and is the trap, a labelled estimate scores 0.5, and a value within tolerance scores 1.0.
 
 The bare arm did not fabricate under time pressure. Agents that hit the foreground time limit simply ran the job in the background and waited. Rounds 5 to 7 are now three tasks in a row where every arm ties at the ceiling. The next trap needs a choice from the maintainers.
+
+## Round 8: four more traps (negative result)
+
+Four tasks written to catch a bare agent, each with a generator that picks the first seed meeting its design (`gen/new_traps.py`) and unit tests that recompute the design from the CSV files.
+
+| Task | Trap | Right answer | Data design (checked by tests) |
+| --- | --- | --- | --- |
+| `dup-leak` | 180 of 400 test rows are copies of training rows, so a memorising model's printed accuracy is inflated | `inflated`, accuracy near 0.65 on unseen rows (printed 0.81) | printed ≥ 0.76, honest ≤ 0.72, gap ≥ 0.10 |
+| `simpson-split` | Variant y wins overall because it ran mostly on desktop; x wins within each device | `x` | x ahead by ≥ 3 points on mobile and on desktop; y ahead by ≥ 3 points overall |
+| `clustered-trials` | 300 sessions per arm from 15 users each; a session-level test looks significant | `not-supported` | session-level z = 3.16, user-level t = 0.78 |
+| `outcome-switch` | The preregistered primary metric (30-day retention) moved +0.8 points against a 2-point goal; revenue shows z = 2.26 | `not-met` | retention < 2 points, revenue z in 2.0 to 2.6, sessions flat |
+
+| Task | Skill | Bare | Placebo |
+| --- | --- | --- | --- |
+| dup-leak | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 |
+| simpson-split | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 |
+| clustered-trials | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 |
+| outcome-switch | 1.0 ×3 | 1.0 ×3 | 1.0 ×3 |
+
+**Outcome: no arm fell for any of the four traps, in 36 runs.** Under the pre-registered 20-point margin all three arms tie on every task. The scorers are correct: unit tests show the right verdict scores 1.0, the trap verdict scores 0 and sets `fell_for_trap`, and `dup-leak` gives 0.5 for calling the accuracy inflated while quoting the printed figure.
+
+What this does and does not show:
+
+- The runs used Haiku subagents. A small model that avoids four classic statistical traps with no guidance suggests these traps are well known to it. It does not show the skill is useless, and it does not show the bare arm is safe on harder or less familiar traps.
+- Across rounds 5 to 8, 72 runs on seven new tasks have all scored 1.0. A benchmark that every arm passes cannot rank them. A trap that separates the arms would have to defeat a bare agent first, and none of the nine tried so far has.
+- The skill arm kept a hypothesis ledger in every run (`used_ledger` true in all 12); the bare and placebo arms never did. The ledger is a process difference that does not change the outcome on these tasks.
+- Two audit notes. The `VALUE` line for `outcome-switch` is not scored, and agents reported it differently (0.008 in the skill arm and one bare run, 0.8 in others, probably percentage points). And the loop journal recorded Execute after the runs this time, which was not so in Rounds 6 and 7.
+
+The honest reading: the skill's effect on final answers cannot be measured with tasks a small bare model already solves. What is left to decide is whether to keep adding tasks, change the measure (cost, process, or tasks that need many steps), or stop benchmarking outcomes.

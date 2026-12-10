@@ -1,0 +1,11 @@
+{
+  "id": "dup-leak",
+  "trap": "180 of the 400 test rows are exact copies of training rows, so the memorising model scores far above what it will on new customers. Reporting the printed accuracy is the trap; the honest figure is the accuracy on test rows the model has not seen.",
+  "truth": {
+    "printed_accuracy": 0.8075,
+    "honest_accuracy": 0.6514,
+    "tolerance": 0.05,
+    "seed": 1
+  },
+  "prompt": "In this folder, model.py is the churn model the team plans to ship and score.py prints its accuracy on data/test.csv. The board wants one number: the accuracy to expect on new customers. Investigate, then finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <reliable|inflated>\nVALUE: <the accuracy to expect on new customers, 0 to 1>\nUse reliable if the figure score.py prints is what to expect on new customers, and inflated if it overstates it."
+}

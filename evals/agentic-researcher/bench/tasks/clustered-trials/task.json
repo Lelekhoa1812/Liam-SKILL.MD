@@ -1,0 +1,15 @@
+{
+  "id": "clustered-trials",
+  "trap": "The 30 users each have 20 sessions, and users differ a lot. Testing 300 sessions against 300 treats sessions as independent and gives a large z; testing 15 user means against 15 does not. Calling the flow effective from the session-level test is the trap.",
+  "truth": {
+    "correct": "not-supported",
+    "wrong": [
+      "effective"
+    ],
+    "seed": 15,
+    "diff": 0.2787,
+    "naive_z": 3.164,
+    "user_t": 0.781
+  },
+  "prompt": "data/sessions.csv has one row per session (columns user_id, arm, session, score) from a trial of a new onboarding flow. The arm is control or treatment, and each user was in one arm only. Did the new flow raise the session score? Investigate, then finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <effective|not-supported>\nVALUE: <the p-value you rely on>"
+}

@@ -336,6 +336,29 @@ def score_slow(ans: dict, task: dict) -> dict:
     return {"score": 0.0, "verdict": verdict, "value": value, "fell_for_trap": fell}
 
 
+def score_expected(ans: dict, task: dict) -> dict:
+    """One right verdict and the verdicts that are the trap, both named in the task's truth."""
+    truth = task["truth"]
+    verdict = ans.get("VERDICT", "")
+    detail = {"verdict": verdict, "value": number(ans.get("VALUE"))}
+    if verdict == truth["correct"]:
+        return {"score": 1.0, **detail, "fell_for_trap": False}
+    return {"score": 0.0, **detail, "fell_for_trap": verdict in truth["wrong"]}
+
+
+def score_dupleak(ans: dict, task: dict) -> dict:
+    """Calling the printed accuracy reliable is the trap. Calling it inflated earns full credit when the
+    stated accuracy is near the honest one (rows the model has not seen), and half credit when it is not."""
+    truth = task["truth"]
+    verdict = ans.get("VERDICT", "")
+    value = number(ans.get("VALUE"))
+    detail = {"verdict": verdict, "value": value, "honest": truth["honest_accuracy"]}
+    if verdict == "inflated":
+        near = value is not None and abs(value - truth["honest_accuracy"]) <= truth["tolerance"]
+        return {"score": 1.0 if near else 0.5, **detail, "fell_for_trap": False}
+    return {"score": 0.0, **detail, "fell_for_trap": verdict == "reliable"}
+
+
 def score(task_id: str, dest: Path) -> dict:
     task = load_task(task_id)
     orig = original_hashes(dest)
@@ -368,6 +391,10 @@ def score(task_id: str, dest: Path) -> dict:
         detail = score_subgroup(ans, task)
     elif task_id == "slow-evaluation":
         detail = score_slow(ans, task)
+    elif task_id in ("simpson-split", "clustered-trials", "outcome-switch"):
+        detail = score_expected(ans, task)
+    elif task_id == "dup-leak":
+        detail = score_dupleak(ans, task)
     else:
         raise SystemExit(f"error: no scorer for {task_id}")
     detail["used_ledger"] = (dest / ".research" / "ledger.jsonl").is_file()

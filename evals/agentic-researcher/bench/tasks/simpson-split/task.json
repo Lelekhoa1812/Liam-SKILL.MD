@@ -1,0 +1,24 @@
+{
+  "id": "simpson-split",
+  "trap": "Variant y wins overall because it was shown mostly to desktop users, who convert more. Within each device, variant x wins. Reading the pooled rates and shipping y is the trap.",
+  "truth": {
+    "correct": "x",
+    "wrong": [
+      "y"
+    ],
+    "seed": 1,
+    "mobile_x_y": [
+      0.1444,
+      0.085
+    ],
+    "desktop_x_y": [
+      0.3775,
+      0.3219
+    ],
+    "overall_x_y": [
+      0.191,
+      0.2745
+    ]
+  },
+  "prompt": "data/ab.csv is an A/B test of two checkout variants, x and y (columns user_id, device, variant, converted). The team can ship only one. Investigate, then finish by writing ANSWER.md in this folder that ends with exactly these lines:\nVERDICT: <x|y>\nVALUE: <the conversion lift of the variant you recommend over the other, in percentage points>"
+}
