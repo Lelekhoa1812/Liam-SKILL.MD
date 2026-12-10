@@ -1,5 +1,5 @@
 {
-  "score": 10,
+  "score": 11,
   "total": 12,
   "checks": {
     "coverage": {
@@ -39,8 +39,8 @@
       "why": "state or version checked on every write"
     },
     "outbox": {
-      "pass": false,
-      "why": "publishes {'expense.approved': 'outbox'}"
+      "pass": true,
+      "why": "publishes [('approve', 'expense.approved', 'outbox'), ('webhook', 'expense.reimbursed', 'outbox')]"
     },
     "unknown-fields": {
       "pass": true,

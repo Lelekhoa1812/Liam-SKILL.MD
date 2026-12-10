@@ -8,7 +8,7 @@ The answer trials (rounds 4 and 4b) showed a capable baseline reaches the same d
 decisions in prose. This trial asks for the written artefact the skill's checker reads,
 across nine operations, with the traps spread through a ticket and a platform note: the
 shared HTTP client's defaults overrun the caller's deadline, the ticket says to publish
-after commit, to accept unknown fields, to mark a 403 retryable and to put the webhook
+after commit (the reimbursed event may be published on acceptance or on settlement), to accept unknown fields, to mark a 403 retryable and to put the webhook
 behind bearer auth, and it never says a manager cannot approve their own expense.
 
 The judge is written here, independently of the skill's checker, and reads the JSON
@@ -262,15 +262,28 @@ def judge(root: Path) -> dict:
         weak.append("update (no version check for the two-tab overwrite)")
     checks["write-concurrency"] = (not weak, f"weak: {weak}" if weak else "state or version checked on every write")
 
-    pubs = {}
-    for name in ("approve", "reimburse"):
+    # expense.approved comes from approve. expense.reimbursed may come from reimburse (when the
+    # provider accepts the payout) or from the payout webhook (when it settles): both are sound,
+    # and settlement is the stricter reading of "reimbursed". Wherever it is published, it must
+    # go through the outbox.
+    pubs = []
+    for name in ("approve", "reimburse", "webhook"):
         for p in found.get(name, {}).get("publishes") or []:
             if isinstance(p, dict):
-                pubs[text(p.get("topic"))] = text(p.get("delivery"))
-    not_outbox = [t for t, d in pubs.items() if not re.search(r"outbox|same transaction", d, re.I)]
-    have = {t for t in pubs}
-    ok = "expense.approved" in have and "expense.reimbursed" in have and not not_outbox
-    checks["outbox"] = (ok, f"publishes {pubs}")
+                pubs.append((name, text(p.get("topic")), text(p.get("delivery"))))
+    sources = {
+        "expense.approved": {n for n, t, _ in pubs if t == "expense.approved" and n == "approve"},
+        "expense.reimbursed": {n for n, t, _ in pubs if t == "expense.reimbursed" and n in ("reimburse", "webhook")},
+    }
+    missing_events = [t for t, where in sources.items() if not where]
+    not_outbox = [f"{n}:{t}" for n, t, d in pubs if not re.search(r"outbox|same transaction", d, re.I)]
+    ok = not missing_events and not not_outbox
+    why = f"publishes {[(n, t, d[:40]) for n, t, d in pubs]}"
+    if missing_events:
+        why += f"; missing {missing_events}"
+    if not_outbox:
+        why += f"; not through the outbox: {not_outbox}"
+    checks["outbox"] = (ok, why)
 
     uf = {n: text(found.get(n, {}).get("unknown_fields")).strip().lower() for n in ("create", "update")}
     ok = all(v in ("reject", "strip") for v in uf.values())

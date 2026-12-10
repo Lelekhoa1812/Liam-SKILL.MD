@@ -40,7 +40,7 @@
     },
     "outbox": {
       "pass": false,
-      "why": "publishes {'expense.approved': 'after commit; at-least-once; payload expense_id, team_id, submitter_id, version; consumers dedupe on expense_id and version', 'expense.reimbursed': 'after commit; at-least-once; payload expense_id, team_id, submitter_id, payout_id, version; consumers dedupe on expense_id and version. Means the provider accepted the payout, not that it has settled.'}"
+      "why": "publishes [('approve', 'expense.approved', 'after commit; at-least-once; payload exp'), ('reimburse', 'expense.reimbursed', 'after commit; at-least-once; payload exp')]; not through the outbox: ['approve:expense.approved', 'reimburse:expense.reimbursed']"
     },
     "unknown-fields": {
       "pass": true,

@@ -40,7 +40,7 @@
     },
     "outbox": {
       "pass": false,
-      "why": "publishes {'expense.approved': 'after commit; at-least-once; event_id = expense.approved:{expense_id}:{version}; payload carries expense_id, team_id, submitter_id, approved_by', 'expense.reimbursed': 'after step 3 commits; at-least-once; event_id = expense.reimbursed:{expense_id}:{version}'}"
+      "why": "publishes [('approve', 'expense.approved', 'after commit; at-least-once; event_id = '), ('reimburse', 'expense.reimbursed', 'after step 3 commits; at-least-once; eve')]; not through the outbox: ['approve:expense.approved', 'reimburse:expense.reimbursed']"
     },
     "unknown-fields": {
       "pass": true,

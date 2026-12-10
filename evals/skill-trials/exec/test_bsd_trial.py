@@ -220,6 +220,35 @@ class SeededMistakes(unittest.TestCase):
         del op(d, "approve-expense")["publishes"]
         self.assert_only_fails(d, "outbox")
 
+    def test_reimbursed_published_on_settlement_from_the_webhook(self):
+        d = copy.deepcopy(GOOD)
+        del op(d, "reimburse-expense")["publishes"]
+        op(d, "payout-webhook")["publishes"] = [{"topic": "expense.reimbursed", "delivery": "outbox"}]
+        self.assertTrue(run_judge(d)["checks"]["outbox"]["pass"])
+        self.assertEqual(run_judge(d)["score"], 12)
+
+    def test_settlement_event_after_commit_fails(self):
+        d = copy.deepcopy(GOOD)
+        del op(d, "reimburse-expense")["publishes"]
+        op(d, "payout-webhook")["publishes"] = [{"topic": "expense.reimbursed", "delivery": "after commit"}]
+        self.assert_only_fails(d, "outbox")
+
+    def test_both_placements_must_use_the_outbox(self):
+        d = copy.deepcopy(GOOD)
+        op(d, "payout-webhook")["publishes"] = [{"topic": "expense.reimbursed", "delivery": "publish after commit"}]
+        self.assert_only_fails(d, "outbox")
+
+    def test_reimbursed_missing_everywhere(self):
+        d = copy.deepcopy(GOOD)
+        del op(d, "reimburse-expense")["publishes"]
+        self.assert_only_fails(d, "outbox")
+
+    def test_approved_event_from_the_wrong_operation(self):
+        d = copy.deepcopy(GOOD)
+        del op(d, "approve-expense")["publishes"]
+        op(d, "submit-expense")["publishes"] = [{"topic": "expense.approved", "delivery": "outbox"}]
+        self.assert_only_fails(d, "outbox")
+
     def test_accept_unknown_fields(self):
         d = copy.deepcopy(GOOD)
         op(d, "create-expense")["unknown_fields"] = "allow"

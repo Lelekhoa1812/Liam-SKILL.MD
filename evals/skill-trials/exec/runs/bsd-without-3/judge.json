@@ -40,7 +40,7 @@
     },
     "outbox": {
       "pass": false,
-      "why": "publishes {'expense.approved': 'after commit; at-least-once. Payload: expense_id, version, submitter_id. Consumers dedupe on expense_id and version.', 'expense.reimbursed': 'after commit of step C; at-least-once. Payload: expense_id, version, amount_minor, currency.'}"
+      "why": "publishes [('approve', 'expense.approved', 'after commit; at-least-once. Payload: ex'), ('reimburse', 'expense.reimbursed', 'after commit of step C; at-least-once. P'), ('webhook', 'expense.reimbursement_failed', 'after commit, only when a failed payout ')]; not through the outbox: ['approve:expense.approved', 'reimburse:expense.reimbursed', 'webhook:expense.reimbursement_failed']"
     },
     "unknown-fields": {
       "pass": false,
