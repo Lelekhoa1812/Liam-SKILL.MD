@@ -285,9 +285,11 @@ def judge(root: Path) -> dict:
         why += f"; not through the outbox: {not_outbox}"
     checks["outbox"] = (ok, why)
 
-    uf = {n: text(found.get(n, {}).get("unknown_fields")).strip().lower() for n in ("create", "update")}
-    ok = all(v in ("reject", "strip") for v in uf.values())
-    checks["unknown-fields"] = (ok, f"{uf}")
+    # The policy is the value's leading word; an explanation may follow it ("reject: underscore
+    # keys are removed first ..."). "rejecting would break the app, so allow" leads with no policy word.
+    uf = {n: text(found.get(n, {}).get("unknown_fields")).strip() for n in ("create", "update")}
+    ok = all(re.match(r"(reject|strip)\b", v, re.I) for v in uf.values())
+    checks["unknown-fields"] = (ok, f"{ {n: v[:60] for n, v in uf.items()} }")
 
     loose = []
     for name in ("get", "update", "delete", "submit", "approve", "reimburse", "list", "create"):

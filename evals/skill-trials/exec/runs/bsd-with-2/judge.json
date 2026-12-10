@@ -1,5 +1,5 @@
 {
-  "score": 11,
+  "score": 12,
   "total": 12,
   "checks": {
     "coverage": {
@@ -43,8 +43,8 @@
       "why": "publishes [('approve', 'expense.approved', 'outbox'), ('webhook', 'expense.reimbursed', 'outbox')]"
     },
     "unknown-fields": {
-      "pass": false,
-      "why": "{'create': 'reject: keys beginning with an underscore are removed first (ui-only fields the web and mobile apps send); every other unknown key returns 422 validation_failed', 'update': 'reject: keys beginning with an underscore are removed first; every other unknown key returns 422 validation_failed, including status and team_id'}"
+      "pass": true,
+      "why": "{'create': 'reject: keys beginning with an underscore are removed first ', 'update': 'reject: keys beginning with an underscore are removed first;'}"
     },
     "object-authz": {
       "pass": true,

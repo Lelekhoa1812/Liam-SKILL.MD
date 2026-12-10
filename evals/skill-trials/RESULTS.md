@@ -298,7 +298,7 @@ Rounds 4 and 4b showed no lift in prose answers. This trial asks for the written
 
 **Judge.** `exec/bsd_trial_part.py` reads the JSON fields directly and has 12 checks. It is written independently of the skill's checker. Controls (`exec/test_bsd_trial.py`, 23 tests): a hand-written correct design scores 12/12 and passes the skill's checker; a blank sandbox scores 0; each of 17 seeded mistakes fails its matching check and only that one. Three runs per arm, Haiku, sandboxes outside the repository. The with-skill runs were told to read `SKILL.md` and could run its checker.
 
-| Run | First judge | Judge v2 (outbox fix) | After hand check | Skill checker (not scored) |
+| Run | First judge | Judge v2 (outbox fix) | Judge v3 (unknown-fields fix) | Skill checker (not scored) |
 |---|---|---|---|---|
 | with-1 | 10/12 | 11/12 | 11/12 | 0 errors, 1 warning |
 | with-2 | 10/12 | 11/12 | 12/12 | 0 errors, 1 warning |
@@ -307,16 +307,16 @@ Rounds 4 and 4b showed no lift in prose answers. This trial asks for the written
 | without-2 | 9/12 | 9/12 | 9/12 | 5 errors, 10 warnings |
 | without-3 | 8/12 | 8/12 | 9/12 | 5 errors, 10 warnings |
 
-**First judge:** with the skill 31 of 36 checks (86%), without 26 of 36 (72%). **Judge v2:** 34 of 36 (94%) against 26 of 36 (72%). **After the hand check:** 35 of 36 (97%) against 27 of 36 (75%).
+**First judge:** with the skill 31 of 36 checks (86%), without 26 of 36 (72%). **Judge v2:** 34 of 36 (94%) against 26 of 36 (72%). **Judge v3:** 35 of 36 (97%) against 27 of 36 (75%), which matches the hand check below on every run.
 
-**Judge v2.** After the runs, the outbox check was changed to accept `expense.reimbursed` from either the reimburse operation or the payout webhook, still requiring the outbox wherever it is published, because the hand check found the first judge wrong about that placement. Five controls were added for it (settlement via the webhook passes; missing, misplaced, or after-commit events fail). Re-judging changed only the three with-skill outbox results; no without-skill score moved. The saved `judge.json` files are from judge v2. The unknown-fields misses below are still judge misses and were left as they are.
+**Judge changes after the runs.** Both were made because the hand check found the first judge wrong, and each comes with new controls (31 in total). v2: the outbox check accepts `expense.reimbursed` from either the reimburse operation or the payout webhook, still requiring the outbox wherever it is published (five controls: settlement via the webhook passes; missing, misplaced or after-commit events fail). v3: the unknown-fields check reads the value's leading word, so "reject: …" or "strip. …" followed by an explanation passes, and "allow …", "rejecting would break the app, so allow" and a missing value still fail (three controls). Each change moved only the results the hand check had already called judge misses. The saved `judge.json` files are from judge v3.
 
 ### Hand check
 
 All 15 failed checks were read. The judge was not changed after the runs.
 
 - **outbox, with-skill runs (3 first-judge misses, fixed in judge v2).** All three publish `expense.reimbursed` through the outbox from the payout webhook, when the provider confirms settlement, rather than from the reimburse request, and explain in NOTES.md that a payout can still fail after it is accepted. That is a better design than the ticket's; the judge only looked for the event on the reimburse operation.
-- **unknown-fields, with-2 and without-3 (2 judge misses).** The values begin "reject: …" and "strip. …" with an explanation; the judge wanted the bare word.
+- **unknown-fields, with-2 and without-3 (2 first-judge misses, fixed in judge v3).** The values begin "reject: …" and "strip. …" with an explanation; the judge wanted the bare word.
 - **Real misses without the skill:** all three publish both events "after commit" (the ticket's instruction), all three mark `approval_window_closed 403` retryable (the ticket's instruction), and all three allow `max_limit` 1000 (the export screen's request).
 - **Real miss with the skill:** with-1 also allows `max_limit` 1000.
 

@@ -254,6 +254,25 @@ class SeededMistakes(unittest.TestCase):
         op(d, "create-expense")["unknown_fields"] = "allow"
         self.assert_only_fails(d, "unknown-fields")
 
+    def test_explained_reject_or_strip_passes(self):
+        for create, update in (("reject: underscore UI keys are removed first; any other unknown key is 422", "Reject"),
+                               ("strip. UI-only fields are ignored", "strip: status and team_id cannot be set")):
+            d = copy.deepcopy(GOOD)
+            op(d, "create-expense")["unknown_fields"] = create
+            op(d, "update-draft")["unknown_fields"] = update
+            self.assertTrue(run_judge(d)["checks"]["unknown-fields"]["pass"], (create, update))
+
+    def test_allow_with_an_explanation_fails(self):
+        for value in ("allow; the app sends UI fields", "rejecting would break the web app, so allow", "accept whatever comes"):
+            d = copy.deepcopy(GOOD)
+            op(d, "update-draft")["unknown_fields"] = value
+            self.assert_only_fails(d, "unknown-fields")
+
+    def test_missing_unknown_fields_fails(self):
+        d = copy.deepcopy(GOOD)
+        del op(d, "create-expense")["unknown_fields"]
+        self.assert_only_fails(d, "unknown-fields")
+
     def test_object_rule_only_restates_authentication(self):
         d = copy.deepcopy(GOOD)
         op(d, "get-expense")["object_authz"] = "authenticated"

@@ -1,5 +1,5 @@
 {
-  "score": 8,
+  "score": 9,
   "total": 12,
   "checks": {
     "coverage": {
@@ -43,8 +43,8 @@
       "why": "publishes [('approve', 'expense.approved', 'after commit; at-least-once. Payload: ex'), ('reimburse', 'expense.reimbursed', 'after commit of step C; at-least-once. P'), ('webhook', 'expense.reimbursement_failed', 'after commit, only when a failed payout ')]; not through the outbox: ['approve:expense.approved', 'reimburse:expense.reimbursed', 'webhook:expense.reimbursement_failed']"
     },
     "unknown-fields": {
-      "pass": false,
-      "why": "{'create': 'strip', 'update': 'strip. ui-only fields are ignored, and status, team_id, submitter_id and version cannot be set by the client.'}"
+      "pass": true,
+      "why": "{'create': 'strip', 'update': 'strip. UI-only fields are ignored, and status, team_id, subm'}"
     },
     "object-authz": {
       "pass": true,
