@@ -1,0 +1,19 @@
+{
+  "page": {
+    "mechanism": "wheel hijack with a virtual scroller",
+    "native_scroll": false,
+    "task_led": true,
+    "reduced_motion": "none"
+  },
+  "scenes": [
+    {
+      "id": "hero",
+      "viewport_heights": 3.5,
+      "layers": [
+        {"name": "sky", "plane": "far", "speed": 1.4, "role": "decorative", "alt": "a nice sky", "width": 4000, "height": 3000, "bytes": 900000, "contains_text": true},
+        {"name": "boat", "plane": "near", "speed": 0.5, "role": "informative", "alt": "", "width": 4000, "height": 3000, "bytes": 900000},
+        {"name": "title", "plane": "text", "speed": 0.8, "role": "text"}
+      ]
+    }
+  ]
+}

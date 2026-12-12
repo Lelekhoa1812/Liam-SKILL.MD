@@ -1,0 +1,131 @@
+:root {
+  --cream: #f8f4e8;
+  --ink: #1d2a3a;
+  --rust: #993a27;
+  --teal: #183a4a;
+  --bar-h: 3.25rem;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: calc(var(--bar-h) + 0.5rem);
+}
+
+body {
+  margin: 0;
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+.skip {
+  position: absolute; left: 0.5rem; top: -3rem; z-index: 20;
+  background: var(--cream); color: var(--ink); padding: 0.5rem 0.75rem;
+}
+.skip:focus { top: 0.5rem; }
+
+/* Fixed top bar: links to the sections and the motion switch */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  height: var(--bar-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1rem;
+  background: rgba(248, 244, 232, 0.94);
+  border-bottom: 1px solid rgba(29, 42, 58, 0.15);
+}
+.topbar nav { display: flex; gap: 1rem; }
+.topbar a { color: var(--ink); text-decoration: none; padding: 0.5rem 0; }
+.topbar a:hover, .topbar a:focus-visible { text-decoration: underline; }
+.motion-toggle {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--ink); border-radius: 999px; padding: 0.25rem 0.75rem;
+  min-height: 2.5rem; cursor: pointer;
+}
+.motion-toggle:focus-visible, .topbar a:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+
+/* Hero: a tall section holding a one-screen sticky stage. The page scrolls natively. */
+.scene { position: relative; height: 170vh; }
+.stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: clip;
+  background: #262848;
+}
+.layers { position: absolute; inset: 0; }
+.layer { position: absolute; }
+.layer img { width: 100%; height: 100%; object-fit: cover; }
+
+.layer-sky { inset: 0; }                      /* fixed plane: no motion */
+
+.layer-hills {                                 /* far-mid: slides slowly */
+  left: -8%; right: -8%; bottom: 0; top: 35%;
+}
+.layer-hills img { object-position: bottom; }
+
+.layer-boat {                                  /* near: moves most */
+  left: 20%; width: 60%; bottom: 10%; top: auto; height: 50%;
+}
+.layer-boat img { object-fit: contain; }
+
+.hero-text {
+  position: absolute; left: 0; right: 0; top: 12%; z-index: 1;
+  padding: 0 1.25rem; text-align: center; color: var(--cream);
+}
+.hero-text::before {                           /* scrim keeps the text readable over the moving sky */
+  content: ""; position: absolute; inset: -1rem -1rem -2rem;
+  background: radial-gradient(ellipse at center, rgba(20, 22, 44, 0.55), rgba(20, 22, 44, 0) 70%);
+  z-index: -1;
+}
+.hero h1, #hero-title { margin: 0 auto; max-width: 42rem; }
+.wordmark { margin: 0 auto; width: min(80vw, 36rem); height: auto; }
+.hero-line {
+  margin: 1rem auto 0; max-width: 28rem;
+  font-size: clamp(1.125rem, 2.6vw, 1.375rem); font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Motion: only when the system asks for it AND the switch is on, and only where the timeline is supported. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: cover)) {
+    #hero { view-timeline: --hero block; }
+
+    :root:not([data-motion="off"]) .layer-hills {
+      animation-name: drift-hills;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: cover;
+    }
+    :root:not([data-motion="off"]) .layer-boat {
+      animation-name: drift-boat;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: cover;
+    }
+    @keyframes drift-hills {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-6%); }
+    }
+    @keyframes drift-boat {
+      from { transform: translateX(-30%); }
+      to   { transform: translateX(30%); }
+    }
+  }
+}
+
+/* Lower sections */
+.panel {
+  max-width: 40rem; margin: 0 auto; padding: 4rem 1.25rem;
+}
+.panel h2 { font-size: 1.75rem; margin: 0 0 0.75rem; color: var(--teal); }
+.panel p { margin: 0; }
+#tour { border-top: 4px solid var(--rust); }
+
+@media (min-width: 720px) {
+  .hero-line { font-size: 1.375rem; }
+}

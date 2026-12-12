@@ -1,0 +1,167 @@
+:root {
+  --cream: #f8f4e8;
+  --ink: #101424;
+  --teal: #183a4a;
+  --panel: rgba(16, 20, 36, 0.68);
+  --bw: 36vw;
+  --hw: 120vw;
+  /* Set by app.js from scroll position: 0 at the top, 1 at the bottom. */
+  --p: 0;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #2a2a4a; }
+
+body {
+  margin: 0;
+  color: var(--cream);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed scenery: sky stays put, hills and boat move over it at different speeds. */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  background: #2a2a4a url("img/sky.jpg") center / cover no-repeat;
+}
+
+.layer {
+  position: absolute;
+  display: block;
+  max-width: none;
+  will-change: transform;
+}
+
+/* Boat sails behind the hills. Sweeps right to left across the whole page. */
+.layer-boat {
+  --bw: 36vw;
+  width: var(--bw);
+  height: auto;
+  left: 0;
+  top: calc(100vh - 29vw - 0.4176 * var(--bw));
+  transform: translate3d(calc(60vw - var(--p) * 120vw), 0, 0);
+}
+
+/* Hills are in front and drift more slowly than the boat. */
+.layer-hills {
+  width: var(--hw);
+  height: auto;
+  left: -10vw;
+  bottom: 0;
+  transform: translate3d(calc(var(--p) * -14vw), 0, 0);
+}
+
+@media (max-width: 700px) {
+  .layer-boat { --bw: 70vw; }
+}
+
+/* Navigation stays at the top while scrolling. */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(16, 20, 36, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.nav nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+}
+
+.nav a {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 0.3rem 0.1rem;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  border-bottom-color: var(--cream);
+  outline: none;
+}
+
+/* Full-screen slides. Each one is a stop in the wheel-driven slideshow. */
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.slide {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem 1.25rem 3rem;
+}
+
+.hero {
+  justify-content: flex-start;
+  padding-top: 16svh;
+  align-items: center;
+  text-align: center;
+}
+
+.headline {
+  display: block;
+  width: min(86vw, 880px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.hero-line {
+  margin: 1.5rem auto 0;
+  max-width: 28rem;
+  font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+  text-shadow: 0 1px 12px rgba(10, 12, 24, 0.6);
+}
+
+.panel {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 1.6rem;
+  background: var(--panel);
+  border-radius: 14px;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.panel h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.panel p {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+/* Keep the page short on phones: the last slide ends above the bottom edge. */
+@media (max-width: 700px) {
+  .slide { padding: 4.5rem 1rem 2.5rem; }
+  .hero { padding-top: 13svh; }
+}
+
+:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}

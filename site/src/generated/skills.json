@@ -1,11 +1,11 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 65,
+    "skills": 66,
     "groups": 6,
-    "references": 269,
-    "assets": 26,
-    "scripts": 102
+    "references": 279,
+    "assets": 29,
+    "scripts": 106
   },
   "categories": [
     {
@@ -49,6 +49,7 @@
         "technology-selection",
         "backend-service-design",
         "ai-chat-experience",
+        "parallax-experience",
         "delivery-retrospective"
       ]
     },
@@ -3290,6 +3291,116 @@
       "does": "Reviews SLOs, symptom alerts with runbooks, RED and USE metrics, structured logs and trace propagation, with a scanner for logs that leak secrets, personal data or whole requests",
       "when": "\"Can we tell when it breaks\", or reviewing monitoring, alerting, logging or tracing",
       "category": "Audit and challenge"
+    },
+    "parallax-experience": {
+      "name": "parallax-experience",
+      "description": "\"Designs, builds and verifies parallax and scroll-driven pages: layered hero scenes, sticky pinned stories, scroll-linked reveals, 2.5D depth from AI-generated layers and scroll-scrubbed image or video sequences. Starts from a short brief and a scene plan, defaults to native CSS scroll timelines on transform and opacity with a static fallback and reduced-motion behaviour, checks image layers for real transparency, one canvas, weight and provenance, then proves the page with a static scan and browser checks that end in pass, fail or incomplete. Ships scene_plan_check.py, parallax_check.py and layer_check.py. Use when asked for a parallax site, scroll animation or storytelling page, layered hero, depth effect or scrubbed video, or to build one from a one-line prompt with an image model. For general interface design use frontend-skill; for a WCAG conformance report use accessibility-audit; for a numeric speed budget on an existing system use performance-investigation.\"",
+      "lines": 107,
+      "outline": [
+        {
+          "level": 2,
+          "title": "When to use"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "Authority"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "The defaults and why"
+        },
+        {
+          "level": 2,
+          "title": "Rules"
+        },
+        {
+          "level": 2,
+          "title": "Verification ladder"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/accessibility-motion.md",
+          "title": "Accessibility of motion",
+          "summary": "Read this when you handle reduced motion, the motion switch, keyboard use, contrast over moving images and alternative text. It covers the motion-specific accessibility of a parall"
+        },
+        {
+          "path": "references/ai-layer-assets.md",
+          "title": "AI layer assets",
+          "summary": "Read this before generating, splitting or cleaning any image for a parallax scene. The model landscape changes within weeks, so this reference gives a method that survives change r"
+        },
+        {
+          "path": "references/brief-and-taste.md",
+          "title": "Brief and taste",
+          "summary": "Read this before choosing a mechanism. It decides whether parallax belongs on the page and what good looks like when it does."
+        },
+        {
+          "path": "references/native-motion.md",
+          "title": "Native motion",
+          "summary": "Read this when you write the motion. The default is native CSS scroll timelines on transform and opacity, with the static page underneath."
+        },
+        {
+          "path": "references/performance-budgets.md",
+          "title": "Performance budgets",
+          "summary": "Read this when you plan image sizes, and when a performance finding appears. Parallax pages fail on weight and memory more often than on animation cost, and AI-generated layers mak"
+        },
+        {
+          "path": "references/rule-catalogue.md",
+          "title": "Rule catalogue",
+          "summary": "Every finding from parallaxcheck.py (PX) and layercheck.py (LC) has a rule id, a severity and a basis (S standard or primary page, P practitioner figure, J this skill's judgement)."
+        },
+        {
+          "path": "references/scene-plan-format.md",
+          "title": "Scene plan format",
+          "summary": "The scene plan is a small JSON file written during the brief and checked before any image is generated or any page is built. Run:"
+        },
+        {
+          "path": "references/scrubbed-media.md",
+          "title": "Scroll-scrubbed media",
+          "summary": "Read this when the design ties an image sequence or a video to scroll position (a product turning, a camera move through a scene). It is the most expensive kind of parallax in byte"
+        },
+        {
+          "path": "references/sources.md",
+          "title": "Sources",
+          "summary": "Which standard or documentation backs which part of this skill. Read the current page before relying on a value, because browser support, model offerings and prices change. The res"
+        },
+        {
+          "path": "references/verification-ladder.md",
+          "title": "Verification ladder",
+          "summary": "Read this before the verify step. Each rung ends in pass, fail or incomplete. Missing evidence is incomplete, never pass. A failed objective check cannot be outvoted by a visual ju"
+        }
+      ],
+      "assets": [
+        "assets/asset-manifest.example.json",
+        "assets/brief-template.md",
+        "assets/scene-plan.example.json"
+      ],
+      "scripts": [
+        "scripts/__pycache__/layer_check.cpython-315.pyc",
+        "scripts/layer_check.py",
+        "scripts/parallax_check.py",
+        "scripts/scene_plan_check.py"
+      ],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/parallax-experience/SKILL.md",
+      "does": "Designs, builds and verifies parallax and scroll-driven pages and 2.5D depth from AI-generated layers: brief and scene plan first, native CSS scroll timelines on transform and opacity, a static and reduced-motion fallback, no scroll takeover, layers checked for real transparency, weight and provenance; scripts check the plan, the page and the layers, and a ladder ends in pass, fail or incomplete",
+      "when": "Building or repairing a parallax site, scroll story, layered hero or scrubbed media",
+      "category": "Engineering discipline"
     },
     "parallel-agent-worktrees": {
       "name": "parallel-agent-worktrees",

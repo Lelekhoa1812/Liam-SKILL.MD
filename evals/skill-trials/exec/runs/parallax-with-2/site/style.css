@@ -1,0 +1,108 @@
+:root {
+  --ink: #17303f;
+  --paper: #f8f4ea;
+  --sea: #173a4b;
+  --accent: #9a3b27;
+  --scrim: linear-gradient(180deg, rgba(20, 24, 48, 0.75), rgba(20, 24, 48, 0) 70%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  /* Native scroll only: no smooth-scroll script, no scroll takeover. */
+  scroll-padding-top: 4rem;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.skip {
+  position: absolute; left: 0.5rem; top: -3rem;
+  background: var(--paper); color: var(--ink); padding: 0.5rem 0.75rem; z-index: 10;
+}
+.skip:focus { top: 0.5rem; }
+
+/* Header: stays at the top while scrolling. */
+.site-header {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(248, 244, 234, 0.96);
+  border-bottom: 1px solid rgba(23, 48, 63, 0.15);
+}
+.site-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem; max-width: 60rem; margin: 0 auto;
+}
+.site-nav ul { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; margin-right: auto; }
+.site-nav a { color: var(--ink); }
+.site-nav a:focus-visible, .motion-toggle:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.motion-toggle {
+  font: inherit; font-size: 0.9rem; padding: 0.25rem 0.6rem; border: 1px solid var(--ink);
+  background: transparent; color: var(--ink); border-radius: 999px; cursor: pointer;
+}
+
+/* Hero: a tall container drives the scene; the stage pins while the layers move. */
+.hero {
+  position: relative;
+  height: 160vh;
+  view-timeline: --hero block;
+}
+.stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  min-height: 28rem;
+  overflow: clip;
+  background: #9fa8c8;
+}
+.layer {
+  position: absolute; left: -7.5%; width: 115%; height: auto;
+  bottom: 0; pointer-events: none; user-select: none;
+}
+.layer--far { top: 0; bottom: auto; height: 100%; left: 0; width: 100%; object-fit: cover; }
+.layer--mid { bottom: 0; }
+.layer--near { bottom: 6%; }
+
+.hero-copy {
+  position: absolute; inset: 0 0 auto 0;
+  padding: 2.5rem 1.25rem 1rem;
+  background: var(--scrim);
+  color: #fff;
+  z-index: 2;
+}
+.brand-mark { display: block; width: min(16rem, 60%); height: auto; margin: 0 0 0.25rem; }
+h1 { font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.1; margin: 0 0 0.5rem; }
+.lede { font-size: 1.125rem; max-width: 26rem; margin: 0 0 1rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.button {
+  display: inline-block; padding: 0.6rem 1.1rem; border-radius: 0.3rem;
+  background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+}
+
+/* Reading sections sit on the reading plane at 1.0 and never move. */
+.panel { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
+.panel h2 { font-size: 1.75rem; margin: 0 0 0.75rem; color: var(--sea); }
+
+/* Motion. Only transform and opacity are animated, inside the no-preference query.
+   The in-page switch can only reduce motion further (data-motion="reduced"). */
+@supports ((animation-timeline: view()) and (animation-range: cover 0% cover 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .hero { view-timeline-name: --hero; }
+    :root:not([data-motion="reduced"]) .layer--mid {
+      animation: drift-mid linear both; animation-timeline: --hero; animation-range: cover 0% cover 100%;
+    }
+    :root:not([data-motion="reduced"]) .layer--near {
+      animation: drift-near linear both; animation-timeline: --hero; animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes drift-mid { from { transform: translateY(4%); } to { transform: translateY(-6%); } }
+@keyframes drift-near { from { transform: translateY(8%); } to { transform: translateY(-12%); } }
+
+@media (max-width: 320px) {
+  .site-nav ul { gap: 0.6rem; }
+}

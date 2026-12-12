@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `parallax-experience`: designs, builds and verifies parallax and scroll-driven pages and 2.5D depth from AI-generated layers, from a deep-research report. Three standard-library scripts with flawed and clean fixtures: `scene_plan_check.py` (plan rules), `parallax_check.py` (page scan: layout-triggering animation, reduced motion, feature gate, scroll takeover, content order, image weight) and `layer_check.py` (PNG alpha decoder, fringe and checkerboard heuristics, size budgets, provenance manifest). A verification ladder where missing evidence is reported as incomplete, never as a pass (138 tests). Execution trial (build a page from a brief with traps, judged from the files): 97% of judge checks with the skill against 69% without, three Haiku runs per arm, static judging only.
 - Eight new skills, written from scratch after a gap review of two public skill libraries (nothing copied; every file passed the copy check), each with standard-library scripts, script tests, a hygiene suite, trigger queries and a with/without trial:
   - `agent-instructions`: sets up, audits and prunes AGENTS.md and similar files, with an instructions linter and a long-document splitter (102 tests).
   - `codebase-tracing`: anchored, evidence-marked tracing notes, with an anchor checker and an entry-point finder (124).

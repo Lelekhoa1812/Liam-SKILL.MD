@@ -1,0 +1,5 @@
+site/app.js:72: ERROR PX004 (S) a wheel listener calls preventDefault, which stops the user's own scrolling; use native scroll
+site/app.js:92: ERROR PX002 (S) motion (scroll listener) with no prefers-reduced-motion handling anywhere in the page; people who asked for less motion will get all of it
+site/index.html:27: WARNING PX012 (J) 'headline.png' sounds like text baked into an image; set text as live HTML
+site/styles.css:26: WARNING PX015 (S) sticky or fixed content with no scroll-padding or scroll-margin; focused or anchored content can be hidden behind it
+3 file(s) scanned: 2 error(s), 2 warning(s)

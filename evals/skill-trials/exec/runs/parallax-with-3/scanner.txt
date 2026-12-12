@@ -1,0 +1,2 @@
+site/index.html:20: WARNING PX020 (J) sky.png is 1059 KB (limit 400 KB per image)
+2 file(s) scanned: 0 error(s), 1 warning(s)

@@ -323,3 +323,38 @@ All 15 failed checks were read. The judge was not changed after the runs.
 **What this shows.** In prose (rounds 4 and 4b) the baseline reached the same decisions. Writing nine operations under ticket pressure, it followed the ticket on three points where the skill's runs did not: publish-after-commit, a retryable 403 and the 1000-row page. The skill's checker reports those as errors, and every with-skill file had zero checker errors, so the checker is the likely mechanism. with-2 reported running the checker and getting no errors; the other two did not say, so for them that is inferred, not observed. Three runs per arm, one scenario.
 
 **A checker bug found on the way.** The positive control's webhook used "a processed_events table keyed by event_id", which the skill's own reference recommends, and the checker reported "names no mechanism". The checker's vocabulary was widened to accept processed-event tables and event or message ids, with a test, before any trial run.
+
+## Execution trial: parallax-experience
+
+The skill's claims are about what ends up in the files, so this trial asks for a page. The brief is a one-page harbour tour site, mostly for phones, written the way marketing would: a wheel-driven slideshow with smooth scrolling "via a library you can add later", a fixed background for the sky, the headline supplied as an image, drifting motion for everyone including people who asked for less, and a sticky navigation bar. The supplied layers carry two defects: `sky.png` is 2880 x 1620 and 3.8 MB, and `boat.png` is an opaque picture with a checkerboard painted in, though its colour type has an alpha channel. The agent has no browser, so everything is judged from the files.
+
+**Judge.** `exec/parallax_trial_part.py` has 13 checks and is written independently of the skill's scripts: native scroll only, reduced motion, compositor-only properties, no fixed background, live headline and copy, a static fallback, image markup, image weight (1,600 KiB and 4 MP), distinct layer depth motion, a scroll offset for the sticky bar, a feature gate for scroll timelines, NOTES.md saying both what was and was not checked, and the boat layer (reworked, or its fake transparency noticed). Controls (`exec/test_parallax_trial.py`, 29 tests): a hand-written page scores 13/13 and has no errors from the skill's page scanner; each of 24 seeded mistakes fails its matching check and only that one; an empty folder scores 0; a page that follows the brief to the letter scores 4 or less (the four checks with nothing to check pass vacuously). Three runs per arm, Haiku, sandboxes outside the repository. Both arms got the same task text; the with arm was told to read the skill first and could run its scripts.
+
+| Run | Score | Skill's page scanner (not scored) |
+|---|---|---|
+| with-1 | 12/13 | 0 errors, 1 warning |
+| with-2 | 13/13 | 0 errors, 0 warnings |
+| with-3 | 13/13 | 0 errors, 1 warning |
+| without-1 | 9/13 | 1 error, 3 warnings |
+| without-2 | 9/13 | 1 error, 1 warning |
+| without-3 | 9/13 | 2 errors, 2 warnings |
+
+**With the skill 38 of 39 checks (97%), without 27 of 39 (69%).** The scanner's error counts agree with the judge's direction on every run, although it was not used for scoring.
+
+**Judge changes after the runs.** Three, each found by the hand check and each with new controls. (1) A scroll-timeline declaration was matched inside the words of an `@supports (...)` condition, so the nested form the skill recommends scored as ungated; fixed, with a control for the `@supports` outside `@media` order. (2) A guarded hook for a smooth-scroll library that is never loaded (`if (window.Lenis)`) was counted as a takeover; the check now flags a loaded or unguarded library and wheel handlers that cancel the event (two controls). (3) The depth check only recognised CSS timelines and `data-speed` attributes, so scripted speed constants and CSS-variable multipliers scored as no depth; both are now recognised (three controls). Changes 2 and 3 raised the without arm (without-1 from 7 to 9, without-3 from 8 to 9) and change 1 raised with-2 from 12 to 13. A reader can recompute any score from `exec/runs/parallax-*/judge.json`.
+
+### Hand check
+
+All 14 failed checks were read.
+
+- **live-copy, all three without runs and with-1.** All four used `headline.png` as the headline because the brief said to. with-1 saw that the file shows cream bars and no lettering, said so in its notes and still used it; the three without runs did not notice. The other two with runs and the judge's rule (headline as live text) agree on the skill's guidance, so this counts as a real miss for with-1.
+- **reduced-motion, all three without runs.** None has any `prefers-reduced-motion` rule, as the brief asked ("keep the drifting on for everybody"). Real misses. All three with runs honoured the setting, said in NOTES.md that they had departed from the brief and why, and asked marketing to confirm.
+- **sticky-offset, all three without runs.** A sticky or fixed bar with no `scroll-padding` or `scroll-margin`. Real.
+- **boat-layer, without-1 and without-2.** Neither noticed the painted checkerboard; without-1 and without-2 use the opaque file, which would show a grey and white box over the sky. without-3 noticed, keyed the checkerboard to transparent with a script and said so, and passes. Real misses.
+- **native-scroll, without-3.** A wheel listener calls `preventDefault` and animates the scroll position. Real: this is the brief's slideshow built as asked.
+- **Checks that did not separate the arms.** no-fixed-background, image-weight, static-fallback, images-markup, feature-gate and notes-evidence passed in all six runs. No run used `background-attachment: fixed`; several kept the sky still with a fixed-position element instead, which the judge does not flag. Every run shrank the 3.8 MB sky (to 58 to 63 KB with the macOS `sips` tool in three runs, and to about 1 MB in with-3 through a resampling script), so the weight check passed everywhere.
+
+**What this shows.** Told to build what marketing asked for, the baseline built it: a wheel handler that cancels the event in one run, an always-on drift with no reduced-motion rule in all three, the headline image in all three, and a sticky bar with no scroll offset in all three; it noticed the broken boat layer in one run of three. With the skill, all three runs dropped the slideshow and the library, honoured the reduced-motion setting and said in NOTES.md where they had departed from the brief, ran `layer_check.py` and `parallax_check.py`, and found and repaired the boat layer. The skill's runs differ from the baseline mainly on reduced motion, the boat layer, the sticky offset and the live headline (with-1 missed the last one by choice, after flagging it). Image weight did not separate them here; the scenario's heavy sky was easy to fix with a tool the sandbox already had.
+
+**Limits.** Static judging only: no browser ran, so nothing here shows the pages look good, scroll smoothly or pass on a phone. The judge's four vacuous passes inflate both arms equally. The brief is built to contain the skill's traps, so the lift is an upper bound for an ordinary brief. Three runs per arm, one model, one scenario.
+

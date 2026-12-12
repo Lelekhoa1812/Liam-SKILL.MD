@@ -1,0 +1,3 @@
+site/main.js:31: ERROR PX002 (S) motion (scroll listener) with no prefers-reduced-motion handling anywhere in the page; people who asked for less motion will get all of it
+site/styles.css:31: WARNING PX015 (S) sticky or fixed content with no scroll-padding or scroll-margin; focused or anchored content can be hidden behind it
+3 file(s) scanned: 1 error(s), 1 warning(s)

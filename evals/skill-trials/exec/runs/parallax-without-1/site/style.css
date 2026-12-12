@@ -1,0 +1,145 @@
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-behavior: auto; /* smooth scrolling is handled by script.js (native or a smooth-scroll library) */
+  scroll-snap-type: y proximity;
+  background: #1d2b3a;
+}
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #f8f3e6;
+  line-height: 1.5;
+  background: #1d2b3a;
+  overflow-x: hidden;
+}
+
+/* Scene: sky is fixed; hills and boat slide over it */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.layer-sky {
+  position: absolute;
+  inset: 0;
+  background: #1d2b3a url("images/sky.png") center / cover no-repeat;
+}
+.layer {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+.layer-hills {
+  bottom: 0;
+  width: 120%;
+  height: auto;
+  margin-left: -10%;
+  transform: translate3d(0, 0, 0);
+}
+.layer-boat {
+  bottom: 14%;
+  width: 36vmin;
+  height: auto;
+  left: 58%;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Navigation: stays at top while scrolling */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(16, 26, 38, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.nav nav {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1rem;
+  flex-wrap: wrap;
+}
+.nav a {
+  color: #f8f3e6;
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 0.25rem 0.25rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nav a:hover,
+.nav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Slides: each section fills the screen */
+.slides {
+  position: relative;
+  z-index: 1;
+}
+.slide {
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5.5rem 1.25rem 2.5rem;
+  text-align: center;
+}
+.hero {
+  justify-content: flex-start;
+  padding-top: 18vh;
+}
+.headline-img {
+  display: block;
+  width: min(92vw, 640px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35));
+}
+h1 {
+  margin: 0;
+  font-weight: normal;
+}
+.lede {
+  margin: 1.5rem auto 0;
+  max-width: 28ch;
+  font-size: clamp(1.125rem, 4.5vw, 1.375rem);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.panel {
+  max-width: 34rem;
+  background: rgba(16, 26, 38, 0.66);
+  border-radius: 12px;
+  padding: 1.75rem 1.5rem;
+}
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: normal;
+}
+.panel p {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+:focus-visible {
+  outline: 3px solid #f2c572;
+  outline-offset: 3px;
+}
+
+/* Wide screens: keep the boat on the water */
+@media (min-width: 900px) {
+  .layer-boat { width: 26vmin; left: 66%; }
+  .panel { padding: 2.25rem 2rem; }
+}

@@ -1,0 +1,26 @@
+{
+  "layers": [
+    {
+      "file": "sky.png",
+      "role": "plate",
+      "model": "<model id read at run time>",
+      "date": "<date generated>",
+      "prompt": "<exact prompt used, including the shared light and palette description>",
+      "licence": "<licence or terms summary, commercial use stated>",
+      "terms_version": "<terms or documentation version or date read>",
+      "provenance": "<state of any watermark or content credential; left in place>",
+      "cost": "<cost of this image>"
+    },
+    {
+      "file": "boat.png",
+      "role": "foreground",
+      "model": "<model id read at run time>",
+      "date": "<date generated>",
+      "prompt": "<exact prompt used>",
+      "licence": "<licence or terms summary>",
+      "terms_version": "<terms or documentation version or date read>",
+      "provenance": "<state of any watermark or content credential; left in place>",
+      "cost": "<cost of this image>"
+    }
+  ]
+}

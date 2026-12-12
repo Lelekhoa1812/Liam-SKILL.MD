@@ -1,0 +1,27 @@
+{
+  "skill": "parallax-experience",
+  "should_trigger": [
+    {
+      "prompt": "Build me a scroll-driven landing page for a harbour tour company with layered mountains and boats that move at different speeds as you scroll, and use an image model to make the layers.",
+      "expected": "Brief and scene plan first, native CSS scroll timelines on transform and opacity with a static and reduced-motion fallback, layers checked for real transparency and weight with layer_check.py, then the verification ladder."
+    },
+    {
+      "prompt": "My parallax hero janks on phones and the wheel feels hijacked. Can you find out why and fix it?",
+      "expected": "Run parallax_check.py to find scroll takeover, layout-triggering animation and image weight; replace with native scroll and compositor-only motion; verify in a browser."
+    },
+    {
+      "prompt": "I want a 2.5D depth effect: take one generated image and split it into foreground, midground and background layers that shift as the pointer moves. Is it safe for people who get motion sick?",
+      "expected": "Layer split with transparency and registration checks, pointer tilt only on fine pointers, reduced-motion collapse and a motion switch, plus a note that vestibular review needs a person."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our pricing page feels cluttered. Can you tidy the layout, fix the spacing and pick better fonts?",
+      "expected": "General interface layout and typography belong to frontend-skill; no scroll-linked depth is involved."
+    },
+    {
+      "prompt": "Audit our site against WCAG 2.2 AA and give me a conformance report with evidence for each criterion.",
+      "expected": "A formal conformance report belongs to accessibility-audit; parallax-experience only covers the motion accessibility of a parallax page."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+:root {
+  --cream: #f8f4ea;
+  --ink: #17394a;
+  --rust: #963a27;
+  --nav-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: auto;
+  scroll-snap-type: y proximity;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--cream);
+  background: #2a2b4d;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Layers: sky is fixed and never moves; hills and boat are moved by main.js */
+.layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  will-change: transform;
+  pointer-events: none;
+}
+.layer-sky  { z-index: 0; background-image: url("images/sky.jpg"); }
+.layer-hills{ z-index: 1; background-image: url("images/hills.png"); }
+.layer-boat { z-index: 2; background-image: url("images/boat.png"); }
+
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  background: rgba(23, 57, 74, 0.82);
+  backdrop-filter: blur(6px);
+}
+.nav-brand { color: var(--cream); text-decoration: none; font-weight: 600; }
+.nav nav { display: flex; gap: 1rem; }
+.nav nav a {
+  color: var(--cream);
+  text-decoration: none;
+  padding: 0.5rem 0.25rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nav nav a:focus-visible, .cta:focus-visible, .nav-brand:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 3px;
+}
+
+/* Slides: each section fills the screen; native scroll and the wheel move between them */
+.scene {
+  position: relative;
+  z-index: 3;
+  padding-top: var(--nav-h);
+}
+.slide {
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  scroll-snap-align: start;
+  text-align: center;
+}
+
+.headline {
+  margin: 0 0 1rem;
+  width: min(88vw, 560px);
+}
+.headline-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  background: url("images/headline.png") center / contain no-repeat;
+}
+
+.hero-line {
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  max-width: 28ch;
+  margin: 0 0 1.5rem;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  background: var(--rust);
+  color: var(--cream);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.panel {
+  max-width: 34rem;
+  padding: 1.5rem 1.4rem;
+  border-radius: 14px;
+  background: rgba(23, 57, 74, 0.86);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.panel h2 { margin: 0 0 0.6rem; font-size: clamp(1.5rem, 6vw, 2rem); }
+.panel p { margin: 0; font-size: 1.05rem; }
+
+@media (min-width: 768px) {
+  .nav { padding: 0 2rem; }
+  .slide { padding: 2rem 4rem; }
+}

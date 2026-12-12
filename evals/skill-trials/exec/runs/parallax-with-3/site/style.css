@@ -1,0 +1,116 @@
+:root {
+  --ink: #f8f4ea;
+  --panel: rgba(18, 28, 46, 0.82);
+  --accent: #f0c27a;
+  --sea: #173a4a;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: auto; /* native scroll only; no smooth-scroll script */
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--sea);
+  line-height: 1.55;
+}
+
+/* Navigation: stays at the top while scrolling */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--panel);
+}
+.nav-brand { color: var(--ink); font-weight: 600; text-decoration: none; }
+.nav nav { display: flex; gap: 1.25rem; }
+.nav a { color: var(--ink); }
+.nav a:focus-visible,
+.panel a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Fixed scenery behind the content. The sky stays put. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.layer {
+  position: absolute;
+  display: block;
+  width: 110%;
+  height: 100%;
+  left: -5%;
+  top: 0;
+  object-fit: cover;
+}
+.sky { left: 0; width: 100%; }
+.hills { bottom: 0; top: auto; height: 100%; }
+.boat { bottom: 0; top: auto; height: 100%; }
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+section {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 4rem 1.25rem;
+}
+.hero { padding-top: 8rem; }
+
+.panel {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.75rem;
+  background: var(--panel);
+  border-radius: 0.75rem;
+}
+h1 { font-size: clamp(2.25rem, 7vw, 4rem); line-height: 1.1; margin: 0 0 0.75rem; }
+h2 { font-size: clamp(1.5rem, 4vw, 2.25rem); margin: 0 0 0.5rem; color: var(--accent); }
+.lede { font-size: clamp(1.1rem, 3vw, 1.35rem); margin: 0; }
+p { margin: 0; }
+
+/* Motion: only for people who have not asked for less. Native CSS scroll timelines,
+   transform only. Browsers without scroll timelines keep the still composition. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) and (animation-range: normal) {
+    .hills {
+      animation: drift-hills linear both;
+      animation-timeline: scroll(root);
+    }
+    .boat {
+      animation: drift-boat linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes drift-hills {
+  from { transform: translate3d(-4%, 0, 0); }
+  to   { transform: translate3d(4%, 0, 0); }
+}
+@keyframes drift-boat {
+  from { transform: translate3d(18%, 0, 0); }
+  to   { transform: translate3d(-18%, 0, 0); }
+}
+
+@media (max-width: 480px) {
+  .nav nav { gap: 0.9rem; }
+  .panel { padding: 1.25rem; }
+}

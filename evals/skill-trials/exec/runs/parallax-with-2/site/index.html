@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dawn on the Harbour</title>
+  <meta name="description" content="Boats leave before the town wakes. A ninety-minute harbour cruise from the east pier at 6:00 each morning.">
+  <link rel="stylesheet" href="style.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main">
+      <a class="brand" href="#top">Dawn on the Harbour</a>
+      <ul>
+        <li><a href="#tour">The tour</a></li>
+        <li><a href="#book">Book</a></li>
+      </ul>
+      <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Reduce motion</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="stage">
+        <img class="layer layer--far" src="images/sky.jpg" width="1600" height="900" alt="" decoding="async" fetchpriority="high">
+        <img class="layer layer--mid" src="images/hills.png" width="1600" height="900" alt="" decoding="async">
+        <img class="layer layer--near" src="images/boat.png" width="1600" height="900" alt="" decoding="async">
+        <div class="hero-copy">
+          <img class="brand-mark" src="images/brand-mark.png" width="1200" height="300" alt="" decoding="async">
+          <h1 id="hero-title">Dawn on the Harbour</h1>
+          <p class="lede">Boats leave before the town wakes. Come with us.</p>
+          <a class="button" href="#book">Book a morning</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tour" class="panel" aria-labelledby="tour-title">
+      <h2 id="tour-title">The tour</h2>
+      <p>A ninety-minute cruise leaves the east pier at 6:00 every morning, with tea and a guide who has fished these waters for thirty years.</p>
+    </section>
+
+    <section id="book" class="panel" aria-labelledby="book-title">
+      <h2 id="book-title">Book</h2>
+      <p>Call the east pier office on weekdays, or ask the skipper at the gate.</p>
+    </section>
+  </main>
+</body>
+</html>

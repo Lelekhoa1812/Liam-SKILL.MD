@@ -1,0 +1,11 @@
+html, body { overflow: hidden; touch-action: none; scroll-behavior: smooth; }
+.hero { background: url(layers/sky.png) center / cover; background-attachment: fixed; perspective: 1px; }
+.layer { position: absolute; will-change: transform; }
+.layer.far { transform: translateZ(-2px) scale(3); }
+.header { position: fixed; top: 0; }
+.row { display: flex; flex-direction: row-reverse; }
+.row .first { order: 2; }
+* { will-change: transform; }
+.hero.a { animation: slide linear both; animation-timeline: scroll(); }
+.hero.b { animation-timeline: scroll(); animation: slide linear both; }
+@keyframes slide { from { top: 0; background-position: 0 0; } to { top: -300px; background-position: 0 40px; } }

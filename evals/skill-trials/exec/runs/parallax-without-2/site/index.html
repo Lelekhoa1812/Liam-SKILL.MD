@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dawn on the Harbour</title>
+  <meta name="description" content="Boats leave before the town wakes. Come with us.">
+  <link rel="preload" href="images/sky.jpg" as="image">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layer layer-sky" aria-hidden="true"></div>
+  <div class="layer layer-hills" aria-hidden="true" data-depth="0.25"></div>
+  <div class="layer layer-boat" aria-hidden="true" data-depth="0.6"></div>
+
+  <header class="nav">
+    <a class="nav-brand" href="#top">Dawn on the Harbour</a>
+    <nav aria-label="Main">
+      <a href="#tour">The tour</a>
+      <a href="#book">Book</a>
+    </nav>
+  </header>
+
+  <main id="top" class="scene">
+    <section class="slide hero" id="hero" aria-labelledby="headline">
+      <h1 id="headline" class="headline">
+        <span class="headline-art" aria-hidden="true"></span>
+        <span class="sr-only">Dawn on the Harbour</span>
+      </h1>
+      <p class="hero-line">Boats leave before the town wakes. Come with us.</p>
+      <a class="cta" href="#tour">See the tour</a>
+    </section>
+
+    <section class="slide" id="tour" aria-labelledby="tour-title">
+      <div class="panel">
+        <h2 id="tour-title">The tour</h2>
+        <p>A ninety-minute cruise leaves the east pier at 6:00 every morning, with tea and a guide who has fished these waters for thirty years.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="book" aria-labelledby="book-title">
+      <div class="panel">
+        <h2 id="book-title">Book</h2>
+        <p>Call the east pier office on weekdays, or ask the skipper at the gate.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

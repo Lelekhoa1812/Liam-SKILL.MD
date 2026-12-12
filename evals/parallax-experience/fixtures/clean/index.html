@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbour morning</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#story">Skip to the story</a>
+  <header class="site-header">
+    <nav aria-label="Primary"><a href="#story">Story</a> <a href="#visit">Visit</a></nav>
+  </header>
+  <main id="story">
+    <section class="scene" aria-labelledby="hero-title">
+      <div class="layers" aria-hidden="true">
+        <img class="layer far" src="layers/sky.avif" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+        <img class="layer mid" src="layers/hills.png" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      </div>
+      <h1 id="hero-title">The harbour at first light</h1>
+      <p>Boats leave before the town wakes. This is how a morning on the water begins.</p>
+    </section>
+    <section class="scene" id="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title">Come down to the water</h2>
+      <p>Tours run daily from the east pier.</p>
+    </section>
+  </main>
+  <script src="js/motion.js"></script>
+</body>
+</html>

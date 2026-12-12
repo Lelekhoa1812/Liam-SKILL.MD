@@ -59,6 +59,7 @@ Done:
 
 - **Gap review of two public skill libraries**, pinned to full commits and read as data. The approved rows were rebuilt from scratch: eight new skills (agent-instructions, codebase-tracing, large-scale-change, technology-selection, security-remediation, delivery-retrospective, backend-service-design, ai-chat-experience; 65 skills live), three extensions (a hands-off status contract for continuous-refine-loop, a ticket tree for project-planner, a review walkthrough for pr-review-and-description) and trigger fixes for five skills. Every new file passed the copy check against both libraries.
 - **Library features:** the routing gate in CI with a ratchet of known misses, team overrides with a checker that refuses loosening rules, and an upstream watch that re-checks the pinned sources.
+- **parallax-experience (2026-12-13):** a ninth new skill, built from a deep-research report on parallax pages and AI layer assets (66 skills live): three stdlib scripts (plan, page, layer checks) with flawed and clean fixtures, a verification ladder, and an execution trial (97% of judge checks with the skill, 69% without, static judging only). The source video was never read.
 - **Trials:** round 4 in `evals/skill-trials/RESULTS.md`, 95% with and 77% without across eight skills.
 
 Open:

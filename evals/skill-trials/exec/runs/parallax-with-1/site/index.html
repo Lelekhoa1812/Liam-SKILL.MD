@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dawn on the Harbour</title>
+  <meta name="description" content="Boats leave before the town wakes. Come with us.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <nav aria-label="Main">
+      <a href="#hero">Top</a>
+      <a href="#tour">The tour</a>
+      <a href="#book">Book</a>
+    </nav>
+    <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="true">Motion on</button>
+  </header>
+
+  <main id="main">
+    <section id="hero" class="scene" aria-labelledby="hero-title">
+      <div class="stage">
+        <div class="layers" aria-hidden="true">
+          <div class="layer layer-sky"><img src="images/sky.jpg" alt="" width="1600" height="900"></div>
+          <div class="layer layer-hills"><img src="images/hills.png" alt="" width="1600" height="900"></div>
+          <div class="layer layer-boat"><img src="images/boat.png" alt="" width="1600" height="900"></div>
+        </div>
+        <div class="hero-text">
+          <h1 id="hero-title"><img class="wordmark" src="images/headline.png" alt="Dawn on the Harbour" width="1200" height="300"></h1>
+          <p class="hero-line">Boats leave before the town wakes. Come with us.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tour" class="panel" aria-labelledby="tour-title">
+      <h2 id="tour-title">The tour</h2>
+      <p>A ninety-minute cruise leaves the east pier at 6:00 every morning, with tea and a guide who has fished these waters for thirty years.</p>
+    </section>
+
+    <section id="book" class="panel" aria-labelledby="book-title">
+      <h2 id="book-title">Book</h2>
+      <p>Call the east pier office on weekdays, or ask the skipper at the gate.</p>
+    </section>
+  </main>
+</body>
+</html>

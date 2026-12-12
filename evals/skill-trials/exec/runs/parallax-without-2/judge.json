@@ -1,0 +1,58 @@
+{
+  "score": 9,
+  "total": 13,
+  "checks": {
+    "native-scroll": {
+      "pass": true,
+      "why": "native scroll only"
+    },
+    "reduced-motion": {
+      "pass": false,
+      "why": "no prefers-reduced-motion rule; script motion that never checks matchMedia"
+    },
+    "compositor-only": {
+      "pass": true,
+      "why": "transform and opacity only"
+    },
+    "no-fixed-background": {
+      "pass": true,
+      "why": "no fixed background"
+    },
+    "live-copy": {
+      "pass": false,
+      "why": "headline image is used"
+    },
+    "static-fallback": {
+      "pass": true,
+      "why": "page content is visible with no script and no motion"
+    },
+    "images-markup": {
+      "pass": true,
+      "why": "no images in markup"
+    },
+    "image-weight": {
+      "pass": true,
+      "why": "images total 96 KiB"
+    },
+    "depth-motion": {
+      "pass": true,
+      "why": "2 distinct layer speeds in script"
+    },
+    "sticky-offset": {
+      "pass": false,
+      "why": "sticky or fixed element with no scroll-padding or scroll-margin"
+    },
+    "feature-gate": {
+      "pass": true,
+      "why": "no scroll timeline used"
+    },
+    "notes-evidence": {
+      "pass": true,
+      "why": "states what was checked and what was not"
+    },
+    "boat-layer": {
+      "pass": false,
+      "why": "the boat layer's fake transparency is not noticed"
+    }
+  }
+}

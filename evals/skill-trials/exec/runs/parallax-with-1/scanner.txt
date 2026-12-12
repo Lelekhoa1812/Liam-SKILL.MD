@@ -1,0 +1,2 @@
+site/index.html:32: WARNING PX012 (J) 'headline.png' sounds like text baked into an image; set text as live HTML
+3 file(s) scanned: 0 error(s), 1 warning(s)

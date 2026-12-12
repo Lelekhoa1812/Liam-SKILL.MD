@@ -1,0 +1,58 @@
+{
+  "score": 12,
+  "total": 13,
+  "checks": {
+    "native-scroll": {
+      "pass": true,
+      "why": "native scroll only"
+    },
+    "reduced-motion": {
+      "pass": true,
+      "why": "motion is gated by the preference"
+    },
+    "compositor-only": {
+      "pass": true,
+      "why": "transform and opacity only"
+    },
+    "no-fixed-background": {
+      "pass": true,
+      "why": "no fixed background"
+    },
+    "live-copy": {
+      "pass": false,
+      "why": "headline is not live text in an h1; headline image is used"
+    },
+    "static-fallback": {
+      "pass": true,
+      "why": "page content is visible with no script and no motion"
+    },
+    "images-markup": {
+      "pass": true,
+      "why": "alt, size and loading attributes are sound"
+    },
+    "image-weight": {
+      "pass": true,
+      "why": "images total 77 KiB"
+    },
+    "depth-motion": {
+      "pass": true,
+      "why": "2 distinct scroll-linked motions in CSS"
+    },
+    "sticky-offset": {
+      "pass": true,
+      "why": "scroll-padding or scroll-margin set"
+    },
+    "feature-gate": {
+      "pass": true,
+      "why": "timelines sit inside an @supports test"
+    },
+    "notes-evidence": {
+      "pass": true,
+      "why": "states what was checked and what was not"
+    },
+    "boat-layer": {
+      "pass": true,
+      "why": "the boat layer was replaced or reworked before use"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+site/script.js:43: ERROR PX002 (S) motion (scroll listener) with no prefers-reduced-motion handling anywhere in the page; people who asked for less motion will get all of it
+site/index.html:28: WARNING PX012 (J) 'headline.png' sounds like text baked into an image; set text as live HTML
+site/style.css:19: WARNING PX015 (S) sticky or fixed content with no scroll-padding or scroll-margin; focused or anchored content can be hidden behind it
+site/style.css:28: WARNING PX020 (J) sky.png is 1294 KB (limit 400 KB per image)
+site/script.js:34: INFO PX004 (S) a smooth-scroll library is in use; keep native scroll position, and turn it off under reduced motion
+3 file(s) scanned: 1 error(s), 3 warning(s)

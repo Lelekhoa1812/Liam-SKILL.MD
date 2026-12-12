@@ -1,0 +1,27 @@
+{
+  "page": {
+    "audience": "Visitors choosing a morning harbour tour, mostly on phones",
+    "message": "Tours leave at dawn from the east pier and take 90 minutes",
+    "task_led": false,
+    "mechanism": "css-scroll-timeline",
+    "static_fallback": "All copy is live HTML in reading order; every layer is visible and legible with no script and no motion",
+    "reduced_motion": "Layers stop moving and sit at their midpoint; opacity fades stay; all content remains reachable",
+    "motion_switch": true,
+    "native_scroll": true,
+    "has_generated_layers": true,
+    "asset_manifest": "assets/manifest.json"
+  },
+  "scenes": [
+    {
+      "id": "dawn",
+      "idea": "The harbour is quiet before the boats leave",
+      "viewport_heights": 1.2,
+      "layers": [
+        {"name": "sky", "plane": "far", "speed": 0.3, "role": "decorative", "alt": "", "width": 1600, "height": 900, "bytes": 90000},
+        {"name": "hills", "plane": "mid", "speed": 0.6, "role": "decorative", "alt": "", "width": 1600, "height": 900, "bytes": 120000},
+        {"name": "boat", "plane": "near", "speed": 1.25, "role": "informative", "alt": "A small fishing boat leaving the harbour", "width": 1600, "height": 900, "bytes": 150000},
+        {"name": "title", "plane": "text", "speed": 1.0, "role": "text"}
+      ]
+    }
+  ]
+}
