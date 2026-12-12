@@ -144,8 +144,8 @@ def check_scenes(plan: dict, budgets: dict, out: list[dict]) -> None:
         check_layers(scene, where, budgets, out)
     if total_heights > budgets["max_total_viewport_heights"]:
         out.append(finding("PL014", "warning", "scenes",
-                           f"{total_heights:g} viewport heights in total; long pages tire phone readers "
-                           f"(budget {budgets['max_total_viewport_heights']:g})", "J"))
+                           f"{total_heights:g} viewport heights in total; long pages tire phone readers. Write the reason in the plan "
+                           f"if a longer narrative is deliberate (default budget {budgets['max_total_viewport_heights']:g})", "J"))
 
 
 def check_layers(scene: dict, where: str, budgets: dict, out: list[dict]) -> None:

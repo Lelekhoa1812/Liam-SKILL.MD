@@ -24,12 +24,13 @@ Rules that follow:
    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) { ... }
    ```
 
-   A `view()` effect can test `(animation-timeline: view()) and (animation-range: entry)` instead. `parallax_check.py` accepts either pair and warns on a gate that tests only one property.
+   A `view()` effect uses the matching form, which is the one the browser vendor's current guidance recommends: `@supports ((animation-timeline: view()) and (animation-range: entry))`. `parallax_check.py` accepts either pair and warns on a gate that tests only one property. A gate tests parsing only; it does not mean the engine is free of bugs (see the Safari floor in rule 7).
 2. Put the gate inside `@media (prefers-reduced-motion: no-preference)`, so a browser that does not understand the media query still gets the calm page.
-3. Write `animation-timeline` after the `animation` shorthand. The shorthand resets it to `auto`.
+3. Write `animation-timeline` after the `animation` shorthand. The shorthand resets it to `auto`, and a timeline inside the shorthand is not supported by browsers, so never put `view()` or `scroll()` there. Give the shorthand a duration of `1ms` (for example `animation: drift linear 1ms both`) so Firefox treats the animation as running; a zero or `auto` duration has caused trouble there. Test in Firefox.
 4. For purely decorative motion, no fallback is needed: the layers sit still. For motion that carries meaning, the static layout must carry the same meaning.
-5. Do not use a scroll-timeline polyfill in a production page; the maintained one is described as not feature complete. If an old browser matters, the static page is the fallback.
-6. Do not use `timeline-scope: all`; scope timelines to the names you use.
+5. Do not use a scroll-timeline polyfill in a production page; the maintained package was last published in May 2024, is described as not feature complete, and the browser vendor's guidance advises against it. If an old browser matters, the static page is the fallback.
+6. Do not use `timeline-scope: all`; scope timelines to the names you use. Chrome supports `all` only behind a flag in the data read in December 2026, and Firefox and Safari do not ship it unflagged.
+7. Know the practical floor. Browser-compatibility data lists Safari 26 as the first version, but threaded scroll-driven animations arrived in Safari 26.4 and fixes for progress, pause, `scroll` ranges and the back-forward cache arrived in 26.5, so test on iOS 26.5 or later and 27.x. The floor is an inference from release notes, not a vendor statement. Firefox fixed a main-thread slowdown when many elements share one named timeline in versions 161 and 162.
 
 ## The basic pattern
 
@@ -38,8 +39,8 @@ Rules that follow:
 
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .layer--far  { animation: drift-far  linear both; animation-timeline: view(); animation-range: cover; }
-    .layer--near { animation: drift-near linear both; animation-timeline: view(); animation-range: cover; }
+    .layer--far  { animation: drift-far  linear 1ms both; animation-timeline: view(); animation-range: cover; }
+    .layer--near { animation: drift-near linear 1ms both; animation-timeline: view(); animation-range: cover; }
     @keyframes drift-far  { from { transform: translateY(-4%); } to { transform: translateY(4%); } }
     @keyframes drift-near { from { transform: translateY(-12%); } to { transform: translateY(12%); } }
   }
@@ -54,14 +55,17 @@ Notes:
 - Give every layer in a scene the same starting offset and vary the end offset, so the scene assembles at one moment.
 - Use the layer speed gap from the plan: express speed as the size of the `translateY` range.
 - Draw layers larger than the frame (overscan) so travel never exposes an edge.
-- `will-change` stays out of the stylesheet for static elements; add it only on elements that are about to move, and keep it to a handful.
+- `will-change` stays out of the stylesheet for static elements; add it only on elements that are about to move, and keep it to a handful. Neither the browser vendor's nor MDN's scroll-driven guidance mentions it, so treat this as general advice, not guidance for timelines.
+- Avoid one named timeline on many elements; use anonymous `view()` and `scroll()`, or one name per section.
+- Keep view-timeline subjects out of sticky elements and animate a child of the sticky stage: sticky plus a view timeline has the most open bugs across engines. A pseudo-element as a timeline source has been reported inactive in Safari. Use `overflow: clip`, not `hidden`, around subjects.
+- Optional stagger can use `sibling-index()` and `sibling-count()` behind `@supports` (Baseline newly available since August 2026). Scroll-state container queries, scroll-triggered animations, scroll snap events and `interpolate-size` are Chromium-only: enhance behind `@supports`, never depend on them.
 
 ## Pinned scenes with sticky
 
 A pinned scene is a tall container with a `position: sticky; top: 0` child that is one viewport high. The page scrolls natively; the sticky child holds still while a timeline on the container drives the layers inside.
 
-- Keep the container's height honest (150 to 400 vh is a typical range) and leave at least about one screen of free reading after it.
-- Add `scroll-padding-top` equal to any sticky header so keyboard focus and in-page anchors are not hidden under it.
+- Keep the container's height honest: long enough that the scene's motion is readable, short enough that it does not drag. The range is a design choice, so write it in the plan (one tutorial's demo used 150 to 400 vh; that is not a norm). Leave at least about one screen of free reading after it.
+- Add `scroll-padding-top` (in `rem`) equal to any sticky header so keyboard focus and in-page anchors are not hidden under it, and test Tab in both directions.
 - Do not set `overflow: hidden` on `html` or `body` to hold the scene. Clip inside the scene with `overflow: clip` instead.
 - Test sticky on a real iPhone; sticky inside overflow containers has long-standing browser differences.
 
@@ -76,6 +80,7 @@ A small tilt that follows the pointer on a fine pointer is an acceptable extra f
 - `background-attachment: fixed` for parallax. It is ignored or broken on iOS Safari. Use a sticky or transform-based layer.
 - Perspective with `translateZ` for depth. It works without script but is fragile on iOS Safari and Firefox and interacts badly with sticky. Prefer transform layers on a timeline unless you have tested it on real devices.
 - `scroll-behavior: smooth` outside a `no-preference` block.
+- JavaScript scroll-position parallax on iOS 27: one reporter measured `scrollY` updates arriving only about every 100 ms while Safari's toolbar animates, with native timelines unaffected (unconfirmed by the vendor). Prefer CSS timelines and test any library on a real iPhone.
 - Wheel or touch listeners that call `preventDefault`, virtual scrollers, scroll snapping that fights the user.
 
 ## When a library is justified

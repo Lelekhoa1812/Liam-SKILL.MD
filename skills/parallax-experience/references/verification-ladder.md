@@ -47,20 +47,20 @@ Errors send the layer back to regeneration or cleanup. Layers the script could n
 
 ## Rung 3: behaviour in a browser
 
-Run these in a real browser through a test runner or a browser tool. They need a browser, which this skill does not install: ask before installing anything.
+Run these in a real browser through a test runner or a browser tool. They need a browser, which this skill does not install: ask before installing anything. Recipes and caveats are in the "Browser probes" section below. None of the recipes ships as a script, and none has been run on every engine, so say which you ran.
 
-1. **Reduced-motion collapse, with a control.** Emulate `reduce`, scroll to several offsets and record each layer's `getBoundingClientRect().top` (or its computed transform). Do the same with `no-preference`. Pass when the `reduce` run shows layers moving with the page only (no extra displacement) and the control shows distinct displacement. A collapse without a control proves nothing.
-2. **Layers move at distinct rates.** In the control run, compare per-layer displacement over the same scroll distance. Far less than near, text equal to the page, and adjacent planes differing by more than about 5 percent.
-3. **No-script profile.** Disable JavaScript. All copy visible, layers visible, no blank screen.
-4. **Wheel probe.** Dispatch a wheel event and confirm the scroll position changes natively and the event was not cancelled (`event.defaultPrevented` is false).
-5. **Keyboard.** Tab through the page; each focused element is at least partly visible (not hidden under a sticky header); Space, Page Down, End and anchor links move the page; skip link works.
-6. **Overflow.** At 320 px and 390 px wide, `document.documentElement.scrollWidth` does not exceed the viewport width.
+1. **Reduced-motion collapse, with a control.** Run once with `reduce` and once with `no-preference` in the same script. Record the running animation count, each layer's position and its computed `transform`, `translate`, `scale` and `rotate` at several scroll offsets. Pass when the `reduce` run shows layers moving with the page only and the control shows distinct displacement. A collapse without a control proves nothing.
+2. **Layers move at distinct rates.** In the control run, compute each layer's rate as the change in its position over the change in scroll offset across at least three offsets. Far less than near, text equal to the page, adjacent planes differing by more than about 5 percent. Do not depend on `Animation.progress`; it was absent in the Chromium build checked.
+3. **No-script profile.** Disable JavaScript for the context. All copy visible, layers visible, no blank screen.
+4. **Wheel probe.** Install a passive observer before the page loads, then wheel at three or more points with three different deltas. Assert the scroll position follows the direction, `html` and `body` are not `overflow: hidden`, and `scrollTo` still moves the page. A wheel handler on `window`, `document` or `body` is passive by default, so a `preventDefault` call there is an ineffective attempt (a code smell, reported as a warning); a real takeover needs `{ passive: false }` or a listener on an element.
+5. **Keyboard.** Press real `Tab` keys (not `focus()`) forward and backward. For each focused element, compare its rectangle with every fixed and sticky rectangle by geometry: fail when it is fully covered or off screen, warn above about half covered. Check that Page Down and Space increase the scroll position, anchor links move the page, the skip link works. Find-in-page cannot be automated: instead assert every headline exists as real DOM text (not canvas, image or `display: none`), and leave find-in-page on the person's list.
+6. **Overflow.** At 320 px and 390 px wide, the page does not scroll sideways. Check again at 400 percent zoom for pinned stages.
 7. **Console and network.** No errors, no failed requests, no broken images.
-8. **Layout shift and long frames** (Chromium): use a layout-shift observer for CLS (0.1 or less) and a long-animation-frame observer during a scripted scroll. Report "not measurable" in other engines.
-9. **Frame probe** under a CPU throttle on Chromium: 95th-percentile frame 20 ms or less, and few dropped frames. Headless numbers are relative; compare before and after rather than trusting the absolute value.
-10. **Motion switch.** Toggle it; layers stop; the choice persists after reload.
+8. **Layout shift** (Chromium only): observe layout shifts with a `PerformanceObserver` installed before navigation, and compute the score in session windows (or with a web-vitals helper), not by adding every value. Report shifts during the scripted wheel separately. A browser without the observer reports "not measurable".
+9. **Frame probe** (Chromium only): throttle the processor with the DevTools protocol (`Emulation.setCPUThrottlingRate`, try 4 to 6), record `requestAnimationFrame` deltas and long animation frames (50 ms threshold) during a scripted scroll. Aim for a 95th-percentile frame of 20 ms or less and no long frame over 100 ms; both are judgement values. Report the result as "on this machine at rate N". A scroll-only page produces no interaction-to-next-paint figure.
+10. **Motion switch.** Toggle it; layers stop; the choice persists after reload; the control has a fixed label and the state is in `aria-pressed` or `aria-checked`.
 
-Run Chromium at least. Run WebKit and Firefox when available and report each separately. A probe that cannot run in an engine is `incomplete` there.
+Run Chromium at least. Run WebKit and Firefox when available and report each separately. A probe that cannot run in an engine is `incomplete` there, and a null scroll timeline in an engine is a probe result to record, not an error to hide. Playwright's WebKit is not Safari. Report the tool version, each engine build and whether you used the headless shell or the full browser, because they can differ.
 
 ## Rung 4: visual evidence
 
@@ -78,34 +78,62 @@ Visual regression only after a first accepted state, on the same operating syste
 
 ## Setting up the browser run
 
-A static server and Playwright (or an equivalent) in a scratch folder keep the project clean:
+A static server and a test runner in a scratch folder keep the project clean:
 
 ```bash
 python3 -m http.server 8000 --directory <page-folder>
 ```
 
-Emulate the media preference with `page.emulateMedia({ reducedMotion: 'reduce' })` (or `'no-preference'` for the control). Note that `mouse.wheel` does not wait for scrolling to finish, so wait for the scroll position to settle before reading it. Screenshot comparison defaults to disabling CSS animations, which is why a settled-offset screenshot is the right evidence, not a mid-motion frame.
+Playwright is the usual runner. Its `page.emulateMedia({ reducedMotion: 'reduce' })` has existed since version 1.12 and takes `'no-preference'` for the control. The same option exists on the browser context, which is safer: set `reducedMotion` as a context option before the first navigation, and reload after any live toggle if the page read the media query once. Disable JavaScript with `javaScriptEnabled: false` on the context.
 
-These are recipes, not shipped scripts: if you write a probe script, say it was written for this run and whether you ran it.
+**Settling.** Scroll with `window.scrollTo({ top, behavior: 'instant' })`: a page with `scroll-behavior: smooth` makes a plain `scrollTo` slow. Then wait until the scroll position has been the same for three animation frames and for two frames after that before reading any layer; a scroll-driven animation's current time was `null` right after the jump in the Chromium build checked and became a value only after two frames. Apply the same loop after every `mouse.wheel`, which does not wait for scrolling to finish. Use the `scrollend` event as a fallback only.
+
+**Screenshots.** `page.screenshot` allows animations by default, so a settled frame is captured as it stands. `toHaveScreenshot` defaults to `animations: "disabled"`, which fast-forwards finite animations; a scroll-driven animation is finite and the effect on it is untested, so use `page.screenshot` or pass `animations: 'allow'` for scroll frames. Capture the viewport, not the full page, after confirming the timeline position is the one you wanted. Keep baselines per engine and per operating system.
+
+**Without Playwright.** Headless Chrome from the command line can take a screenshot (`--screenshot`) or print the page after scripts have run (`--dump-dom`) and can force the reduced-motion preference with a switch; it cannot scroll. For dynamic probes, either embed a small self-test script in a throwaway copy of the page that writes its JSON result into the DOM, or ask before installing a test runner. Record every probe you could not run as "not run".
 
 ## Browser probes
 
-Minimal in-page snippets (adapt the selectors):
+These are designs built from documented API names. Adapt the selectors and say whether you ran them.
 
 ```js
-// per-layer displacement at the current scroll offset
-[...document.querySelectorAll('[data-layer]')].map(el => ({
-  name: el.dataset.layer, top: el.getBoundingClientRect().top
-}));
+// per-layer rate at the current offset
+const read = () => [...document.querySelectorAll('[data-layer]')].map(el => {
+  const cs = getComputedStyle(el);
+  return { name: el.dataset.layer, top: el.getBoundingClientRect().top,
+           transform: cs.transform, translate: cs.translate, scale: cs.scale, rotate: cs.rotate };
+});
+// rate = change in top / change in scrollY across three or more offsets (a layer that scrolls natively has rate -1, a fixed one 0)
 
-// wheel probe: was the event cancelled?
-let cancelled = false;
-addEventListener('wheel', e => { cancelled = e.defaultPrevented; }, { passive: true });
-
-// layout shift
-new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) shift += e.value; })
-  .observe({ type: 'layout-shift', buffered: true });
+// cross-check the timeline against the scroll position (feature-detect; do not assume progress exists)
+document.getAnimations().filter(a => a.timeline instanceof ScrollTimeline || a.timeline instanceof ViewTimeline)
+  .map(a => ({ name: a.animationName, current: a.timeline.currentTime && String(a.timeline.currentTime) }));
 ```
+
+```js
+// wheel probe: install before navigation (addInitScript), read after a timeout
+window.__wheel = [];
+addEventListener('wheel', e => setTimeout(() => window.__wheel.push(e.defaultPrevented), 0), { passive: true, capture: true });
+```
+
+```js
+// layout shift in session windows (1 s gap, 5 s cap, as web-vitals does); install before navigation
+let sessions = [], current = null;
+new PerformanceObserver(list => {
+  for (const e of list.getEntries()) {
+    if (e.hadRecentInput) continue;
+    if (current && e.startTime - current.last < 1000 && e.startTime - current.first < 5000) {
+      current.value += e.value; current.last = e.startTime;
+    } else { current = { value: e.value, first: e.startTime, last: e.startTime }; sessions.push(current); }
+  }
+}).observe({ type: 'layout-shift', buffered: true });
+```
+
+The gap and window figures come from the web-vitals definition, not from a page the researchers re-read. Whether `hadRecentInput` is set for a scripted wheel is unverified.
+
+**Worst-frame contrast.** An automated checker cannot judge text over a moving image: axe-core files text over images and gradients as "incomplete". Instead screenshot the page with the text made transparent (through the screenshot `style` option), sample the pixels under each text line's client rectangles at many scroll offsets, composite the text colour over each sample, and gate on the 5th-percentile ratio; report the minimum as advisory. Treat any axe contrast result in `incomplete` as covered by this probe, never as a pass. Failure technique F83 describes the quick check (the darkest or lightest area the text crosses); the percentile gate is this skill's judgement.
+
+**Lighthouse** scores page load only (it throttles the processor for the load, not for scrolling). Use it for payload, largest contentful paint and shift during load, and never as evidence that scrolling is smooth.
 
 ## Judge rubric
 

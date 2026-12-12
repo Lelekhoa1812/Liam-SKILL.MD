@@ -33,6 +33,11 @@ Which standard or documentation backs which part of this skill. Read the current
 | Scroll-linked effects and why scroll events lag | Firefox source documentation | S |
 | `will-change` budget | WebKit implementation notes | S |
 | Payload audit | Lighthouse documentation | S |
+| Programmatic smooth scroll under reduced motion | Firefox release notes (versions 112 and 114); nothing found for Chrome or Safari | S, partial |
+| Switch pattern with fixed label and state attribute | W3C ARIA Authoring Practices, switch pattern (read through a summarising tool) | S |
+| Draft WCAG 3 "no visual motion" outcome (five seconds, essential exception) and accessibility-group minutes | W3C drafts, direction of travel only, not normative | S, draft |
+| Scroll-driven animation Baseline status (newly available since 27 October 2026), Safari fixes in 26.4 and 26.5, Firefox 161 and 162 fixes | Browser-compatibility data, platform feature catalogue and release notes read in December 2026 | S, perishable |
+| Library snapshot, December 2026: GSAP 3.15.1 (a 4.0 beta exists, licence unread), Lenis 1.3.30, Motion 15.0.2, Locomotive Scroll 5.1.2 | npm registry and repositories | S, perishable |
 | Alpha, layer output and prompt shapes of one image model | The model vendor's documentation (undated and recent; probe at run time) | S, perishable |
 
 ## Usability research
@@ -68,6 +73,10 @@ Which standard or documentation backs which part of this skill. Read the current
 
 - No numeric threshold for safe motion exists. Do not claim one.
 - No conversion or comprehension study of parallax pages was found.
+- No source gives a speed ratio, travel distance, screen area or frequency threshold for safe web motion. A 2015 usability study (86 participants) reported motion sickness in two on a parallax site; it was read through summaries only.
+- The browser probe recipes in the verification ladder are designs from documented API names; they were not run end to end in Playwright, and nothing was run in Firefox or WebKit. One Chromium 156 build was probed by hand: `Animation.progress` was absent and a scroll timeline's current time read `null` until two frames after a jump.
+- Decoded-memory limits for iOS and Android are bug reports and forum threads, not documentation.
+- Licence facts for matting and depth models changed since the first report and are perishable: one segmentation model has a custom licence with no express commercial grant, one depth model family splits between permissive and non-commercial checkpoints, one background-removal model is non-commercial and a newer one is unconfirmed. A person reads the actual terms.
 - Image-model documentation was days old when read and undated; edge quality, prompts and prices must be probed.
 - The halo, checkerboard and disocclusion detectors in `layer_check.py` have no published benchmark. They are heuristics.
 - Most layer-count, byte and memory budgets are judgement values.

@@ -298,8 +298,13 @@ def scan_css(text: str, file: str, base_line: int, c: Collector) -> None:
                     c.add("PX003", "error", file, line,
                           "animation-timeline is written before the animation shorthand, which resets it to auto; "
                           "write it after", "S")
+        if prop == "animation" and re.search(r"\b(?:view|scroll)\(", low):
+            c.add("PX003", "warning", file, line,
+                  "a view() or scroll() timeline inside the animation shorthand is not supported by browsers; "
+                  "write animation-timeline as its own declaration after the shorthand", "S")
         if prop == "timeline-scope" and low.strip() == "all":
-            c.add("PX003", "warning", file, line, "timeline-scope: all is not widely supported; name the timelines", "S")
+            c.add("PX003", "warning", file, line,
+                  "timeline-scope: all is flag-only in Chrome and not shipped unflagged elsewhere; name the timelines", "S")
         if prop == "background-attachment" and "fixed" in low:
             c.add("PX005", "warning", file, line,
                   "background-attachment: fixed is broken or ignored on iOS Safari; use a sticky or transform-based layer", "S")
@@ -605,7 +610,7 @@ def finish(c: Collector, max_image_kb: float) -> None:
         file, line = c.sticky_fixed[0]
         c.add("PX015", "warning", file, line,
               "sticky or fixed content with no scroll-padding or scroll-margin; focused or anchored content can be hidden "
-              "behind it", "S")
+              "behind it. Prefer scroll-padding-top (in rem) on the scroll container and test Tab in both directions", "S")
     total = 0.0
     for path, (file, line) in sorted(c.images.items(), key=lambda item: str(item[0])):
         size = path.stat().st_size

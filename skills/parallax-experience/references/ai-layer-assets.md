@@ -77,7 +77,7 @@ When one image has to move in depth (a camera drift or a pointer tilt), a depth-
 
 - Keep the untouched original from the model in a separate folder. Work on copies.
 - Remove trace alpha by zeroing alpha below a small threshold (the checker uses 16 as "empty").
-- Defringe by pulling colour from the interior under semi-transparent edge pixels (colour bleed), rather than eroding the subject.
+- Defringe by estimating the true foreground colour under the edge, rather than eroding the subject. A documented route is to build a trimap from an alpha band (about 0.02 to 0.98, widened a few pixels) and run a foreground estimator such as PyMatting's `estimate_foreground_ml`. No published benchmark covers generated edges, so look at the result over three backdrops (black, mid-grey, white) and record the check.
 - Upscale only when needed, and only the layers that need it. Upscaling can add artefacts; compare before and after.
 - When using a background-removal model, record its licence. Some well-known models carry non-commercial terms on their weights even when the code is open source. The manifest check flags licence text that looks non-commercial (LC043); a person must read the actual terms.
 - Do not remove a watermark, a visible credit or an embedded provenance marker from generated output. That includes content credentials and invisible watermarks. Record their state in the manifest.
@@ -90,7 +90,9 @@ When one image has to move in depth (a camera drift or a pointer tilt), a depth-
 
 ## Provenance, licences and the manifest
 
-Keep a manifest next to the layers (`assets/asset-manifest.example.json`). For each layer: file, role, model, date, prompt, licence, terms version, provenance state (for example whether a watermark or credential was left in place), and cost. `layer_check.py --manifest` checks that each layer has an entry, that the fields are present, that the licence is not obviously non-commercial, and that provenance was not removed (error LC044). Rules about who owns generated output differ by country and by model terms; this skill does not give legal advice. Say so, and ask a person to review terms for any commercial release.
+Provenance travels badly. Content credentials are bound to the file's hash, so resizing or converting to AVIF or WebP drops or invalidates them unless a tool re-signs the output; some CDNs can preserve them as a setting, not a default. Never claim a delivered derivative is signed unless a signing step ran, keep the originals untouched, and record the chain. An invisible watermark may or may not survive re-encoding; record its state as "unknown, not checked" unless you ran a detector.
+
+Keep a manifest next to the layers (`assets/asset-manifest.example.json`). For each layer: file, role, model, date, prompt, licence, terms version, provenance state (for example whether a watermark or credential was left in place), and cost. Optional but useful: `sha256_original` and `sha256_delivered`, whether a manifest was present before processing and its validation result, the processing chain (tool, version, flags), and the invisible-watermark state (default "unknown, not checked"). `layer_check.py --manifest` checks that each layer has an entry, that the fields are present, that the licence is not obviously non-commercial, and that provenance was not removed (error LC044). Rules about who owns generated output differ by country and by model terms; this skill does not give legal advice. Say so, and ask a person to review terms for any commercial release.
 
 ## Checks to run
 

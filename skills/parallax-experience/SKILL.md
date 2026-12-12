@@ -81,7 +81,7 @@ Numbers in the scripts carry a basis: `S` is backed by a standard or primary pag
 | 0 Brief | Audience, message, scenes, motion budget, fallback, cost approval | Human approves the brief and the spend |
 | 1 Static scan | `scene_plan_check.py` on the plan; `parallax_check.py` on the page folder | Any error blocks the next rung |
 | 2 Asset checks | `layer_check.py` with the manifest | An error sends the layer back to regeneration or cleanup |
-| 3 Behaviour in a browser | Reduced-motion collapse against a no-preference control, per-layer displacement, no-script profile, wheel probe, keyboard and focus, overflow at 320 px, console and network, layout shift, frame probe | Objective failures block; engines are reported separately |
+| 3 Behaviour in a browser | Reduced-motion collapse against a no-preference control, per-layer displacement, no-script profile, wheel probe, keyboard and focus (forward and backward), overflow at 320 px and 400 percent zoom, console and network, layout shift, frame probe; Chromium-only probes read "not measurable" elsewhere | Objective failures block; engines are reported separately |
 | 4 Visual evidence | Screenshots at settled scroll offsets on desktop, phone and reduced motion; worst-frame text contrast; a fixed-rubric judge that may say "cannot tell" | The judge may add a warning or block, never override rung 3 |
 | 5 Human and device | Vestibular review, screen reader and magnifier, a real phone, flashing review, taste, terms and disclosure | Sign-off records what was and was not tested |
 

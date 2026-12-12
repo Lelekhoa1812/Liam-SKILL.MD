@@ -9,7 +9,12 @@
       "licence": "<licence or terms summary, commercial use stated>",
       "terms_version": "<terms or documentation version or date read>",
       "provenance": "<state of any watermark or content credential; left in place>",
-      "cost": "<cost of this image>"
+      "cost": "<cost of this image>",
+      "sha256_original": "<hash of the untouched original>",
+      "sha256_delivered": "<hash of the delivered file>",
+      "manifest_present_before": "<yes or no, and the validation result>",
+      "processing_chain": "<tool, version and flags used to clean and encode>",
+      "invisible_watermark": "unknown, not checked"
     },
     {
       "file": "boat.png",
@@ -20,7 +25,12 @@
       "licence": "<licence or terms summary>",
       "terms_version": "<terms or documentation version or date read>",
       "provenance": "<state of any watermark or content credential; left in place>",
-      "cost": "<cost of this image>"
+      "cost": "<cost of this image>",
+      "sha256_original": "<hash of the untouched original>",
+      "sha256_delivered": "<hash of the delivered file>",
+      "manifest_present_before": "<yes or no, and the validation result>",
+      "processing_chain": "<tool, version and flags used to clean and encode>",
+      "invisible_watermark": "unknown, not checked"
     }
   ]
 }

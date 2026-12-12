@@ -38,13 +38,17 @@ A browser decodes an image to pixels, about width x height x 4 bytes, no matter 
 | Natural width | no more than 2x the rendered width at a device pixel ratio capped at 2 | J |
 | Chapter weight | about 500 KB desktop, 200 KB phone | P |
 
-Adjust a budget only with a written reason in the brief.
+Adjust a budget only with a written reason in the brief. Add an absolute ceiling of about 4096 px on the long side of any layer, and allow two to three times the decoded size for layers the browser promotes (the backing store is a second copy); both are judgement values.
+
+No Apple or Chromium page gives a decoded-image or per-tab memory limit for 2026. What exists is bug-report evidence: WebKit tracker entries show a tab killed when about twenty 4000 x 4000 images were decoded in parallel with `decode()` on iOS 26, and memory kills on iPhones from large backing stores behind `will-change` layers, where `content-visibility: auto` did not help. One forum thread puts the kill threshold near 2 GB on a recent iPhone; do not cite that figure as a limit. So: decode large layers one after another, do not rely on lazy loading, `display: none` or `content-visibility` to bound memory on iOS, and serve three or four moving layers plus the plate on phones (the number is judgement).
 
 ## Budgets to plan with
 
 - Generate at the size you will serve. Do not generate at the largest size and rely on the browser to shrink it. Ask the model for the aspect ratio you need and downscale deliberately.
 - Make a phone set when the desktop set is heavy: fewer layers, smaller dimensions, a more compressed format. Choose with `<picture>` and `srcset`/`sizes`, or serve a different set by media query.
-- Use a modern format (AVIF or WebP) for opaque plates and for layers when the quality holds. Keep a PNG for any layer where the compressed result shows fringes. Check support before you claim it.
+- AVIF and WebP are both widely supported and can carry alpha. Keep a PNG as the lossless master and the fallback, use JPEG only for the opaque plate, and do not ship JPEG XL as a primary format (it is not in the cross-browser baseline). Choose the format per layer by measurement: encode both, composite over black, mid-grey and white, and keep the smaller file whose edge ring stays clean. No alpha-layer size or phone decode benchmark was found.
+- Encode from straight (not premultiplied) alpha. Starting points, all judgement: AVIF at 4:4:4 chroma with alpha quality 90 to 100 and no premultiply option; WebP with alpha quality 100 and sharp YUV conversion, or lossless for hair and glass. Bleed edge colour into fully transparent pixels before lossy encoding, because some encoders discard the colour under zero alpha.
+- Responsive sets: art-direct portrait crops with `<picture>`, keep one manifest per breakpoint with identical registration across its layers, use three or four width steps about 1.5 times apart built from a byte budget, cap the device pixel ratio at 2 (3 for the foreground only), and avoid Client Hints (Chromium-only) and `image-set()` for layers. The step count and cap are judgement.
 - Treat the plate (the opaque background) as the heaviest layer and compress it hardest; it carries the least detail per pixel at the speeds it moves.
 
 ## Delivery rules

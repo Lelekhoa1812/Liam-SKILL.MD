@@ -54,8 +54,11 @@ These are starting values (judgement), tuned to the content:
 
 - Five to eight scenes. More than eight usually means decoration rather than ideas.
 - About 0.8 to 1.5 viewport heights per idea. A pinned scene may run longer, but leave at least about one screen of free reading after it.
-- On a phone, keep the whole page under about 12 to 15 viewport heights. A long page is a lot of thumb travel.
+- On a phone, keep the whole page under about 15 viewport heights by default. A deliberate narrative page may run roughly 15 to 35 with a written reason; beyond that is showcase territory. A small sample of award-winning pages (seven that scroll the document, mixed viewports) ran 15 to 63 viewport heights on desktop and shortened on mobile by roughly a fifth to a third; that shows what exists, not what is safe. Mobile versions kept the same scenes with shorter pins, fewer simultaneous layers and smooth-scroll libraries off.
 - One idea per scene. If you cannot state the idea in a sentence, the scene is atmosphere and can be shorter.
+- Name a motion personality in the brief (for example calm and editorial, or snappy and product-led) with a duration band: about 0.3 to 0.5 s for press-style interface motion and 0.8 to 1.2 s for gallery-style motion are one author's published bands, not standards. Add two or three references from outside web UI, one dominant colour plus an accent, and a rejected-defaults list that names the model's own habits (the same fade-up of about 40 px over 0.8 s on every block, purple gradients, glass cards).
+- Build one scene fully before rolling the style out, then remove the effects that do not earn their place; turn each bug you find into a rule or a checker fix.
+- Award status is not evidence of safety or accessibility. In one small sample of ten recent winners, the jury's Usability score was below Design on all ten and the developer Accessibility sub-score was the lowest or tied-lowest on nine (mean 6.94 against 8.64 for Animations); the scoring method is not documented there.
 - Vary the rhythm: a depth scene, then a calm text scene, then a reveal. Constant motion tires people and hides the moments that matter.
 - Give the visitor orientation on a long page: visible progress, section anchors or a simple in-page navigation, and links that work with the keyboard.
 

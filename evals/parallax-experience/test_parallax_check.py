@@ -136,6 +136,10 @@ class Timelines(Pages):
         wrong = "@supports ((animation-timeline: view()) and (animation-range: cover)) { .a { animation-timeline: view(); animation: k linear both; } }"
         self.assertIn("PX003", self.rules({"a.css": self.css(wrong)}, "error"))
 
+    def test_timeline_inside_the_shorthand_is_unsupported(self) -> None:
+        css = self.css("@supports ((animation-timeline: view()) and (animation-range: cover)) { .a { animation: k linear 1ms both view(); } }")
+        self.assertTrue(any("shorthand" in m for m in self.messages({"a.css": css}, "PX003")))
+
     def test_timeline_scope_all(self) -> None:
         css = self.css("@supports ((animation-timeline: view()) and (animation-range: cover)) { .a { timeline-scope: all; } }")
         self.assertTrue(any("timeline-scope" in m for m in self.messages({"a.css": css}, "PX003")))

@@ -16,7 +16,7 @@ Every finding from `parallax_check.py` (PX) and `layer_check.py` (LC) has a rule
 | PX000 | error | S | A `parallax-check: ignore` comment with no reason |
 | PX001 | error / warning | S | Animating layout properties (`top`, `left`, `margin`, `width`, `height`, `background-position`, `box-shadow`) in keyframes or in a scroll handler. Error when the keyframes are scroll-linked or a scroll handler writes layout; warning for `filter` and for animations not tied to scroll |
 | PX002 | error / warning | S | Motion with no `prefers-reduced-motion` handling anywhere; script motion that never calls `matchMedia`; timeline rules outside `no-preference` with no `reduce` override |
-| PX003 | error / warning | S | `animation-timeline` written before the `animation` shorthand; not inside `@supports`; the gate tests only one of the pair; `timeline-scope: all` |
+| PX003 | error / warning | S | `animation-timeline` written before the `animation` shorthand; not inside `@supports`; the gate tests only one of the pair; `timeline-scope: all`; a `view()` or `scroll()` timeline inside the `animation` shorthand |
 | PX004 | error / warning / info | S | Taking over the scroll: `preventDefault` in wheel or touch handlers, `passive: false`, setting scroll position from a handler, virtual-scroll libraries, `scroll-behavior: smooth` outside `no-preference`, `overflow: hidden` on the page, `touch-action: none` on the page |
 | PX005 | warning | S | `background-attachment: fixed` (ignored or broken on iOS Safari) |
 | PX006 | error / warning | S | `will-change` on everything, on many elements, or on a layout property |
