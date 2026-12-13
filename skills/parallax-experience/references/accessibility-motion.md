@@ -50,7 +50,7 @@ The system setting is not available to everyone: some people cannot find it, and
 - A real `<button>` with `aria-pressed` (or `role="switch"` with `aria-checked`), early in the tab order, with a visible focus ring. The label is fixed (for example "Reduce motion") and never changes with the state: a changing label plus a changing state is read twice by a screen reader, and the ARIA authoring guidance asks for one or the other. The state lives in the attribute.
 - The initial state comes from the system setting. Persist an explicit choice (for example in `localStorage`) and apply it through one root attribute, such as `data-motion="reduced"`, that both CSS and JavaScript read.
 - The system `reduce` setting wins: the switch can only reduce motion further, and restoring motion needs an explicit action by the person.
-- These details (placement, persistence, the root attribute) are this skill's design. Authoritative sources support offering an in-page control alongside the system setting; none documents the exact pattern.
+- These details (placement, persistence, the root attribute) are this skill's design. Authoritative sources support offering an in-page control alongside the system setting; none documents the exact pattern. Gate the motion on a class a script adds (for example `html.motion-ok`): with no script the page is static and the switch is absent, so no script never means motion with no way to stop it. A page with no switch may use the CSS-only gate instead.
 
 ## Keyboard, focus and order
 
@@ -75,6 +75,8 @@ Contrast cannot be judged from one screenshot. Start with the quick check from f
 ## Flashing and video
 
 No flash more than three times in any second, or below the general and red flash thresholds. Generated video and shader effects can flash without anyone intending it. Use a flash analyser on any generated clip and have a person review it. Autoplay video with no controls fails 2.2.2 when it lasts over five seconds, and must not play under reduced motion (PX013). Give background video a poster and a visible play control; do not rely on autoplay or on the media query alone.
+- An infinite decorative animation (a pulsing cue, a looping strip) keeps moving for more than five seconds unless it stops. Give it a pause or stop control, or remove it under reduced motion (PX025). WCAG 2.2.2 applies to motion that starts automatically; say in the plan whether a loop is essential.
+- A reveal runs once on entry. A block that keeps drifting or fading as the visitor scrolls past it is a copy-motion defect (see the copy rule in native-motion).
 
 ## Reflow and zoom
 

@@ -101,3 +101,7 @@ python3 <skill-folder>/scripts/layer_check.py layers/ --manifest layers/manifest
 ```
 
 Add `--opaque <name>` for layers that should be opaque, `--plate-registers` if the plate shares the canvas, and `--strict` to fail on warnings and on layers the script could not analyse. An interlaced or exotic PNG is reported as incomplete, not as a pass.
+
+## Layer sets without provenance (added in round 2)
+
+A layer set with no manifest is incomplete on provenance, even when every image passes the pixel checks. `layer_check.py` reports the pixel result only; the person records provenance in the manifest before the set is marked complete.

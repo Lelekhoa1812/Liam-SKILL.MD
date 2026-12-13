@@ -60,6 +60,7 @@ LAYOUT_PROPS = {
     "box-shadow", "font-size", "line-height", "flex-basis",
 }
 SOFT_PROPS = {"filter", "backdrop-filter"}
+PAINT_PROPS = {"background-color", "border-color", "color", "fill", "stroke", "clip-path", "outline-color"}
 JS_LAYOUT_WRITE = re.compile(
     r"\.style\.(top|left|right|bottom|width|height|margin\w*|padding\w*|backgroundPosition\w*|boxShadow|fontSize)\s*(\+|-)?=(?!=)"
     r"|style\.setProperty\(\s*['\"](top|left|right|bottom|width|height|margin[\w-]*|padding[\w-]*|background-position[\w-]*|box-shadow)['\"]")
@@ -277,6 +278,18 @@ def scan_css(text: str, file: str, base_line: int, c: Collector) -> None:
             elif prop in SOFT_PROPS:
                 c.add("PX001", "warning", file, line,
                       f"@keyframes {kf} animates {prop}, which is expensive on large layers; prefer transform and opacity", "J")
+            elif prop in PAINT_PROPS:
+                c.add("PX026", "warning", file, line,
+                      f"@keyframes {kf} animates {prop}, a paint property that repaints every frame; prefer transform and opacity", "S")
+        if prop in {"transition", "transition-property"} and not kf:
+            named = [p for p in PAINT_PROPS if re.search(rf"(^|[\s,]){re.escape(p)}($|[\s,])", low)]
+            if named:
+                c.add("PX026", "warning", file, line,
+                      f"transition on paint property {named[0]}; it repaints on each change. Prefer transform and opacity", "S")
+        if prop == "animation" and not kf and branch != "reduce" and re.search(r"(^|[\s,])infinite($|[\s,])", low):
+            c.add("PX025", "warning", file, line,
+                  "an infinite animation keeps moving; give the visitor a pause or stop control, or remove it "
+                  "(WCAG 2.2.2 applies to motion that starts automatically and lasts more than five seconds)", "S")
         if prop == "animation-timeline" and low not in {"auto", "none"}:
             c.note_motion(file, line, "animation-timeline")
             supports = [p for p in ctx if p.startswith("@supports")]
@@ -486,7 +499,8 @@ def scan_html(text: str, file: str, c: Collector, base: Path) -> None:
             c.add("PX008", "warning", file, line, "<img> has no width and height (or aspect-ratio); the page will shift as it loads", "S")
         if attrs.get("loading", "").lower() == "lazy" and (index == 0 or attrs.get("fetchpriority", "").lower() == "high"):
             c.add("PX009", "warning", file, line,
-                  "the first or high-priority image is lazy-loaded; if it is above the fold this delays the largest paint", "S")
+                  "the first or high-priority image is lazy-loaded; if it is above the fold this delays the largest paint "
+                  "(the checker cannot see the fold: ignore this when the image sits below the first screen)", "S")
         if TEXT_IMAGE_NAME.search(src):
             c.add("PX012", "warning", file, line,
                   f"'{Path(src).name}' sounds like text baked into an image; set text as live HTML", "J")

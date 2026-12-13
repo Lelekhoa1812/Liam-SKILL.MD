@@ -378,3 +378,34 @@ class CommandLine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Round2Rules(Pages):
+    """Rules added after the round-2 example judging (PX025 infinite motion, PX026 paint, PX009 fold wording)."""
+
+    def test_paint_property_in_keyframes_repaints(self) -> None:
+        css = "@keyframes glow { from { background-color: #000; } to { background-color: #fff; } }\n.x { animation: glow 1s; }\n" + REDUCED
+        self.assertIn("PX026", self.rules({"a.css": css}, "warning"))
+
+    def test_transform_and_opacity_keyframes_are_not_paint(self) -> None:
+        css = "@keyframes a { from { transform: translateY(0); opacity: 0; } to { transform: translateY(4px); opacity: 1; } }\n" + REDUCED
+        self.assertNotIn("PX026", self.rules({"a.css": css}))
+
+    def test_paint_transition_is_flagged(self) -> None:
+        css = ".btn { transition: color .2s, transform .2s; }\n" + REDUCED
+        self.assertIn("PX026", self.rules({"a.css": css}, "warning"))
+
+    def test_infinite_animation_needs_a_pause_control(self) -> None:
+        css = "@keyframes cue { from { opacity: .2; } to { opacity: 1; } }\n.cue { animation: cue 1.2s infinite alternate; }\n" + REDUCED
+        self.assertIn("PX025", self.rules({"a.css": css}, "warning"))
+
+    def test_infinite_animation_removed_under_reduced_motion_is_not_flagged(self) -> None:
+        css = ("@keyframes cue { from { opacity: .2; } to { opacity: 1; } }\n"
+               "@media (prefers-reduced-motion: reduce) { .cue { animation: cue 1.2s infinite alternate; } }\n"
+               "@media (prefers-reduced-motion: no-preference) { .cue { animation: none; } }\n")
+        self.assertNotIn("PX025", self.rules({"a.css": css}))
+
+    def test_lazy_first_image_message_mentions_the_fold(self) -> None:
+        html = '<img src="a.png" alt="" width="10" height="10" loading="lazy">'
+        messages = self.messages({"index.html": html}, "PX009")
+        self.assertTrue(messages and "fold" in messages[0])

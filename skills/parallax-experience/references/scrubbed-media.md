@@ -56,3 +56,9 @@ If the clip is generated, treat it like any generated asset: probe the model at 
 - Bytes: total sequence weight against the budget in [performance-budgets.md](performance-budgets.md).
 - Browser: scrub at several offsets, confirm frames change smoothly, confirm the poster shows with reduced motion and with the motion switch off.
 - Device: a real phone for decode speed and memory. Headless runs do not prove it.
+
+## Opaque frames and the reduced state (added in round 2)
+
+- Opaque frames blended by opacity dip toward the background at the midpoint of each crossfade, because both frames are partly transparent over the dark view. Either make adjacent frames share most of their pixels, or check the midpoint on screen (rung 4) and adjust the crossfade. This is judgement until measured.
+- Opaque sequence frames are declared with manifest role `frame`. `layer_check.py` does not require alpha for them; the frames must still be the same size.
+- The reduced-motion state shows one frame and the copy must match it. Copy that says "keep scrolling" or "six views" is wrong when scrolling changes nothing; write copy that works in the reduced state too.

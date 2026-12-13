@@ -326,3 +326,26 @@ class Usage(Cli):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FrameRoles(Cli):
+    """Opaque sequence frames are declared with role 'frame' and must not be flagged for lacking alpha (LC010)."""
+
+    def opaque_png(self) -> bytes:
+        return pt.make_png(32, 32, lambda x, y: (200, 100, 50), colour_type=2)
+
+    def check_role(self, role: str):
+        layers = self.dir / "layers"
+        layers.mkdir(exist_ok=True)
+        (layers / "frame-01.png").write_bytes(self.opaque_png())
+        manifest = self.dir / "assets.json"
+        manifest.write_text(json.dumps({"layers": [{"file": "frame-01.png", "role": role}]}), encoding="utf-8")
+        return self.run_check("--manifest", str(manifest), target=layers)
+
+    def test_opaque_frame_role_is_not_a_see_through_layer(self) -> None:
+        code, report = self.check_role("frame")
+        self.assertNotIn("LC010", self.rules(report, "error"))
+
+    def test_foreground_role_still_needs_alpha(self) -> None:
+        code, report = self.check_role("foreground")
+        self.assertIn("LC010", self.rules(report, "error"))

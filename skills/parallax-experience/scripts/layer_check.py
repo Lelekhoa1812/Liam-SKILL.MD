@@ -292,11 +292,15 @@ def looks_like_checkerboard(colours: Counter, sampled: int) -> bool:
 
 # --- checks ----------------------------------------------------------------------------
 
+OPAQUE_ROLES = {"plate", "frame"}
+
+
 def is_plate(path: Path, opaque_names: list[str], manifest_role: str | None) -> bool:
-    if manifest_role:
-        return manifest_role.lower() == "plate"
+    """True when the file is meant to be opaque: a plate, a frame of an opaque sequence, or named as opaque."""
     if any(name.lower() in path.name.lower() for name in opaque_names):
         return True
+    if manifest_role:
+        return manifest_role.lower() in OPAQUE_ROLES
     return bool(PLATE_NAME.search(path.stem))
 
 

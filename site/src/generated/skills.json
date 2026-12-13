@@ -3383,7 +3383,7 @@
         {
           "path": "references/verification-ladder.md",
           "title": "Verification ladder",
-          "summary": "Read this before the verify step. Each rung ends in pass, fail or incomplete. Missing evidence is incomplete, never pass. A failed objective check cannot be outvoted by a visual ju"
+          "summary": "Read this before the verify step. A page with no scene plan has rung 0 and rung 1 incomplete, not pass: a page assembled without one cannot show its layer counts, budgets or speed "
         }
       ],
       "assets": [

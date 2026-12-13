@@ -81,3 +81,13 @@ Which standard or documentation backs which part of this skill. Read the current
 - The halo, checkerboard and disocclusion detectors in `layer_check.py` have no published benchmark. They are heuristics.
 - Most layer-count, byte and memory budgets are judgement values.
 - The social video that prompted this skill could not be read, so nothing here is claimed to describe it.
+
+## Gaps found by the round-2 example judging
+
+- The checkers read declared speeds, not the travel the CSS produces. Realised travel is judged in the browser (rung 3) only, and a page can pass the static checks with no depth.
+- Animated copy is not detected by any checker (no selector analysis); it is judged in rung 3 and 4.
+- PX009 checks only the first image in the DOM and cannot see the fold; a lazy poster further down is not checked.
+- Phone memory and weight for a moving layer set cannot be measured statically; the phone-set rule is judgement.
+- The LCP image's `fetchpriority` is not checked; PX007 only flags more than one.
+- A plate stored as RGBA with full alpha is not flagged for format; the JPEG preference is judgement.
+- Opaque sequence frames have no decoded-size check beyond the per-layer budget.

@@ -53,7 +53,7 @@ Notes:
 - `animation-range: cover` runs the animation for the whole time the element crosses the viewport. Use named ranges (`entry`, `exit`, `contain`) to shape a reveal.
 - Use `animation-fill-mode: both` (the `both` in the shorthand) so a layer holds its first and last frame.
 - Give every layer in a scene the same starting offset and vary the end offset, so the scene assembles at one moment.
-- Use the layer speed gap from the plan: express speed as the size of the `translateY` range.
+- Use the layer speed gap from the plan: express speed as the size of the `translateY` range. A near layer moves in the same direction as the others, only more. A layer labelled near that moves sideways, or against the page, is a plan defect even when the CSS runs.
 - Draw layers larger than the frame (overscan) so travel never exposes an edge.
 - `will-change` stays out of the stylesheet for static elements; add it only on elements that are about to move, and keep it to a handful. Neither the browser vendor's nor MDN's scroll-driven guidance mentions it, so treat this as general advice, not guidance for timelines.
 - Avoid one named timeline on many elements; use anonymous `view()` and `scroll()`, or one name per section.
@@ -80,12 +80,13 @@ A small tilt that follows the pointer on a fine pointer is an acceptable extra f
 - `background-attachment: fixed` for parallax. It is ignored or broken on iOS Safari. Use a sticky or transform-based layer.
 - Perspective with `translateZ` for depth. It works without script but is fragile on iOS Safari and Firefox and interacts badly with sticky. Prefer transform layers on a timeline unless you have tested it on real devices.
 - `scroll-behavior: smooth` outside a `no-preference` block.
+- Moving, fading or scaling the copy on scroll. Reveal a text block once on entry, then leave it at full opacity and in place (the 1.0 text plane).
 - JavaScript scroll-position parallax on iOS 27: one reporter measured `scrollY` updates arriving only about every 100 ms while Safari's toolbar animates, with native timelines unaffected (unconfirmed by the vendor). Prefer CSS timelines and test any library on a real iPhone.
 - Wheel or touch listeners that call `preventDefault`, virtual scrollers, scroll snapping that fights the user.
 
 ## When a library is justified
 
-Choose a JavaScript animation library only when native CSS cannot do the job, and write the reason in the plan (`mechanism_reason`). Valid reasons: a pinned multi-step timeline with scrubbing across sections, an SVG path or text-split effect, a frame sequence on a canvas, support for a browser that the audience actually uses and that lacks timelines (checked against analytics, not assumed).
+Choose a JavaScript animation library only when native CSS cannot do the job, and write the reason in the plan (`mechanism_reason`). A hand-written scroll-position parallax (a scroll listener that sets transforms) is the same kind of decision: it needs the same written reason and is not a substitute for CSS timelines. Valid reasons: a pinned multi-step timeline with scrubbing across sections, an SVG path or text-split effect, a frame sequence on a canvas, support for a browser that the audience actually uses and that lacks timelines (checked against analytics, not assumed).
 
 If you use one:
 

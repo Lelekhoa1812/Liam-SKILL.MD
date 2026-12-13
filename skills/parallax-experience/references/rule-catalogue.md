@@ -22,8 +22,10 @@ Every finding from `parallax_check.py` (PX) and `layer_check.py` (LC) has a rule
 | PX006 | error / warning | S | `will-change` on everything, on many elements, or on a layout property |
 | PX007 | error / warning | S | An `<img>` with no `alt`; more than one image asking for high fetch priority |
 | PX008 | warning | S | An `<img>` with no width and height or `aspect-ratio` |
-| PX009 | warning | S | The first or high-priority image is lazy-loaded |
+| PX009 | warning | S | The first or high-priority image is lazy-loaded. The checker cannot see the fold: if the image is below the first screen, ignore the warning |
 | PX010 | warning / info | S | A scroll handler that reads layout and writes style without batching in `requestAnimationFrame`; scroll listener present |
+| PX025 | warning | S | An infinite animation outside the reduced-motion removal, with no pause or stop control (WCAG 2.2.2) |
+| PX026 | warning | S | A paint property (`background-color`, `color`, `border-color`, `fill`, `stroke`, `clip-path`) animated in keyframes or transitioned; it repaints every frame |
 | PX011 | warning | S | Visual order differing from source order (`order`, `row-reverse`, `column-reverse`) and positive `tabindex` |
 | PX012 | warning | J | A file name that sounds like text baked into an image (title, headline, heading) |
 | PX013 | warning | S | Autoplaying video with no controls |
@@ -40,7 +42,7 @@ Every finding from `parallax_check.py` (PX) and `layer_check.py` (LC) has a rule
 | --- | --- | --- | --- |
 | LC001 | error | S | The file cannot be read as an image |
 | LC002 | warning | S | A readable image the script does not analyse (interlaced PNG, colour-key transparency, unusual depth). The layer is `incomplete`, never a pass |
-| LC010 | error | S | A layer that should be see-through has no alpha channel (JPEG or RGB PNG) |
+| LC010 | error | S | A layer that should be see-through has no alpha channel (JPEG or RGB PNG). Opaque plates and opaque sequence frames (manifest role `plate` or `frame`, or a name passed to `--opaque`) are exempt |
 | LC011 | error | S | An alpha channel in which every pixel is opaque |
 | LC012 | error | S | Every pixel is below the minimum alpha: the layer is empty |
 | LC013 | warning | S | Trace alpha: many nearly invisible pixels outside the subject |
