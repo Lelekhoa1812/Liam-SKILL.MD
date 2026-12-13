@@ -45,6 +45,8 @@ Under `scenes`, an array:
 | `idea` | The one thing this scene says. Required. |
 | `viewport_heights` | How long the scene is, in viewport heights. About 0.8 to 1.5 unless `pinned`. |
 | `pinned` | `true` for a sticky pinned scene, which may run longer. |
+| `focal` | The one object or moment the eye should land on. Recommended; PL015 warns when it is missing. |
+| `steps`, `backdrops` | For a pinned story: how many copy steps, and how many distinct backdrops the stage shows. Three or more steps on one backdrop is PL016 unless `single_backdrop_reason` says why. |
 | `layers` | Array of layers (below). |
 
 ## Layer fields
@@ -80,6 +82,8 @@ A `budgets` object can raise or lower the defaults when the brief justifies it: 
 | PL012 | error | J | A scene without an idea |
 | PL013 | warning | J | Pace per idea outside the range |
 | PL014 | warning | J | Page longer than the viewport-height budget |
+| PL015 | warning | J | A scene has no `focal` subject |
+| PL016 | warning | J | Three or more `steps` share one backdrop (`backdrops` below 2) with no `single_backdrop_reason` |
 | PL020 | error | S | Text off the 1.0 plane, bad role, or no speed |
 | PL021 | error | S | Text baked into an image |
 | PL022 | error | S | Informative layer without alt text |

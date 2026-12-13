@@ -59,7 +59,12 @@ LAYOUT_PROPS = {
     "max-height", "border-width", "background-position", "background-position-x", "background-position-y",
     "box-shadow", "font-size", "line-height", "flex-basis",
 }
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SOFT_PROPS = {"filter", "backdrop-filter"}
+# Keyframe properties that change what the picture is (a scene change), not only where a layer sits.
+SCENE_PROPS = {"opacity", "clip-path", "mask", "mask-image", "mask-size", "mask-position"}
+CHROME_SELECTOR = re.compile(r"header|nav|banner|topbar|top-bar|skip|toast|cookie", re.I)
+STAGE_SELECTOR = re.compile(r"stage|scene|pin|story|sticky-wrap", re.I)
 PAINT_PROPS = {"background-color", "border-color", "color", "fill", "stroke", "clip-path", "outline-color"}
 JS_LAYOUT_WRITE = re.compile(
     r"\.style\.(top|left|right|bottom|width|height|margin\w*|padding\w*|backgroundPosition\w*|boxShadow|fontSize)\s*(\+|-)?=(?!=)"
@@ -89,6 +94,8 @@ class Collector:
         self.timeline_rules: list[tuple[str, int, str]] = []
         self.reduce_disables = False
         self.sticky_fixed: list[tuple[str, int]] = []
+        self.scene_sticky: tuple[str, int] | None = None
+        self.scene_change = False
         self.scroll_padding = False
         self.perspective = None
         self.translate_z = False
@@ -268,6 +275,8 @@ def scan_css(text: str, file: str, base_line: int, c: Collector) -> None:
         kf = keyframes_name(ctx)
         branch = reduced_branch(ctx)
         low = value.lower()
+        if kf and prop in SCENE_PROPS and branch != "reduce":
+            c.scene_change = True
         if kf:
             if prop in LAYOUT_PROPS:
                 severity = "error" if kf in scroll_names else "warning"
@@ -348,6 +357,12 @@ def scan_css(text: str, file: str, base_line: int, c: Collector) -> None:
                   f"{value} reverses the visual order; keyboard and screen-reader order will not match", "S")
         if prop == "position" and low.strip() in {"sticky", "fixed"}:
             c.sticky_fixed.append((file, line))
+            if low.strip() == "fixed" and not kf and not CHROME_SELECTOR.search(d["selector"]):
+                c.add("PX036", "warning", file, line,
+                      f"'{d['selector'].strip()[:40]}' is fixed to the screen and can cover copy, most often on a phone; "
+                      "put it in the header or in the page flow, or check it at 360, 768 and 1280 px with the page scrolled", "J")
+            if low.strip() == "sticky" and STAGE_SELECTOR.search(d["selector"]):
+                c.scene_sticky = c.scene_sticky or (file, line)
         if prop in {"scroll-padding", "scroll-padding-top", "scroll-margin", "scroll-margin-top"}:
             c.scroll_padding = True
         if prop == "animation" and branch is None and kf is None and re.search(r"\binfinite\b", low):
@@ -466,11 +481,27 @@ class Tags(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.tags: list[tuple[str, dict, int]] = []
+        self.stack: list[tuple[str, str]] = []
+        self.self_anchors: list[tuple[str, int]] = []
 
     def handle_starttag(self, tag, attrs):  # noqa: D401
-        self.tags.append((tag, {k: (v if v is not None else "") for k, v in attrs}, self.getpos()[0]))
+        values = {k: (v if v is not None else "") for k, v in attrs}
+        self.tags.append((tag, values, self.getpos()[0]))
+        href = values.get("href", "")
+        if tag == "a" and href.startswith("#") and len(href) > 1 and any(i == href[1:] for _t, i in self.stack):
+            self.self_anchors.append((href, self.getpos()[0]))
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, values.get("id", "")))
 
-    handle_startendtag = handle_starttag
+    def handle_startendtag(self, tag, attrs):  # noqa: D401
+        values = {k: (v if v is not None else "") for k, v in attrs}
+        self.tags.append((tag, values, self.getpos()[0]))
+
+    def handle_endtag(self, tag):  # noqa: D401
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
 
 
 def scan_html(text: str, file: str, c: Collector, base: Path) -> None:
@@ -485,8 +516,12 @@ def scan_html(text: str, file: str, c: Collector, base: Path) -> None:
         if re.search(r"type\s*=\s*['\"](application/(ld\+)?json|importmap|text/template)", match.group(1), re.I):
             continue
         scan_js(match.group(2), file, line_of(text, match.start(2), 1), c)
+    for href, line in parser.self_anchors:
+        c.add("PX037", "warning", file, line,
+              f"a link to {href} sits inside the element it points to, so it goes nowhere; point a call to action at a "
+              "real destination (a booking link, a form or a contact address the owner supplies)", "J")
     images = [t for t in parser.tags if t[0] == "img"]
-    high = [t for t in images if t[1].get("fetchpriority", "").lower() == "high"]
+    high =[t for t in images if t[1].get("fetchpriority", "").lower() == "high"]
     if len(high) > 1:
         c.add("PX007", "warning", file, high[1][2],
               f"{len(high)} images ask for fetchpriority=high; only the largest-contentful image should", "S")
@@ -620,6 +655,12 @@ def finish(c: Collector, max_image_kb: float) -> None:
         c.add("PX014", "warning", file, line,
               "perspective with translateZ parallax is fragile on iOS Safari and Firefox; test on real devices or use a "
               "transform and timeline approach", "S")
+    if c.scene_sticky and not c.scene_change:
+        file, line = c.scene_sticky
+        c.add("PX027", "warning", file, line,
+              "a pinned stage exists but no keyframes change opacity, clip-path or a mask, so the picture never changes "
+              "between steps; give each step its own scene (crossfade, wipe or reveal) or say in the plan why one scene "
+              "is enough", "J")
     if c.sticky_fixed and not c.scroll_padding:
         file, line = c.sticky_fixed[0]
         c.add("PX015", "warning", file, line,

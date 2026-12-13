@@ -82,7 +82,7 @@ Numbers in the scripts carry a basis: `S` is backed by a standard or primary pag
 | 1 Static scan | `scene_plan_check.py` on the plan; `parallax_check.py` on the page folder | Any error blocks the next rung |
 | 2 Asset checks | `layer_check.py` with the manifest | An error sends the layer back to regeneration or cleanup |
 | 3 Behaviour in a browser | Reduced-motion collapse against a no-preference control, per-layer displacement, no-script profile, wheel probe, keyboard and focus (forward and backward), overflow at 320 px and 400 percent zoom, console and network, layout shift, frame probe; Chromium-only probes read "not measurable" elsewhere | Objective failures block; engines are reported separately |
-| 4 Visual evidence | Screenshots at settled scroll offsets on desktop, phone and reduced motion; worst-frame text contrast; a fixed-rubric judge that may say "cannot tell" | The judge may add a warning or block, never override rung 3 |
+| 4 Visual evidence | Screenshots at settled scroll offsets on desktop, phone and reduced motion; worst-frame text contrast; a scene-change check between steps; the taste rubric in [cinematic-craft.md](references/cinematic-craft.md); a fixed-rubric judge that may say "cannot tell" | The judge may add a warning or block, never override rung 3 |
 | 5 Human and device | Vestibular review, screen reader and magnifier, a real phone, flashing review, taste, terms and disclosure | Sign-off records what was and was not tested |
 
 Each rung ends in `pass`, `fail` or `incomplete`. A tool that could not run, a rung that was skipped and an engine that cannot measure a metric are `incomplete`, never `pass`. Exit codes: 0 means no errors; `--strict` also fails on warnings and, for `layer_check.py`, on incomplete layers.
@@ -92,6 +92,7 @@ Each rung ends in `pass`, `fail` or `incomplete`. A tool that could not run, a r
 - [references/brief-and-taste.md](references/brief-and-taste.md): read first, before choosing a mechanism; covers when not to use parallax, the brief template, pacing, depth and anti-patterns.
 - [references/scene-plan-format.md](references/scene-plan-format.md): read when writing the plan JSON and when a plan finding is unclear.
 - [references/native-motion.md](references/native-motion.md): read when writing the motion; covers browser support, the feature gate, patterns and when a library is justified.
+- [references/cinematic-craft.md](references/cinematic-craft.md): read when the page must feel designed and cinematic; covers scene change in a pinned story, the lighting and grade recipe, choreography defaults and the taste rubric.
 - [references/performance-budgets.md](references/performance-budgets.md): read when planning image sizes or when a performance finding appears.
 - [references/accessibility-motion.md](references/accessibility-motion.md): read when handling reduced motion, the motion switch, keyboard, contrast over moving images and alternative text.
 - [references/ai-layer-assets.md](references/ai-layer-assets.md): read before generating or splitting any image; covers probing a model, prompt recipes, transparency, depth maps, cleanup, licences and the manifest.

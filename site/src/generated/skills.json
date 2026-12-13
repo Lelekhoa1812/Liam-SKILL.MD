@@ -3,7 +3,7 @@
   "totals": {
     "skills": 66,
     "groups": 6,
-    "references": 279,
+    "references": 280,
     "assets": 29,
     "scripts": 106
   },
@@ -3295,7 +3295,7 @@
     "parallax-experience": {
       "name": "parallax-experience",
       "description": "\"Designs, builds and verifies parallax and scroll-driven pages: layered hero scenes, sticky pinned stories, scroll-linked reveals, 2.5D depth from AI-generated layers and scroll-scrubbed image or video sequences. Starts from a short brief and a scene plan, defaults to native CSS scroll timelines on transform and opacity with a static fallback and reduced-motion behaviour, checks image layers for real transparency, one canvas, weight and provenance, then proves the page with a static scan and browser checks that end in pass, fail or incomplete. Ships scene_plan_check.py, parallax_check.py and layer_check.py. Use when asked for a parallax site, scroll animation or storytelling page, layered hero, depth effect or scrubbed video, or to build one from a one-line prompt with an image model. For general interface design use frontend-skill; for a WCAG conformance report use accessibility-audit; for a numeric speed budget on an existing system use performance-investigation.\"",
-      "lines": 107,
+      "lines": 108,
       "outline": [
         {
           "level": 2,
@@ -3349,6 +3349,11 @@
           "path": "references/brief-and-taste.md",
           "title": "Brief and taste",
           "summary": "Read this before choosing a mechanism. It decides whether parallax belongs on the page and what good looks like when it does."
+        },
+        {
+          "path": "references/cinematic-craft.md",
+          "title": "Cinematic craft",
+          "summary": "Read this when the page must feel designed rather than merely layered: choosing what each scene shows, how the picture changes between steps, how layers are lit and graded, and how"
         },
         {
           "path": "references/native-motion.md",

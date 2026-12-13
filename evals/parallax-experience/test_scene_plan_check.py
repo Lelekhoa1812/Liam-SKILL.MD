@@ -229,5 +229,19 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(self.run_cli(str(bad)).returncode, 2)
 
 
+class Round3Plan(unittest.TestCase):
+    def test_scene_without_a_focal_subject_is_warned(self) -> None:
+        plan = mutate(lambda p: p["scenes"][0].pop("focal", None))
+        self.assertIn("PL015", rules(plan, "warning"))
+
+    def test_story_steps_sharing_one_backdrop_are_warned(self) -> None:
+        plan = mutate(lambda p: p["scenes"][0].update(steps=6, backdrops=1))
+        self.assertIn("PL016", rules(plan, "warning"))
+
+    def test_a_backdrop_per_beat_or_a_reason_clears_it(self) -> None:
+        self.assertNotIn("PL016", rules(mutate(lambda p: p["scenes"][0].update(steps=6, backdrops=3))))
+        self.assertNotIn("PL016", rules(mutate(lambda p: p["scenes"][0].update(steps=6, backdrops=1, single_backdrop_reason="one room, one camera move"))))
+
+
 if __name__ == "__main__":
     unittest.main()

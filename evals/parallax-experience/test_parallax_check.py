@@ -342,6 +342,39 @@ class SkippedFiles(Pages):
             self.assertEqual((plain.returncode, strict.returncode), (0, 1))
 
 
+class Round3Rules(Pages):
+    """Rules added after the round-3 cinematic judging (PX027 flat story, PX036 fixed control, PX037 dead call to action)."""
+
+    STAGE = ".stage { position: sticky; top: 0; }\n"
+
+    def test_pinned_stage_with_only_translate_keyframes_is_flat(self) -> None:
+        css = self.STAGE + "@keyframes a { from { transform: translateY(0); } to { transform: translateY(4px); } }\n" + REDUCED
+        self.assertIn("PX027", self.rules({"a.css": css}, "warning"))
+
+    def test_pinned_stage_with_a_crossfade_is_not_flat(self) -> None:
+        css = self.STAGE + "@keyframes b { from { opacity: 0; } to { opacity: 1; } }\n" + REDUCED
+        self.assertNotIn("PX027", self.rules({"a.css": css}))
+
+    def test_a_page_with_no_pinned_stage_is_not_judged_flat(self) -> None:
+        self.assertNotIn("PX027", self.rules({"a.css": ".x { color: #000; }\n" + REDUCED}))
+
+    def test_fixed_control_can_cover_copy(self) -> None:
+        css = ".motion-switch { position: fixed; top: 1rem; right: 1rem; }\n" + REDUCED
+        self.assertIn("PX036", self.rules({"a.css": css}, "warning"))
+
+    def test_fixed_site_header_is_not_flagged(self) -> None:
+        css = ".site-header { position: fixed; top: 0; }\n" + REDUCED
+        self.assertNotIn("PX036", self.rules({"a.css": css}))
+
+    def test_call_to_action_pointing_at_its_own_section_is_flagged(self) -> None:
+        html = '<section id="book"><a href="#book">Book a call</a></section>'
+        self.assertIn("PX037", self.rules({"index.html": html}, "warning"))
+
+    def test_call_to_action_pointing_at_another_section_is_fine(self) -> None:
+        html = '<header><a href="#book">Book a call</a></header><section id="book"><p>x</p></section>'
+        self.assertNotIn("PX037", self.rules({"index.html": html}))
+
+
 class CommandLine(unittest.TestCase):
     def run_cli(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True)

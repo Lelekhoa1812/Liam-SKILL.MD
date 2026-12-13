@@ -17,20 +17,68 @@
       "idea": "The harbour is quiet before the boats leave",
       "viewport_heights": 1.2,
       "layers": [
-        {"name": "sky", "plane": "far", "speed": 0.3, "role": "decorative", "alt": "", "width": 1600, "height": 900, "bytes": 90000},
-        {"name": "hills", "plane": "mid", "speed": 0.6, "role": "decorative", "alt": "", "width": 1600, "height": 900, "bytes": 120000},
-        {"name": "boat", "plane": "near", "speed": 1.25, "role": "informative", "alt": "A small fishing boat leaving the harbour", "width": 1600, "height": 900, "bytes": 150000},
-        {"name": "title", "plane": "text", "speed": 1.0, "role": "text"}
-      ]
+        {
+          "name": "sky",
+          "plane": "far",
+          "speed": 0.3,
+          "role": "decorative",
+          "alt": "",
+          "width": 1600,
+          "height": 900,
+          "bytes": 90000
+        },
+        {
+          "name": "hills",
+          "plane": "mid",
+          "speed": 0.6,
+          "role": "decorative",
+          "alt": "",
+          "width": 1600,
+          "height": 900,
+          "bytes": 120000
+        },
+        {
+          "name": "boat",
+          "plane": "near",
+          "speed": 1.25,
+          "role": "informative",
+          "alt": "A small fishing boat leaving the harbour",
+          "width": 1600,
+          "height": 900,
+          "bytes": 150000
+        },
+        {
+          "name": "title",
+          "plane": "text",
+          "speed": 1.0,
+          "role": "text"
+        }
+      ],
+      "focal": "The one object the eye lands on in this scene"
     },
     {
       "id": "visit",
       "idea": "Tours run daily and booking takes a minute",
       "viewport_heights": 1.0,
       "layers": [
-        {"name": "pier", "plane": "far", "speed": 0.4, "role": "decorative", "alt": "", "width": 1600, "height": 900, "bytes": 110000},
-        {"name": "copy", "plane": "text", "speed": 1.0, "role": "text"}
-      ]
+        {
+          "name": "pier",
+          "plane": "far",
+          "speed": 0.4,
+          "role": "decorative",
+          "alt": "",
+          "width": 1600,
+          "height": 900,
+          "bytes": 110000
+        },
+        {
+          "name": "copy",
+          "plane": "text",
+          "speed": 1.0,
+          "role": "text"
+        }
+      ],
+      "focal": "The one object the eye lands on in this scene"
     }
   ]
 }

@@ -26,6 +26,9 @@ Every finding from `parallax_check.py` (PX) and `layer_check.py` (LC) has a rule
 | PX010 | warning / info | S | A scroll handler that reads layout and writes style without batching in `requestAnimationFrame`; scroll listener present |
 | PX025 | warning | S | An infinite animation outside the reduced-motion removal, with no pause or stop control (WCAG 2.2.2) |
 | PX026 | warning | S | A paint property (`background-color`, `color`, `border-color`, `fill`, `stroke`, `clip-path`) animated in keyframes or transitioned; it repaints every frame |
+| PX027 | warning | J | A pinned (sticky) stage exists but no keyframes change `opacity`, `clip-path` or a mask, so the picture never changes between steps. Detected from CSS only; a crossfade written in script is not seen |
+| PX036 | warning | J | A control fixed to the screen (outside a header, nav, banner or cookie bar) that can cover copy on a phone. Move it into the header or the page flow, or suppress with the reason once checked at 360, 768 and 1280 px |
+| PX037 | warning | J | A link to `#id` that sits inside the element with that id, so a call to action goes nowhere. Point it at a real destination the owner supplies |
 | PX011 | warning | S | Visual order differing from source order (`order`, `row-reverse`, `column-reverse`) and positive `tabindex` |
 | PX012 | warning | J | A file name that sounds like text baked into an image (title, headline, heading) |
 | PX013 | warning | S | Autoplaying video with no controls |

@@ -91,3 +91,12 @@ Which standard or documentation backs which part of this skill. Read the current
 - The LCP image's `fetchpriority` is not checked; PX007 only flags more than one.
 - A plate stored as RGBA with full alpha is not flagged for format; the JPEG preference is judgement.
 - Opaque sequence frames have no decoded-size check beyond the per-layer budget.
+
+## Round 3: cinematic craft and taste (December 2026)
+
+Report: `reports/Cinematic scroll craft and taste.md`. What it supports and what it does not:
+
+- **Sourced:** only `transform` and `opacity` skip layout and paint (web.dev); distance lowers contrast and chroma and haze takes the colour of the scene's light (cinematography and game-engine documentation, direction only); native scroll timelines now run in Chrome and Edge 115, Safari 26 and Firefox 159 (MDN release notes, 27 October 2026; verify before claiming); scrolljacking disorients most people (NN/g, 6 August 2023); WCAG 2.3.3 names parallax as often non-essential.
+- **Not sourced, so only working defaults to test:** parallax ratios, total travel, hold lengths, scroll length per beat, blur radius, grain, vignette and haze strength. No award-site publisher gives them. The only anchors found were a game-engine ratio set, a 0.5 to 1 s scrub convention and single-site figures from making-of articles.
+- **Unproven:** a sticky stage with per-step timelines and a crossfade in Safari 26.x and Firefox 159; Apple product-page behaviour (markup not inspected); B2B page motion (copy and structure were read as text, scroll was not seen); cold-chain imagery guidance.
+- **Open gaps:** PX027 sees only CSS keyframes, not script crossfades; PX036 and PX037 are heuristics; no check measures per-layer contrast, chroma or value range, so depth order is judged by eye and by the recipe in `cinematic-craft.md`.

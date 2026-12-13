@@ -149,3 +149,13 @@ Pairwise comparisons of two versions are more reliable than scores out of ten. V
 ## Checking the checker
 
 Before trusting a scan result, run each script on a deliberately broken fixture and a known-good one. The repository's tests do this for the three scripts. When you extend a rule, add a flawed and a clean fixture for it.
+
+## Scene-change and taste probes (round 3)
+
+Untested in any engine; treat the thresholds as placeholders and record what you saw.
+
+- **Does the picture change?** Scroll to the centre of each step, wait for the page to settle, and take a screenshot of the stage only. Compare consecutive screenshots; a story whose stage differs by under about 2 percent of pixels between steps is flat (the threshold is a placeholder). Also read `getComputedStyle(layer).opacity` and the transform for each stage layer at each step centre.
+- **Is the stage pinned?** Read the stage's `getBoundingClientRect().top` at two offsets inside the story; it should stay near 0.
+- **Does anything fixed cover copy?** At 360, 768 and 1280 px, scroll to five offsets and test whether any fixed element's rectangle intersects a heading or paragraph rectangle.
+- **Does the call to action go somewhere?** Resolve each call-to-action link; a link to an id that contains the link (PX037) or to a missing id fails.
+- **Judge the taste table** in [cinematic-craft.md](cinematic-craft.md) from the screenshots. A page can pass every checker and fail taste; report both.

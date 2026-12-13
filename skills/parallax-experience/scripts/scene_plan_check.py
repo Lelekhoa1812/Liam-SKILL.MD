@@ -132,6 +132,14 @@ def check_scenes(plan: dict, budgets: dict, out: list[dict]) -> None:
         seen.add(sid)
         if blank(scene.get("idea")):
             out.append(finding("PL012", "error", where, "no idea: say in one sentence what this scene tells the reader", "J"))
+        if blank(scene.get("focal")):
+            out.append(finding("PL015", "warning", where,
+                               "no focal subject: name the one object or moment the eye should land on in this scene", "J"))
+        steps, backdrops = number(scene.get("steps")), number(scene.get("backdrops"))
+        if steps is not None and steps >= 3 and (backdrops is None or backdrops < 2) and blank(scene.get("single_backdrop_reason")):
+            out.append(finding("PL016", "warning", where,
+                               f"{steps:g} steps share one backdrop; a story whose picture never changes reads as text on a "
+                               "wallpaper. Plan a backdrop per beat (backdrops: n) or write single_backdrop_reason", "J"))
         heights = number(scene.get("viewport_heights"))
         if heights is None:
             out.append(finding("PL013", "warning", where, "viewport_heights is missing; plan the scroll length", "J"))
