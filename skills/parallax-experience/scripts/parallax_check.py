@@ -100,6 +100,12 @@ class Collector:
         self.perspective = None
         self.translate_z = False
         self.will_change: list[tuple[str, int]] = []
+        self.unresolved_timelines = 0
+        self.tl_declared: set[str] = set()
+        self.tl_used: list[tuple[str, str, int]] = []
+        self.tl_scoped: list[tuple[str, str, int]] = []
+        self.tl_vars: dict[str, list[tuple[str, str, int]]] = {}
+        self.tl_var_used: list[tuple[str, str, int]] = []
         self.images: dict[Path, tuple[str, int]] = {}
         self.suppress: dict[str, dict[int, str]] = {}
 
@@ -299,6 +305,16 @@ def scan_css(text: str, file: str, base_line: int, c: Collector) -> None:
             c.add("PX025", "warning", file, line,
                   "an infinite animation keeps moving; give the visitor a pause or stop control, or remove it "
                   "(WCAG 2.2.2 applies to motion that starts automatically and lasts more than five seconds)", "S")
+        if prop in {"view-timeline", "view-timeline-name", "scroll-timeline", "scroll-timeline-name"}:
+            c.tl_declared.update(re.findall(r"--[\w-]+", value))
+        if prop == "timeline-scope":
+            c.tl_scoped.extend((n, file, line) for n in re.findall(r"--[\w-]+", value))
+        if prop == "animation-timeline" and not kf:
+            bare = re.sub(r"var\(\s*--[\w-]+[^)]*\)", "", value)
+            c.tl_used.extend((n, file, line) for n in re.findall(r"(?<![\w-])--[\w-]+", bare))
+            c.tl_var_used.extend((n, file, line) for n in re.findall(r"var\(\s*(--[\w-]+)", value))
+        if prop.startswith("--") and re.fullmatch(r"--[\w-]+", value.strip()):
+            c.tl_vars.setdefault(prop, []).append((value.strip(), file, line))
         if prop == "animation-timeline" and low not in {"auto", "none"}:
             c.note_motion(file, line, "animation-timeline")
             supports = [p for p in ctx if p.startswith("@supports")]
@@ -590,7 +606,10 @@ def collect(paths: list[str]) -> list[Path]:
             found.append(path)
             continue
         for item in sorted(path.rglob("*")):
-            if item.is_file() and item.suffix.lower() in wanted and not any(part in SKIP_DIRS for part in item.parts):
+            # Skip build and dependency folders found below the named folder, never the named folder itself:
+            # a user who passes dist/ asks for the built site to be scanned.
+            if item.is_file() and item.suffix.lower() in wanted and not any(
+                    part in SKIP_DIRS for part in item.relative_to(path).parts[:-1]):
                 found.append(item)
     return found
 
@@ -625,7 +644,7 @@ def scan_paths(paths: list[str], max_image_kb: float = 400.0) -> dict:
     finish(c, max_image_kb)
     unique = {(f["rule"], f["file"], f["line"], f["message"]): f for f in c.findings}
     findings = sorted(unique.values(), key=lambda f: (SEVERITY_ORDER[f["severity"]], f["file"], f["line"], f["rule"]))
-    return {"files": scanned, "findings": findings}
+    return {"files": scanned, "findings": findings, "unresolved_timelines": c.unresolved_timelines}
 
 
 def finish(c: Collector, max_image_kb: float) -> None:
@@ -645,6 +664,19 @@ def finish(c: Collector, max_image_kb: float) -> None:
         if not gated and c.has_reduced:
             c.add("PX002", "warning", file, line,
                   "animation-timeline rules are not inside a no-preference query and no reduce block switches them off", "S")
+    unresolved = 0
+    for var, file, line in c.tl_var_used:
+        values = c.tl_vars.get(var)
+        if not values:
+            unresolved += 1
+            continue
+        c.tl_used.extend((val, f, l) for val, f, l in values)
+    for name, file, line in c.tl_used + c.tl_scoped:
+        if name not in c.tl_declared:
+            c.add("PX038", "error", file, line,
+                  f"timeline {name} is named here but no view-timeline or scroll-timeline declares it, so the animation "
+                  "never runs and the page silently falls back; check the spelling", "S")
+    c.unresolved_timelines = unresolved
     if len(c.will_change) > 6:
         file, line = c.will_change[6]
         c.add("PX006", "warning", file, line,
@@ -696,6 +728,9 @@ def render(result: dict) -> str:
     errors = sum(f["severity"] == "error" for f in result["findings"])
     warnings = sum(f["severity"] == "warning" for f in result["findings"])
     lines.append(f"{result['files']} file(s) scanned: {errors} error(s), {warnings} warning(s)")
+    if result.get("unresolved_timelines"):
+        lines.append(f"notice: {result['unresolved_timelines']} animation-timeline value(s) use var() that could not be "
+                     "resolved from CSS in the scanned files, so those timelines were not checked")
     return "\n".join(lines) + "\n"
 
 

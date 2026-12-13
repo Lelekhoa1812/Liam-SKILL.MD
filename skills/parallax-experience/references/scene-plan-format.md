@@ -46,7 +46,7 @@ Under `scenes`, an array:
 | `viewport_heights` | How long the scene is, in viewport heights. About 0.8 to 1.5 unless `pinned`. |
 | `pinned` | `true` for a sticky pinned scene, which may run longer. |
 | `focal` | The one object or moment the eye should land on. Recommended; PL015 warns when it is missing. |
-| `steps`, `backdrops` | For a pinned story: how many copy steps, and how many distinct backdrops the stage shows. Three or more steps on one backdrop is PL016 unless `single_backdrop_reason` says why. |
+| `steps`, `backdrops` | For a pinned story: how many copy steps, and how many distinct backdrops the stage shows. Three or more steps on one backdrop is PL016 unless `single_backdrop_reason` says why. A backdrop counts only if its composition differs (framing, scale, subject position); the same plate with a different tint is one backdrop, and `scene_change` should name the change that is not tint. |
 | `layers` | Array of layers (below). |
 
 ## Layer fields

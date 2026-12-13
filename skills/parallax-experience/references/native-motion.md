@@ -50,7 +50,7 @@ Rules that follow:
 Notes:
 
 - Animate `transform` (translate, scale) and `opacity` only. `top`, `left`, `margin`, `width`, `height`, `background-position` and `box-shadow` force layout or paint every frame. `filter` and `backdrop-filter` are warnings: they are costly and rarely worth it.
-- `animation-range: cover` runs the animation for the whole time the element crosses the viewport. Use named ranges (`entry`, `exit`, `contain`) to shape a reveal.
+- `animation-range: cover` runs the animation for the whole time the element crosses the viewport. Use named ranges (`entry`, `exit`, `contain`) to shape a reveal. Reveal images and decoration with transform; a block that holds copy may fade in on opacity only and must not translate or scale (see `cinematic-craft.md`).
 - Use `animation-fill-mode: both` (the `both` in the shorthand) so a layer holds its first and last frame.
 - Give every layer in a scene the same starting offset and vary the end offset, so the scene assembles at one moment.
 - Use the layer speed gap from the plan: express speed as the size of the `translateY` range. A near layer moves in the same direction as the others, only more. A layer labelled near that moves sideways, or against the page, is a plan defect even when the CSS runs.

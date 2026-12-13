@@ -409,8 +409,20 @@ class CommandLine(unittest.TestCase):
         self.assertIn("file(s) scanned", result.stdout)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class Collection(unittest.TestCase):
+    """A named build folder is scanned; build and dependency folders below it are still skipped."""
+
+    def test_named_dist_folder_is_scanned_and_nested_node_modules_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            (dist / "about").mkdir(parents=True)
+            (dist / "index.html").write_text("<p>a</p>", encoding="utf-8")
+            (dist / "about" / "index.html").write_text("<p>b</p>", encoding="utf-8")
+            (dist / "node_modules" / "x").mkdir(parents=True)
+            (dist / "node_modules" / "x" / "y.js").write_text("", encoding="utf-8")
+            found = {p.relative_to(dist).as_posix() for p in pc.collect([str(dist)])}
+        self.assertEqual(found, {"index.html", "about/index.html"})
+
 
 
 class Round2Rules(Pages):
@@ -442,3 +454,38 @@ class Round2Rules(Pages):
         html = '<img src="a.png" alt="" width="10" height="10" loading="lazy">'
         messages = self.messages({"index.html": html}, "PX009")
         self.assertTrue(messages and "fold" in messages[0])
+
+
+class NamedTimelines(Pages):
+    """PX038: a named scroll or view timeline that nothing declares never runs."""
+
+    GATE = "@supports ((animation-timeline: view()) and (animation-range: entry)) {\n%s\n}\n"
+    DECL = ".hero { view-timeline: --hero block; }\n"
+    USE = ".far { animation: a linear 1ms both; animation-timeline: %s; animation-range: exit; }\n"
+
+    def css(self, body: str) -> str:
+        return (self.GATE % body) + "@media (prefers-reduced-motion: no-preference) { .x { opacity: 1; } }\n" + REDUCED
+
+    def test_misspelled_timeline_name_is_an_error(self) -> None:
+        css = self.css(self.DECL + self.USE % "--heroX")
+        self.assertIn("PX038", self.rules({"a.css": css}, "error"))
+
+    def test_declared_timeline_name_passes(self) -> None:
+        css = self.css(self.DECL + self.USE % "--hero")
+        self.assertNotIn("PX038", self.rules({"a.css": css}))
+
+    def test_misspelling_through_a_custom_property_is_found(self) -> None:
+        css = self.css(self.DECL + ".s1 { --tl: --beat9; }\n" + self.USE % "var(--tl)")
+        self.assertIn("PX038", self.rules({"a.css": css}, "error"))
+
+    def test_custom_property_pointing_at_a_declared_timeline_passes(self) -> None:
+        css = self.css(".s1 { view-timeline: --beat1 block; }\n.s1x { --tl: --beat1; }\n" + self.USE % "var(--tl)")
+        self.assertNotIn("PX038", self.rules({"a.css": css}))
+
+    def test_timeline_scope_must_name_a_declared_timeline(self) -> None:
+        css = self.css(".wrap { timeline-scope: --ghost; }\n" + self.USE % "view()")
+        self.assertIn("PX038", self.rules({"a.css": css}, "error"))
+
+
+if __name__ == "__main__":
+    unittest.main()

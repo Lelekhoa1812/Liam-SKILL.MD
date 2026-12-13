@@ -40,6 +40,9 @@ Rules that follow from the sources:
 
 - Write `animation-timeline` after the shorthand; use `1ms` so Firefox runs it (PX003).
 - Use `timeline-scope` on a shared ancestor when the stage and the steps are siblings.
+- A crossfade between two scenes that carry readable text or UI must never show both above about 0.3 opacity at once: a scene that only fades in over an opaque scene is a double exposure, with two frames and two captions overprinted. Fade the outgoing scene out on its own `exit` range, or use a `clip-path` wipe, or hide captions during the overlap. Probe it with the crossfade sampler in [verification-ladder.md](verification-ladder.md).
+- Each step needs its own composition, not only its own tint: change the frame's scale or crop, the focal subject's position, or the camera distance between beats, and give the closing beat a different shape (a held pause or a pulled-back view). Five tinted copies of one plate read as one template.
+- Below the pin breakpoint the phone gets a decision, not an accident: either a designed per-step stage on a `100svh` sticky scene, or a plain list that you say is a list. Score the phone separately in the rubric.
 - Hold the active step's picture still for a beat before the next crossfade starts; overlap two `entry` ranges rather than chaining delays.
 - A clip-path or mask wipe is allowed on one boundary; test it first because sources disagree on whether it runs off the main thread in Safari.
 - Do not use view transitions as a scroll scrubber.
@@ -69,7 +72,7 @@ Working values; record what you used.
 
 - Depth speed ratios: far about 0.1 to 0.3, mid about 0.5, near 1.0 (the only anchor is a game-engine set, so treat as a start).
 - A native timeline stays `linear`; ease the keyframes or choose the range, not the timeline. A scripted scrub catches up within about 1 s.
-- Copy never animates in position or scale; it may fade in once. Stagger in steps of about 20 ms with a total under 500 ms for entrances of small items (UI guidance, not scroll guidance).
+- Copy (any element that contains a heading or a paragraph, including a card or a quote) never animates in position or scale; it may fade in once, on `opacity` only. Move images and decoration, not words. Stagger in steps of about 20 ms with a total under 500 ms for entrances of small items (UI guidance, not scroll guidance).
 - Large-field motion is the vestibular risk: scale or zoom, spin, many layers at different speeds, 2.5D plane shifts and peripheral motion. Keep travel small, offer the switch and leave the reduced layout calm.
 
 ## A story page for a business product
