@@ -8,6 +8,7 @@ import { realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_SKILLS_ROOT, hintBlock, recordPlanCheck, suggestForPlan } from "./jev-suggest.mjs";
 
 export const MAX_REQUEST_TOKENS = 200000;
 export const CHARS_PER_TOKEN = 3;
@@ -29,7 +30,7 @@ export function estimateTokens(text) {
 }
 
 export function parseArgs(args) {
-  const opts = { task: null, taskFile: null, out: "agent-skill-plan", maxRounds: 2, timeoutMinutes: 20, pollSeconds: 5, resume: null, json: false, help: false };
+  const opts = { task: null, taskFile: null, out: "agent-skill-plan", maxRounds: 2, timeoutMinutes: 20, pollSeconds: 5, resume: null, json: false, help: false, skillsRoot: null, noJev: false };
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     const value = () => {
@@ -47,6 +48,8 @@ export function parseArgs(args) {
       case "--poll-seconds": opts.pollSeconds = Number(value()); break;
       case "--resume": opts.resume = value(); break;
       case "--json": opts.json = true; break;
+      case "--skills-root": opts.skillsRoot = value(); break;
+      case "--no-jev": opts.noJev = true; break;
       case "-h":
       case "--help": opts.help = true; break;
       default: throw new PlannerError(EXIT.usage, `unknown option ${arg}`);
@@ -201,10 +204,13 @@ Options:
   --timeout-minutes N   how long to wait before exiting with code 5 (default: 20)
   --poll-seconds N      seconds between status checks, 1 to 60 (default: 5)
   --resume TASK_ID      wait for and save an existing task instead of sending a new one
+  --skills-root DIR     skill library Jev ranks for the hint (default: the folder that holds this skill)
+  --no-jev              skip the Jev skill suggestion
   --json                print a JSON summary on stdout
   -h, --help            show this help
 
 Environment: PLANNER_URL (base URL of the planner) and PLANNER_TOKEN (caller token).
+Optional: JEV_TYPESAFE_API_KEY (enables the Jev suggestion), JEV_MODEL, JEV_BASE_URL.
 Exit codes: 0 ok, 1 usage or configuration, 2 task too large, 3 planner failed, 4 token refused,
 5 timed out (resume with --resume), 6 planner unreachable.
 `;
@@ -231,15 +237,41 @@ async function main(args, env = process.env) {
   const token = env.PLANNER_TOKEN?.trim();
   if (!rawUrl || !token) throw new PlannerError(EXIT.usage, "PLANNER_URL and PLANNER_TOKEN must both be set");
   const baseUrl = checkPlannerUrl(rawUrl);
-  const text = opts.resume ? "" : validateTask(await readTask(opts));
   const log = (line) => process.stderr.write(`[planner] ${line}\n`);
+  const skillsRoot = opts.skillsRoot ?? DEFAULT_SKILLS_ROOT;
+  let text = "";
+  let suggestion = null;
+  if (!opts.resume) {
+    text = validateTask(await readTask(opts));
+    // Jev ranks the skill library first. Its candidates travel with the task as advisory context. Any Jev failure
+    // is recorded in skill-suggestion.json and never stops planning.
+    suggestion = opts.noJev
+      ? { status: "skipped", reason: "disabled with --no-jev" }
+      : await suggestForPlan({ task: text, skillsRoot, env });
+    log(`skill suggestion: ${suggestion.status}${suggestion.verdict ? ` (${suggestion.verdict})` : ""}`);
+    if (suggestion.hint?.length) {
+      const withHint = `${text}\n\n${hintBlock(suggestion.hint)}`;
+      if (estimateTokens(withHint) <= MAX_REQUEST_TOKENS) text = withHint;
+      else suggestion.hintDropped = "the hint would take the task over the size limit";
+    }
+    await mkdir(opts.out, { recursive: true });
+    await writeFile(join(opts.out, "skill-suggestion.json"), `${JSON.stringify(suggestion, null, 2)}\n`, "utf8");
+  }
   const summary = await planTask({ baseUrl, token, text, opts, outDir: opts.out, log });
+  try {
+    const check = await recordPlanCheck({ outDir: opts.out, skillsRoot });
+    if (check) summary.suggestionCheck = check;
+  } catch {
+    log("could not compare the plan with the Jev suggestion; the plan is saved without that check");
+  }
+  summary.suggestion = suggestion ? { status: suggestion.status, verdict: suggestion.verdict ?? null, suggested: suggestion.suggested ?? null } : undefined;
   if (opts.json) {
     process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
   } else {
     process.stdout.write(`Plan written to ${summary.outDir}\n`);
     for (const file of summary.files) process.stdout.write(`  ${file}\n`);
     process.stdout.write(`confidence: ${summary.confidence ?? "unknown"}\n`);
+    if (suggestion) process.stdout.write(`skill suggestion: ${suggestion.status}${suggestion.verdict ? ` (${suggestion.verdict})` : ""}\n`);
     if (summary.openQuestions.length) {
       process.stdout.write("open questions:\n");
       for (const question of summary.openQuestions) process.stdout.write(`  - ${question}\n`);

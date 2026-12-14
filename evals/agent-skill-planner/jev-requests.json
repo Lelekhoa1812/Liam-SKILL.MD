@@ -1,0 +1,21 @@
+{
+  "about": "Labelled requests for the Jev skill suggestion over this repository's skills folder. gold is the skill a careful agent should load, or null when no skill applies. Labels were written before any live run. Thresholds are in jev-eval.mjs.",
+  "requests": [
+    { "text": "Design a parallax hero with layered depth that responds to scroll for our landing page.", "gold": "parallax-experience" },
+    { "text": "Turn this quarterly revenue table into a board-ready chart with a sensible colour palette.", "gold": "dataviz" },
+    { "text": "Check this OpenAPI change for breaking changes before we bump the API version.", "gold": "api-audit" },
+    { "text": "Audit our Kubernetes manifests for containers running as root and missing resource limits.", "gold": "kubernetes-container-audit" },
+    { "text": "Pressure-test this CSV parser with malformed and fuzzed input and report what breaks.", "gold": "qa-tester" },
+    { "text": "Write a handoff note so the next session can continue this migration cleanly.", "gold": "handoff" },
+    { "text": "Our Postgres bill jumped; find which queries are sending huge JSON rows to clients.", "gold": "db-egress" },
+    { "text": "Plan the rollout of a new feature in stages, with milestones and a done check for each.", "gold": "project-planner" },
+    { "text": "Produce a PDF executive brief with a KPI tile layout for the board pack.", "gold": "pdf-design" },
+    { "text": "Keep the scheduled job from pinging the free-tier database so it doesn't pause.", "gold": "keepalive-ping" },
+    { "text": "What is the capital of Australia?", "gold": null },
+    { "text": "Summarise the plot of Hamlet in three sentences.", "gold": null },
+    { "text": "Write a haiku about rain.", "gold": null },
+    { "text": "Explain what a monad is in plain English.", "gold": null },
+    { "text": "Book me a table for two at a restaurant in Melbourne tonight.", "gold": null },
+    { "text": "Post this announcement to our company Mastodon account.", "gold": null }
+  ]
+}

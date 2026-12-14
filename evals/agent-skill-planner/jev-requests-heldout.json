@@ -1,0 +1,17 @@
+{
+  "about": "Held-out labelled requests for the Jev skill suggestion. Written after the first dev-set run and never used to tune thresholds; run once after each change to check that a change generalises. gold is the skill a careful agent should load, or null when no skill applies.",
+  "requests": [
+    { "text": "Check this landing page for WCAG 2.2 colour-contrast failures and missing focus states.", "gold": "accessibility-audit" },
+    { "text": "Review this pull request diff for injection risks in the query builder.", "gold": "security-review" },
+    { "text": "Audit our product pages for missing meta descriptions and broken canonical tags.", "gold": "seo-audit" },
+    { "text": "Can we tell when the checkout service breaks? Review our alerts and SLOs.", "gold": "observability-audit" },
+    { "text": "Move 40 million rows from the old users table to the new schema without downtime.", "gold": "data-migration" },
+    { "text": "Cut release 2.4 and write the changelog from the merged pull requests.", "gold": "release-and-changelog" },
+    { "text": "Upgrade React 18 to 19 safely and list the breaking changes first.", "gold": "dependency-upgrade-safety" },
+    { "text": "Write an architecture decision record for choosing Postgres over DynamoDB.", "gold": "decision-records" },
+    { "text": "Tell me a joke about cats.", "gold": null },
+    { "text": "Explain the difference between TCP and UDP.", "gold": null },
+    { "text": "Translate 'good morning' into Japanese.", "gold": null },
+    { "text": "Order a pizza for delivery to my home address.", "gold": null }
+  ]
+}
