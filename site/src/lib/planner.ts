@@ -1,7 +1,7 @@
 // Server-side settings for the planner chat proxy. The planner keeps its own visitor cookie, rate limits and tasks;
 // this site only relays requests to it, so no planner token ever reaches the browser.
 
-export const PLANNER_URL = (process.env.PLANNER_URL ?? "https://agent-skill-planner.vercel.app").replace(/\/$/, "");
+export const PLANNER_URL = (process.env.PLANNER_URL ?? "https://agent-skill-planner-drab.vercel.app").replace(/\/$/, "");
 
 const MAX_BODY_BYTES = 64 * 1024;
 

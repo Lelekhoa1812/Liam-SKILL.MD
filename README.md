@@ -7,7 +7,7 @@
 [![Skills](https://img.shields.io/badge/skills-57-informational.svg)](#skill-catalog)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20OpenCode-informational.svg)](docs/compatibility.md)
 
-[Live Walkthrough](https://skills-walkthrough.vercel.app/) · Built and owned by [Liam Le](https://my-profile-lelekhoa1812s-projects.vercel.app) ([contact](https://my-profile-lelekhoa1812s-projects.vercel.app/#contact))
+[Live Walkthrough](https://skills-walkthrough-pearl.vercel.app/) · Built and owned by [Liam Le](https://my-profile-lelekhoa1812s-projects.vercel.app) ([contact](https://my-profile-lelekhoa1812s-projects.vercel.app/#contact))
 
 ---
 

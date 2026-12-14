@@ -5,7 +5,7 @@
     "groups": 6,
     "references": 280,
     "assets": 29,
-    "scripts": 106
+    "scripts": 107
   },
   "categories": [
     {
@@ -426,8 +426,8 @@
     },
     "agent-skill-planner": {
       "name": "agent-skill-planner",
-      "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, names the planner service, or asks for a skill loadout or a plan that says when to load each skill and wants the remote planner to produce it. Needs network access to that service; for a quick offline answer about which local skill fits, use find-skill instead.",
-      "lines": 66,
+      "description": "Plans how an AI agent should use a library of skills by sending the task to the Agent Skill Planner (an A2A service), then saving a checked plan that says which skills to load, the exact step to load each one, how they combine, and the gate that proves each step is done. Use when the user runs /agent-skill-planner, names the planner service, or asks for a skill loadout or a plan that says when to load each skill and wants the remote planner to produce it. Needs network access to that service. Can first rank the local library with the Jev model (TypeSafe) when JEV_TYPESAFE_API_KEY is set. For a quick offline answer about which local skill fits, use find-skill instead.",
+      "lines": 76,
       "outline": [
         {
           "level": 2,
@@ -467,10 +467,11 @@
       ],
       "assets": [],
       "scripts": [
+        "scripts/jev-suggest.mjs",
         "scripts/plan.mjs"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/agent-skill-planner/SKILL.md",
-      "does": "Sends a task to the Agent Skill Planner over A2A and saves a checked plan: which skills to load, the step to load each one, and the gate for every step",
+      "does": "Sends a task to the Agent Skill Planner over A2A and saves a checked plan: which skills to load, the step to load each one, and the gate for every step. Optionally ranks the local skill library first with the Jev model (TypeSafe) and checks the plan against that shortlist",
       "when": "Planning which skills to use for a task, or running `/agent-skill-planner`",
       "category": "Engineering discipline"
     },
