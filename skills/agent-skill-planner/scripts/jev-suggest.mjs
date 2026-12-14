@@ -23,7 +23,9 @@ export const JEV = {
   // Set for this library after the first live labelled run (evals/agent-skill-planner/jev-eval.mjs). The cookbook
   // used 0.30 on its own roster. Here the two real requests that a skill should serve scored 0.19 and 0.27 on the
   // action gate, while the requests no skill serves scored 0.06 or below, so 0.15 separates them. The fit bar moves
-  // to "more likely than not", because a weak hint can steer the planner wrongly.
+  // to "more likely than not", because a weak hint can steer the planner wrongly. The fit question asks for the exact
+  // action, not the general topic: that wording removed the two needless loads on the dev set in two runs and kept the
+  // held-out set at zero errors.
   actionThreshold: 0.15,
   namedThreshold: 0.5,
   fitsThreshold: 0.5,
@@ -228,7 +230,7 @@ export async function rerankSkills({ task, shortlist, call }) {
   for (const skill of shortlist) {
     questions[`fits::${skill.name}`] = {
       type: "noul",
-      instructions: `Does the skill '${skill.name}' do the specific thing the user's request asks for? It is described as: ${skill.description}`,
+      instructions: `Does the skill '${skill.name}' cover the exact action the user's request asks for, not just the general topic? Answer yes only if this skill's own procedure is what an expert would load to do that action. It is described as: ${skill.description}`,
     };
   }
   const response = await call({ state: task, questions });
