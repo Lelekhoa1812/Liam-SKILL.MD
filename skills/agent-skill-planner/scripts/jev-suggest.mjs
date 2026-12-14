@@ -320,12 +320,15 @@ export async function suggestForPlan({ task, skillsRoot = DEFAULT_SKILLS_ROOT, e
   }
 }
 
+const escapeTags = (text) => collapse(text).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 /** The advisory block the planner receives after the task. Skill names and first sentences only. */
 export function hintBlock(hint) {
   return [
     '<candidate_skills source="jev" advisory="true">',
     "Candidate skills, ranked for the task above by Jev, a TypeSafe model. They are suggestions only: use one only if its SKILL.md fits the task, and say which ones you did not use.",
-    ...hint.map((h) => `- ${h.name}: ${h.description}`),
+    // Skill text is data. Angle brackets are escaped so a description cannot close this block early.
+    ...hint.map((h) => `- ${escapeTags(h.name)}: ${escapeTags(h.description)}`),
     "</candidate_skills>",
   ].join("\n");
 }
