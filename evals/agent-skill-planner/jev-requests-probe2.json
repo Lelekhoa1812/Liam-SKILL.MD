@@ -1,0 +1,129 @@
+{
+  "about": "Probe set 2 (tuning diagnosis, live probes). Labels written before any live run of this set. gold is the one skill whose own procedure an expert would load for the exact action asked, or null when the request is plain explanation or general help, or asks for an action no skill covers.",
+  "requests": [
+    {
+      "text": "Make sure our store pages show up in Google and that titles and meta tags aren't duplicated.",
+      "gold": "seo-audit"
+    },
+    {
+      "text": "Could a blind customer get through our sign-up form using only a screen reader?",
+      "gold": "accessibility-audit"
+    },
+    {
+      "text": "Our agents keep looping without limit; add a sane cap on how many steps they can take and check the code for other unbounded loops.",
+      "gold": "agentic-verifier"
+    },
+    {
+      "text": "Look over this login handler for SQL that is built directly from user input.",
+      "gold": "security-review"
+    },
+    {
+      "text": "The nightly bill for data leaving the database spiked; find which queries return fat result sets.",
+      "gold": "db-egress"
+    },
+    {
+      "text": "Which of our pods run as root and which containers have no CPU limits?",
+      "gold": "kubernetes-container-audit"
+    },
+    {
+      "text": "The checkout endpoint returns a 500 now and then under load; find the cause before anyone touches the code.",
+      "gold": "systematic-debugging"
+    },
+    {
+      "text": "Our search p95 is 900 ms against a 300 ms budget; make it faster and show the numbers.",
+      "gold": "performance-investigation"
+    },
+    {
+      "text": "Pick between Postgres and MongoDB for the new service, given our team skills and hosting.",
+      "gold": "technology-selection"
+    },
+    {
+      "text": "Write down, for the record, why we chose a queue over direct HTTP calls between these services.",
+      "gold": "decision-records"
+    },
+    {
+      "text": "Write the release notes for version 3.0 from this week's merged pull requests.",
+      "gold": "release-and-changelog"
+    },
+    {
+      "text": "Pressure-test the rollout plan from several different viewpoints before we commit to it.",
+      "gold": "elicitation-judgement"
+    },
+    {
+      "text": "Plan the cutover for moving two million rows to the new billing schema, with a gate per phase.",
+      "gold": "data-migration"
+    },
+    {
+      "text": "Upgrade our lodash from 3 to 4 safely and list what changes.",
+      "gold": "dependency-upgrade-safety"
+    },
+    {
+      "text": "Trace how a Stripe webhook flows through our code, from the route to the database write.",
+      "gold": "codebase-tracing"
+    },
+    {
+      "text": "Our AGENTS.md and CLAUDE.md have drifted apart; bring them back in line.",
+      "gold": "agent-instructions"
+    },
+    {
+      "text": "Write the handoff for whoever picks this up next: what is done, what is blocked, what comes next.",
+      "gold": "handoff"
+    },
+    {
+      "text": "Make this scroll section pin the story and fade the images in as the reader scrolls.",
+      "gold": "parallax-experience"
+    },
+    {
+      "text": "We only heard about the checkout outage from customers; set up alerts so we see it first next time.",
+      "gold": "observability-audit"
+    },
+    {
+      "text": "Email the signed contract to Sarah at Acme.",
+      "gold": null
+    },
+    {
+      "text": "Restart the staging web server and tell me when it is back.",
+      "gold": null
+    },
+    {
+      "text": "Add Priya to the GitHub organisation with read access.",
+      "gold": null
+    },
+    {
+      "text": "Create a Trello card for the onboarding bug and assign it to Tom.",
+      "gold": null
+    },
+    {
+      "text": "Move last month's invoices from the shared drive into the finance folder.",
+      "gold": null
+    },
+    {
+      "text": "Move tomorrow's 9am stand-up to 9:30 in everyone's calendar.",
+      "gold": null
+    },
+    {
+      "text": "Explain what a changelog is and why teams keep one.",
+      "gold": null
+    },
+    {
+      "text": "What is the difference between an SLO and an SLA?",
+      "gold": null
+    },
+    {
+      "text": "Describe what a Kubernetes pod is for a non-engineer.",
+      "gold": null
+    },
+    {
+      "text": "Summarise the main idea of test-driven development in two sentences.",
+      "gold": null
+    },
+    {
+      "text": "Which is bigger, a gigabyte or a gibibyte?",
+      "gold": null
+    },
+    {
+      "text": "Help me write a short thank-you note to a client for their referral.",
+      "gold": null
+    }
+  ]
+}

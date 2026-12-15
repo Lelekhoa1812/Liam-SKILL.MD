@@ -1,0 +1,37 @@
+{
+  "about": "Guard set added in the probe loop to check the fit-question change did not stop legitimate browser requests from routing to advanced-browser. Labels written before its first run. Not used for tuning.",
+  "requests": [
+    {
+      "text": "Use my own Chrome, where I am already signed in, to fill in the supplier portal's order form.",
+      "gold": "advanced-browser"
+    },
+    {
+      "text": "Open my browser and check that the staging checkout page loads without errors.",
+      "gold": "advanced-browser"
+    },
+    {
+      "text": "Browse the vendor's pricing page and tell me what the enterprise tier costs.",
+      "gold": "advanced-browser"
+    },
+    {
+      "text": "Take a screenshot of the competitor's landing page in my browser.",
+      "gold": "advanced-browser"
+    },
+    {
+      "text": "Scrape the job listings on this careers page that I am allowed to access.",
+      "gold": "advanced-browser"
+    },
+    {
+      "text": "What is a headless browser?",
+      "gold": null
+    },
+    {
+      "text": "Explain the difference between Chrome and Firefox extensions in one paragraph.",
+      "gold": null
+    },
+    {
+      "text": "Write a short poem about a web browser.",
+      "gold": null
+    }
+  ]
+}

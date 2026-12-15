@@ -25,7 +25,11 @@ export const JEV = {
   // action gate, while the requests no skill serves scored 0.06 or below, so 0.15 separates them. The fit bar moves
   // to "more likely than not", because a weak hint can steer the planner wrongly. The fit question asks for the exact
   // action, not the general topic: that wording removed the two needless loads on the dev set in two runs and kept the
-  // held-out set at zero errors.
+  // held-out set at zero errors. A later live run sent booking and posting requests to advanced-browser, a general browser
+  // skill, so the fit question also answers no when a skill only supplies a general tool the user could use for the action,
+  // unless the request asks for that tool. That kept the explicit browser requests (guard set) at zero errors. When two
+  // skills both fit, the rerank also prefers the skill whose subject is what the request is about: an API's contract or
+  // webhooks over a general code review. Without it, API-behaviour requests went to security-review on the probe sets.
   actionThreshold: 0.15,
   namedThreshold: 0.5,
   fitsThreshold: 0.5,
@@ -43,7 +47,7 @@ export class JevError extends Error {
 
 const CHOICE_INSTRUCTIONS = "Which of these skills, if any, is the right one to load to help with the user's latest request?";
 const RERANK_INSTRUCTIONS =
-  "Exactly one of these skills is the right one to load for the user's latest request. Which one? Read what each actually does, not just its name.";
+  "Exactly one of these skills is the right one to load for the user's latest request. Which one? Read what each actually does, not just its name. If two fit, choose the one whose subject is what the request is about: an API's endpoints, contract, clients, webhooks or tokens point to a skill for that API; source code and its data flow point to a skill for reviewing code.";
 const NAMED_QUESTION =
   "Does the request ask for a specific named tool, format, template, or method to be used, rather than for general help?";
 export const ACTION_QUESTIONS = {
@@ -230,7 +234,7 @@ export async function rerankSkills({ task, shortlist, call }) {
   for (const skill of shortlist) {
     questions[`fits::${skill.name}`] = {
       type: "noul",
-      instructions: `Does the skill '${skill.name}' cover the exact action the user's request asks for, not just the general topic? Answer yes only if this skill's own procedure is what an expert would load to do that action. It is described as: ${skill.description}`,
+      instructions: `Does the skill '${skill.name}' teach the procedure for the exact action the user's request asks for, not just the general topic? Answer yes only if this skill's own method is what an expert would load to do that domain work. Answer no when the skill only supplies a general tool or capability, such as operating a web browser or a website, that the user could use for the action, unless the request itself asks for that tool. It is described as: ${skill.description}`,
     };
   }
   const response = await call({ state: task, questions });

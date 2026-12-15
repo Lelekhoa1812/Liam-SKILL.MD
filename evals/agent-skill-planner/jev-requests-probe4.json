@@ -1,0 +1,61 @@
+{
+  "about": "Probe set 4 (iteration 2 diagnosis and tuning set for the API and security routing gap). Labels written before any live run of this set. gold is the one skill whose own procedure an expert would load for the exact action asked, or null when the request is plain explanation or general help.",
+  "requests": [
+    {
+      "text": "Our login endpoint has no rate limit, and I need to know whether its 429 responses carry a Retry-After header.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Check the new webhook receiver for replay protection and timestamp validation.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "A customer can pass another customer's account ID to our public API and get their data back; check every endpoint that takes an ID.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Audit our GraphQL schema for depth limits and check whether introspection is exposed in production.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Check our gRPC service definitions for changes to existing field numbers.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Is our API gateway accepting JWTs that have no signature?",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Review this pull request for command injection where user input reaches a shell call.",
+      "gold": "security-review"
+    },
+    {
+      "text": "Trace the untrusted form field in this Express handler to the database query and tell me whether it is sanitised.",
+      "gold": "security-review"
+    },
+    {
+      "text": "Check this file upload handler for path traversal.",
+      "gold": "security-review"
+    },
+    {
+      "text": "Look through this commit diff for hard-coded secrets.",
+      "gold": "security-review"
+    },
+    {
+      "text": "What is OWASP?",
+      "gold": null
+    },
+    {
+      "text": "Explain what a REST API is to a product manager.",
+      "gold": null
+    },
+    {
+      "text": "Write a short story about a hacker.",
+      "gold": null
+    },
+    {
+      "text": "What does a Retry-After header mean?",
+      "gold": null
+    }
+  ]
+}

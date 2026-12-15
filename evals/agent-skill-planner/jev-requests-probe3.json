@@ -1,0 +1,77 @@
+{
+  "about": "Probe set 3 (final validation only; never used for tuning). Labels written before any live run of this set. gold is the one skill whose own procedure an expert would load for the exact action asked, or null when the request is plain explanation or general help, or asks for an action no skill covers.",
+  "requests": [
+    {
+      "text": "Our sitemap is stale and half the URLs return 404 to crawlers; fix the crawl problems.",
+      "gold": "seo-audit"
+    },
+    {
+      "text": "Check whether the new modal closes with the keyboard and returns focus to the button that opened it.",
+      "gold": "accessibility-audit"
+    },
+    {
+      "text": "Check our GitHub Actions workflows for unpinned versions and over-broad tokens.",
+      "gold": "cicd-supply-chain-audit"
+    },
+    {
+      "text": "Audit our Terraform for public storage buckets and open security groups.",
+      "gold": "iac-audit"
+    },
+    {
+      "text": "Our API returns the full user record to any logged-in caller; check for object-level authorisation gaps.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Replace the logger across 300 call sites with the new one and track progress to zero.",
+      "gold": "large-scale-change"
+    },
+    {
+      "text": "Plan the cutover for moving user sessions to a new auth provider, with a checkable gate for each phase.",
+      "gold": "data-migration"
+    },
+    {
+      "text": "Write a discovery questionnaire for the client that they can fill in on their own, grounded in their design standards.",
+      "gold": "prd-html"
+    },
+    {
+      "text": "Reduce the dashboard's production bundle to under 200 kB gzipped and show the before and after.",
+      "gold": "performance-investigation"
+    },
+    {
+      "text": "Add a Manifest V3 content script to our browser extension and keep its permissions minimal.",
+      "gold": "chrome-extension-builder"
+    },
+    {
+      "text": "Design the MCP tools for our internal ticket system so an agent can use them safely.",
+      "gold": "mcp-server-builder"
+    },
+    {
+      "text": "Another agent is editing this same folder right now; make sure my uncommitted changes are not overwritten.",
+      "gold": "concurrent-agent-safety"
+    },
+    {
+      "text": "What does eventual consistency mean?",
+      "gold": null
+    },
+    {
+      "text": "Write a limerick about a cat who codes.",
+      "gold": null
+    },
+    {
+      "text": "Send a text message to my mum saying I will be late.",
+      "gold": null
+    },
+    {
+      "text": "Create a new Jira project called Q3 Launch.",
+      "gold": null
+    },
+    {
+      "text": "Which HTTP status code means too many requests?",
+      "gold": null
+    },
+    {
+      "text": "Give me three ideas for a team offsite.",
+      "gold": null
+    }
+  ]
+}

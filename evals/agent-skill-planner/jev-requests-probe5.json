@@ -1,0 +1,49 @@
+{
+  "about": "Probe set 5 (iteration 2 final validation only; never used for tuning). Labels written before any live run of this set. gold is the one skill whose own procedure an expert would load for the exact action asked, or null when the request is plain explanation or general help.",
+  "requests": [
+    {
+      "text": "Our /orders endpoint accepts a page size of 100000 with no cap; check how our list endpoints bound their inputs.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Check whether removing this response field from the v1 JSON API breaks existing consumers.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Check the public REST API for mass assignment: can a client set its own role on PATCH /users?",
+      "gold": "api-audit"
+    },
+    {
+      "text": "The partner webhook has no retry or idempotency key; review the design before they go live.",
+      "gold": "api-audit"
+    },
+    {
+      "text": "Find where this template renders user-supplied HTML without escaping, and show the data path.",
+      "gold": "security-review"
+    },
+    {
+      "text": "Review this deserialisation code for unsafe pickle loads on request bodies.",
+      "gold": "security-review"
+    },
+    {
+      "text": "Trace the cookie value from the login response into the admin query and say whether it is used unsafely.",
+      "gold": "security-review"
+    },
+    {
+      "text": "Explain what idempotency means in one sentence.",
+      "gold": null
+    },
+    {
+      "text": "Write a joke about firewalls.",
+      "gold": null
+    },
+    {
+      "text": "What is the difference between authentication and authorisation?",
+      "gold": null
+    },
+    {
+      "text": "Summarise the OWASP top ten in plain language.",
+      "gold": null
+    }
+  ]
+}
