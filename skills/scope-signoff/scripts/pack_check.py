@@ -7,7 +7,7 @@ Reads .docx, .pptx, .md, .txt and .html with the standard library only (a
 docx or pptx is a zip of XML). Reports, per file and location:
   banned      a banned word (case-insensitive, whole word)
   never       a term that must never reach the client (internal names, another
-              client's name), searched in slide text, speaker notes, Word comments (PowerPoint comments are not read)
+              client's name), searched in slide text, speaker notes, Word and PowerPoint comments and their authors
               and document properties (author, company, title, subject)
   em-dash     an em dash, when --no-em-dash is given
   punctuation doubled full stops or question marks, a space before a comma
@@ -111,6 +111,9 @@ def extract(path):
                     xml = z.read(n).decode("utf-8")
                     kind = "master" if "Master" in m.group(1) else "layout"
                     out += [("%s %s" % (kind, m.group(2)), t) for t in xml_paragraphs(xml, "a:p", "a:t")]
+            if "ppt/authors.xml" in z.namelist():
+                xml = z.read("ppt/authors.xml").decode("utf-8")
+                out += [("comment author", html.unescape(a)) for a in re.findall(r'\bname="([^"]+)"', xml)]
             for n in sorted(z.namelist()):
                 if re.match(r"ppt/comments/[^/]+\.xml$", n):
                     xml = z.read(n).decode("utf-8")
@@ -231,6 +234,9 @@ def main(argv):
         ap.error("give the pack files to check, or --compare OLD NEW")
     banned = [w.strip() for w in args.banned.split(",") if w.strip()]
     if args.compare:
+        short = [i for i in args.ignore if len(i.strip()) < 20]
+        if short:
+            print("warning: --ignore text %s is short and may hide real changes to signed text; use a full sentence of the approved summary" % short, file=sys.stderr)
         try:
             def lines(path):
                 out = []

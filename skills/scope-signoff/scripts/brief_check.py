@@ -144,10 +144,10 @@ def check(fields, decisions=None, today=None):
         if name == "style" and not re.search(r"\bbanned\s*:", value, re.I):
             problems.append((name, "no-banned", "add 'banned: <words>' (or 'banned: none') so the house word list is checked or stated as empty"))
             continue
-        if name == "dates" and status != "confirmed":
-            problems.append((name, "unconfirmed-dates", "dates must be the person's answer: ask, then mark confirmed (a date in a saved file or draft is context, not agreement)"))
+        if name == "dates" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\b(?:signed|v\d+)\b", value, re.I)):
+            problems.append((name, "unconfirmed-dates", "dates must be the person's answer: ask, then mark confirmed (a date in a draft is context, not agreement; a date the client signed may be `known (source: signed v1)`)"))
             continue
-        if name == "signers" and not re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b|at signing|names? (?:at|to be given at) signing", value):
+        if name == "signers" and not re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b|at signing|names? (?:at|to be given at) signing|no signature", value):
             problems.append((name, "role-only", "name each signer, or write 'name at signing' for a party that fills it in then"))
             continue
         if name == "costs" and status != "confirmed":
@@ -155,6 +155,9 @@ def check(fields, decisions=None, today=None):
             continue
         if name == "projects":
             low = value.lower()
+            if not re.search(r"works today|for sign-off|changes requested|finishing|gathering context|later phase", low):
+                problems.append((name, "no-status", "give each project its status word (status-and-symbols.md) so the pack does not invent one"))
+                continue
             if "finishing" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
                 problems.append((name, "no-open-steps", "a Finishing project names its open steps by ID (for example 1B.2, 1B.3)"))
                 continue
@@ -182,6 +185,8 @@ def check(fields, decisions=None, today=None):
             if name == "dates":
                 # a bare "after" or "before" is not a rule: the trigger must be one the supplier controls
                 has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates\b", value.lower())) or bool(re.search(r"\bkeep(?:ing)?\s+(?:the\s+)?(?:signed\s+|v\d+\s+|existing\s+|current\s+)?dates\b", value.lower()))
+            if name == "decision" and re.search(r"\bno re-?sign\b|\bgoverns\b|\bno decision\b", value.lower()):
+                has_measure = True
             if not has_measure:
                 problems.append((name, "subjective" if words & SUBJECTIVE else "no-measure",
                                  "give a number, a date, a named test set, an observable result or a rule such as '1 week after approval'"))

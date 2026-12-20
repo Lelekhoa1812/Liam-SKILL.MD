@@ -352,5 +352,29 @@ class RoundFifteenGates(unittest.TestCase):
         self.assertIn("Sam Lee", out.stdout)
 
 
+class RoundSixteenGates(unittest.TestCase):
+    def test_signed_date_source_is_accepted(self):
+        text = brief().replace("- **dates** [confirmed]", "- **dates** [known]").replace("delivery 1 week after approval", "delivery 1 week after approval (source: signed v1)")
+        self.assertNotIn("unconfirmed-dates", run(text).stdout)
+
+    def test_project_without_status_word_blocks(self):
+        self.assertIn("no-status", run(brief({"projects": "1A, 1B, 1C"})).stdout)
+
+    def test_no_signature_is_a_signer_answer(self):
+        self.assertNotIn("role-only", run(brief({"signers": "no signature, information deck"})).stdout)
+
+    def test_restyle_decision_without_resign_has_a_measure(self):
+        self.assertNotIn("no-measure", run(brief({"decision": "restyle only; no re-sign, signed v1 governs"})).stdout)
+
+    def test_short_ignore_text_warns(self):
+        import zipfile
+        d = tempfile.mkdtemp(); f = os.path.join(d, "a.pptx")
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("ppt/slides/slide1.xml", "<p:sld><a:p><a:t>Hello there</a:t></a:p></p:sld>")
+        script = os.path.join(os.path.dirname(__file__), "pack_check.py")
+        out = subprocess.run([sys.executable, script, "--compare", f, f, "--ignore", "the"], capture_output=True, text=True)
+        self.assertIn("short", out.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

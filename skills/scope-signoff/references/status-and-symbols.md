@@ -26,16 +26,17 @@ Rules:
 
 - Words from other trackers map on: "in progress" and "blocked" are Finishing; "done" is Works today only with the evidence above. A step blocked on something the client supplies stays in scope as Finishing, names the ask ("waiting on A1"), and its done-when starts the clock from that input.
 
-- Order, least to most finished: Gathering context, Changes requested, Finishing, For sign-off, Works today. A returned No therefore always shows on the project pill. Steps use the same words. A project's status is its least-finished step's status.
+- Order, least to most finished: Gathering context, Changes requested, Finishing, For sign-off, Works today. A returned No therefore always shows on the project pill. Steps use the same words. A project's status is its least-finished step's status. A step not started counts as Gathering context only when the project has no built step; otherwise the project is Finishing and the step is named as open. A step built but not yet seen running is Finishing.
 - Project statuses (this table) and wave outcomes (section 2) are two separate colour sets with separate legends. Red is Gathering context on a pill and First build on a wave bar; the legend on each slide says which.
 - A project with some steps built and some not started or blocked is Finishing, not Gathering context: Gathering context means no agreed scope yet. A project that is built but not agreed is For sign-off only when the client has seen it; otherwise it is Finishing.
 - "Mostly built" in notes is Finishing, never Works today. If no source names the open steps, ask the person to name them (or point to the ticket list) as a decision; never invent them.
 - Synonyms map to the table: "information gathering" is Gathering context; "mostly works today" is Finishing. In a restyle, statuses are carried from the signed file as they stand (`known (source: signed file)`); evidence is not reopened.
+- An approved older deck's own words never override this table: RED, YELLOW and LIGHT GREEN are colours, not statuses. Map each to a status word and record the mapping as a ledger line.
 - A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
 - A Gathering context project is red everywhere except the overview's progress bar, which it does not have (deck-pattern.md section 1): its pill, accent chips and headings on its own slide are red. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
 
 - **Signed is not a status.** After signature the status column keeps the build status; the signature table and version label record that it is signed. In a document, a status word shows the pill's colour as text colour or cell shading, with the word kept.
-- **Later phase is a label, not a status.** A project whose scope is agreed but moves out of this sign-off is shown with a grey outline label "Later phase" (never Gathering context, which means no agreed scope), has no progress bar, no confirm table and no workshop section, and appears in What changed as moved. Its wave bar, if any, is Planned.
+- **Later phase is a label, not a status.** A project whose scope is agreed but moves out of this sign-off is shown with a grey outline label "Later phase" (never Gathering context, which means no agreed scope), has no progress bar, no confirm table and no workshop section, and appears in What changed as moved. Its wave bar, if any, is Planned. The client signs nothing for it in this round (it stays outside the sign-off wording until its own sign-off), and the overview and the cover email show the Later phase label where a status pill would sit.
 
 ## 2. Wave outcomes on the timeline
 
@@ -66,7 +67,7 @@ Use line icons from the template or one consistent icon set. Never emoji. Every 
 
 ## 4. Colours and the theme
 
-Take colours from the template's theme slots, not hard-coded values, so a restyle carries them. If the template gives none, or a reference theme maps its slots differently, map by role and check each by eye:
+Take colours from the template's theme slots, not hard-coded values, so a restyle carries them, except the status colours: green, amber, red and grey keep the fixed meanings of section 1 whatever the theme maps. If the template gives none, or a reference theme maps its slots differently, map by role and check each by eye:
 
 | Role | Theme slot | Neutral default (replace with the house palette) |
 | --- | --- | --- |
