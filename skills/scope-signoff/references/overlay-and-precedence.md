@@ -16,6 +16,7 @@ Read every file in `local/` before step 2.
 - **Client match.** Each programme section names its client. Use it only when the brief's client matches by name. Ask when the client is not named; a project count alone never matches. Never carry a programme's facts into a different client's pack.
 - **House rules** (names, banned words, colours, fonts, reviewers) apply to every pack for that organisation and beat the defaults in this skill and a template's theme, except where the person names a reference file or template for style (section 2).
 - **Programme facts** (projects, past decisions, dates, a worked example) are dated context. Use them to propose options and mark them `inferred (source: overlay)` until the person confirms them; the gate will not accept them as known.
+- **Where it lives.** `local/` is gitignored, so the overlay is never pushed or published. Installing the plugin from a local marketplace folder copies it into the plugin cache, so it reaches the owner's own setup. A different install has no overlay, which is the "No overlay" case below.
 - **No overlay.** The skill's own examples use placeholders such as `<client>`. The brief and the pack always hold real values, found or asked.
 
 ## 2. Precedence

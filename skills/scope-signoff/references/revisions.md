@@ -49,9 +49,9 @@ Read the returned file or the doc copy, and make one ledger line for each of the
 | A No with a comment | What the client wants instead | Change the step to match, keep it and explain in the email, discuss at the meeting |
 | A No with no comment | What they object to is unknown | Ask the client (question in the email), propose a change, discuss at the meeting |
 | A blank row | Not agreed. Blank is never a yes | Ask again in v2, ask in the email |
-| An unanswered question | Still open | Keep it in v2 with the same ID, propose an answer for them to confirm |
+| An unanswered question | Still open | Keep it in v2 with the same ID, propose an answer for them to confirm (a cost or other commercial item is asked, never proposed) |
 | A new request inside the agreed projects | Scope change | Add as a new step with the next free ID, or mark it as a later wave |
-| A request outside the agreed projects, or a new project (section 4) | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase (status-and-symbols.md, "Later phase") |
+| A request outside the agreed projects, or a new project (section 4) | Not this scope | Until the person decides to add a new project (section 4): add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase (status-and-symbols.md, "Later phase") |
 | A comment on wording only | Edit | Apply; list in "What changed" unless it is a typo fix |
 
 Also check:
@@ -65,7 +65,7 @@ Also check:
 
 - **Version label.** The title line and file name carry the version ("v2") and the date of the lock call.
 - **What changed.** Add a short table after "How to read": ID, change, why (the client's comment or a decision). List only changes the client will notice. Typo fixes are left out and named in the hand-over; any other wording edit is listed.
-- **IDs.** Keep every ID the client has seen in the pack (a deck that never showed an ID need not add it). A dropped step keeps its number in "What changed" as dropped; never reuse it.
+- **IDs.** Keep every ID the client has seen in the pack (a deck may still omit one, deck-pattern.md section 1) (a deck that never showed an ID need not add it). A dropped step keeps its number in "What changed" as dropped; never reuse it.
 - **Status.** Rows the client returned are Changes requested until the new wording is agreed. See status-and-symbols.md.
 - **Re-sign.** A scope change always asks the re-sign question in the lock call, with these options: re-sign the full v2 (Recommended), re-sign only the changed IDs, or no re-sign (the person's decision, recorded with who agreed).
   - The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope."
@@ -82,7 +82,7 @@ A v2 or follow-up starts from the locked brief of the last build, kept in the pa
 
 With no locked brief:
 - A v2 uses the refresh method: rebuild the brief from the files you have and ask. The `mode` field stays Returned if the client returned the pack.
-- A follow-up rebuilds only the fields the change touches and marks the rest `known (source: files of the last build)`. Confirm costs, signers, dates and any other blocked field in one question whose preview lists them (the person's yes marks those fields `confirmed`), never one by one.
+- A follow-up rebuilds only the fields the change touches and marks the rest `known (source: files of the last build)`, except costs, signers, dates and other blocked fields, which stay `unknown` until the next sentence. Confirm costs, signers, dates and any other blocked field in one question whose preview lists them (the person's yes marks those fields `confirmed`), never one by one.
 - In a follow-up, dates carried from the last build stay as the pack states them, and a past date in an untouched part is marked "(history)" without asking. In every other mode an added item's dates, and any past milestone date, are asked.
 - An untouched file that uses words outside the status table is named in the hand-over and fixed only if asked.
 - With no last-build files either, ask for the pack files first and lock nothing from memory.
@@ -96,7 +96,7 @@ One ledger line; the person decides status, IDs, steps, done-when lines, asks an
 - **Origin.** A new project the client asked for leaves "Not included" once the person decides to add it. Record who asked and when.
 - **Code.** The next code in the pack's scheme (1A, 1B, then 1C), never one used in v1 (a removed one included); ask if no scheme is visible. A new step takes the next free step ID of its project.
 - **Status.** From evidence (status-and-symbols.md): a partly built project is Finishing and names its open steps. A step built but not yet seen running is Finishing too (never Works today or For sign-off), and the hand-over names the demo that would move it.
-- **Reopened.** The added item's costs (asked, never copied from other projects: set `costs` back to `unknown` for the item until the person answers) and dates (written as their own clause; "keep the dates" alone does not cover them, and a past date is still asked). Signers reopen only if the client changed them.
+- **Reopened.** The added item's costs (asked, never copied from other projects: set `costs` back to `unknown` for the item until the person answers) and dates (written as their own clause; "keep the dates" alone does not cover them, and a past date is still asked). Signers carry over unless the client changed them (the lock call still confirms them per party, as under Who signs).
 - **Sign-off.** Only steps at For sign-off or Works today are agreed. A project with no built step, or whose built steps are all Finishing, is not signed: list it as not part of this signature.
 - Apply it to every file: summary, its part and confirm table, overview, timeline, its slide, counts, sign-off wording and cover email. Check Part 1 and the document structure again. If the deck then passes the slide count in the brief's length field, ask which to merge.
 
@@ -112,7 +112,7 @@ One ledger line; the person decides status, IDs, steps, done-when lines, asks an
 
 ### Reading tracked suggestions
 
-Read the doc copy with suggestions shown, and diff the baseline against the text with every suggestion rejected (the pre-review text) so each suggestion appears as a difference. Export the doc copy to a file (docx or text) before running pack_check; if no export is possible, say the copy was not checked.
+Read the doc copy with suggestions shown, and diff the baseline against the text with every suggestion rejected (the pre-review text) so each suggestion appears as a difference. Export the doc copy to a file (docx or text) before running pack_check; if no export is possible, say the copy was left unreviewed (the gate reads "not checked" as a pending word).
 
 ## 5. Follow-up changes to a built pack
 
@@ -127,7 +127,7 @@ A short message about a built pack ("make 2C red", "shorter", "move that up") is
 - The person typing a name confirms the name; check it against the To address and the directory, do not shorten or lengthen a name yourself. A typed name that differs from the directory or the To address (a nickname, for example) is shown beside it in one question.
 - A shortening keeps every fact the pack states, including "nothing has gone to <client> yet" and the ask.
 - The email is not versioned: it names the version it carries. Take its text from the .txt saved at the last build (else ask the person to paste it, and ask whether it was already sent) and diff against it.
-- An unsent email is edited in place in the .txt. A sent email gets a new one for the person to send once the release gate allows it; a typo or wording change after sending is a new email too. In a round that also changes scope, the v2 email carries the fix.
+- An unsent email is edited in place in the .txt (written only after the gate prints READY). A sent email gets a new one for the person to send once the release gate allows it; a typo or wording change after sending is a new email too. In a round that also changes scope, the v2 email carries the fix.
 
 **"Make 2C red" style requests.**
 1. **Find every place it could apply.** For "make 2C red": the 2C bar on the timeline, the 2C pill on the overview, the 2C project slide's accents, the document's status column. List them.

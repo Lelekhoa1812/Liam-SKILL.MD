@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Consistency pass across every file of a scope pack.
 
-Usage: pack_check.py SOURCE [FILE ...] [--banned WORD,WORD] [--never TERM,TERM] [--required WORD,WORD] [--no-em-dash] [--json]
+Usage: pack_check.py SOURCE [FILE ...] [--banned WORD,WORD] [--never TERM,TERM] [--required WORD,WORD] [--no-em-dash] [--status-words] [--json]
 
 Reads .docx, .pptx, .md, .txt and .html with the standard library only (a
 docx or pptx is a zip of XML). Reports, per file and location:
@@ -22,6 +22,11 @@ docx or pptx is a zip of XML). Reports, per file and location:
   id-stale    an ID in a later file that the first file (the source of
               truth, normally the document) no longer has: a dropped or
               renumbered step, question or ask left behind
+  status-word with --status-words: a short label, pill or table cell that is
+              a known synonym for a status (In progress, Blocked, Done, Complete,
+              Information gathering, Ready for sign-off ...) instead of the status
+              table's word (status-and-symbols.md section 1). Not for a restyle of a
+              signed file, where the signed words stand.
   id-missing  an ID in the source that a doc copy (.md, .html, .txt, .docx)
               lacks; decks may leave IDs out on purpose, so they are skipped
 Exit codes: 0 clean, 1 findings, 2 usage or file error. Writes nothing.
@@ -62,6 +67,12 @@ RATE = re.compile(
     r"|\b\d+(?:\.\d+)?\s*(?:hours|hrs|person[- ]days|man[- ]days)\b",
     re.I,
 )
+STATUS_SYNONYMS = {
+    "in progress", "blocked", "done", "complete", "completed", "information gathering",
+    "mostly works today", "mostly built", "ready for sign-off", "ready for signoff",
+    "awaiting sign-off", "awaiting signoff", "to do", "todo", "not started", "wip",
+    "live", "delivered", "gathering", "pending sign-off", "pending",
+}
 DOUBLE = re.compile(r"(?<!\.)\.\.(?!\.)|\?\?|\s,")
 
 
@@ -154,7 +165,7 @@ def to_int(word):
     return NUMBER_WORDS.get(word.lower(), None) if not word.isdigit() else int(word)
 
 
-def check(files, banned, no_em_dash, never=(), no_rates=False):
+def check(files, banned, no_em_dash, never=(), no_rates=False, status_words=False):
     findings = []
     counts = {}
     ids = {}
@@ -177,6 +188,10 @@ def check(files, banned, no_em_dash, never=(), no_rates=False):
             for word in banned:
                 if re.search(r"\b%s\b" % re.escape(word.lower()), low):
                     findings.append(("banned", where, "'%s' in: %s" % (word, text[:90])))
+            if status_words and loc.startswith(("slide", "para", "line")):
+                label = re.sub(r"[^a-z\- ]", "", text.lower()).strip()
+                if label in STATUS_SYNONYMS:
+                    findings.append(("status-word", where, "'%s' is not a status word; use Works today, For sign-off, Finishing, Gathering context or Changes requested" % text[:40]))
             if no_rates and RATE.search(text):
                 findings.append(("rate", where, text[:90]))
             if no_em_dash and "\u2014" in text:
@@ -228,6 +243,7 @@ def main(argv):
     ap.add_argument("--no-em-dash", action="store_true", help="flag em dashes")
     ap.add_argument("--required", default="", help="comma-separated words that must appear somewhere in the pack (for example a rating the house never drops)")
     ap.add_argument("--no-rates", action="store_true", help="flag hourly or daily rates and hour estimates")
+    ap.add_argument("--status-words", action="store_true", help="flag a short label or cell that is a synonym for a status instead of the status table's word (not for a restyle of a signed file)")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
     ap.add_argument("--compare", nargs=2, metavar=("OLD", "NEW"), help="print the text lines only in OLD and only in NEW (whitespace-normalised) and exit; for a restyle's no-content-change check")
     ap.add_argument("--ignore", action="append", default=[], help="with --compare, ignore lines containing this text (for example an approved summary)")
@@ -272,7 +288,7 @@ def main(argv):
         return 0
     try:
         never = [w.strip() for w in args.never.split(",") if w.strip()]
-        findings = check(args.files, banned, args.no_em_dash, never, args.no_rates)
+        findings = check(args.files, banned, args.no_em_dash, never, args.no_rates, args.status_words)
         required = [w.strip() for w in args.required.split(",") if w.strip()]
         if required:
             alltext = " ".join(t for f in args.files for _, t in extract(f)).lower()

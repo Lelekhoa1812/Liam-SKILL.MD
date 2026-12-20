@@ -147,5 +147,31 @@ class PackCheck(unittest.TestCase):
         self.assertEqual(subprocess.run([sys.executable, SCRIPT, self.p("nope.docx")], capture_output=True).returncode, 2)
 
 
+class StatusWords(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def test_synonym_cell_flagged_only_with_option(self):
+        a = os.path.join(self.d, "a.docx")
+        docx(a, ["2B.2", "In progress", "Works today", "We are in progress on the build of the search."])
+        self.assertEqual([f for f in pack_check.check([a], [], False) if f[0] == "status-word"], [])
+        f = [f for f in pack_check.check([a], [], False, status_words=True) if f[0] == "status-word"]
+        self.assertEqual(len(f), 1)
+        self.assertIn("In progress", f[0][2])
+
+    def test_canonical_words_pass_and_sentences_are_ignored(self):
+        a = os.path.join(self.d, "a.docx")
+        docx(a, ["Finishing", "For sign-off", "Gathering context", "Changes requested", "The work is done when SBC signs."])
+        self.assertEqual([f for f in pack_check.check([a], [], False, status_words=True) if f[0] == "status-word"], [])
+
+    def test_deck_pill_flagged(self):
+        a = os.path.join(self.d, "a.pptx")
+        pptx(a, [["Blocked"], ["Works today"]])
+        f = [f for f in pack_check.check([a], [], False, status_words=True) if f[0] == "status-word"]
+        self.assertEqual([x[1] for x in f], ["a.pptx: slide 1"])
+
+
+
+
 if __name__ == "__main__":
     unittest.main()

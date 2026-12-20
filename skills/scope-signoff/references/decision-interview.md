@@ -77,11 +77,11 @@ Mark a line `locked` with the date only when its answer is the exact label of an
 | --- | --- |
 | Ordinary wording, layout or content | `dropped` with the reason "(skipped at lock)"; it stays out of the pack and is named in the hand-over |
 | A reconcile item (which file wins) | Never dropped. The pack holds the conflicting wording as an open question to the client, or the person names the winning file |
-| A client's written or spoken request or No (record who and when; for example "we also need weekly exports") | Never dropped. It goes to "Not included, can be scoped separately" in the client's words (or disappears, if the person decides: revisions.md section 4), the row it concerns shows what stays open before re-sign, and the hand-over names it |
+| A client's written or spoken request or No (record who and when; for example "we also need weekly exports") | Not dropped unless the person decides (revisions.md section 4); by default it goes to "Not included, can be scoped separately" in the client's words, the row it concerns shows what stays open before re-sign, and the hand-over names it |
 | The person's own hand edits to a file | They stand as made; a skip never reverts or removes them |
 | A question the client still has to answer (for example their unanswered question from v1) | Never dropped. It stays in the pack under its ID as a question to the client |
-| Costs, credits and prices the supplier has not agreed | Never defaulted. Asked once more as its own question with "Leave costs out of the pack" as an option; only the person's decline sets `costs` to `excluded`. A skip leaves `costs` open, the gate blocks, and the hand-over names it |
-| Dates | Asked again in the next call; skipped twice, asked a third time as its own question with "no calendar dates" (sequence axis, rule-based waves) as one option. A skip never sets it. A rule-based date ("1 week after approval") whose length the supplier has agreed is not commercial and may be proposed; a trigger the supplier does not control is asked |
+| Costs, credits and prices the supplier has not agreed | Never defaulted. At the lock it is asked as its own question with "Leave costs out of the pack" as an option; only the person's decline sets `costs` to `excluded`. A skip leaves `costs` open, the gate blocks, and the hand-over names it |
+| Dates | Asked again in the next call; skipped twice, asked in the lock call as its own question with "no calendar dates" (sequence axis, rule-based waves) as one option. A skip never sets it. A rule-based date ("1 week after approval") whose length the supplier has agreed is not commercial and may be proposed; a trigger the supplier does not control is asked |
 | Reader, release gate, client name, signers, recipient | Never drafted and never dropped. The field stays open, the gate blocks, no pack file is written, and the hand-over names what the person must answer (for signers, "client to name at signing" is an allowed answer) |
 
 ## 6. Cover email
@@ -90,7 +90,7 @@ To a reviewer: a subject line (what it is and what you ask: "<programme> scope a
 
 1. One sentence: the ask (review, approve, forward).
 2. Links and attachments, one line each with what the reader does with it.
-3. Where things stand: one line per project in the status words.
+3. Where things stand: one line per project in the status words (a Later phase project carries its label).
 4. What the client must supply, and any meeting to propose.
 5. The release gate, if any, and "nothing has gone to <client> yet" when true. Sign-off with the person's first name.
 

@@ -21,7 +21,7 @@ Run it after every build and every change. Report each check as a hit list or "n
 
 ```
 python3 scripts/pack_check.py <document> <doc copy> <decks> <email.txt> \
-  --banned <words> --never <terms> --required <words> --no-rates [--no-em-dash]
+  --banned <words> --never <terms> --required <words> --no-rates [--status-words] [--no-em-dash]
 ```
 
 | Flag | Value comes from |
@@ -30,6 +30,7 @@ python3 scripts/pack_check.py <document> <doc copy> <decks> <email.txt> \
 | `--never` | the literal terms in the brief's `never-send` field (see section 3). |
 | `--required` | the `required:` part of the `style` field (words the house never drops). |
 | `--no-rates` | always: hours and rates never reach the client, whatever the never-send field says. |
+| `--status-words` | in every mode except a restyle of a signed file: flags a pill, cell or label such as "In progress" or "Information gathering" that is not a word from the status table. In a restyle the signed words stand, so leave it off. |
 | `--no-em-dash` | when the house rules forbid em dashes. Not in a restyle (section 5). |
 
 ## 3. The never list
@@ -59,7 +60,7 @@ By hand, because the script does not:
 
 - Run `pack_check.py` without `--no-em-dash` and `--banned` on the whole file (they would flag signed text); run them on a file holding only the new text.
 - Compare with the signed file: `pack_check.py --compare <signed> <new> [--ignore <summary text>]` over body, tables, headers, footers, excluding a new summary. List every difference in the hand-over.
-- A restyle passes when `--compare` shows only the permitted additions (an approved summary, the "v1 restyled" line, moved footer text, cleared internal document properties) and everything else the same.
+- A restyle passes when `--compare` shows only the permitted additions (an approved summary, the "v1 restyled" line, moved footer text, cleared internal document properties, a "(history)" label on a past date) and everything else the same.
 - In a signed file, headers and footers are signed content: the signed footer text moves into the template's footer slot, and the template's own footer text is not added unless the person approves it.
 - Delete the template's sample text, placeholders and example tables.
 - Check in the render that bold-italic decision markers and status colours survived. Status colours (green, amber, red, grey) keep their meaning; the template's colours govern everything else, and a clash is asked.
