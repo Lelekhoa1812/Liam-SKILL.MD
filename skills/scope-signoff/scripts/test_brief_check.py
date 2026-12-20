@@ -31,6 +31,7 @@ FULL = {
     "client": "the client's operations team",
     "mode": "new",
     "outputs": "document, deck and cover email; no doc copy",
+    "seen": "no earlier file, first issue",
 }
 
 
@@ -453,6 +454,13 @@ class RoundTwentyOneGates(unittest.TestCase):
     def test_fine_is_not_a_locked_answer(self):
         text = brief().replace("- **audience** [confirmed]", "- **audience** [confirmed]") 
         self.assertIn("non-answer", run(brief({"audience": "fine"})).stdout)
+
+
+class RoundTwentyTwoGates(unittest.TestCase):
+    def test_seen_field_is_required(self):
+        text = brief().replace("- **seen** [confirmed]", "- **seen** [unknown]")
+        self.assertIn("seen", run(text).stdout)
+        self.assertEqual(run(brief()).returncode, 0)
 
 
 if __name__ == "__main__":

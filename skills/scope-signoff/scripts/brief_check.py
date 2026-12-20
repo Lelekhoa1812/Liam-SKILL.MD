@@ -15,7 +15,7 @@ and carry a date. A field may be `[na]` with a reason in a deck-only mode,
 except the core fields. A `known` value sourced from the local overlay's programme
 facts blocks until the person confirms it; house rules are cited as
 `(source: overlay house rules)` and pass. With --today, a calendar date in `dates` that has
-passed blocks unless the value marks it as history. A refresh, restyle,
+passed blocks unless the value marks it `(history)` or `(signed)`. A refresh, restyle,
 returned or follow-up brief with no decisions blocks: the diff always has some.
 Standard library only. Reads the one file named; writes nothing.
 """
@@ -28,9 +28,9 @@ REQUIRED = [
     "audience", "decision", "conductor-goal", "tone", "projects", "done-when",
     "client-supplies", "exclusions", "dependencies", "risks", "dates", "costs",
     "length", "style", "never-send", "release-gate", "handoff", "signers", "version",
-    "client", "mode", "outputs",
+    "client", "mode", "outputs", "seen",
 ]
-CORE = {"client", "mode", "audience", "outputs", "never-send", "release-gate", "handoff", "style", "decision", "projects"}
+CORE = {"client", "mode", "seen", "audience", "outputs", "never-send", "release-gate", "handoff", "style", "decision", "projects"}
 EXCLUDABLE = {"costs", "tone", "risks"}
 MODES = {"new", "refresh", "restyle", "returned", "follow-up"}
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
