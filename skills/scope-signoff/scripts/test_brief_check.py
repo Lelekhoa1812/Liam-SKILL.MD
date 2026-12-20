@@ -23,7 +23,7 @@ FULL = {
     "costs": "usage on the client's own account",
     "length": "6 pages and 5 slides",
     "style": "reference deck theme, footer text, no em dashes",
-    "never-send": "internal names and margin figures",
+    "never-send": "\"Sam Lee\", \"Project Falcon\"; hours, rates and margin figures",
     "release-gate": "reviewer first, then the director",
     "handoff": "the person attaches and sends",
     "signers": "client managing director and the supplier's director",
@@ -183,6 +183,26 @@ class RoundTwoGates(unittest.TestCase):
     def test_unconfirmed_address_and_changes_requested(self):
         self.assertIn("pending", run(brief({"release-gate": "reviewer first, address not yet confirmed"})).stdout)
         self.assertIn("no-rows", run(brief({"projects": "1A changes requested, 1B gathering context"})).stdout)
+
+    def test_mode_with_colon_and_yearless_dates(self):
+        self.assertEqual(run(brief({"mode": "returned: client rejected project 2"}) + "\n- **D1** [locked]: x (files: doc) (2026-12-20)").returncode, 0)
+        b = brief({"dates": "sign 15 January, then 1 week after approval"})
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
+            fh.write(b)
+        try:
+            r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-20"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-20"], capture_output=True, text=True)
+        finally:
+            os.unlink(fh.name)
+
+    def test_costs_cannot_be_na(self):
+        text = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [na]: deck-only restyle")
+        self.assertIn("costs", run(text).stdout)
+
+    def test_never_send_needs_literal_terms(self):
+        self.assertIn("no-terms", run(brief({"never-send": "internal names and hour estimates"})).stdout)
+        self.assertEqual(run(brief({"never-send": "none: the client has seen every name"})).returncode, 0)
 
     def test_signers_cannot_be_excluded(self):
         text = brief().replace("- **signers** [confirmed]: client managing director and the supplier's director", "- **signers** [excluded]: skipped at lock")

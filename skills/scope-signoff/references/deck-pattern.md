@@ -14,7 +14,7 @@ Read this when building, restyling or refreshing the wave deck.
 
 Two fixed slides (overview, timeline), then one slide per project, so three projects make five and one project makes three. If the person asks for fewer slides, or says "keep it tight" with more than three projects, ask in the first grilling round for a slide count and which to merge (for example the smaller projects onto one slide, or onto the overview); six or seven slides is fine if the person says so. A title slide is added only if the template or the person's reference deck has one and the person keeps it:
 
-1. **Overview.** One row per project: code, name, a progress bar (steps at Works today or For sign-off over total steps), a status pill, the next step. A legend line says what dashed means. A strip on the right or bottom holds "What we need from <client>".
+1. **Overview.** One row per project: code, name, a progress bar (steps at Works today or For sign-off over total steps; a Gathering context project has no bar, only the label "scope not yet agreed"), a status pill, the next step. A legend line says what dashed means. A strip on the right or bottom holds "What we need from <client>".
 2. **Wave timeline.** Date axis across the top with milestone diamonds. One row per project. Each row has bars for waves. Footnotes explain starred milestones. A control strip along the bottom lists what the client stays in control of (read only, staff approve, confirmed costs, client's own accounts).
 3. onwards. **One slide per project.** Lead sentence, three or four cards of what the client gets (defaults, unless the template or the person sets others: body text at least 14 pt, at most about 40 words a card, never more than four cards), the open question or decision, and the single action needed from the client. A project still gathering context says "Our understanding, not scope" and shows its workflow in plain words.
 
@@ -39,6 +39,8 @@ Today's date matters. If the last date is in the past, ask (round 1) whether to 
 **Refresh.** Save a dated copy, then edit the person's deck in place: replace paragraph text by setting the first run and clearing the others so run styling survives; if a paragraph mixes styles, edit only the run that changes. To recolour a shape, rewrite its fill's scheme colour; to copy a pill, copy its shape properties by name, not by position.
 
 **Restyle.** The style source is the reference file; the content source is the old deck. Copy the reference file, delete its slides' content (keep masters, layouts, theme, fonts, icons), and rebuild the content. "Keep the diagrams" means keep each diagram's structure, data, dates and labels; its shapes are redrawn in the new theme. If the reference belongs to another client or project, nothing of its text, names, logos, notes, footer or properties may remain: search for its names after the build (`pack_check.py --never`) and look for its logo in the render.
+
+**New deck, no deck to copy.** Start from the supplier's own template if the house rules name one; otherwise build from a blank presentation with the neutral palette in status-and-symbols.md. If the person likes another client's deck, use it as a layout reference only and follow the Restyle rules below for stripping it.
 
 **Both.** Remove stale animation timing from a slide you rebuild, or the file fails validation. Name the output with SKILL.md's file-name rule; if the person typed a name with a colon or slash, propose the nearest safe name in round 1.
 

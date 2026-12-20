@@ -45,7 +45,7 @@ Wave bars show what happened in a period, not the current status, so they have t
 | Refining | green | 45% opacity |
 | Planned | grey | outline |
 
-Each bar carries its outcome word as its label (or the rule, for a Planned bar), so colour is never the only cue. A bar that starts on a rule (after approval, after access) is drawn as Planned from the axis start (week 0 on a rule-based axis; on a dated axis, including one that mixes past waves with rule-based ones, from the today line) with its rule as the label, never at a made-up date. On a rule-based axis (week 0 = sign-off) there is no today line; the axis label says the clock starts at sign-off.
+A timeline that mixes past dated waves with rule-based future ones uses one dated axis with a today line (the dated rule wins), and the rule-based waves start at the today line; an axis of only rule-based waves, or a brief that says "no calendar dates", uses the sequence axis (deck-pattern.md). Each bar carries its outcome word as its label (or the rule, for a Planned bar), so colour is never the only cue. A bar that starts on a rule (after approval, after access) is drawn as Planned from the axis start (week 0 on a rule-based axis; on a dated axis, including one that mixes past waves with rule-based ones, from the today line) with its rule as the label, never at a made-up date. On a rule-based axis (week 0 = sign-off) there is no today line; the axis label says the clock starts at sign-off.
 
 ## 3. Symbols
 

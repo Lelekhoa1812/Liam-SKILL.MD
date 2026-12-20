@@ -62,7 +62,13 @@ def dates_in(value, today):
             pass
     for d, mon, y in DATE_TEXT.findall(value):
         try:
-            out.append(datetime.date(int(y) if y else today.year, MONTHS[mon.lower()[:3]], int(d)))
+            month = MONTHS[mon.lower()[:3]]
+            if y:
+                out.append(datetime.date(int(y), month, int(d)))
+            else:
+                # no year given: the next occurrence on or after today, never a past one
+                cand = datetime.date(today.year, month, int(d))
+                out.append(cand if cand >= today else datetime.date(today.year + 1, month, int(d)))
         except ValueError:
             pass
     return out
@@ -90,7 +96,9 @@ def check(fields, decisions=None, today=None):
             continue
         status, value = fields[name]
         if status in ("na", "excluded"):
-            if status == "excluded" and name not in EXCLUDABLE:
+            if status == "na" and name in ("costs", "signers", "dates"):
+                problems.append((name, "na", "ask the person: costs, signers and dates are never 'not applicable'; if none, say so as a confirmed value (for example 'no costs shown to the client')"))
+            elif status == "excluded" and name not in EXCLUDABLE:
                 problems.append((name, "excluded", "only costs, tone or risks can be left out at the lock; this field is needed for sign-off"))
             elif name in CORE:
                 problems.append((name, status, "this field applies in every mode: fill it"))
@@ -115,8 +123,11 @@ def check(fields, decisions=None, today=None):
         if status == "known" and re.search(r"\(source:[^)]*overlay", value.lower()) and "house" not in value.lower():
             problems.append((name, "overlay", "overlay programme facts are dated context: confirm with the person, then mark confirmed"))
             continue
-        if name == "mode" and value.split()[0].lower().strip(".,;") not in MODES:
+        if name == "mode" and re.split(r"[\s:;,.-]+", value.strip().lower())[0] not in MODES:
             problems.append((name, "unknown-mode", "use one of: " + ", ".join(sorted(MODES))))
+            continue
+        if name == "never-send" and not re.search(r"[\"\u201c][^\"\u201d]+[\"\u201d]|\bnone\b", value, re.I):
+            problems.append((name, "no-terms", "list the literal terms in quotes (each internal name, other clients' names, code names) so pack_check --never can search them, or write 'none'"))
             continue
         if name == "costs" and status != "confirmed":
             problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough"))
@@ -160,7 +171,7 @@ def check(fields, decisions=None, today=None):
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
         elif status == "locked" and not (DATE_ISO.search(value) or DATE_TEXT.search(value)):
             problems.append((did, "no-date", "add the date it was locked, for example (2026-12-20)"))
-    mode = fields.get("mode", ("", ""))[1].split()[0].lower().strip(".,;") if fields.get("mode", ("", ""))[1] else ""
+    mode = re.split(r"[\s:;,.-]+", fields.get("mode", ("", ""))[1].strip().lower())[0]
     if mode in MODES - {"new"} and not decisions:
         problems.append(("ledger", "empty", "a %s always has decisions from the diff: record them as D1, D2 ..." % mode))
     return problems

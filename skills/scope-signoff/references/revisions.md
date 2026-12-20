@@ -23,7 +23,7 @@ Read the returned file or the doc copy, and make one ledger line for each of the
 | A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase |
 | A comment on wording only | Edit | Apply, list in "What changed" |
 
-Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
+Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. A date the client gives in their reply (for example "we sign on 15 January") is a proposed change until the person confirms it; the pack then states it as the client's date. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
 
 ## 2. Building the next version
 
@@ -34,6 +34,14 @@ Also check: who answered (the signer or someone else), and whether any Yes was c
 - **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over.
 - **Who sees it first.** The release gate from the brief applies again. A pack that has been to the client once still goes to the reviewer first unless the person says otherwise.
 
+### Removing a project
+
+When the client drops a project, make one ledger line for it and apply it everywhere: the summary table, its part and confirm table, its asks, its rows in the timeline and overview, its slide, the sign-off wording (the IDs signed no longer include it), every count ("two projects"), and the cover email. Keep its IDs in "What changed" as removed; never renumber the rest. A drop by email or call, not in the document, is still a decision: record who said it and when. Ask whether the removed project goes to "Not included, can be scoped separately" or disappears. Projects the client did not mention keep their status; confirm that in the lock question.
+
+### Carrying the brief forward
+
+A v2 or follow-up starts from the locked brief of the last build: copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them.
+
 ## 3. Follow-up changes after delivery
 
 A short message after delivery ("make 2C red", "shorter", "move that up") is a change request, not a new pack.
@@ -41,7 +49,7 @@ A short message after delivery ("make 2C red", "shorter", "move that up") is a c
 1. **Find every place it could apply.** For "make 2C red": the 2C bar on the timeline, the 2C pill on the overview, the 2C project slide's accents, the document's status column. List them.
 2. **It is already true** (2C is already red because Gathering context is red): say so, show where, and ask what they see that differs, with a screenshot if they have one. Do not change something else to have done something.
 3. **One place fits:** change it, then check the pack stays consistent with status-and-symbols.md (a colour that changes a meaning changes it everywhere, or the person must agree to the exception).
-4. **Two or more places fit**, or the colour already means something else (red is also First build on the timeline): ask one question naming each place and the meaning it would change, recommended first, or show a before-and-after preview. Do not pick one and hope. A screenshot from the person names the place; read it, and if it still fits two places, ask.
+4. **Two or more places fit**, or the colour already carries a status or outcome (red is Gathering context on a pill and First build on a bar, so making a Finishing project red tells the client it has no agreed scope): say what the colour would then claim, and offer the colour that matches the status, a different cue (outline, label, icon), or a change of status (which needs evidence): ask one question naming each place and the meaning it would change, recommended first, or show a before-and-after preview. Do not pick one and hope. A screenshot from the person names the place; read it, and if it still fits two places, ask.
 5. **Record it** in the locked brief from the last build: set `mode` to follow-up, add one ledger line for the change, re-run `brief_check.py` (a change that opens a decision blocks until it is locked) and `pack_check.py`, re-render the changed pages, and report exactly which shapes or paragraphs changed and which stayed.
 
 ## 4. Comments in the doc copy

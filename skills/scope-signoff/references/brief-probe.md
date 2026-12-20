@@ -23,10 +23,12 @@ Never ask what you can find. Before the first question, read every source listed
 
 ## 3. The grilling loop
 
+The rounds in this section are the grill rounds. They all come before round 1 of decision-interview.md (reconcile), which handles what the diff turned up.
+
 1. Run `python3 scripts/brief_check.py <brief> --today <YYYY-MM-DD>`. It lists every blocking field and every open decision.
 2. Sort the blockers into two kinds.
    - **Decisions** only the person can make: reader, signers, release gate, dates allowed, costs and anything commercial, what to cut, who reviews. Ask these as closed questions; never propose a cost, price, credit or date the supplier has not agreed.
-   - **Content** you can draft from evidence: done-when lines, exclusions, risks, client asks. Draft each from the evidence and ask the person to confirm the draft, using an option preview where the tool has one: "Use as drafted (Recommended)", "Edit" (they type the change), "Drop it". Why: an open question about exclusions gets a shrug; a drafted list gets corrections. Batch them: one question whose preview lists every drafted content field (done-when, exclusions, risks, asks), with "Use all as drafted (Recommended)" and "Edit" (they name the field and the change). That keeps a 15-blocker brief to two or three rounds.
+   - **Content** you can draft from evidence: done-when lines, exclusions, risks, client asks. Draft only what a source supports; open steps, step names and step IDs that no source names are asked for, never invented. Draft each from the evidence and ask the person to confirm the draft, using an option preview where the tool has one: "Use as drafted (Recommended)", "Edit" (they type the change), "Drop it". Why: an open question about exclusions gets a shrug; a drafted list gets corrections. Batch them: one question whose preview lists every drafted content field (done-when, exclusions, risks, asks), with "Use all as drafted (Recommended)" and "Edit" (they name the field and the change). That keeps a 15-blocker brief to two or three rounds.
 3. Group into one question call of at most four questions. Order by dependency: reader and decision first, then content, then delivery. With more than four, send the next call after the answers, not a fifth question.
 4. Put conflicts between precedence levels (a reference file against the house rules, a client request against a never-send rule, a reviewer's edit against the person's) in the first round. Build every option from what you found. Name the file, slide or earlier message behind it. Put your best guess first with "(Recommended)" and give each option's consequence in one line.
 5. Write each answer into the brief (field marked `confirmed`) and into the decision ledger. If an answer opens a new unknown, add it and ask in the next round.
@@ -37,7 +39,7 @@ Never ask what you can find. Before the first question, read every source listed
 ## 4. Question quality rules
 
 - **Contextual.** Cite what you saw ("the wave deck marks one step as finishing; the document says two") instead of asking in the abstract. The person may see only the question dialog, so each question names the items it is about.
-- **Closed with a way out.** Two to four concrete options. The tool adds a free-text choice; do not add your own "Other".
+- **Closed with a way out.** Two to four concrete options. The tool adds a free-text choice; do not add your own "Other". For a name, address or other fact only the person has (client name, signers), offer the candidates found in the files (a letterhead, an email thread, a previous pack) as options; never invent one.
 - **One decision per question.** A question with "and" in it is two questions.
 - **Ask the consequence, not the preference.** "Keep the cut-off numbers?" is weaker than "The cut-offs are in 3 places; executives rarely use them. Cut them, keep them in an appendix, or keep them?"
 - **Probe what is missing, not only what is unclear.** Exclusions, dependencies, costs, signers and who approves, even when the person did not mention them.

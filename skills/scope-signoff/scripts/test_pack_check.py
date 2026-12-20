@@ -135,6 +135,9 @@ class PackCheck(unittest.TestCase):
         path = self.p("Programme 2? Waves.docx")
         docx(path, ["Fine."])
         self.assertEqual([f[0] for f in pack_check.check([path], [], False)], ["filename"])
+        ok = self.p("Scope & Definition \u2013 v2.docx")
+        docx(ok, ["Fine."])
+        self.assertEqual(pack_check.check([ok], [], False), [])
 
     def test_exit_codes(self):
         docx(self.p("doc.docx"), ["Fine."])

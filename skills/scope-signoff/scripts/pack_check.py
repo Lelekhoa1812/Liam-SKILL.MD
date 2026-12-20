@@ -14,7 +14,8 @@ docx or pptx is a zip of XML). Reports, per file and location:
   question    a line that reads as a question but does not end with "?"
   rate        with --no-rates: an hourly or daily rate or hours estimate
               ("$150/h", "day rate", "40 hours")
-  filename    a file name with : ? * < > | " or a backslash
+  filename    a file name with a character that breaks Windows or shared
+              drives: : ? * < > | " \\ / # %
   placeholder template text left in (<client>, TODO, TBD, XX, lorem)
   count       the same counted thing ("steps to finish") with different
               numbers in different places
@@ -54,6 +55,7 @@ QUESTION_START = re.compile(
     re.I,
 )
 PLACEHOLDER = re.compile(r"<(client|supplier|engine|provider|project|date|name)>|\bTODO\b|\bTBD\b|\bXX+\b|lorem ipsum", re.I)
+ODD_NAME = re.compile(r'[:?*<>|"\\/#%]')
 RATE = re.compile(
     r"[$\u00a3\u20ac]\s?\d[\d,.]*\s*(?:/|per\s+)(?:h|hr|hour|day|d)\b"
     r"|\b(?:day|hourly|daily)\s+rates?\b"
@@ -145,8 +147,8 @@ def check(files, banned, no_em_dash, never=(), no_rates=False):
     for path in files:
         name = os.path.basename(path)
         ids[name] = set()
-        if re.search(r'[:?*<>|"\\]', name):
-            findings.append(("filename", name, "use letters, digits, spaces, hyphens and en dashes only"))
+        if ODD_NAME.search(name):
+            findings.append(("filename", name, "remove the characters that break Windows and shared drives: : ? * < > | \" \\ / # %"))
         for term in never:
             if re.search(r"\b%s\b" % re.escape(term.lower()), name.lower()):
                 findings.append(("never", name, "'%s' in the file name" % term))
