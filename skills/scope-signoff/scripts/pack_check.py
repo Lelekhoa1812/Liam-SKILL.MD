@@ -93,6 +93,8 @@ def extract(path):
                     kind = re.sub(r"\d+$", "", m.group(1)).rstrip("s")
                     pxml = z.read(part).decode("utf-8")
                     out += [(kind, t) for t in xml_paragraphs(pxml, "w:p", "w:t")]
+                    if part == "word/comments.xml":
+                        out += [("comment author", html.unescape(a)) for a in re.findall(r'\bw:author="([^"]+)"', pxml)]
             return out + properties(z)
     if ext == ".pptx":
         out = []

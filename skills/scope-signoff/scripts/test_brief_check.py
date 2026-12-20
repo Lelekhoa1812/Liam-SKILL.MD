@@ -168,8 +168,10 @@ class RoundTwoGates(unittest.TestCase):
         self.assertIn("not-confirmed", run(text).stdout)
 
     def test_excluded_field_and_history_marks(self):
-        text = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [excluded]: skipped at lock, left out of the pack")
+        text = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [excluded]: person declined, left out of the pack")
         self.assertEqual(run(text).returncode, 0, run(text).stdout)
+        skipped = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [excluded]: skipped at lock, left out of the pack")
+        self.assertIn("excluded", run(skipped).stdout)
         b = brief({"dates": "kick-off 3 Nov 2026 (history); review 10 Dec 2026"})
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
             fh.write(b)
@@ -433,6 +435,24 @@ class RoundNineteenGates(unittest.TestCase):
 class RoundTwentyGates(unittest.TestCase):
     def test_style_needs_a_required_part(self):
         self.assertIn("no-required", run(brief({"style": "reference deck theme, banned: none"})).stdout)
+
+
+class RoundTwentyOneChecks(unittest.TestCase):
+    def test_word_comment_author_is_searched(self):
+        import zipfile
+        d = tempfile.mkdtemp(); f = os.path.join(d, "a.docx")
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("word/document.xml", "<w:document><w:p><w:t>Hello</w:t></w:p></w:document>")
+            z.writestr("word/comments.xml", '<w:comments><w:comment w:author="Sam Lee"><w:p><w:t>ok</w:t></w:p></w:comment></w:comments>')
+        script = os.path.join(os.path.dirname(__file__), "pack_check.py")
+        out = subprocess.run([sys.executable, script, f, "--never", "Sam Lee"], capture_output=True, text=True)
+        self.assertIn("Sam Lee", out.stdout)
+
+
+class RoundTwentyOneGates(unittest.TestCase):
+    def test_fine_is_not_a_locked_answer(self):
+        text = brief().replace("- **audience** [confirmed]", "- **audience** [confirmed]") 
+        self.assertIn("non-answer", run(brief({"audience": "fine"})).stdout)
 
 
 if __name__ == "__main__":

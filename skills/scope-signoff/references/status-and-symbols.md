@@ -19,7 +19,7 @@ One word per state, the same in the document's status column, the deck's pills a
 | Works today | Built and in use; nothing open | Someone saw it run: a demo, a run log, or a named person confirmed | green | solid green |
 | For sign-off | Built as the client asked; waiting for their sign-off | Someone saw it run (name who and when), and the client has seen it and has not yet signed | green | green outline, dashed |
 | Finishing | Some steps work, named steps still open (the project is not yet agreed as a whole; its steps at For sign-off or Works today are agreed) | The open steps by ID | amber | solid amber |
-| Gathering context | No agreed scope yet; a workshop or more information comes first | The next meeting or question | red | solid red |
+| Gathering context | No agreed scope yet and no built step (a project with any built step is Finishing, even if never agreed); a workshop or more information comes first | The next meeting or question | red | solid red |
 | Changes requested | The client returned it with a No or a comment | The returned rows by ID | amber | amber outline |
 
 Rules:
@@ -35,7 +35,7 @@ Rules:
 - A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
 - A Gathering context project is red everywhere except the overview's progress bar, which it does not have (deck-pattern.md section 1): its pill, accent chips and headings on its own slide are red. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
 
-- **Signed is not a status.** After signature the status column keeps the build status (a For sign-off row stays For sign-off); the signature table and version label record that it is signed. In a document, a status word shows the pill's colour as text colour or cell shading, with the word kept.
+- **Signed is not a status.** After signature the status column keeps the build status (a signed For sign-off row keeps those words; the "has not yet signed" test in the table applies before signature only); the signature table and version label record that it is signed. In a document, a status word shows the pill's colour as text colour or cell shading, with the word kept.
 - **Later phase is a label, not a status.** A project whose scope is agreed but moves out of this sign-off is shown with a grey outline label "Later phase" (never Gathering context, which means no agreed scope), has no progress bar, no confirm table and no workshop section, and appears in What changed as moved. Its wave bar, if any, is Planned. The client signs nothing for it in this round (it stays outside the sign-off wording until its own sign-off), and the overview and the cover email show the Later phase label where a status pill would sit.
 
 ## 2. Wave outcomes on the timeline

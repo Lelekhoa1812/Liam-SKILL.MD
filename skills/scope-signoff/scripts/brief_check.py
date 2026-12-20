@@ -108,8 +108,8 @@ def check(fields, decisions=None, today=None):
                 problems.append((name, status, "this field applies in every mode: fill it"))
             elif not value:
                 problems.append((name, status, "say why: 'deck-only restyle' for na, 'skipped at lock, left out of the pack' for excluded"))
-            elif status == "excluded" and not re.search(r"skipped at lock|person declined|declined", value, re.I):
-                problems.append((name, "excluded", "excluded only after the person was asked: say 'skipped at lock' or 'person declined'"))
+            elif status == "excluded" and not re.search(r"declined" if name == "costs" else r"skipped at lock|person declined|declined", value, re.I):
+                problems.append((name, "excluded", "excluded only after the person was asked: say 'person declined' (for costs a skip is not a decline: ask again as its own question)"))
             continue
         if status not in ("known", "confirmed"):
             problems.append((name, status, "ask the person, or cite a source, then mark known or confirmed"))
@@ -120,7 +120,7 @@ def check(fields, decisions=None, today=None):
         if re.search(r"<[a-z][a-z -]*>", value):
             problems.append((name, "placeholder", "replace the <placeholder> with the real value"))
             continue
-        if NONANSWER.search(value):
+        if NONANSWER.search(value) or re.fullmatch(r"\s*(?:fine|ok|okay|sure|whatever)\s*", value, re.I):
             problems.append((name, "non-answer", "that is a delegated or vague answer, not a decision: ask again with named options"))
             continue
         if PENDING.search(value):
@@ -197,7 +197,7 @@ def check(fields, decisions=None, today=None):
                 has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates?\b", value.lower())) or bool(re.search(r"\bkeep(?:ing)?\s+(?:the\s+)?(?:signed\s+|v\d+\s+|existing\s+|current\s+)?dates\b", value.lower()))
             if name == "decision" and re.search(r"\bno re-?sign\b|\bgoverns\b|\bno decision\b|\bno (?:calendar )?dates?\b", value.lower()):
                 has_measure = True
-            if name == "dates" and re.search(r"\badded\b", fields.get("projects", ("", ""))[1], re.I) and re.search(r"\bkeep", value, re.I) and not re.search(r"\d", unlabelled):
+            if name == "dates" and re.search(r"\badded\b|\bnew (?:project|step)\b", fields.get("projects", ("", ""))[1], re.I) and re.search(r"\bkeep", value, re.I) and not re.search(r"\d", unlabelled):
                 problems.append((name, "added-dates", "a project or step was added: give its own date or rule; 'keep the dates' covers only the dates already in the pack"))
                 continue
             if not has_measure:
@@ -214,7 +214,7 @@ def check(fields, decisions=None, today=None):
             problems.append((did, "no-answer", "record the answer after '->' (the option the person clicked, or their words)"))
         elif status == "locked" and (NONANSWER.search(value.split("->", 1)[-1].split("(files:")[0]) or re.fullmatch(r"\s*(?:fine|ok|okay|sure|k|yep|nope|whatever|whatever you think)\s*", value.split("->", 1)[-1].split("(files:")[0], re.I)):
             problems.append((did, "non-answer", "'fine', 'whatever' and 'you decide' are not answers: ask again with options"))
-        elif status == "locked" and re.search(r"\bsend\b", value.split("->", 1)[0], re.I) and re.search(r"\bjust send\b|\bsend it\b", value.split("->", 1)[-1], re.I) and "@" not in value:
+        elif status == "locked" and re.search(r"\bjust send\b|\bsend it\b", value.split("->", 1)[-1], re.I) and "@" not in value:
             problems.append((did, "send-no-recipient", "'send it' names no recipient and no final text: ask the recipient and show the text first"))
         elif status == "locked" and "(files:" not in value.lower():
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
