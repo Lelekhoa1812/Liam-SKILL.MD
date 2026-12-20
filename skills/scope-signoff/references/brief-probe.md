@@ -37,7 +37,7 @@ The rounds in this section are the grill rounds. They all come before round 1 of
 5. Write each answer into the brief (field marked `confirmed`) and into the decision ledger. If an answer opens a new unknown, add it and ask in the next round.
 6. Repeat until the only blockers left are ledger lines marked `proposed`, `skipped` or `open`. Those are settled in the lock question (SKILL.md step 6), which opens with the brief read back as two sentences: who is reading and what they will decide.
 
-**Stop rules.** Stop asking when the checker prints READY, the decision interview (SKILL.md step 5) is done and the lock question (step 6) is answered. Ask no question whose answer would not change a file. If the person says "just draft it", draft wording and layout from the recommended options (steps, IDs and checks that no source names are still asked; except costs, credits, prices and dates the supplier has not agreed, which stay open until they answer), mark each such ledger line `proposed`, and go straight to the lock question; their click there is what locks them (record the option's label or the person's own words after `->` on each locked line, not a summary). Three rounds before the lock is typical; more than five means the questions are too fine: merge them.
+**Stop rules.** Stop asking when the checker prints READY, the decision interview (SKILL.md step 5) is done and the lock question (step 6) is answered. Ask no question whose answer would not change a file. If the person says "just draft it", draft wording and layout from the recommended options (steps, IDs and checks that no source names are still asked; the reader, release gate, client name, signers and recipient are never drafted (decision-interview.md section 5); costs, credits, prices and dates the supplier has not agreed, which stay open until they answer), mark each such ledger line `proposed`, and go straight to the lock question; their click there is what locks them (record the option's label or the person's own words after `->` on each locked line, not a summary). Three rounds before the lock is typical; more than five means the questions are too fine: merge them.
 
 ## 4. Question quality rules
 
@@ -47,7 +47,7 @@ The rounds in this section are the grill rounds. They all come before round 1 of
 - **Ask the consequence, not the preference.** "Keep the cut-off numbers?" is weaker than "The cut-offs are in 3 places; executives rarely use them. Cut them, keep them in an appendix, or keep them?"
 - **Probe what is missing, not only what is unclear.** Exclusions, dependencies, costs, signers and who approves, even when the person did not mention them.
 - **Use previews for things the person must see.** Email wording, a slide layout, a table shape: show it in the option preview so the choice is made on the real text.
-- **Finish with the open question.** In the last round before the lock, ask once: what would make you pull this back after sending? Record the answer as a risk.
+- **Finish with the open question.** In the last round before the lock, ask once: what would make you pull this back after sending? (two to four options built from the pack's own risks, plus the tool's free-text choice) Record the answer as a risk.
 - **Name the tool.** Use the agent's structured question tool, for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor. Without one, ask the same questions in one short chat message, numbered, with the options listed, and wait.
 
 ## 5. Handling answers

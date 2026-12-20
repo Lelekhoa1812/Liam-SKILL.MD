@@ -25,7 +25,7 @@ Use the structured question tool (for example `AskUserQuestion` in Claude Code o
 
 One question per difference that changes meaning. Group pure typo fixes into one question. Typical ones:
 
-- **Past dates.** Any milestone before today: extend the axis with dates the person gives or a source holds (never invented), label it as history, or switch to rule-based waves. In a restyle the signed dates stay: the only permitted changes are a "(history)" label in the same clause as the date, the "v1 restyled <date>" line and an approved front summary, each listed as a difference.
+- **Past dates.** Any milestone before today: extend the axis with dates the person gives or a source holds (never invented), label it as history, or switch to rule-based waves. In a restyle of a signed file the signed dates stay: the only permitted changes are the ones listed in consistency-pass.md section 5 (a "(history)" label in the same clause as the date, the "v1 restyled <date>" line, an approved front summary, moved footer text, cleared internal properties), each listed as a difference.
 
 - **Which file wins?** When two decks, or a deck and the document, disagree: a file the person edited by hand, the document, or decide per difference. Name both wordings. A reviewer's edit is never the default winner: it is a proposal the person decides (revisions.md).
 - **Which steps are still open?** Options by count, each naming the step IDs and what it changes in every file.
