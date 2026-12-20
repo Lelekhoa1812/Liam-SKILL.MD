@@ -200,7 +200,7 @@ def check(files, banned, no_em_dash, never=(), no_rates=False):
             name = os.path.basename(path)
             for i in sorted(ids[name] - ids[source]):
                 findings.append(("id-stale", i, "in %s, not in %s" % (name, source)))
-            if os.path.splitext(path)[1].lower() != ".pptx":
+            if os.path.splitext(path)[1].lower() not in (".pptx", ".txt"):  # decks and the cover email may leave IDs out
                 for i in sorted(ids[source] - ids[name]):
                     findings.append(("id-missing", i, "in %s, not in %s" % (source, name)))
     return findings
@@ -208,15 +208,40 @@ def check(files, banned, no_em_dash, never=(), no_rates=False):
 
 def main(argv):
     ap = argparse.ArgumentParser(description="Consistency pass across a scope pack's files.")
-    ap.add_argument("files", nargs="+", help="the source-of-truth document first, then its copies and decks (.docx, .pptx, .md, .txt, .html)")
+    ap.add_argument("files", nargs="*", help="the source-of-truth document first, then its copies and decks (.docx, .pptx, .md, .txt, .html)")
     ap.add_argument("--banned", default="", help="comma-separated banned words, from the house style")
     ap.add_argument("--never", default="", help="comma-separated terms that must never reach the client (internal names, other clients)")
     ap.add_argument("--no-em-dash", action="store_true", help="flag em dashes")
     ap.add_argument("--no-rates", action="store_true", help="flag hourly or daily rates and hour estimates")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
+    ap.add_argument("--compare", nargs=2, metavar=("OLD", "NEW"), help="print the text lines only in OLD and only in NEW (whitespace-normalised) and exit; for a restyle's no-content-change check")
+    ap.add_argument("--ignore", action="append", default=[], help="with --compare, ignore lines containing this text (for example an approved summary)")
     ap.add_argument("--dump", action="store_true", help="print each file's extracted text (location, text) and exit, for diffing against a baseline")
     args = ap.parse_args(argv)
+    if not args.files and not args.compare:
+        ap.error("give the pack files to check, or --compare OLD NEW")
     banned = [w.strip() for w in args.banned.split(",") if w.strip()]
+    if args.compare:
+        try:
+            def lines(path):
+                out = []
+                for _, text in extract(path):
+                    t = " ".join(text.split())
+                    if t and not any(i in t for i in args.ignore):
+                        out.append(t)
+                return out
+            old, new = lines(args.compare[0]), lines(args.compare[1])
+        except (OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
+            print("error: %s" % exc, file=sys.stderr)
+            return 2
+        only_old = [t for t in old if t not in new]
+        only_new = [t for t in new if t not in old]
+        for t in only_old:
+            print("- " + t)
+        for t in only_new:
+            print("+ " + t)
+        print("SAME TEXT" if not (only_old or only_new) else "DIFFERENT: %d removed or changed, %d added or changed" % (len(only_old), len(only_new)))
+        return 0 if not (only_old or only_new) else 1
     if args.dump:
         try:
             for path in args.files:

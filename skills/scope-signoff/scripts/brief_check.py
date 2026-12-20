@@ -108,6 +108,8 @@ def check(fields, decisions=None, today=None):
                 problems.append((name, status, "this field applies in every mode: fill it"))
             elif not value:
                 problems.append((name, status, "say why: 'deck-only restyle' for na, 'skipped at lock, left out of the pack' for excluded"))
+            elif status == "excluded" and not re.search(r"skipped at lock|person declined|declined", value, re.I):
+                problems.append((name, "excluded", "excluded only after the person was asked: say 'skipped at lock' or 'person declined'"))
             continue
         if status not in ("known", "confirmed"):
             problems.append((name, status, "ask the person, or cite a source, then mark known or confirmed"))
@@ -152,7 +154,6 @@ def check(fields, decisions=None, today=None):
                 continue
             if "changes requested" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
                 problems.append((name, "no-rows", "Changes requested names the returned rows by ID"))
-                continue
             if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off|signed file|signed pack|as signed|run log|log)\b", low):
                 problems.append((name, "no-evidence", "Works today and For sign-off need evidence: who saw it work (a demo, a confirmed run) and when"))
                 continue
@@ -163,7 +164,7 @@ def check(fields, decisions=None, today=None):
             live = re.sub(r"[^;,]*\(history\)", " ", value, flags=re.I)
             past = [d for d in dates_in(live, today) if d < today]
             if past:
-                problems.append((name, "past", "%s is before %s: move it, mark that date '(history)', or switch to a rule" % (past[0].isoformat(), today.isoformat())))
+                problems.append((name, "past", "%s is before %s: move it, mark that date '(history)', or switch to a rule (in a restyle only the '(history)' label is allowed)" % (past[0].isoformat(), today.isoformat())))
                 continue
         if name in MEASURED:
             words = set(re.findall(r"[a-z]+", value.lower()))
@@ -174,7 +175,7 @@ def check(fields, decisions=None, today=None):
                 has_measure = has_measure or bool(words & OBSERVABLE)
             if name == "dates":
                 # a bare "after" or "before" is not a rule: the trigger must be one the supplier controls
-                has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates\b", value.lower()))
+                has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates\b", value.lower())) or bool(re.search(r"\bkeep(?:ing)?\s+(?:the\s+)?(?:signed\s+|v\d+\s+|existing\s+|current\s+)?dates\b", value.lower()))
             if not has_measure:
                 problems.append((name, "subjective" if words & SUBJECTIVE else "no-measure",
                                  "give a number, a date, a named test set, an observable result or a rule such as '1 week after approval'"))

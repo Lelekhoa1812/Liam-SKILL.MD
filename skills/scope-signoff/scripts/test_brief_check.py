@@ -282,7 +282,7 @@ class RoundElevenGates(unittest.TestCase):
 
 class RoundTwelveGates(unittest.TestCase):
     def test_version_label_is_not_a_date_measure(self):
-        self.assertIn("no-measure", run(brief({"dates": "keep the v1 dates as signed"})).stdout)
+        self.assertIn("no-measure", run(brief({"dates": "as per v1"})).stdout)
 
     def test_dump_prints_text(self):
         import subprocess, tempfile, os
@@ -298,6 +298,39 @@ class RoundThirteenGates(unittest.TestCase):
     def test_signed_file_counts_as_evidence_in_a_restyle(self):
         ok = brief({"projects": "1A works today (as signed in the signed file), 1B gathering context"})
         self.assertEqual(run(ok).returncode, 0, run(ok).stdout)
+
+
+class RoundFourteenGates(unittest.TestCase):
+    def test_keep_the_dates_is_a_date_answer(self):
+        self.assertEqual(run(brief({"dates": "keep the signed dates"})).returncode, 0)
+
+    def test_excluded_costs_need_a_skip_or_decline(self):
+        text = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [excluded]: left out")
+        self.assertIn("excluded", run(text).stdout)
+
+    def test_compare_lists_differences_and_ignores(self):
+        d = tempfile.mkdtemp(); a = os.path.join(d, "a.md"); b = os.path.join(d, "b.md")
+        with open(a, "w") as fh:
+            fh.write("Same line\nOld wording\n")
+        with open(b, "w") as fh:
+            fh.write("Same line\nNew wording\nSummary added\n")
+        script = os.path.join(os.path.dirname(__file__), "pack_check.py")
+        out = subprocess.run([sys.executable, script, "--compare", a, b], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("- Old wording", out.stdout)
+        self.assertIn("+ New wording", out.stdout)
+        out = subprocess.run([sys.executable, script, "--compare", a, a], capture_output=True, text=True)
+        self.assertIn("SAME TEXT", out.stdout)
+
+    def test_email_txt_skips_id_missing(self):
+        d = tempfile.mkdtemp(); doc = os.path.join(d, "doc.md"); em = os.path.join(d, "email.txt")
+        with open(doc, "w") as fh:
+            fh.write("1A.1 First step\n1A.2 Second step\n")
+        with open(em, "w") as fh:
+            fh.write("Hi, one line per project.\n")
+        script = os.path.join(os.path.dirname(__file__), "pack_check.py")
+        out = subprocess.run([sys.executable, script, doc, em], capture_output=True, text=True)
+        self.assertNotIn("id-missing", out.stdout)
 
 
 if __name__ == "__main__":
