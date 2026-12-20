@@ -4269,7 +4269,7 @@
         {
           "path": "references/revisions.md",
           "title": "Revisions, returns and follow-ups",
-          "summary": "Read this when the client returned the pack, when a v2 is needed, or for a short change after delivery."
+          "summary": "Read this when the client returned the pack, when a v2 is needed, or for a short change to a built pack."
         },
         {
           "path": "references/status-and-symbols.md",
