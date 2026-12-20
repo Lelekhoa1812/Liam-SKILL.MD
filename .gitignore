@@ -24,3 +24,6 @@ handoff.md
 .vercel
 .goal-loop/
 .upstream/
+
+# Per-organisation overlays inside a skill (never committed)
+skills/*/local/
