@@ -4,11 +4,16 @@ Read this before asking the person anything, and when a round needs question tem
 
 ## Contents
 
+0. Before the rounds
 1. Rules for asking
 2. Round 1: reconcile
 3. Round 2: executive trim
 4. Round 3: delivery
 5. Recording decisions
+
+## 0. Before the rounds
+
+The brief probe in `references/brief-probe.md` runs first and settles the reader, decision, length, style, exclusions, dependencies and release gate. The three rounds below handle what the diff and the draft turn up, and must not re-ask a field the brief has confirmed.
 
 ## 1. Rules for asking
 

@@ -3,9 +3,9 @@
   "totals": {
     "skills": 67,
     "groups": 6,
-    "references": 283,
-    "assets": 29,
-    "scripts": 107
+    "references": 284,
+    "assets": 30,
+    "scripts": 109
   },
   "categories": [
     {
@@ -4201,8 +4201,8 @@
     },
     "scope-signoff": {
       "name": "scope-signoff",
-      "description": "Builds a client scope and sign-off pack for a multi-project programme. It has a short executive document (status table, per-part steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), a five-slide wave deck in a house style (overview, dated wave timeline, one slide per project), and the decision interview that reconciles them. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, to trim it for executives, or to refresh a pack after the deck was edited. Not for a technical spec or PRD (use project-planner).",
-      "lines": 57,
+      "description": "Builds a client scope and sign-off pack for a multi-project programme. It has a short executive document (status table, per-part steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), a five-slide wave deck in a house style (overview, dated wave timeline, one slide per project), and a question-driven brief and interview that pull out what the person running it actually wants before anything is drafted. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, to trim it for executives, or to refresh a pack after the deck was edited. Not for a technical spec or PRD (use project-planner).",
+      "lines": 67,
       "outline": [
         {
           "level": 2,
@@ -4226,6 +4226,10 @@
         },
         {
           "level": 2,
+          "title": "Scripts"
+        },
+        {
+          "level": 2,
           "title": "When not to use"
         },
         {
@@ -4238,6 +4242,11 @@
         }
       ],
       "references": [
+        {
+          "path": "references/brief-probe.md",
+          "title": "Brief probe",
+          "summary": "Read this before generating anything, and again whenever the person's request is vague, short or full of judgement words."
+        },
         {
           "path": "references/decision-interview.md",
           "title": "Decision interview",
@@ -4254,10 +4263,15 @@
           "summary": "Read this when writing or trimming the scope document or its doc copy."
         }
       ],
-      "assets": [],
-      "scripts": [],
+      "assets": [
+        "assets/brief-template.md"
+      ],
+      "scripts": [
+        "scripts/brief_check.py",
+        "scripts/test_brief_check.py"
+      ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/scope-signoff/SKILL.md",
-      "does": "Builds a client scope and sign-off pack: a short executive document with confirm tables, a five-slide wave deck in a house style, and the question rounds that reconcile and trim them",
+      "does": "Builds a client scope and sign-off pack: a short executive document with confirm tables, a five-slide wave deck in a house style, and a question-driven brief and interview (with a readiness gate) that turn a vague request into a checked pack",
       "when": "Scope document, definition of done, sign-off pack, wave or status deck, trimming a pack for executives",
       "category": "Agent behaviour and collaboration"
     },
