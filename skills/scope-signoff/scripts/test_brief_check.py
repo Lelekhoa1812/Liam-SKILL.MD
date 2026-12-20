@@ -280,5 +280,19 @@ class RoundElevenGates(unittest.TestCase):
         self.assertIn("no-answer", run(base + "\n- **D1** [locked]: steps -> a (files: doc) (2026-12-20)").stdout)
 
 
+class RoundTwelveGates(unittest.TestCase):
+    def test_version_label_is_not_a_date_measure(self):
+        self.assertIn("no-measure", run(brief({"dates": "keep the v1 dates as signed"})).stdout)
+
+    def test_dump_prints_text(self):
+        import subprocess, tempfile, os
+        d = tempfile.mkdtemp(); f = os.path.join(d, "a.md")
+        with open(f, "w") as fh:
+            fh.write("hello pack")
+        out = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "pack_check.py"), "--dump", f], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0)
+        self.assertIn("hello pack", out.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

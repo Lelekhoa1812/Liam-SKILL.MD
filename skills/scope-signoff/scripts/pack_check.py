@@ -214,8 +214,19 @@ def main(argv):
     ap.add_argument("--no-em-dash", action="store_true", help="flag em dashes")
     ap.add_argument("--no-rates", action="store_true", help="flag hourly or daily rates and hour estimates")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
+    ap.add_argument("--dump", action="store_true", help="print each file's extracted text (location, text) and exit, for diffing against a baseline")
     args = ap.parse_args(argv)
     banned = [w.strip() for w in args.banned.split(",") if w.strip()]
+    if args.dump:
+        try:
+            for path in args.files:
+                print("=== %s" % os.path.basename(path))
+                for where, text in extract(path):
+                    print("%s: %s" % (where, text))
+        except (OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
+            print("error: %s" % exc, file=sys.stderr)
+            return 2
+        return 0
     try:
         never = [w.strip() for w in args.never.split(",") if w.strip()]
         findings = check(args.files, banned, args.no_em_dash, never, args.no_rates)

@@ -168,7 +168,7 @@ def check(fields, decisions=None, today=None):
         if name in MEASURED:
             words = set(re.findall(r"[a-z]+", value.lower()))
             number_words = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twelve", "fifteen", "twenty"}
-            unlabelled = re.sub(r"\b(?:\d{1,2}[A-Z]\.\d{1,2}|[ADQ]\d{1,2})\b", " ", value)
+            unlabelled = re.sub(r"\b(?:\d{1,2}[A-Z]\.\d{1,2}|[ADQ]\d{1,2}|[vV]\d+)\b", " ", value)
             has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & RULE_WORDS) or "approval" in words or bool(words & number_words)
             if name == "done-when":
                 has_measure = has_measure or bool(words & OBSERVABLE)

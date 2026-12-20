@@ -23,7 +23,7 @@ Never ask what you can find. Before the first question, read every source listed
 
 ## 3. The grilling loop
 
-The rounds in this section are the grill rounds. They all come before round 1 of decision-interview.md (reconcile), which handles what the diff turned up.
+The rounds in this section are the grill rounds. They all come before round 1 of decision-interview.md (reconcile), which handles what the diff turned up, except in a refresh, where the reconcile questions join the first grilling call (decision-interview.md section 2).
 
 1. Run `python3 scripts/brief_check.py <brief> --today <YYYY-MM-DD>`. It lists every blocking field and every open decision.
 2. Sort the blockers into two kinds.

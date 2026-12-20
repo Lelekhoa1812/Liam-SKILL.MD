@@ -33,6 +33,7 @@ Rules:
 - A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
 - A Gathering context project is red everywhere except the overview's progress bar, which it does not have (deck-pattern.md section 1): its pill, accent chips and headings on its own slide are red. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
 
+- **Signed is not a status.** After signature the status column keeps the build status; the signature table and version label record that it is signed. In a document, a status word shows the pill's colour as text colour or cell shading, with the word kept.
 - **Later phase is a label, not a status.** A project whose scope is agreed but moves out of this sign-off is shown with a grey outline label "Later phase" (never Gathering context, which means no agreed scope), has no progress bar, no confirm table and no workshop section, and appears in What changed as moved. Its wave bar, if any, is Planned.
 
 ## 2. Wave outcomes on the timeline
