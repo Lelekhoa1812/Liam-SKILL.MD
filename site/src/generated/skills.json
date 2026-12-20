@@ -5,7 +5,7 @@
     "groups": 6,
     "references": 286,
     "assets": 30,
-    "scripts": 111
+    "scripts": 112
   },
   "categories": [
     {
@@ -4281,6 +4281,7 @@
         "assets/brief-template.md"
       ],
       "scripts": [
+        "scripts/__pycache__/brief_check.cpython-315.pyc",
         "scripts/brief_check.py",
         "scripts/pack_check.py",
         "scripts/test_brief_check.py",
