@@ -153,7 +153,7 @@ def check(fields, decisions=None, today=None):
             if "changes requested" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
                 problems.append((name, "no-rows", "Changes requested names the returned rows by ID"))
                 continue
-            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off|run log|log)\b", low):
+            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off|signed file|signed pack|as signed|run log|log)\b", low):
                 problems.append((name, "no-evidence", "Works today and For sign-off need evidence: who saw it work (a demo, a confirmed run) and when"))
                 continue
         if name == "tone" and not re.search(r"[\"\u201c\u2018]|(?:^|\s)'", value):

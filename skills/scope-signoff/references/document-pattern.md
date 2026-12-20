@@ -14,7 +14,7 @@ Read this when writing or trimming the scope document or its doc copy.
 ## 1. Section order
 
 1. Title and a one-line "prepared by <supplier> for <client>".
-1a. **Front summary** (only if the brief asks for one): one page at most, before How to read, one sentence per status word used, in the Purpose table's words, and it must match the Purpose and summary table; draft it from the signed text, show it in full for confirmation, and count it toward the length only if the brief's length field says so. In a restyle it is the only added text.
+1a. **Front summary** (only if the brief asks for one): one page at most, before How to read, one sentence per status word used, in the Purpose table's words, and it must match the Purpose and summary table; draft it from the signed text, show it in full for confirmation, and count it toward the length only if the brief's length field says so. In a restyle it and the "v1 restyled <date>" line are the only added text.
 2. **How to read**: one short quoted paragraph. Say what the tables are for, what each status word means (one short sentence each, from status-and-symbols.md) and that bold italic marks a decision or an input needed. A v2 adds "What changed" right after it (see revisions.md).
 3. **Purpose and summary**: two sentences on what becomes agreed scope on sign-off, then a four-column table: Code, Project, What it delivers, Status.
 4. **Part 1: how a person runs it.** Only if two or more projects run the same steps in the same tool or workflow. Steps as run-in paragraphs (**Step 1. Name.** text). If the workflow has components (modules, nodes, stages), one two-column table `Component | Done when`; the steps' own done-when lines go in Part 1's confirm table.

@@ -30,6 +30,7 @@ Rules:
 - Project statuses (this table) and wave outcomes (section 2) are two separate colour sets with separate legends. Red is Gathering context on a pill and First build on a wave bar; the legend on each slide says which.
 - A project with some steps built and some not started or blocked is Finishing, not Gathering context: Gathering context means no agreed scope yet. A project that is built but not agreed is For sign-off only when the client has seen it; otherwise it is Finishing.
 - "Mostly built" in notes is Finishing, never Works today. If no source names the open steps, ask the person to name them (or point to the ticket list) as a decision; never invent them.
+- Synonyms map to the table: "information gathering" is Gathering context; "mostly works today" is Finishing. In a restyle, statuses are carried from the signed file as they stand (`known (source: signed file)`); evidence is not reopened.
 - A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
 - A Gathering context project is red everywhere except the overview's progress bar, which it does not have (deck-pattern.md section 1): its pill, accent chips and headings on its own slide are red. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
 

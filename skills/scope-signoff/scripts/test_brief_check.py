@@ -294,5 +294,11 @@ class RoundTwelveGates(unittest.TestCase):
         self.assertIn("hello pack", out.stdout)
 
 
+class RoundThirteenGates(unittest.TestCase):
+    def test_signed_file_counts_as_evidence_in_a_restyle(self):
+        ok = brief({"projects": "1A works today (as signed in the signed file), 1B gathering context"})
+        self.assertEqual(run(ok).returncode, 0, run(ok).stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
