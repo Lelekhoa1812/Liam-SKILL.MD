@@ -31,11 +31,12 @@ One question per difference that changes meaning. Group pure typo fixes into one
 - **Which steps are still open?** Options by count, each naming the step IDs and what it changes in every file.
 - **What does the open step still need?** For example connect, recheck, or both. Name the old and new wording.
 - **Which questions to the client survive?** Match the deck, keep all, or drop named ones. Dropped IDs are not reused.
-- **Fix house-word and punctuation slips in the person's edits?** Fix all, rules only, or leave their file alone. Quote each slip.
-- **Client asks for something a house rule hides.** For example the CFO asks "what will this cost per month?" while hours and rates never reach the client: first ask whether any figure may be shared at all (also when `costs` is excluded); if so, give a total or monthly usage estimate without rates (a figure the person has confirmed, never one you calculated, and never a total worked out from hours times rates), answer in the cover email or meeting instead, or make an exception for this pack (record who approved it).
+- **Fix house-word and punctuation slips in the person's edits?** Fix all, fix only house-word and punctuation slips, or leave their file alone. Quote each slip.
+- **Client asks for something a house rule hides.** For example the CFO asks "what will this cost per month?" while hours and rates never reach the client: first ask whether any figure may be shared at all (also when `costs` is excluded); if so, give a total or monthly usage estimate without rates (a figure the person has confirmed, never one you calculated, and never a total worked out from hours times rates), answer in the cover email or meeting instead, or make an exception for this pack (the person who owns the pack approves it; record who).
 - **Signers want different things.** For example one wants it short, the other wants every cost line: say which signer each part serves (short main document, costs appendix for the second signer), or ask which signer governs.
 - **Style precedence** (whenever a reference file is used, in any mode). When the reference file's font or colours conflict with the house rules: follow the house rules (Recommended when house rules exist and the person has not asked for the template), follow the reference for this file, or mix (name what comes from each).
-- **House word list.** Words that must not appear in client-facing files (for pack_check `--banned`), or none; skip when the overlay or the person already gave one.
+- **House word list and required words.** Ask both: banned words (for `--banned`) and words the house never drops (for `--required`).
+- **House word list (detail).** Words that must not appear in client-facing files (for pack_check `--banned`), or none; skip when the overlay or the person already gave one.
 - **Slides to keep** (restyle or refresh of a deck). Merged set, all slides restyled, or a named shorter set; with or without a title slide; speaker notes kept, dropped or rewritten.
 
 ## 3. Round 2: executive trim (not in a restyle)

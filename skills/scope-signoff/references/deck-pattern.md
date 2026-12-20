@@ -36,7 +36,7 @@ Today's date matters. If the last date is in the past, ask (round 1) whether to 
 
 ## 4. Building it
 
-**Refresh.** Save a dated copy, then edit the person's deck in place: replace paragraph text by setting the first run and clearing the others so run styling survives; if a paragraph mixes styles, edit only the run that changes. To recolour a shape, rewrite its fill's scheme colour; to copy a pill, copy its shape properties by name, not by position.
+**Refresh.** Save a dated copy, then edit the person's deck in place (unless the client has seen it: revisions.md section 2): replace paragraph text by setting the first run and clearing the others so run styling survives; if a paragraph mixes styles, edit only the run that changes. To recolour a shape, rewrite its fill's scheme colour; to copy a pill, copy its shape properties by name, not by position.
 
 **Restyle.** The style source is the reference file; the content source is the old deck. Copy the reference file, delete its slides' content (keep masters, layouts, theme, fonts, icons), and rebuild the content. "Keep the diagrams" means keep each diagram's structure, data, dates and labels; its shapes are redrawn in the new theme. If the reference belongs to another client or project, nothing of its text, names, logos, notes, footer or properties may remain: search for its names after the build (`pack_check.py --never`) and look for its logo in the render.
 

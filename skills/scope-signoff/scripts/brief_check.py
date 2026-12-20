@@ -144,6 +144,9 @@ def check(fields, decisions=None, today=None):
         if name == "style" and not re.search(r"\bbanned\s*:", value, re.I):
             problems.append((name, "no-banned", "add 'banned: <words>' (or 'banned: none') so the house word list is checked or stated as empty"))
             continue
+        if name == "style" and not re.search(r"\brequired\s*:", value, re.I):
+            problems.append((name, "no-required", "add 'required: <words>' (or 'required: none') for words the house never drops, so pack_check --required can search for them"))
+            continue
         if name == "dates" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\bsigned\b", value, re.I)):
             problems.append((name, "unconfirmed-dates", "dates must be the person's answer: ask, then mark confirmed (a date in a draft is context, not agreement; a date the client signed may be `known (source: signed v1)`)"))
             continue

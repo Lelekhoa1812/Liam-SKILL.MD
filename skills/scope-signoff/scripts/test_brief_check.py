@@ -22,7 +22,7 @@ FULL = {
     "dates": "delivery 1 week after approval",
     "costs": "usage on the client's own account",
     "length": "6 pages and 5 slides",
-    "style": "reference deck theme, footer text, no em dashes, banned: platform",
+    "style": "reference deck theme, footer text, no em dashes, banned: platform, required: none",
     "never-send": "\"Sam Lee\", \"Project Falcon\"; hours, rates and margin figures",
     "release-gate": "reviewer first, then the director",
     "handoff": "the person attaches and sends",
@@ -153,7 +153,7 @@ class RoundTwoGates(unittest.TestCase):
         self.assertEqual(run(brief({"mode": "refresh"}) + "\n- **D1** [locked]: q -> yes keep two steps (files: doc) (20 Dec 2026)").returncode, 0)
 
     def test_overlay_house_rules_pass_and_placeholders_block(self):
-        text = brief({"style": "Montserrat, footer text, banned: platform (source: overlay house rules)"}).replace("- **style** [confirmed]", "- **style** [known]")
+        text = brief({"style": "Montserrat, footer text, banned: platform, required: none (source: overlay house rules)"}).replace("- **style** [confirmed]", "- **style** [known]")
         self.assertEqual(run(text).returncode, 0, run(text).stdout)
         self.assertIn("placeholder", run(brief({"client": "<client>"})).stdout)
 
@@ -255,7 +255,7 @@ class RoundTenGates(unittest.TestCase):
 
     def test_style_must_state_banned_words_or_none(self):
         self.assertIn("no-banned", run(brief({"style": "reference deck theme, footer text"})).stdout)
-        self.assertEqual(run(brief({"style": "reference deck theme, banned: none"})).returncode, 0)
+        self.assertEqual(run(brief({"style": "reference deck theme, banned: none, required: none"})).returncode, 0)
 
     def test_bare_after_is_not_a_date_rule(self):
         self.assertIn("no-measure", run(brief({"dates": "after the council budget meeting"})).stdout)
@@ -272,7 +272,7 @@ class RoundElevenGates(unittest.TestCase):
         self.assertEqual(run(brief({"signers": "client to name at signing; supplier director Jo Smith"})).returncode, 0)
 
     def test_banned_none_needs_a_confirmed_style(self):
-        text = brief({"style": "reference deck theme, banned: none (source: reference deck)"}).replace("- **style** [confirmed]", "- **style** [known]")
+        text = brief({"style": "reference deck theme, banned: none, required: none (source: reference deck)"}).replace("- **style** [confirmed]", "- **style** [known]")
         self.assertIn("banned-none", run(text).stdout)
 
     def test_one_letter_locked_answer_fails(self):
@@ -428,6 +428,11 @@ class RoundNineteenGates(unittest.TestCase):
     def test_confirmed_decision_waits_for_lock(self):
         text = brief() + "\n- **D1** [confirmed]: which reviewer -> Sam (files: email) (2026-12-20)"
         self.assertIn("settled in the lock call", run(text).stdout)
+
+
+class RoundTwentyGates(unittest.TestCase):
+    def test_style_needs_a_required_part(self):
+        self.assertIn("no-required", run(brief({"style": "reference deck theme, banned: none"})).stdout)
 
 
 if __name__ == "__main__":

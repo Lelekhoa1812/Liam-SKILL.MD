@@ -26,7 +26,7 @@ Rules:
 
 - Words from other trackers map on: "in progress" and "blocked" are Finishing; "done" is Works today only with the evidence above. A step blocked on something the client supplies stays in scope as Finishing, names the ask ("waiting on A1"), and its done-when starts the clock from that input.
 
-- Order, least to most finished: Gathering context, Changes requested, Finishing, For sign-off, Works today. A returned No therefore always shows on the project pill. Steps use the same words. A project's status is its least-finished step's status. A step not started counts as Gathering context only when the project has no built step; otherwise the project is Finishing and the step shows the pill Finishing with its ID named as open. A step built but not yet seen running is Finishing.
+- Order, least to most finished: Gathering context, Changes requested, Finishing, For sign-off, Works today. A returned No therefore always shows on the project pill; a scope change the person relays after signature shows Changes requested on its project until the new wording is agreed. Steps use the same words. A project's status is its least-finished step's status. A step not started counts as Gathering context only when the project has no built step; otherwise the project is Finishing and the step shows the pill Finishing with its ID named as open. A step built but not yet seen running is Finishing.
 - Project statuses (this table) and wave outcomes (section 2) are two separate colour sets with separate legends. Red is Gathering context on a pill and First build on a wave bar; the legend on each slide says which.
 - A project with some steps built and some not started or blocked is Finishing, not Gathering context: Gathering context means no agreed scope yet. A project that is built but not agreed is For sign-off only when the client has seen it; otherwise it is Finishing.
 - "Mostly built" in notes is Finishing, never Works today. If no source names the open steps, ask the person to name them (or point to the ticket list) as a decision; never invent them.
@@ -69,7 +69,7 @@ Use line icons from the template or one consistent icon set. Never emoji. Every 
 
 Take colours from the template's theme slots, not hard-coded values, so a restyle carries them, except the status colours: green, amber, red and grey keep the fixed meanings of section 1 whatever the theme maps. If the template gives none, or a reference theme maps its slots differently, map by role and check each by eye:
 
-| Role | Theme slot | Neutral default (replace with the house palette, except the three status rows: accent 2 green, accent 5 red and accent 6 amber keep their hex values in every template) |
+| Role | Theme slot | Neutral default (replace with the house palette, except the three status rows (accent 2 green, accent 5 red, accent 6 amber) and the grey of the Planned and Later phase labels, which keep their hex values in every template; a theme that clashes with them is asked, not applied) |
 | --- | --- | --- |
 | Primary, milestones, key numbers | accent 1 | blue `#125DE8` |
 | Works today, built | accent 2 | green `#199367` |
