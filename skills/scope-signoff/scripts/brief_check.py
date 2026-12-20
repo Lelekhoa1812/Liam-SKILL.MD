@@ -150,8 +150,8 @@ def check(fields, decisions=None, today=None):
         if name == "signers" and not re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b|at signing|names? (?:at|to be given at) signing|no signature", value):
             problems.append((name, "role-only", "name each signer, or write 'name at signing' for a party that fills it in then"))
             continue
-        if name == "costs" and status != "confirmed":
-            problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough"))
+        if name == "costs" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\bsigned\b", value, re.I)):
+            problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough (costs the client already signed may be `known (source: signed file)`)"))
             continue
         if name == "projects":
             low = value.lower()
@@ -184,8 +184,8 @@ def check(fields, decisions=None, today=None):
                 has_measure = has_measure or bool(words & OBSERVABLE)
             if name == "dates":
                 # a bare "after" or "before" is not a rule: the trigger must be one the supplier controls
-                has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates\b", value.lower())) or bool(re.search(r"\bkeep(?:ing)?\s+(?:the\s+)?(?:signed\s+|v\d+\s+|existing\s+|current\s+)?dates\b", value.lower()))
-            if name == "decision" and re.search(r"\bno re-?sign\b|\bgoverns\b|\bno decision\b", value.lower()):
+                has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates?\b", value.lower())) or bool(re.search(r"\bkeep(?:ing)?\s+(?:the\s+)?(?:signed\s+|v\d+\s+|existing\s+|current\s+)?dates\b", value.lower()))
+            if name == "decision" and re.search(r"\bno re-?sign\b|\bgoverns\b|\bno decision\b|\bno (?:calendar )?dates?\b", value.lower()):
                 has_measure = True
             if not has_measure:
                 problems.append((name, "subjective" if words & SUBJECTIVE else "no-measure",

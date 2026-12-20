@@ -376,5 +376,15 @@ class RoundSixteenGates(unittest.TestCase):
         self.assertIn("short", out.stderr)
 
 
+class RoundSeventeenGates(unittest.TestCase):
+    def test_signed_costs_source_is_accepted(self):
+        text = brief().replace("- **costs** [confirmed]", "- **costs** [known]")
+        text = text.replace(brief().split("- **costs** [confirmed]: ")[1].splitlines()[0], "no cost lines (source: signed file)")
+        self.assertNotIn("not-confirmed", run(text).stdout)
+
+    def test_decision_may_say_no_calendar_date(self):
+        self.assertNotIn("no-measure", run(brief({"decision": "approve the scope; no calendar date"})).stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
