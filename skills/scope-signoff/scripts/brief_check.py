@@ -132,6 +132,9 @@ def check(fields, decisions=None, today=None):
         if name == "never-send" and not re.search(r"[\"\u201c][^\"\u201d]+[\"\u201d]|\bnone\b", value, re.I):
             problems.append((name, "no-terms", "list the literal terms in quotes (each internal name, other clients' names, code names) so pack_check --never can search them, or write 'none'"))
             continue
+        if name == "style" and not re.search(r"\bbanned\s*:", value, re.I):
+            problems.append((name, "no-banned", "add 'banned: <words>' (or 'banned: none') so the house word list is checked or stated as empty"))
+            continue
         if name == "costs" and status != "confirmed":
             problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough"))
             continue
@@ -162,8 +165,9 @@ def check(fields, decisions=None, today=None):
             has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & RULE_WORDS) or "approval" in words or bool(words & number_words)
             if name == "done-when":
                 has_measure = has_measure or bool(words & OBSERVABLE)
-            if name == "dates" and re.search(r"\bno (calendar )?dates\b", value.lower()):
-                has_measure = True
+            if name == "dates":
+                # a bare "after" or "before" is not a rule: the trigger must be one the supplier controls
+                has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates\b", value.lower()))
             if not has_measure:
                 problems.append((name, "subjective" if words & SUBJECTIVE else "no-measure",
                                  "give a number, a date, a named test set, an observable result or a rule such as '1 week after approval'"))
@@ -172,6 +176,8 @@ def check(fields, decisions=None, today=None):
             problems.append((did, status, "ask it again or mark it locked, superseded or dropped; a skipped question is not a yes"))
         elif status in ("dropped", "superseded") and not re.search(r"\((?:by D\d+|skipped at lock|person's action|reason:[^)]+)\)", value, re.I):
             problems.append((did, "no-reason", "say why in brackets: (skipped at lock), (person's action), (reason: ...) or (by Dn)"))
+        elif status == "locked" and not re.search(r"->\s*[^\s(]", value):
+            problems.append((did, "no-answer", "record the answer after '->' (the option the person clicked, or their words)"))
         elif status == "locked" and "(files:" not in value.lower():
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
         elif status == "locked" and not (DATE_ISO.search(value) or DATE_TEXT.search(value)):

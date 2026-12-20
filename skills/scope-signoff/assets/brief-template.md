@@ -34,7 +34,7 @@ Status is `known` (a source says so: end the value with `(source: <file, slide o
 ## Delivery
 
 - **length** [unknown]: a page or slide count for each output
-- **style** [unknown]: template or reference file, fonts and colours, footer text, words that are banned or required
+- **style** [unknown]: template or reference file, fonts and colours, footer text, and `banned: <words>` (or `banned: none`) for the house word list; required words too
 - **never-send** [unknown]: the literal terms that must not appear in client-facing files (each internal person's name, other clients' names, internal product code names), then the categories (hours, rates, internal notes); the literal terms feed `pack_check.py --never`
 - **release-gate** [unknown]: who reviews first, who decides when it goes, and what is waiting on whom
 - **handoff** [unknown]: who attaches, shares and sends, and what you must not do for them

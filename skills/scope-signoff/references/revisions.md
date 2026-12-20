@@ -20,18 +20,18 @@ Read the returned file or the doc copy, and make one ledger line for each of the
 | A blank row | Not agreed. Blank is never a yes | Ask again in v2, ask in the email |
 | An unanswered question | Still open | Keep it in v2 with the same ID, propose an answer for them to confirm |
 | A new request inside the agreed projects | Scope change | Add as a new step with the next free ID, or mark it as a later wave |
-| A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase |
+| A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase (see "Later phase" in status-and-symbols.md) |
 | A comment on wording only | Edit | Apply, list in "What changed" |
 
 Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. A date the client gives in their reply (for example "we sign on 15 January") is a fact about the client, not a date you propose: put it in the ledger as `proposed (client's date, source: their email)`, ask the person to confirm it in the lock question, and then state it in the pack as the client's date. The rule against defaulting dates covers dates the supplier would be committing to, not dates the client gives. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
 
 ## 2. Building the next version
 
-- **Version label.** Title line and file name carry the version: "v2", plus the date. Keep v1 untouched.
-- **What changed.** Add a short table after "How to read": ID, change, why (the client's comment or a decision). Only changes the client will notice; skip typo fixes.
+- **Version label.** Title line and file name carry the version: "v2", plus the date. A version the client has seen or signed is frozen: keep v1 untouched, and give a copy the client has seen (a shared doc copy, for example) a new copy with its own link for v2. In-place updates in section 4 apply only to drafts the client has not seen.
+- **What changed.** Add a short table after "How to read": ID, change, why (the client's comment or a decision). Only changes the client will notice. A typo fix is a spelling, punctuation or capitalisation change that touches no meaning, ID, status, count, date or ask: leave it out of this table and name it in the hand-over. Any other wording edit is listed.
 - **IDs.** Keep every ID the client has seen. A dropped step keeps its number in "What changed" as dropped; never reuse it.
 - **Status.** Rows the client returned are Changes requested until the new wording is agreed. See status-and-symbols.md.
-- **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over.
+- **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over. Until v2 is signed, v1 governs: say so in the wording and confirm it with the person. A typo-only change needs no new version or re-sign; ask whether to keep the label. A restyle with no content change keeps the version label and signature table: put the restyle date on the cover and ask whether a re-sign is needed.
 - **Who sees it first.** The release gate from the brief applies again. A pack that has been to the client once still goes to the reviewer first unless the person says otherwise.
 
 ### Adding a project
@@ -48,11 +48,11 @@ When the client drops a project, first map their words ("project 2", "the invest
 
 ### Carrying the brief forward
 
-A v2 or follow-up starts from the locked brief of the last build: copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them. If the last locked brief or the v1 files cannot be found, say so and treat the round as a refresh: rebuild the brief from the files you do have and ask.
+A v2 or follow-up starts from the locked brief of the last build, kept in the pack folder as `brief-locked.md` (ask once where the pack folder is if you cannot find it): copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them. If the last locked brief or the v1 files cannot be found, say so and treat the round as a refresh: rebuild the brief from the files you do have and ask.
 
 ## 3. Follow-up changes after delivery
 
-A short message after delivery ("make 2C red", "shorter", "move that up") is a change request, not a new pack.
+A short message after delivery ("make 2C red", "shorter", "move that up") is a change request, not a new pack. A follow-up asks only the questions that change the files it touches: fields it does not touch keep their last locked status and are not re-asked, and the gate runs on the carried brief. A judgement word such as "shorter" is asked for a measure only when the cut would remove a fact the pack states; otherwise propose a size and show the result. An email output counts parts, not paragraphs: name the part by its number in decision-interview.md section 6 and set its length as a word count. Render only what changed, and say the rest was not re-checked.
 
 1. **Find every place it could apply.** For "make 2C red": the 2C bar on the timeline, the 2C pill on the overview, the 2C project slide's accents, the document's status column. List them.
 2. **It is already true** (2C is already red because Gathering context is red): say so, show where, and ask what they see that differs, with a screenshot if they have one. Do not change something else to have done something.
@@ -70,6 +70,6 @@ Before changing the doc copy, save its current text as a dated file; it is the n
 
 - Read every open comment before rebuilding the doc copy. Each unresolved comment is a ledger line; quote it.
 - Rebuilding must not delete open comments. If a rebuild would remove the text a comment anchors to, keep that block or ask.
-- Update the same doc in place. Never replace it with a new doc unless the person asks: the link may already be with a reviewer.
+- Update the same doc in place while it is a draft the client has not seen. Never replace it with a new doc unless the person asks: the link may already be with a reviewer. A copy the client has seen or signed is frozen (section 2): a v2 is a new copy with its own link.
 - Read the doc's current revision just before writing and write with it (if no tool exposes a revision, re-read the doc immediately before writing and compare), so an edit made by someone else in between fails loudly instead of being overwritten. If it fails, re-read, re-diff and ask about the new changes.
 - Access for other people (a colleague, the reviewer) is the person's action unless a tool you have can share that doc and they asked in their own words. Work out where the doc lives from its link, find the colleague's address as for the reviewer (decision-interview.md round 3), and confirm who and what access level first. Say plainly when no tool can, and give the steps.

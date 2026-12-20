@@ -31,7 +31,9 @@ Rules:
 - A project with some steps built and some not started or blocked is Finishing, not Gathering context: Gathering context means no agreed scope yet. A project that is built but not agreed is For sign-off only when the client has seen it; otherwise it is Finishing.
 - "Mostly built" in notes is Finishing, never Works today. If no source names the open steps, ask the person to name them (or point to the ticket list) as a decision; never invent them.
 - A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
-- A Gathering context project is red everywhere: bar, pill, accent chips and headings on its own slide. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
+- A Gathering context project is red everywhere except the overview's progress bar, which it does not have (deck-pattern.md section 1): its pill, accent chips and headings on its own slide are red. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
+
+- **Later phase is a label, not a status.** A project whose scope is agreed but moves out of this sign-off is shown with a grey outline label "Later phase" (never Gathering context, which means no agreed scope), has no progress bar, no confirm table and no workshop section, and appears in What changed as moved. Its wave bar, if any, is Planned.
 
 ## 2. Wave outcomes on the timeline
 

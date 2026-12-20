@@ -22,7 +22,7 @@ FULL = {
     "dates": "delivery 1 week after approval",
     "costs": "usage on the client's own account",
     "length": "6 pages and 5 slides",
-    "style": "reference deck theme, footer text, no em dashes",
+    "style": "reference deck theme, footer text, no em dashes, banned: platform",
     "never-send": "\"Sam Lee\", \"Project Falcon\"; hours, rates and margin figures",
     "release-gate": "reviewer first, then the director",
     "handoff": "the person attaches and sends",
@@ -115,12 +115,12 @@ class Gates(unittest.TestCase):
 
     def test_decision_ledger(self):
         base = brief()
-        self.assertEqual(run(base + "\n- **D1** [locked]: two steps to finish (files: doc, deck) (2026-12-20)").returncode, 0)
+        self.assertEqual(run(base + "\n- **D1** [locked]: q -> a two steps to finish (files: doc, deck) (2026-12-20)").returncode, 0)
         r = run(base + "\n- **D1** [skipped]: which reviewer")
         self.assertEqual(r.returncode, 1)
         self.assertIn("D1", r.stdout)
-        self.assertIn("no-files", run(base + "\n- **D2** [locked]: drop the cut-offs (2026-12-20)").stdout)
-        self.assertIn("no-date", run(base + "\n- **D2** [locked]: drop the cut-offs (files: doc)").stdout)
+        self.assertIn("no-files", run(base + "\n- **D2** [locked]: q -> a drop the cut-offs (2026-12-20)").stdout)
+        self.assertIn("no-date", run(base + "\n- **D2** [locked]: q -> a drop the cut-offs (files: doc)").stdout)
         self.assertEqual(run(base + "\n- **D3** [superseded]: three steps (by D4)").returncode, 0)
 
 
@@ -150,10 +150,10 @@ class RoundTwoGates(unittest.TestCase):
     def test_refresh_needs_decisions(self):
         r = run(brief({"mode": "refresh"}))
         self.assertIn("ledger", r.stdout)
-        self.assertEqual(run(brief({"mode": "refresh"}) + "\n- **D1** [locked]: keep two steps (files: doc) (20 Dec 2026)").returncode, 0)
+        self.assertEqual(run(brief({"mode": "refresh"}) + "\n- **D1** [locked]: q -> a keep two steps (files: doc) (20 Dec 2026)").returncode, 0)
 
     def test_overlay_house_rules_pass_and_placeholders_block(self):
-        text = brief({"style": "Montserrat, footer text (source: overlay house rules)"}).replace("- **style** [confirmed]", "- **style** [known]")
+        text = brief({"style": "Montserrat, footer text, banned: platform (source: overlay house rules)"}).replace("- **style** [confirmed]", "- **style** [known]")
         self.assertEqual(run(text).returncode, 0, run(text).stdout)
         self.assertIn("placeholder", run(brief({"client": "<client>"})).stdout)
 
@@ -185,7 +185,7 @@ class RoundTwoGates(unittest.TestCase):
         self.assertIn("no-rows", run(brief({"projects": "1A changes requested, 1B gathering context"})).stdout)
 
     def test_mode_with_colon_and_yearless_dates(self):
-        self.assertEqual(run(brief({"mode": "returned: client rejected project 2"}) + "\n- **D1** [locked]: x (files: doc) (2026-12-20)").returncode, 0)
+        self.assertEqual(run(brief({"mode": "returned: client rejected project 2"}) + "\n- **D1** [locked]: q -> a x (files: doc) (2026-12-20)").returncode, 0)
         b = brief({"dates": "sign 15 January, then 1 week after approval"})
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
             fh.write(b)
@@ -212,7 +212,7 @@ class RoundTwoGates(unittest.TestCase):
             os.unlink(fh.name)
 
     def test_follow_up_mode_and_run_log_evidence(self):
-        text = brief({"mode": "follow-up: make 2C red", "projects": "1A works today (run log, 3 March), 1B gathering context"}) + "\n- **D1** [locked]: x (files: deck) (2026-12-20)"
+        text = brief({"mode": "follow-up: make 2C red", "projects": "1A works today (run log, 3 March), 1B gathering context"}) + "\n- **D1** [locked]: q -> a x (files: deck) (2026-12-20)"
         r = run(text)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("decision", run(brief({"mode": "follow-up"})).stdout)
@@ -245,6 +245,22 @@ class RoundTwoGates(unittest.TestCase):
 
     def test_unknown_mode(self):
         self.assertIn("unknown-mode", run(brief({"mode": "rewrite"})).stdout)
+
+
+class RoundTenGates(unittest.TestCase):
+    def test_locked_line_must_record_the_answer(self):
+        base = brief({"mode": "refresh"})
+        self.assertIn("no-answer", run(base + "\n- **D1** [locked]: keep two steps (files: doc) (2026-12-20)").stdout)
+        self.assertEqual(run(base + "\n- **D1** [locked]: steps -> keep two (files: doc) (2026-12-20)").returncode, 0)
+
+    def test_style_must_state_banned_words_or_none(self):
+        self.assertIn("no-banned", run(brief({"style": "reference deck theme, footer text"})).stdout)
+        self.assertEqual(run(brief({"style": "reference deck theme, banned: none"})).returncode, 0)
+
+    def test_bare_after_is_not_a_date_rule(self):
+        self.assertIn("no-measure", run(brief({"dates": "after the council budget meeting"})).stdout)
+        self.assertEqual(run(brief({"dates": "delivery 1 week after approval"})).returncode, 0)
+        self.assertEqual(run(brief({"dates": "two weeks after access is in place"})).returncode, 0)
 
 
 if __name__ == "__main__":
