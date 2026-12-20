@@ -23,7 +23,7 @@ Read the returned file or the doc copy, and make one ledger line for each of the
 | A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase |
 | A comment on wording only | Edit | Apply, list in "What changed" |
 
-Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. A date the client gives in their reply (for example "we sign on 15 January") is a proposed change until the person confirms it; the pack then states it as the client's date. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
+Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. A date the client gives in their reply (for example "we sign on 15 January") is a fact about the client, not a date you propose: put it in the ledger as `proposed (client's date, source: their email)`, ask the person to confirm it in the lock question, and then state it in the pack as the client's date. The rule against defaulting dates covers dates the supplier would be committing to, not dates the client gives. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
 
 ## 2. Building the next version
 
@@ -34,13 +34,21 @@ Also check: who answered (the signer or someone else), and whether any Yes was c
 - **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over.
 - **Who sees it first.** The release gate from the brief applies again. A pack that has been to the client once still goes to the reviewer first unless the person says otherwise.
 
+### Adding a project
+
+A project added after sign-off or between versions is one ledger line, and the person decides its status, IDs (next free number, never reusing a removed one), steps, done-when lines, asks and timeline row. Take the status from evidence (status-and-symbols.md: a partly built project is Finishing and names its open steps). Apply it to every file: summary, its part and confirm table, overview, timeline, its slide, counts, sign-off wording and cover email. If the deck then passes the slide target, ask which to merge.
+
+### Reading tracked suggestions
+
+Read the doc copy with suggestions shown, and diff the baseline against the text with every suggestion rejected (the pre-review text) so each suggestion appears as a difference. Export the doc copy to a file (docx or text) before running pack_check; if no export is possible, say the copy was not checked.
+
 ### Removing a project
 
-When the client drops a project, make one ledger line for it and apply it everywhere: the summary table, its part and confirm table, its asks, its rows in the timeline and overview, its slide, the sign-off wording (the IDs signed no longer include it), every count ("two projects"), and the cover email. Keep its IDs in "What changed" as removed; never renumber the rest. A drop by email or call, not in the document, is still a decision: record who said it and when. Ask whether the removed project goes to "Not included, can be scoped separately" or disappears. Projects the client did not mention keep their status; confirm that in the lock question.
+When the client drops a project, make one ledger line for it and apply it everywhere: the summary table, its part and confirm table, its asks, its rows in the timeline and overview, its slide, the sign-off wording (the IDs signed no longer include it), every count ("two projects"), and the cover email. Keep its IDs in "What changed" as removed; never renumber the rest. A drop by email or call, not in the document, is still a decision: record who said it and when. Ask whether the removed project goes to "Not included, can be scoped separately", is named as a possible later phase, or disappears. Projects the client did not mention keep their status; confirm that in the lock question.
 
 ### Carrying the brief forward
 
-A v2 or follow-up starts from the locked brief of the last build: copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them.
+A v2 or follow-up starts from the locked brief of the last build: copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them. If the last locked brief or the v1 files cannot be found, say so and treat the round as a refresh: rebuild the brief from the files you do have and ask.
 
 ## 3. Follow-up changes after delivery
 

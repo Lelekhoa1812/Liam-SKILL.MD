@@ -30,7 +30,7 @@ Status words, pill styles, wave outcome colours, symbols, theme slots and legend
 
 Pick the first and last date, then set pixels per day from the width: `x = x0 + (date - first) * width / days`. Tick the weeks plus the last date. Place diamonds at the same function. Row height about 0.8 in, bar height 0.34 in, bar label 11 pt bold. A right-edge milestone label aligns right so it stays on the slide.
 
-**No calendar dates.** If the brief says "no calendar dates", the timeline uses a sequence axis: waves in order, then rule-based waves from week 0 = sign-off. Diamonds mark events (sign-off, access in place, workshop) with no date labels. Version and signature dates on documents are not milestones and stay. Past waves kept as history may keep their dates, marked "(history)", beside the sequence axis.
+**No calendar dates.** If the brief says "no calendar dates", the timeline uses a sequence axis: waves in order, then rule-based waves from week 0 = sign-off. Diamonds mark events (sign-off, access in place, workshop) with no date labels. Version and signature dates on documents are not milestones and stay. One calendar date given by the client (a sign date) with rule-based waves after it puts the date on the axis as the start and uses the rule-based layout from it. Past waves kept as history may keep their dates, marked "(history)", beside the sequence axis.
 
 Today's date matters. If the last date is in the past, ask (round 1) whether to extend the axis to show what comes next, label the slide as history, or switch to rule-based waves. With rule-based waves draw the axis in weeks from the start condition ("week 0 = sign-off") and label it so; never invent calendar dates. Draw a today line on a dated axis when any milestone is past.
 

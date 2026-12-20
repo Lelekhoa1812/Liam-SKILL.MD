@@ -17,8 +17,8 @@ One word per state, the same in the document's status column, the deck's pills a
 | Status | Means | Evidence needed | Colour | Pill |
 | --- | --- | --- | --- | --- |
 | Works today | Built and in use; nothing open | Someone saw it run: a demo, a run log, or a named person confirmed | green | solid green |
-| For sign-off | Built as the client asked; waiting for their sign-off | As Works today, plus the client has not yet signed | green | green outline, dashed |
-| Finishing | Mostly works; named steps still open | The open steps by ID | amber | solid amber |
+| For sign-off | Built as the client asked; waiting for their sign-off | Someone saw it run (name who and when), and the client has seen it and has not yet signed | green | green outline, dashed |
+| Finishing | Some steps work, named steps still open (the project is not yet agreed as a whole) | The open steps by ID | amber | solid amber |
 | Gathering context | No agreed scope yet; a workshop or more information comes first | The next meeting or question | red | solid red |
 | Changes requested | The client returned it with a No or a comment | The returned rows by ID | amber | amber outline |
 

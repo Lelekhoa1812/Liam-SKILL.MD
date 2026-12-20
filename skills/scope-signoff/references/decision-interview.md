@@ -21,13 +21,13 @@ The brief probe in `brief-probe.md` runs first and settles the reader, decision,
 
 Use the structured question tool (for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor; without one, ask in one numbered chat message and wait), at most four questions a call, recommended option first with "(Recommended)". Each question names the items in it, because the person may see only the dialog. Describe the consequence of each option in one line. Stop after the call and wait. Handle skips, free text and refusals as in `brief-probe.md` section 5.
 
-## 2. Round 1: reconcile
+## 2. Reconcile (interview round 1; in a refresh, put these questions in the first grilling call, ahead of the other grill questions)
 
 One question per difference that changes meaning. Group pure typo fixes into one question. Typical ones:
 
 - **Past dates.** Any milestone before today: extend the axis with dates the person gives or a source holds (never invented), label it as history, or switch to rule-based waves.
 
-- **Which file wins?** When two decks, or a deck and the document, disagree: the newest edited file, the document, or decide per difference. Name both wordings.
+- **Which file wins?** When two decks, or a deck and the document, disagree: a file the person edited by hand, the document, or decide per difference. Name both wordings. A reviewer's edit is never the default winner: it is a proposal the person decides (revisions.md).
 - **Which steps are still open?** Options by count, each naming the step IDs and what it changes in every file.
 - **What does the open step still need?** For example connect, recheck, or both. Name the old and new wording.
 - **Which questions to the client survive?** Match the deck, keep all, or drop named ones. Dropped IDs are not reused.
