@@ -12,6 +12,8 @@ docx or pptx is a zip of XML). Reports, per file and location:
   em-dash     an em dash, when --no-em-dash is given
   punctuation doubled full stops or question marks, a space before a comma
   question    a line that reads as a question but does not end with "?"
+  rate        with --no-rates: an hourly or daily rate or hours estimate
+              ("$150/h", "day rate", "40 hours")
   filename    a file name with : ? * < > | " or a backslash
   placeholder template text left in (<client>, TODO, TBD, XX, lorem)
   count       the same counted thing ("steps to finish") with different
@@ -41,12 +43,23 @@ COUNT = re.compile(
     r"(\s+(?:(?:are|is)\s+)?(?:still\s+)?(?:to finish|left|remaining|to go|outstanding|open|to build))?\b",
     re.I,
 )
+COUNT_IN = re.compile(
+    r"\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+"
+    r"(steps?|parts?|items?|questions?|asks?|slides?)\s+(?:in|for)\s+(\d{1,2}[A-Z])\b",
+    re.I,
+)
 ID = re.compile(r"\b(?:\d{1,2}[A-Z]\.\d{1,2}|A\d{1,2}|Q\d{1,2}|D\d{1,2})\b")
 QUESTION_START = re.compile(
     r"^(?:\d{1,2}[A-Z]\.\d{1,2}\s+|[AQD]\d{1,2}\s+)?(should|do|does|did|is|are|can|could|will|would|have|has)\s+(you|we|it|this|they|the|your|our|there|a|an)\b",
     re.I,
 )
 PLACEHOLDER = re.compile(r"<(client|supplier|engine|provider|project|date|name)>|\bTODO\b|\bTBD\b|\bXX+\b|lorem ipsum", re.I)
+RATE = re.compile(
+    r"[$\u00a3\u20ac]\s?\d[\d,.]*\s*(?:/|per\s+)(?:h|hr|hour|day|d)\b"
+    r"|\b(?:day|hourly|daily)\s+rates?\b"
+    r"|\b\d+(?:\.\d+)?\s*(?:hours|hrs|person[- ]days|man[- ]days)\b",
+    re.I,
+)
 DOUBLE = re.compile(r"(?<!\.)\.\.(?!\.)|\?\?|\s,")
 
 
@@ -125,7 +138,7 @@ def to_int(word):
     return NUMBER_WORDS.get(word.lower(), None) if not word.isdigit() else int(word)
 
 
-def check(files, banned, no_em_dash, never=()):
+def check(files, banned, no_em_dash, never=(), no_rates=False):
     findings = []
     counts = {}
     ids = {}
@@ -143,11 +156,13 @@ def check(files, banned, no_em_dash, never=()):
             for term in never:
                 if re.search(r"\b%s\b" % re.escape(term.lower()), low):
                     findings.append(("never", where, "'%s' in: %s" % (term, text[:90])))
-            if not loc.startswith("slide") and not loc.startswith("para") and not loc.startswith("line"):
+            if loc.startswith(("notes", "comment", "property")):
                 continue  # notes, comments and properties: only the never list applies
             for word in banned:
                 if re.search(r"\b%s\b" % re.escape(word.lower()), low):
                     findings.append(("banned", where, "'%s' in: %s" % (word, text[:90])))
+            if no_rates and RATE.search(text):
+                findings.append(("rate", where, text[:90]))
             if no_em_dash and "\u2014" in text:
                 findings.append(("em-dash", where, text[:90]))
             if DOUBLE.search(text):
@@ -165,6 +180,13 @@ def check(files, banned, no_em_dash, never=()):
                 key = m.group(2).lower().split()[-1].rstrip("s") + (" still open" if suffix else "")
                 if m.group(3):
                     counts.setdefault(key, {}).setdefault(n, []).append(where)
+            for m in COUNT_IN.finditer(text):
+                n = to_int(m.group(1))
+                if n is not None:
+                    key = "%s in %s" % (m.group(2).lower().rstrip("s"), m.group(3).upper())
+                    counts.setdefault(key, {}).setdefault(n, []).append(where)
+            if not loc.startswith(("slide", "para", "line")):
+                continue  # headers, footers, masters: style checks only, no IDs or counts
             ids[name] |= set(ID.findall(text))
     for key, by_n in sorted(counts.items()):
         if len(by_n) > 1:
@@ -188,12 +210,13 @@ def main(argv):
     ap.add_argument("--banned", default="", help="comma-separated banned words, from the house style")
     ap.add_argument("--never", default="", help="comma-separated terms that must never reach the client (internal names, other clients)")
     ap.add_argument("--no-em-dash", action="store_true", help="flag em dashes")
+    ap.add_argument("--no-rates", action="store_true", help="flag hourly or daily rates and hour estimates")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
     args = ap.parse_args(argv)
     banned = [w.strip() for w in args.banned.split(",") if w.strip()]
     try:
         never = [w.strip() for w in args.never.split(",") if w.strip()]
-        findings = check(args.files, banned, args.no_em_dash, never)
+        findings = check(args.files, banned, args.no_em_dash, never, args.no_rates)
     except (OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2

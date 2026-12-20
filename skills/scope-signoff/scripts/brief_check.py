@@ -31,6 +31,7 @@ REQUIRED = [
     "client", "mode", "outputs",
 ]
 CORE = {"client", "mode", "audience", "outputs", "never-send", "release-gate", "handoff", "style"}
+EXCLUDABLE = {"costs", "tone", "risks"}
 MODES = {"new", "refresh", "restyle", "returned", "follow-up"}
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 OBSERVABLE = {"appears", "appear", "shows", "show", "passes", "pass", "matches", "match", "none", "every", "each", "all",
@@ -44,7 +45,7 @@ SUBJECTIVE = {
 }
 LINE = re.compile(r"^\s*-\s+\*\*([a-z][a-z-]*)\*\*\s*\[([a-z]+)\]\s*:\s*(.*)$")
 DECISION = re.compile(r"^\s*-\s+\*\*(D\d+)\*\*\s*\[([a-z]+)\]\s*:\s*(.*)$")
-PENDING = re.compile(r"\b(tbc|tbd|tba|to be (?:named|confirmed|decided|agreed)|to confirm|not sure|unknown)\b", re.I)
+PENDING = re.compile(r"\b(tbc|tbd|tba|to be (?:named|confirmed|decided|agreed)|to confirm|not (?:yet )?(?:sure|confirmed|verified|checked)|unconfirmed|unverified|unknown)\b", re.I)
 RULE_WORDS = {"after", "within", "once", "before", "weekly", "monthly", "week", "weeks", "day", "days"}
 DECISION_OK = ("locked", "superseded", "dropped")
 DATE_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
@@ -88,11 +89,13 @@ def check(fields, decisions=None, today=None):
             problems.append((name, "missing", "add the line to the brief"))
             continue
         status, value = fields[name]
-        if status == "na":
-            if name in CORE:
-                problems.append((name, "na", "this field applies in every mode: fill it"))
+        if status in ("na", "excluded"):
+            if status == "excluded" and name not in EXCLUDABLE:
+                problems.append((name, "excluded", "only costs, tone or risks can be left out at the lock; this field is needed for sign-off"))
+            elif name in CORE:
+                problems.append((name, status, "this field applies in every mode: fill it"))
             elif not value:
-                problems.append((name, "na", "say why it does not apply, for example 'deck-only restyle'"))
+                problems.append((name, status, "say why: 'deck-only restyle' for na, 'skipped at lock, left out of the pack' for excluded"))
             continue
         if status not in ("known", "confirmed"):
             problems.append((name, status, "ask the person, or cite a source, then mark known or confirmed"))
@@ -115,25 +118,34 @@ def check(fields, decisions=None, today=None):
         if name == "mode" and value.split()[0].lower().strip(".,;") not in MODES:
             problems.append((name, "unknown-mode", "use one of: " + ", ".join(sorted(MODES))))
             continue
+        if name == "costs" and status != "confirmed":
+            problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough"))
+            continue
         if name == "projects":
             low = value.lower()
             if "finishing" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
                 problems.append((name, "no-open-steps", "a Finishing project names its open steps by ID (for example 1B.2, 1B.3)"))
                 continue
-            if "works today" in low and not re.search(r"\b(demo|demoed|run|ran|seen|saw|confirmed|log|used|in use|live)\b", low):
-                problems.append((name, "no-evidence", "Works today needs evidence: a demo, a run, or who confirmed it"))
+            if "changes requested" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
+                problems.append((name, "no-rows", "Changes requested names the returned rows by ID"))
                 continue
-        if name == "tone" and not re.search(r"[\"\u201c\u2018']", value):
+            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off)\b", low):
+                problems.append((name, "no-evidence", "Works today and For sign-off need evidence: who saw it work (a demo, a confirmed run) and when"))
+                continue
+        if name == "tone" and not re.search(r"[\"\u201c\u2018]|(?:^|\s)'", value):
             problems.append((name, "no-example", "quote one example sentence the person likes"))
             continue
         if name == "dates" and today:
-            past = [d for d in dates_in(value, today) if d < today]
-            if past and "history" not in value.lower():
-                problems.append((name, "past", "%s is before %s: move it, mark it as history, or switch to a rule" % (past[0].isoformat(), today.isoformat())))
+            live = re.sub(r"[^;,]*\(history\)", " ", value, flags=re.I)
+            past = [d for d in dates_in(live, today) if d < today]
+            if past:
+                problems.append((name, "past", "%s is before %s: move it, mark that date '(history)', or switch to a rule" % (past[0].isoformat(), today.isoformat())))
                 continue
         if name in MEASURED:
             words = set(re.findall(r"[a-z]+", value.lower()))
-            has_measure = bool(re.search(r"\d", value)) or bool(words & RULE_WORDS) or "approval" in words
+            number_words = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twelve", "fifteen", "twenty"}
+            unlabelled = re.sub(r"\b(?:\d{1,2}[A-Z]\.\d{1,2}|[ADQ]\d{1,2})\b", " ", value)
+            has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & RULE_WORDS) or "approval" in words or bool(words & number_words)
             if name == "done-when":
                 has_measure = has_measure or bool(words & OBSERVABLE)
             if name == "dates" and re.search(r"\bno (calendar )?dates\b", value.lower()):
@@ -182,7 +194,8 @@ def main(argv):
         for name, state, fix in problems:
             print("  %-16s %-10s %s" % (name, state, fix))
     else:
-        print("READY: all %d required fields are known or confirmed; %d decision(s) locked" % (len(REQUIRED), len(decisions)))
+        locked = sum(1 for st, _ in decisions.values() if st == "locked")
+        print("READY: all %d required fields are known or confirmed; %d decision(s) locked, %d superseded or dropped" % (len(REQUIRED), locked, len(decisions) - locked))
     return 1 if problems else 0
 
 

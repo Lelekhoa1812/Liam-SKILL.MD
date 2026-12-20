@@ -114,6 +114,23 @@ class PackCheck(unittest.TestCase):
         docx(self.p("doc.docx"), ["Samantha signs"])
         self.assertEqual(pack_check.check([self.p("doc.docx")], [], False, ["Sam"]), [])
 
+    def test_counts_per_project(self):
+        docx(self.p("doc.docx"), ["Two steps in 1A need sign-off."])
+        pptx(self.p("deck.pptx"), [["Three steps in 1A"]])
+        out = pack_check.check([self.p("doc.docx"), self.p("deck.pptx")], [], False)
+        self.assertEqual([(f[0], f[1]) for f in out], [("count", "step in 1A")])
+
+    def test_banned_word_in_footer(self):
+        with zipfile.ZipFile(self.p("doc.docx"), "w") as z:
+            z.writestr("word/document.xml", "<w:document><w:p><w:r><w:t>Fine.</w:t></w:r></w:p></w:document>")
+            z.writestr("word/footer1.xml", "<w:ftr><w:p><w:r><w:t>Our platform</w:t></w:r></w:p></w:ftr>")
+        self.assertEqual([f[0] for f in pack_check.check([self.p("doc.docx")], ["platform"], False)], ["banned"])
+
+    def test_rates_only_when_asked(self):
+        docx(self.p("doc.docx"), ["Build at $150/h", "Two weeks after approval", "Day rates apply", "About 40 hours of work"])
+        self.assertEqual(pack_check.check([self.p("doc.docx")], [], False), [])
+        self.assertEqual([f[0] for f in pack_check.check([self.p("doc.docx")], [], False, (), True)], ["rate", "rate", "rate"])
+
     def test_bad_file_name(self):
         path = self.p("Programme 2? Waves.docx")
         docx(path, ["Fine."])

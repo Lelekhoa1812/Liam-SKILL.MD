@@ -15,7 +15,7 @@ Read this before asking the person anything after the brief, and when a round ne
 
 ## 0. Before the rounds
 
-The brief probe in `brief-probe.md` runs first and settles the reader, decision, signers, length, style, exclusions, dependencies and release gate. The rounds below handle what the diff and the draft turn up, and must not re-ask a field the brief has confirmed. In a new pack there is no diff: skip round 1. If the person already named the cuts ("too technical, keep it modest"), round 2 proposes their cuts as the recommended option rather than starting fresh.
+The brief probe in `brief-probe.md` runs first and settles the reader, decision, signers, length, style, exclusions, dependencies and release gate. The rounds below handle what the diff and the draft turn up, and must not re-ask a field the brief has confirmed. In a new pack there is no diff: round 1 asks only the questions that need none (style precedence when a reference file is used, client requests that break a house rule, signers who want different things), and you ask them in the first grilling round. If the person already named the cuts ("too technical, keep it modest"), round 2 proposes their cuts as the recommended option rather than starting fresh.
 
 ## 1. Rules for asking
 
@@ -32,6 +32,8 @@ One question per difference that changes meaning. Group pure typo fixes into one
 - **What does the open step still need?** For example connect, recheck, or both. Name the old and new wording.
 - **Which questions to the client survive?** Match the deck, keep all, or drop named ones. Dropped IDs are not reused.
 - **Fix house-word and punctuation slips in the person's edits?** Fix all, rules only, or leave their file alone. Quote each slip.
+- **Client asks for something a house rule hides.** For example the CFO asks "what will this cost per month?" while hours and rates never reach the client: give a total or monthly usage estimate without rates, answer in the cover email or meeting instead, or make an exception for this pack (record who approved it).
+- **Signers want different things.** For example one wants it short, the other wants every cost line: say which signer each part serves (short main document, costs appendix for the second signer), or ask which signer governs.
 - **Style precedence** (whenever a reference file is used, in any mode). When the reference file's font or colours conflict with the house rules: follow the reference for this file, follow the house rules, or mix (name what comes from each).
 - **Slides to keep** (restyle or refresh of a deck). Merged set, all slides restyled, or a named shorter set; with or without a title slide; speaker notes kept, dropped or rewritten.
 
@@ -45,24 +47,24 @@ One question per difference that changes meaning. Group pure typo fixes into one
 
 ## 4. Round 3: delivery
 
-- **Reviewer.** Search the person's directory or contacts (if no tool can, say so and ask for the address) for the typed name and organisation, and for close spellings of the surname. One match: confirm it with the address shown. Several people, or one person with several addresses: list them as options, the one matching the typed organisation first. None, or the organisation differs from what was typed: say so and ask for the address. Never guess an address and never pick silently. An address from the overlay, memory or an old thread is a proposal: show it with the directory result and confirm it. A recipient is locked only with an address the person saw.
+- **Reviewer.** Search the person's directory or contacts (if no tool can, say so and ask for the address) for the typed name and organisation, then for the name alone, the organisation alone, and close spellings of both. One match: confirm it with the address shown. Several people, or one person with several addresses: list them as options, the one matching the typed organisation first. None, or the organisation differs from what was typed: say so and ask for the address. Never guess an address and never pick silently. An address from the overlay, memory or an old thread is a proposal: show it with the directory result and confirm it. A recipient is locked only with an address the person saw.
 - **Purpose.** Review before the client, for information, or hand over to forward.
 - **Attachments and links.** Which files, and whether the reviewer can open the doc link (if not, sharing is the person's step).
 - **Copy.** Who, with addresses found the same way as the reviewer.
 - **Release gate.** Whether the release waits on someone's decision or a meeting, and whether the email should ask the reviewer to check it.
 - **Wording.** Show the email in an option preview and ask for edits; offer a shorter version as the second option.
-- **Form.** Copyable text block (default), a draft in their mail client, or sent. Create a draft or send only if the person chose it in their own words.
+- **Form.** Copyable text block (default), a draft in their mail client, or sent. Create a draft or send only if the person chose it in their own words, and confirm the recipient as above first.
 - **Sending for the person** (they asked, in their own words, and a tool can send): only after the gate prints READY, the release gate says nobody reviews first, the recipient's address was confirmed from the directory, and the final subject, body and attachments were shown in a preview and approved in one last question. "Just send it" at the lock question is that instruction, not the approval of the final text: still show it once. Then report what was sent, to whom, and when.
 
 ## 5. The lock question
 
 One question call, after the rounds and before any file is written:
 
-1. The first question's text reads the brief back in two sentences (who reads it, what they decide), then lists the ledger, one line each: ID, decision, files it changes. Options: "Build with these (Recommended)" (locks every `proposed` line as shown) or "Change something" (they type the IDs and the change).
-2. Every `open` or `skipped` line, and every `proposed` line that changes what the client is told (a status, a step in or out of scope, a date, a recipient), gets its own question in the same call, your proposed default first. One click on "Build with these" locks only proposed wording and layout choices; it never settles an item the person was not shown as its own question.
+1. The first question's text reads the brief back in two sentences (who reads it, what they decide), then lists every brief field still `inferred` (overlay facts included) with its value, then the ledger, one line each: ID, decision, files it changes. Options: "Build with these (Recommended)" (locks every proposed wording and layout line as shown) or "Change something" (they type the IDs and the change).
+2. Every `open` or `skipped` line, and every `proposed` line that changes what the client is told (a status, a step in or out of scope, a date, a recipient, a rename, a deleted or reworded done-when line), gets its own question in the same call, your proposed default first. One click on "Build with these" locks only proposed wording and layout choices; it never settles an item the person was not shown, either as its own question or as a listed item in a preview they approved (the batched content preview in brief-probe.md counts).
 3. With more than three such items, send them in a second call first; the lock question goes last.
 
-Then mark the lines `locked` with the date, run `brief_check.py` again, and write nothing until it prints READY. A line still skipped after this is marked `dropped` with the reason "(skipped at lock)", stays out of the pack, and is named in the hand-over. Commercial items (costs, credits, prices, dates) are never defaulted: if skipped, they stay out of the pack.
+Then mark the lines `locked` with the date, run `brief_check.py` again, and write nothing until it prints READY. A line still skipped after this is marked `dropped` with the reason "(skipped at lock)", stays out of the pack, and is named in the hand-over. Exceptions: the person's own hand edits to a file stand as they made them (a skip never reverts or removes them); and a question the client still has to answer (for example their unanswered question from v1) is never dropped by the person's skip; it stays in the pack under its ID as a question to the client. Costs, credits and prices the supplier has not agreed are never defaulted: if skipped, the `costs` field becomes `excluded` and costs stay out of the pack. A skipped date is asked again in the next call; a rule-based date ("1 week after approval") is not commercial and may be proposed.
 
 ## 6. Cover email
 

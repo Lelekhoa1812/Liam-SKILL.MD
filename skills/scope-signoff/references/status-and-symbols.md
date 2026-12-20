@@ -28,6 +28,7 @@ Rules:
 
 - Order, least to most finished: Gathering context, Changes requested, Finishing, For sign-off, Works today. A returned No therefore always shows on the project pill. Steps use the same words. A project's status is its least-finished step's status.
 - Project statuses (this table) and wave outcomes (section 2) are two separate colour sets with separate legends. Red is Gathering context on a pill and First build on a wave bar; the legend on each slide says which.
+- A project with some steps built and some not started or blocked is Finishing, not Gathering context: Gathering context means no agreed scope yet. A project that is built but not agreed is For sign-off only when the client has seen it; otherwise it is Finishing.
 - "Mostly built" in notes is Finishing, never Works today. If no source names the open steps, ask the person to name them (or point to the ticket list) as a decision; never invent them.
 - A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
 - A Gathering context project is red everywhere: bar, pill, accent chips and headings on its own slide. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
@@ -50,7 +51,7 @@ Each bar carries its outcome word as its label (or the rule, for a Planned bar),
 
 | Symbol | Means | Where |
 | --- | --- | --- |
-| Diamond | A dated milestone | Timeline axis and rows |
+| Diamond | A milestone: dated on a dated axis, an undated event on a sequence axis | Timeline axis and rows |
 | Star or asterisk on a milestone | Has a footnote below the timeline | Timeline |
 | Dashed outline | Built, not yet signed off | Pills, bars |
 | Today line | The build date of the pack | Timeline, when any date is in the past |

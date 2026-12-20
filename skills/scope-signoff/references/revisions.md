@@ -20,7 +20,7 @@ Read the returned file or the doc copy, and make one ledger line for each of the
 | A blank row | Not agreed. Blank is never a yes | Ask again in v2, ask in the email |
 | An unanswered question | Still open | Keep it in v2 with the same ID, propose an answer for them to confirm |
 | A new request inside the agreed projects | Scope change | Add as a new step with the next free ID, or mark it as a later wave |
-| A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately", in the client's words |
+| A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase |
 | A comment on wording only | Edit | Apply, list in "What changed" |
 
 Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
@@ -45,6 +45,10 @@ A short message after delivery ("make 2C red", "shorter", "move that up") is a c
 5. **Record it** in the locked brief from the last build: set `mode` to follow-up, add one ledger line for the change, re-run `brief_check.py` (a change that opens a decision blocks until it is locked) and `pack_check.py`, re-render the changed pages, and report exactly which shapes or paragraphs changed and which stayed.
 
 ## 4. Comments in the doc copy
+
+**A reviewer's edits.** Tracked suggestions and comments left by the reviewer (not the client) are the person's decisions to make, never yours: "accept the sensible ones" means you propose, they decide. List each suggestion as a ledger line with your recommendation (accept, reject, ask), and put in one preview the ones you would accept. Suggestions that contradict each other, rename a project or step, delete a done-when line, or change a status, a date or a client ask each get their own question. Apply only what the person approved; leave the rest as open suggestions and name them in the hand-over.
+
+**A rename.** A renamed project or step is one ledger line. After applying it, search every file, the file names, document properties, the cover email and the legends for the old name, and run `pack_check.py --never <old name>`.
 
 - Read every open comment before rebuilding the doc copy. Each unresolved comment is a ledger line; quote it.
 - Rebuilding must not delete open comments. If a rebuild would remove the text a comment anchors to, keep that block or ask.

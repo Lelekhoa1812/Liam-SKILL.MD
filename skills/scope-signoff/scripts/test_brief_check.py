@@ -13,7 +13,7 @@ FULL = {
     "decision": "sign off projects A and B by 20 March",
     "conductor-goal": "client signs 2 of 3 projects, 3rd gets a workshop",
     "tone": "warm and direct, for example: 'here is what you get'",
-    "projects": "1A works today (demo run 3 March), 1B Finishing with 1B.2 and 1B.3 open, 1C gathering context",
+    "projects": "1A works today (demoed to the client 3 March), 1B Finishing with 1B.2 and 1B.3 open, 1C gathering context",
     "done-when": "each step passes on the client's 30-row test list",
     "client-supplies": "provider key and test list, shared securely, blocks 12 March",
     "exclusions": "outreach sequences, assumed by the client in the last call",
@@ -160,9 +160,43 @@ class RoundTwoGates(unittest.TestCase):
     def test_status_claims_need_evidence(self):
         self.assertIn("no-open-steps", run(brief({"projects": "1A Finishing, 1B gathering context"})).stdout)
         self.assertIn("no-evidence", run(brief({"projects": "1A works today, 1B gathering context"})).stdout)
+        self.assertIn("no-evidence", run(brief({"projects": "1A works today (runs nightly, used by staff)"})).stdout)
+        self.assertIn("no-evidence", run(brief({"projects": "1A for sign-off, 1B gathering context"})).stdout)
+
+    def test_costs_must_be_confirmed_by_the_person(self):
+        text = brief({"costs": "usage on the client's account (source: last pack)"}).replace("- **costs** [confirmed]", "- **costs** [known]")
+        self.assertIn("not-confirmed", run(text).stdout)
+
+    def test_excluded_field_and_history_marks(self):
+        text = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [excluded]: skipped at lock, left out of the pack")
+        self.assertEqual(run(text).returncode, 0, run(text).stdout)
+        b = brief({"dates": "kick-off 3 Nov 2026 (history); review 10 Dec 2026"})
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
+            fh.write(b)
+        try:
+            r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-20"], capture_output=True, text=True)
+            self.assertIn("2026-12-10", r.stdout)
+            self.assertNotIn("2026-11-03", r.stdout)
+        finally:
+            os.unlink(fh.name)
+
+    def test_unconfirmed_address_and_changes_requested(self):
+        self.assertIn("pending", run(brief({"release-gate": "reviewer first, address not yet confirmed"})).stdout)
+        self.assertIn("no-rows", run(brief({"projects": "1A changes requested, 1B gathering context"})).stdout)
+
+    def test_signers_cannot_be_excluded(self):
+        text = brief().replace("- **signers** [confirmed]: client managing director and the supplier's director", "- **signers** [excluded]: skipped at lock")
+        self.assertIn("signers", run(text).stdout)
+
+    def test_an_id_is_not_a_measure(self):
+        self.assertIn("decision", run(brief({"decision": "sign off A4 and 1B.2"})).stdout)
+
+    def test_number_words_are_a_measure(self):
+        self.assertEqual(run(brief({"length": "five pages and three slides"})).returncode, 0)
 
     def test_tone_needs_an_example(self):
         self.assertIn("no-example", run(brief({"tone": "warm and direct"})).stdout)
+        self.assertIn("no-example", run(brief({"tone": "warm, in the client's own words"})).stdout)
 
     def test_done_when_observable_words_pass(self):
         self.assertEqual(run(brief({"done-when": "none of your test list appears in the output"})).returncode, 0)

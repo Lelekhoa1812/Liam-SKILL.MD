@@ -23,12 +23,12 @@ Never ask what you can find. Before the first question, read every source listed
 
 ## 3. The grilling loop
 
-1. Run `python3 scripts/brief_check.py <brief>`. It lists every blocking field and every open decision.
+1. Run `python3 scripts/brief_check.py <brief> --today <YYYY-MM-DD>`. It lists every blocking field and every open decision.
 2. Sort the blockers into two kinds.
    - **Decisions** only the person can make: reader, signers, release gate, dates allowed, costs and anything commercial, what to cut, who reviews. Ask these as closed questions; never propose a cost, price, credit or date the supplier has not agreed.
    - **Content** you can draft from evidence: done-when lines, exclusions, risks, client asks. Draft each from the evidence and ask the person to confirm the draft, using an option preview where the tool has one: "Use as drafted (Recommended)", "Edit" (they type the change), "Drop it". Why: an open question about exclusions gets a shrug; a drafted list gets corrections. Batch them: one question whose preview lists every drafted content field (done-when, exclusions, risks, asks), with "Use all as drafted (Recommended)" and "Edit" (they name the field and the change). That keeps a 15-blocker brief to two or three rounds.
 3. Group into one question call of at most four questions. Order by dependency: reader and decision first, then content, then delivery. With more than four, send the next call after the answers, not a fifth question.
-4. Build every option from what you found. Name the file, slide or earlier message behind it. Put your best guess first with "(Recommended)" and give each option's consequence in one line.
+4. Put conflicts between precedence levels (a reference file against the house rules, a client request against a never-send rule, a reviewer's edit against the person's) in the first round. Build every option from what you found. Name the file, slide or earlier message behind it. Put your best guess first with "(Recommended)" and give each option's consequence in one line.
 5. Write each answer into the brief (field marked `confirmed`) and into the decision ledger. If an answer opens a new unknown, add it and ask in the next round.
 6. Repeat until the only blockers left are ledger lines marked `proposed`, `skipped` or `open`. Those are settled in the lock question (SKILL.md step 6), which opens with the brief read back as two sentences: who is reading and what they will decide.
 
@@ -50,11 +50,11 @@ Never ask what you can find. Before the first question, read every source listed
 | The person | Do |
 | --- | --- |
 | Picks an option | Record it `locked` in the ledger with the files it changes and the date. |
-| Skips a question | Record it `skipped`. A skip is not a yes. Ask it once more in the next round with one line on why it matters. Skipped twice: it gets its own question in the lock call, your proposed default first; if they skip it there too, it stays out of the pack as an open item named in the hand-over. |
+| Skips a question | Record it `skipped`. A skip is not a yes. Ask it once more in the next round with one line on why it matters. Skipped twice: it gets its own question in the lock call, your proposed default first; if they skip it there too, it is marked `dropped` (skipped at lock), stays out of the pack, and is named in the hand-over. |
 | Types free text that matches an option | Record their words, lock it. |
 | Types free text that matches no option | Read it as an instruction. Record their words. One clear reading: record it `proposed` with your reading beside their words; the lock question confirms it. Two readings: ask one follow-up question naming both. Never lock your own reading. |
 | Answers a different question, or adds a request | Record the new request as its own ledger line. Re-ask the original if it still matters. |
-| Asks for something no tool can do (change a doc's sharing, attach a file) | Say so plainly, give the steps they take, and offer the nearest thing you can do. |
+| Asks for something no tool can do (change a doc's sharing, attach a file), or that needs a fact you lack (an address, a name) | Say so plainly, name what is missing, give the steps they take, and offer the nearest thing you can do. The line stays `open` until the fact arrives; if it changes no file (a share, a send), mark it `dropped` with "(person's action)" and name it in the hand-over. |
 | Says "you decide" | Treat it as "just draft it": the recommended options become `proposed` lines and the lock question confirms them. Commercial items stay open. |
 | Says "draft it first", "do not send" | That beats any option label. Return the text in the chat as a copyable block; create a draft in their mail client only if they named it ("draft it in Outlook"). Send nothing. |
 | Contradicts the evidence | Say what you found, ask which is right, and record the decision with its date. Never silently keep both. |
@@ -87,6 +87,7 @@ After the brief passes, look at it once through each lens and add a ledger line 
 - **Sensitivity.** Is anything internal, personal, another client's, or unreleased visible in a file, a file name, a footnote, a slide note or document properties?
 - **Dependency on a person.** Is the release waiting on someone's decision that the pack assumes is made?
 - **Time.** Has any date in the pack already passed?
+- **Two signers.** If more than one person signs, does each get what they need, and does any request one makes break a rule the other (or the house) set?
 
 ## 8. Reader test before anything leaves
 
