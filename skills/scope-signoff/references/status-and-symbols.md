@@ -69,7 +69,7 @@ Use line icons from the template or one consistent icon set. Never emoji. Every 
 
 Take colours from the template's theme slots, not hard-coded values, so a restyle carries them, except the status colours: green, amber, red and grey keep the fixed meanings of section 1 whatever the theme maps. If the template gives none, or a reference theme maps its slots differently, map by role and check each by eye:
 
-| Role | Theme slot | Neutral default (replace with the house palette) |
+| Role | Theme slot | Neutral default (replace with the house palette, except the three status rows: accent 2 green, accent 5 red and accent 6 amber keep their hex values in every template) |
 | --- | --- | --- |
 | Primary, milestones, key numbers | accent 1 | blue `#125DE8` |
 | Works today, built | accent 2 | green `#199367` |

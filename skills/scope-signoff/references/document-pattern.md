@@ -27,7 +27,7 @@ Read this when writing or trimming the scope document or its doc copy.
 
 ## 2. Confirm tables
 
-One table per part: `# | Done when | Yes / No | Comments, or how it should work`. The Done when text is a check the client can run, not a description. Yes / No uses non-breaking spaces so it never wraps. Rows must not split across pages. Each item's done-when appears exactly once: steps in the confirm table, components in the component table, never the same item in both and never again under the step paragraph. If the house rules name the answer column differently (for example "Sign-off"), use their word in the column header and the sign-off text; in a restyle of a signed pack a house word changes signed text only by the person's decision, asked as a question and listed as a difference.
+One table per part: `# | Done when | Yes / No | Comments, or how it should work` (a part may keep its own answer-column name, such as Sign-off, when the client already uses it). The Done when text is a check the client can run, not a description. Yes / No uses non-breaking spaces so it never wraps. Rows must not split across pages. Each item's done-when appears exactly once: steps in the confirm table, components in the component table, never the same item in both and never again under the step paragraph. If the house rules name the answer column differently (for example "Sign-off"), use their word in the column header and the sign-off text; in a restyle of a signed pack a house word changes signed text only by the person's decision, asked as a question and listed as a difference.
 
 ## 3. Questions, asks, timeline, sign-off
 
@@ -43,7 +43,7 @@ Cut in this order until the length target holds: numeric cut-offs and caps (not 
 
 Write one script that builds the whole document from a template file's styles. Helpers: heading, run-in paragraph, bullets, table with fixed widths and a shaded header row, confirm table, signature table. Regenerate on every change. Render to PDF and then images to check pages, wrapping and split rows.
 
-Restyle of a signed document: extract the signed text (body, tables, headers, footers) into the build script, generate from the client's template saved as DOCX, then run the step 10 text compare in SKILL.md. Before regenerating, compare the current file's text with the last one you generated. Any difference is a hand edit: list it as a ledger line, do not overwrite it silently. Keep the previous file as a dated copy.
+Restyle of a signed document: extract the signed text (body, tables, headers, footers) into the build script, generate from the client's template saved as DOCX (copy the signature table as signed, names and dates included; apply bold-italic markers and status colours in the build script), then run the step 10 text compare in SKILL.md. Before regenerating, compare the current file's text with the last one you generated. Any difference is a hand edit: list it as a ledger line, do not overwrite it silently. Keep the previous file as a dated copy.
 
 Length check: report the word count and the rendered page count. About 300 to 400 words a page with tables; if the brief says five pages and the render is seven, say so and offer the next cuts from section 4. In a restyle, report the page count and offer no cuts: the length target applies only to new content.
 

@@ -149,8 +149,13 @@ def check(fields, decisions=None, today=None):
             continue
         TITLE = {"Chief", "Financial", "Officer", "Managing", "Director", "Executive", "Head", "Manager", "Board", "Chair", "Chairman", "President", "Operating", "Technology", "General", "Finance", "Commercial", "Client", "Supplier", "Company", "Group"}
         pairs = re.findall(r"\b([A-Z][a-z]+) ([A-Z][a-z]+)\b", value) if name == "signers" else []
-        if name == "signers" and not (any(a not in TITLE and b not in TITLE for a, b in pairs) or re.search(r"at signing|names? (?:at|to be given at) signing|no signature", value)):
+        if name == "signers" and status == "known" and re.search(r"\(source:[^)]*\bsigned\b", value, re.I):
+            pass
+        elif name == "signers" and not (any(a not in TITLE and b not in TITLE for a, b in pairs) or re.search(r"at signing|names? (?:at|to be given at) signing|no signature", value)):
             problems.append((name, "role-only", "name each signer, or write 'name at signing' for a party that fills it in then"))
+            continue
+        if name == "costs" and re.search(r"\bunknown\b", value, re.I):
+            problems.append((name, "costs-open", "a cost line is still unknown (an added project or step): ask it, never copy another project's figure"))
             continue
         if name == "costs" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\bsigned\b", value, re.I)):
             problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough (costs the client already signed may be `known (source: signed file)`)"))
@@ -172,7 +177,7 @@ def check(fields, decisions=None, today=None):
             problems.append((name, "no-example", "quote one example sentence the person likes"))
             continue
         if name == "dates" and today:
-            live = re.sub(r"[^;,]*\((?:history|signed)\)", " ", value, flags=re.I)
+            live = re.sub(r"\(source:[^)]*\)", " ", re.sub(r"[^;,]*\((?:history|signed)\)", " ", value, flags=re.I))
             past = [d for d in dates_in(live, today) if d < today]
             if past:
                 problems.append((name, "past", "%s is before %s: move it, mark that date '(history)' (or '(signed)' if the client signed it), or switch to a rule (in a restyle only the '(history)' label is allowed)" % (past[0].isoformat(), today.isoformat())))
@@ -189,16 +194,25 @@ def check(fields, decisions=None, today=None):
                 has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & number_words) or bool(words & {"approval", "access", "signing", "signoff"}) or bool(re.search(r"\bno (calendar )?dates?\b", value.lower())) or bool(re.search(r"\bkeep(?:ing)?\s+(?:the\s+)?(?:signed\s+|v\d+\s+|existing\s+|current\s+)?dates\b", value.lower()))
             if name == "decision" and re.search(r"\bno re-?sign\b|\bgoverns\b|\bno decision\b|\bno (?:calendar )?dates?\b", value.lower()):
                 has_measure = True
+            if name == "dates" and re.search(r"\badded\b", fields.get("projects", ("", ""))[1], re.I) and re.search(r"\bkeep", value, re.I) and not re.search(r"\d", unlabelled):
+                problems.append((name, "added-dates", "a project or step was added: give its own date or rule; 'keep the dates' covers only the dates already in the pack"))
+                continue
             if not has_measure:
                 problems.append((name, "subjective" if words & SUBJECTIVE else "no-measure",
                                  "give a number, a date, a named test set, an observable result or a rule such as '1 week after approval'"))
     for did, (status, value) in sorted((decisions or {}).items(), key=lambda kv: int(kv[0][1:])):
-        if status not in DECISION_OK:
+        if status in ("confirmed", "proposed"):
+            problems.append((did, status, "settled in the lock call: the person's click there marks it locked"))
+        elif status not in DECISION_OK:
             problems.append((did, status, "ask it again or mark it locked, superseded or dropped; a skipped question is not a yes"))
         elif status in ("dropped", "superseded") and not re.search(r"\((?:by D\d+|skipped at lock|person's action|reason:[^)]+)\)", value, re.I):
             problems.append((did, "no-reason", "say why in brackets: (skipped at lock), (person's action), (reason: ...) or (by Dn)"))
         elif status == "locked" and not re.search(r"->\s*(?:[^\s(]{2}|[^\s(]\s+[^\s(])", value):
             problems.append((did, "no-answer", "record the answer after '->' (the option the person clicked, or their words)"))
+        elif status == "locked" and (NONANSWER.search(value.split("->", 1)[-1].split("(files:")[0]) or re.fullmatch(r"\s*(?:fine|ok|okay|sure|k|yep|nope|whatever|whatever you think)\s*", value.split("->", 1)[-1].split("(files:")[0], re.I)):
+            problems.append((did, "non-answer", "'fine', 'whatever' and 'you decide' are not answers: ask again with options"))
+        elif status == "locked" and re.search(r"\bsend\b", value.split("->", 1)[0], re.I) and re.search(r"\bjust send\b|\bsend it\b", value.split("->", 1)[-1], re.I) and "@" not in value:
+            problems.append((did, "send-no-recipient", "'send it' names no recipient and no final text: ask the recipient and show the text first"))
         elif status == "locked" and "(files:" not in value.lower():
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
         elif status == "locked" and not (DATE_ISO.search(value) or DATE_TEXT.search(value)):

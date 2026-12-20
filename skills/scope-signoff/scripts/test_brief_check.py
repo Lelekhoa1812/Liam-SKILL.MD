@@ -409,5 +409,26 @@ class RoundEighteenGates(unittest.TestCase):
         self.assertIn("required", out.stdout)
 
 
+class RoundNineteenGates(unittest.TestCase):
+    def test_fine_is_not_a_locked_answer(self):
+        text = brief() + "\n- **D1** [locked]: which reviewer -> fine (files: email) (2026-12-20)"
+        self.assertIn("non-answer", run(text).stdout)
+
+    def test_send_it_needs_a_recipient(self):
+        text = brief() + "\n- **D1** [locked]: send now? -> just send it (files: email) (2026-12-20)"
+        self.assertIn("send-no-recipient", run(text).stdout)
+
+    def test_unknown_cost_line_blocks(self):
+        self.assertIn("pending", run(brief({"costs": "1A: 3 credits; 1C: unknown"})).stdout)
+
+    def test_added_project_needs_its_own_date(self):
+        text = brief({"projects": "1A Works today (demo seen 2026-12-01); 1C Finishing, added in v2 (1C.1 open, 1C.2 open, none seen)", "dates": "keep the dates"})
+        self.assertIn("added-dates", run(text).stdout)
+
+    def test_confirmed_decision_waits_for_lock(self):
+        text = brief() + "\n- **D1** [confirmed]: which reviewer -> Sam (files: email) (2026-12-20)"
+        self.assertIn("settled in the lock call", run(text).stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
