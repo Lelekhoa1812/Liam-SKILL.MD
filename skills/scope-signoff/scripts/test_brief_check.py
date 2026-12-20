@@ -26,7 +26,7 @@ FULL = {
     "never-send": "\"Sam Lee\", \"Project Falcon\"; hours, rates and margin figures",
     "release-gate": "reviewer first, then the director",
     "handoff": "the person attaches and sends",
-    "signers": "client managing director and the supplier's director",
+    "signers": "client managing director and the supplier's director, names at signing",
     "version": "v1, first issue",
     "client": "the client's operations team",
     "mode": "new",
@@ -226,7 +226,7 @@ class RoundTwoGates(unittest.TestCase):
         self.assertEqual(run(brief({"never-send": "none: the client has seen every name"})).returncode, 0)
 
     def test_signers_cannot_be_excluded(self):
-        text = brief().replace("- **signers** [confirmed]: client managing director and the supplier's director", "- **signers** [excluded]: skipped at lock")
+        text = brief().replace("- **signers** [confirmed]: client managing director and the supplier's director, names at signing", "- **signers** [excluded]: skipped at lock")
         self.assertIn("signers", run(text).stdout)
 
     def test_an_id_is_not_a_measure(self):
@@ -331,6 +331,25 @@ class RoundFourteenGates(unittest.TestCase):
         script = os.path.join(os.path.dirname(__file__), "pack_check.py")
         out = subprocess.run([sys.executable, script, doc, em], capture_output=True, text=True)
         self.assertNotIn("id-missing", out.stdout)
+
+
+class RoundFifteenGates(unittest.TestCase):
+    def test_role_only_signers_block(self):
+        self.assertIn("role-only", run(brief({"signers": "the CFO"})).stdout)
+
+    def test_dates_must_be_confirmed(self):
+        text = brief().replace("- **dates** [confirmed]", "- **dates** [known]").replace("delivery 1 week after approval", "delivery 1 week after approval (source: last pack draft)")
+        self.assertIn("unconfirmed-dates", run(text).stdout)
+
+    def test_pptx_comments_are_searched(self):
+        import zipfile
+        d = tempfile.mkdtemp(); f = os.path.join(d, "deck.pptx")
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("ppt/slides/slide1.xml", "<p:sld><a:p><a:t>Hello</a:t></a:p></p:sld>")
+            z.writestr("ppt/comments/comment1.xml", "<p:cmLst><p:cm authorId=\"0\"><p:text>ask Sam Lee</p:text></p:cm></p:cmLst>")
+        script = os.path.join(os.path.dirname(__file__), "pack_check.py")
+        out = subprocess.run([sys.executable, script, f, "--never", "Sam Lee"], capture_output=True, text=True)
+        self.assertIn("Sam Lee", out.stdout)
 
 
 if __name__ == "__main__":

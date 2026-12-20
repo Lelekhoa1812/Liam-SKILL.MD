@@ -30,7 +30,7 @@ REQUIRED = [
     "length", "style", "never-send", "release-gate", "handoff", "signers", "version",
     "client", "mode", "outputs",
 ]
-CORE = {"client", "mode", "audience", "outputs", "never-send", "release-gate", "handoff", "style"}
+CORE = {"client", "mode", "audience", "outputs", "never-send", "release-gate", "handoff", "style", "decision", "projects"}
 EXCLUDABLE = {"costs", "tone", "risks"}
 MODES = {"new", "refresh", "restyle", "returned", "follow-up"}
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -144,6 +144,12 @@ def check(fields, decisions=None, today=None):
         if name == "style" and not re.search(r"\bbanned\s*:", value, re.I):
             problems.append((name, "no-banned", "add 'banned: <words>' (or 'banned: none') so the house word list is checked or stated as empty"))
             continue
+        if name == "dates" and status != "confirmed":
+            problems.append((name, "unconfirmed-dates", "dates must be the person's answer: ask, then mark confirmed (a date in a saved file or draft is context, not agreement)"))
+            continue
+        if name == "signers" and not re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b|at signing|names? (?:at|to be given at) signing", value):
+            problems.append((name, "role-only", "name each signer, or write 'name at signing' for a party that fills it in then"))
+            continue
         if name == "costs" and status != "confirmed":
             problems.append((name, "not-confirmed", "costs are commercial: the person must confirm them, a source is not enough"))
             continue
@@ -154,7 +160,7 @@ def check(fields, decisions=None, today=None):
                 continue
             if "changes requested" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
                 problems.append((name, "no-rows", "Changes requested names the returned rows by ID"))
-            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off|signed file|signed pack|as signed|run log|log)\b", low):
+            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off|signed (?:file|pack|docx|pptx|document|deck|text)|as signed|run log|log)\b", low):
                 problems.append((name, "no-evidence", "Works today and For sign-off need evidence: who saw it work (a demo, a confirmed run) and when"))
                 continue
         if name == "tone" and not re.search(r"[\"\u201c\u2018]|(?:^|\s)'", value):

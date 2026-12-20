@@ -111,6 +111,15 @@ def extract(path):
                     xml = z.read(n).decode("utf-8")
                     kind = "master" if "Master" in m.group(1) else "layout"
                     out += [("%s %s" % (kind, m.group(2)), t) for t in xml_paragraphs(xml, "a:p", "a:t")]
+            for n in sorted(z.namelist()):
+                if re.match(r"ppt/comments/[^/]+\.xml$", n):
+                    xml = z.read(n).decode("utf-8")
+                    texts = re.findall(r"<p:text>(.*?)</p:text>", xml, re.S) + re.findall(r"<a:t>(.*?)</a:t>", xml, re.S)
+                    out += [("comment %s" % os.path.basename(n), html.unescape(t.strip())) for t in texts if t.strip()]
+                    out += [("comment %s author" % os.path.basename(n), html.unescape(a)) for a in re.findall(r'\bauthor="([^"]+)"', xml)]
+            if "ppt/commentAuthors.xml" in z.namelist():
+                xml = z.read("ppt/commentAuthors.xml").decode("utf-8")
+                out += [("comment author", html.unescape(a)) for a in re.findall(r'\bname="([^"]+)"', xml)]
             return out + properties(z)
     with open(path, encoding="utf-8") as fh:
         text = fh.read()

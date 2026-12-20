@@ -37,7 +37,7 @@ One table per part: `# | Done when | Yes / No | Comments, or how it should work`
 
 ## 4. Trim rules
 
-Cut in this order until the length target holds: numeric cut-offs and caps, field and column lists, vendor lookup mechanics, persona or template inventories, per-step comment lines, repeated done-when lists. Keep: the outcome, the status, the done-when line, what the client supplies. Ask the person which cuts to make; never cut a rule they set.
+Cut in this order until the length target holds: numeric cut-offs and caps (not a number that is the done-when measure), field and column lists, vendor lookup mechanics, persona or template inventories, per-step comment lines, repeated done-when lists. Keep: the outcome, the status, the done-when line, what the client supplies. Ask the person which cuts to make; never cut a rule they set.
 
 ## 5. Building it
 
