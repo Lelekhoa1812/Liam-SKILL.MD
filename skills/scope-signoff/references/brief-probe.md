@@ -51,12 +51,12 @@ The rounds in this section are the grill rounds. They all come before round 1 of
 
 | The person | Do |
 | --- | --- |
-| Picks an option | Record it `locked` in the ledger with the files it changes and the date. |
+| Picks an option | Record it `locked` in the ledger with the files it changes and the date, unless it changes what the client is told (a status, scope, date, recipient, rename, removal): that stays `proposed` until the lock question, which asks it once (decision-interview.md section 5). |
 | Skips a question | Record it `skipped`. A skip is not a yes. Ask it once more in the next round with one line on why it matters. Skipped twice: it gets its own question in the lock call, your proposed default first; if they skip it there too, it is marked `dropped` (skipped at lock), stays out of the pack, and is named in the hand-over. |
 | Types free text that matches an option | Record their words, lock it. |
 | Types free text that matches no option | Read it as an instruction. Record their words. One clear reading: record it `proposed` with your reading beside their words; the lock question confirms it. Two readings: ask one follow-up question naming both. Never lock your own reading. |
 | Answers a different question, or adds a request | Record the new request as its own ledger line. Re-ask the original if it still matters. |
-| Asks for something no tool can do (change a doc's sharing, attach a file), or that needs a fact you lack (an address, a name) | Say so plainly, name what is missing, give the steps they take, and offer the nearest thing you can do. The line stays `open` until the fact arrives; if it changes no file (a share, a send), mark it `dropped` with "(person's action)" and name it in the hand-over. |
+| Asks for something no tool can do (change a doc's sharing, attach a file), or that needs a fact you lack (an address, a name) | Say so plainly, name what is missing, give the steps they take, and offer the nearest thing you can do. The line stays `open` until the fact arrives (at the lock, a share or send the person must do themselves becomes `dropped (person's action)`); if it changes no file (a share, a send), mark it `dropped` with "(person's action)" and name it in the hand-over. |
 | Says "you decide" | Treat it as "just draft it": the recommended options become `proposed` lines and the lock question confirms them. Commercial items stay open. |
 | Says "draft it first", "do not send" | That beats any option label. Return the text in the chat as a copyable block; create a draft in their mail client only if they named it ("draft it in Outlook"). Send nothing. |
 | Contradicts the evidence | Say what you found, ask which is right, and record the decision with its date. Never silently keep both. |

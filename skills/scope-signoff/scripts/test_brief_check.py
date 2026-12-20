@@ -121,7 +121,7 @@ class Gates(unittest.TestCase):
         self.assertIn("D1", r.stdout)
         self.assertIn("no-files", run(base + "\n- **D2** [locked]: drop the cut-offs (2026-12-20)").stdout)
         self.assertIn("no-date", run(base + "\n- **D2** [locked]: drop the cut-offs (files: doc)").stdout)
-        self.assertEqual(run(base + "\n- **D3** [superseded]: three steps, replaced by D4").returncode, 0)
+        self.assertEqual(run(base + "\n- **D3** [superseded]: three steps (by D4)").returncode, 0)
 
 
 class RoundTwoGates(unittest.TestCase):
@@ -195,6 +195,27 @@ class RoundTwoGates(unittest.TestCase):
             r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-20"], capture_output=True, text=True)
         finally:
             os.unlink(fh.name)
+
+    def test_dropped_needs_a_reason(self):
+        base = "\n- **D1** [dropped]: weekly exports question"
+        self.assertIn("no-reason", run(brief() + base).stdout)
+        self.assertEqual(run(brief() + base + " (skipped at lock)").returncode, 0)
+
+    def test_yearless_recent_date_is_past(self):
+        b = brief({"dates": "wave 1 4 Dec"})
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
+            fh.write(b)
+        try:
+            r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-20"], capture_output=True, text=True)
+            self.assertIn("past", r.stdout)
+        finally:
+            os.unlink(fh.name)
+
+    def test_follow_up_mode_and_run_log_evidence(self):
+        text = brief({"mode": "follow-up: make 2C red", "projects": "1A works today (run log, 3 March), 1B gathering context"}) + "\n- **D1** [locked]: x (files: deck) (2026-12-20)"
+        r = run(text)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("decision", run(brief({"mode": "follow-up"})).stdout)
 
     def test_costs_cannot_be_na(self):
         text = brief().replace("- **costs** [confirmed]: usage on the client's own account", "- **costs** [na]: deck-only restyle")

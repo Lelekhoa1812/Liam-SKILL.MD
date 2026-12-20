@@ -53,7 +53,7 @@ A timeline that mixes past dated waves with rule-based future ones uses one date
 | --- | --- | --- |
 | Diamond | A milestone: dated on a dated axis, an undated event on a sequence axis | Timeline axis and rows |
 | Star or asterisk on a milestone | Has a footnote below the timeline | Timeline |
-| Dashed outline | Built, not yet signed off | Pills, bars |
+| Dashed outline | Built, not yet signed off | Pills |
 | Today line | The build date of the pack | Timeline, when any date is in the past |
 | Bold italic | A decision or an input needed from the client | Document |
 | Tick box | A line the client answers | Doc copy checklists |

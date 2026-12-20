@@ -66,9 +66,12 @@ def dates_in(value, today):
             if y:
                 out.append(datetime.date(int(y), month, int(d)))
             else:
-                # no year given: the next occurrence on or after today, never a past one
+                # no year given: a date up to 90 days back counts as past; an older one means next year
                 cand = datetime.date(today.year, month, int(d))
-                out.append(cand if cand >= today else datetime.date(today.year + 1, month, int(d)))
+                if cand >= today or (today - cand).days <= 90:
+                    out.append(cand)
+                else:
+                    out.append(datetime.date(today.year + 1, month, int(d)))
         except ValueError:
             pass
     return out
@@ -123,7 +126,7 @@ def check(fields, decisions=None, today=None):
         if status == "known" and re.search(r"\(source:[^)]*overlay", value.lower()) and "house" not in value.lower():
             problems.append((name, "overlay", "overlay programme facts are dated context: confirm with the person, then mark confirmed"))
             continue
-        if name == "mode" and re.split(r"[\s:;,.-]+", value.strip().lower())[0] not in MODES:
+        if name == "mode" and re.split(r"[\s:;,.]+", value.strip().lower())[0] not in MODES:
             problems.append((name, "unknown-mode", "use one of: " + ", ".join(sorted(MODES))))
             continue
         if name == "never-send" and not re.search(r"[\"\u201c][^\"\u201d]+[\"\u201d]|\bnone\b", value, re.I):
@@ -140,7 +143,7 @@ def check(fields, decisions=None, today=None):
             if "changes requested" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
                 problems.append((name, "no-rows", "Changes requested names the returned rows by ID"))
                 continue
-            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off)\b", low):
+            if ("works today" in low or "for sign-off" in low) and not re.search(r"\b(demo|demoed|seen|saw|confirmed|signed off|run log|log)\b", low):
                 problems.append((name, "no-evidence", "Works today and For sign-off need evidence: who saw it work (a demo, a confirmed run) and when"))
                 continue
         if name == "tone" and not re.search(r"[\"\u201c\u2018]|(?:^|\s)'", value):
@@ -167,11 +170,13 @@ def check(fields, decisions=None, today=None):
     for did, (status, value) in sorted((decisions or {}).items(), key=lambda kv: int(kv[0][1:])):
         if status not in DECISION_OK:
             problems.append((did, status, "ask it again or mark it locked, superseded or dropped; a skipped question is not a yes"))
+        elif status in ("dropped", "superseded") and not re.search(r"\((?:by D\d+|skipped at lock|person's action|reason:[^)]+)\)", value, re.I):
+            problems.append((did, "no-reason", "say why in brackets: (skipped at lock), (person's action), (reason: ...) or (by Dn)"))
         elif status == "locked" and "(files:" not in value.lower():
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
         elif status == "locked" and not (DATE_ISO.search(value) or DATE_TEXT.search(value)):
             problems.append((did, "no-date", "add the date it was locked, for example (2026-12-20)"))
-    mode = re.split(r"[\s:;,.-]+", fields.get("mode", ("", ""))[1].strip().lower())[0]
+    mode = re.split(r"[\s:;,.]+", fields.get("mode", ("", ""))[1].strip().lower())[0]
     if mode in MODES - {"new"} and not decisions:
         problems.append(("ledger", "empty", "a %s always has decisions from the diff: record them as D1, D2 ..." % mode))
     return problems
