@@ -1,9 +1,9 @@
 {
   "generatedFrom": "README.md catalogue and skills/*/SKILL.md",
   "totals": {
-    "skills": 66,
+    "skills": 67,
     "groups": 6,
-    "references": 280,
+    "references": 283,
     "assets": 29,
     "scripts": 107
   },
@@ -78,6 +78,7 @@
       "skills": [
         "ask-before-deciding",
         "auto-learning",
+        "scope-signoff",
         "handoff",
         "concurrent-agent-safety",
         "parallel-agent-worktrees",
@@ -4197,6 +4198,68 @@
       "does": "Choose the next version from the diff, write changelog entries a user can act on, and run the pre-tag checklist",
       "when": "Cutting a release, tagging a version, or writing release notes",
       "category": "Engineering discipline"
+    },
+    "scope-signoff": {
+      "name": "scope-signoff",
+      "description": "Builds a client scope and sign-off pack for a multi-project programme. It has a short executive document (status table, per-part steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), a five-slide wave deck in a house style (overview, dated wave timeline, one slide per project), and the decision interview that reconciles them. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, to trim it for executives, or to refresh a pack after the deck was edited. Not for a technical spec or PRD (use project-planner).",
+      "lines": 57,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Gotchas"
+        },
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "Local overlay"
+        },
+        {
+          "level": 2,
+          "title": "Defaults that matter"
+        },
+        {
+          "level": 2,
+          "title": "Worked example"
+        },
+        {
+          "level": 2,
+          "title": "When not to use"
+        },
+        {
+          "level": 2,
+          "title": "References"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/decision-interview.md",
+          "title": "Decision interview",
+          "summary": "Read this before asking the person anything, and when a round needs question templates."
+        },
+        {
+          "path": "references/deck-pattern.md",
+          "title": "Deck pattern",
+          "summary": "Read this when building, restyling or refreshing the wave deck."
+        },
+        {
+          "path": "references/document-pattern.md",
+          "title": "Document pattern",
+          "summary": "Read this when writing or trimming the scope document or its doc copy."
+        }
+      ],
+      "assets": [],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/scope-signoff/SKILL.md",
+      "does": "Builds a client scope and sign-off pack: a short executive document with confirm tables, a five-slide wave deck in a house style, and the question rounds that reconcile and trim them",
+      "when": "Scope document, definition of done, sign-off pack, wave or status deck, trimming a pack for executives",
+      "category": "Agent behaviour and collaboration"
     },
     "security-remediation": {
       "name": "security-remediation",
