@@ -4202,7 +4202,7 @@
     "scope-signoff": {
       "name": "scope-signoff",
       "description": "Builds and revises a client scope and sign-off pack for a multi-project programme - a short executive document (status table, steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), an optional online doc copy, a wave deck in a house style, and a cover email - by grilling the person running it in rounds of structured questions until every decision is locked. Covers a new pack, a refresh after the person edited the deck, a restyle from a reference deck, a v2 after the client returned it, and small follow-up changes. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, trim it for executives, fold in client feedback, or prepare it for a reviewer. Not for a technical spec or PRD (use project-planner).",
-      "lines": 88,
+      "lines": 89,
       "outline": [
         {
           "level": 2,
