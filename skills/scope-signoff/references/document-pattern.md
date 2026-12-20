@@ -14,7 +14,7 @@ Read this when writing or trimming the scope document or its doc copy.
 ## 1. Section order
 
 1. Title and a one-line "prepared by <supplier> for <client>".
-1a. **Front summary** (only if the brief asks for one): one page at most, before How to read, one line repeating the status words, and it must match the Purpose and summary table; draft it from the signed text, show it in full for confirmation, and count it toward the length only if the brief's length field says so. In a restyle it is the only added text.
+1a. **Front summary** (only if the brief asks for one): one page at most, before How to read, one sentence per status word used, in the Purpose table's words, and it must match the Purpose and summary table; draft it from the signed text, show it in full for confirmation, and count it toward the length only if the brief's length field says so. In a restyle it is the only added text.
 2. **How to read**: one short quoted paragraph. Say what the tables are for, what each status word means (one short sentence each, from status-and-symbols.md) and that bold italic marks a decision or an input needed. A v2 adds "What changed" right after it (see revisions.md).
 3. **Purpose and summary**: two sentences on what becomes agreed scope on sign-off, then a four-column table: Code, Project, What it delivers, Status.
 4. **Part 1: how a person runs it.** Only if two or more projects run the same steps in the same tool or workflow. Steps as run-in paragraphs (**Step 1. Name.** text). If the workflow has components (modules, nodes, stages), one two-column table `Component | Done when`; the steps' own done-when lines go in Part 1's confirm table.
@@ -27,7 +27,7 @@ Read this when writing or trimming the scope document or its doc copy.
 
 ## 2. Confirm tables
 
-One table per part: `# | Done when | Yes / No | Comments, or how it should work`. The Done when text is a check the client can run, not a description. Yes / No uses non-breaking spaces so it never wraps. Rows must not split across pages. Each item's done-when appears exactly once: steps in the confirm table, components in the component table, never the same item in both and never again under the step paragraph. If the house rules name the answer column differently (for example "Sign-off"), use their word in the column header and the sign-off text.
+One table per part: `# | Done when | Yes / No | Comments, or how it should work`. The Done when text is a check the client can run, not a description. Yes / No uses non-breaking spaces so it never wraps. Rows must not split across pages. Each item's done-when appears exactly once: steps in the confirm table, components in the component table, never the same item in both and never again under the step paragraph. If the house rules name the answer column differently (for example "Sign-off"), use their word in the column header and the sign-off text; in a restyle of a signed pack a house word changes signed text only by the person's decision, asked as a question and listed as a difference.
 
 ## 3. Questions, asks, timeline, sign-off
 
@@ -43,9 +43,9 @@ Cut in this order until the length target holds: numeric cut-offs and caps, fiel
 
 Write one script that builds the whole document from a template file's styles. Helpers: heading, run-in paragraph, bullets, table with fixed widths and a shaded header row, confirm table, signature table. Regenerate on every change. Render to PDF and then images to check pages, wrapping and split rows.
 
-Before regenerating, compare the current file's text with the last one you generated. Any difference is a hand edit: list it as a ledger line, do not overwrite it silently. Keep the previous file as a dated copy.
+Restyle of a signed document: extract the signed text (body, tables, headers, footers) into the build script, generate from the client's template saved as DOCX, then run the step 10 text compare in SKILL.md. Before regenerating, compare the current file's text with the last one you generated. Any difference is a hand edit: list it as a ledger line, do not overwrite it silently. Keep the previous file as a dated copy.
 
-Length check: report the word count and the rendered page count. About 300 to 400 words a page with tables; if the brief says five pages and the render is seven, say so and offer the next cuts from section 4.
+Length check: report the word count and the rendered page count. About 300 to 400 words a page with tables; if the brief says five pages and the render is seven, say so and offer the next cuts from section 4. In a restyle, report the page count and offer no cuts: the length target applies only to new content.
 
 Clear document properties (author, last modified by, company, comments) that name internal people, and check the file name follows SKILL.md; `pack_check.py --never` reports both, then fix them by hand and re-run it.
 

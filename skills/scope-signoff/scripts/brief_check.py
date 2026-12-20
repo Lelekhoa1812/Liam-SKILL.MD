@@ -45,6 +45,7 @@ SUBJECTIVE = {
 }
 LINE = re.compile(r"^\s*-\s+\*\*([a-z][a-z-]*)\*\*\s*\[([a-z]+)\]\s*:\s*(.*)$")
 DECISION = re.compile(r"^\s*-\s+\*\*(D\d+)\*\*\s*\[([a-z]+)\]\s*:\s*(.*)$")
+NONANSWER = re.compile(r"\b(whatever you think|whoever|whatever|up to you|you decide|you choose|your call|don't care|do not care|no preference)\b", re.I)
 PENDING = re.compile(r"\b(tbc|tbd|tba|to be (?:named|confirmed|decided|agreed)|to confirm|not (?:yet )?(?:sure|confirmed|verified|checked)|unconfirmed|unverified|unknown)\b", re.I)
 RULE_WORDS = {"after", "within", "once", "before", "weekly", "monthly", "week", "weeks", "day", "days"}
 DECISION_OK = ("locked", "superseded", "dropped")
@@ -117,6 +118,9 @@ def check(fields, decisions=None, today=None):
         if re.search(r"<[a-z][a-z -]*>", value):
             problems.append((name, "placeholder", "replace the <placeholder> with the real value"))
             continue
+        if NONANSWER.search(value):
+            problems.append((name, "non-answer", "that is a delegated or vague answer, not a decision: ask again with named options"))
+            continue
         if PENDING.search(value):
             problems.append((name, "pending", "the value is still open (TBC, to confirm): ask the person for the real value"))
             continue
@@ -131,6 +135,9 @@ def check(fields, decisions=None, today=None):
             continue
         if name == "never-send" and not re.search(r"[\"\u201c][^\"\u201d]+[\"\u201d]|\bnone\b", value, re.I):
             problems.append((name, "no-terms", "list the literal terms in quotes (each internal name, other clients' names, code names) so pack_check --never can search them, or write 'none'"))
+            continue
+        if name == "style" and re.search(r"\bbanned\s*:\s*none\b", value, re.I) and status != "confirmed":
+            problems.append((name, "banned-none", "'banned: none' must be the person's answer: ask, then mark the style confirmed"))
             continue
         if name == "style" and not re.search(r"\bbanned\s*:", value, re.I):
             problems.append((name, "no-banned", "add 'banned: <words>' (or 'banned: none') so the house word list is checked or stated as empty"))
@@ -176,7 +183,7 @@ def check(fields, decisions=None, today=None):
             problems.append((did, status, "ask it again or mark it locked, superseded or dropped; a skipped question is not a yes"))
         elif status in ("dropped", "superseded") and not re.search(r"\((?:by D\d+|skipped at lock|person's action|reason:[^)]+)\)", value, re.I):
             problems.append((did, "no-reason", "say why in brackets: (skipped at lock), (person's action), (reason: ...) or (by Dn)"))
-        elif status == "locked" and not re.search(r"->\s*[^\s(]", value):
+        elif status == "locked" and not re.search(r"->\s*[^\s(]{2}", value):
             problems.append((did, "no-answer", "record the answer after '->' (the option the person clicked, or their words)"))
         elif status == "locked" and "(files:" not in value.lower():
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))

@@ -10,7 +10,7 @@ Status is `known` (a source says so: end the value with `(source: <file, slide o
 
 - **client** [unknown]: the client organisation and programme; the local overlay's programme facts apply only when this matches them
 - **mode** [unknown]: new, refresh, restyle, returned or follow-up (see SKILL.md)
-- **outputs** [unknown]: which files this round produces or changes: document, doc copy (and whether it is where the client answers or a review copy), which decks, cover email, and their file names
+- **outputs** [unknown]: which files this round produces or changes: document, doc copy (and whether it is where the client answers or a review copy), which decks, cover email (and whether a front summary is wanted, shown in full at the lock), and their file names
 
 ## Reader and decision
 
@@ -42,6 +42,6 @@ Status is `known` (a source says so: end the value with `(source: <file, slide o
 
 ## Decisions
 
-One line per decision, added as the rounds go. Status is `open` (not yet asked or answered), `skipped` (the person skipped it: ask again once), `proposed` (you drafted it or read it from free text; the lock question confirms it), `locked`, `superseded` (end the value with `(by Dn)`, the line that replaced it) or `dropped`. A locked decision names the outputs it changes and the date it was locked. A refresh, restyle, returned or follow-up brief always has at least one decision.
+One line per decision, added as the rounds go. Status is `open` (not yet asked or answered), `skipped` (the person skipped it: ask again once), `proposed` (you drafted it or read it from free text; the lock question confirms it), `locked`, `superseded` (end the value with `(by Dn)`, the line that replaced it) or `dropped`. A locked decision names the outputs it changes and the date it was locked. A refresh, restyle, returned or follow-up brief always has at least one decision (in a restyle, the restyle choices themselves).
 
 `- **D1** [locked]: <question> -> <answer, in the person's words if they typed them> (files: doc, doc copy, deck, email) (2026-12-20)`

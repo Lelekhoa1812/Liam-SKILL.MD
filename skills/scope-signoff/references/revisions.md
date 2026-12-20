@@ -1,12 +1,12 @@
 # Revisions, returns and follow-ups
 
-Read this when the client returned the pack, when a v2 is needed, or for a short change after delivery.
+Read this when the client returned the pack, when a v2 is needed, or for a short change to a built pack.
 
 ## Contents
 
 1. The client returned it
 2. Building the next version
-3. Follow-up changes after delivery
+3. Follow-up changes to a built pack
 4. Comments in the doc copy
 
 ## 1. The client returned it
@@ -21,7 +21,7 @@ Read the returned file or the doc copy, and make one ledger line for each of the
 | An unanswered question | Still open | Keep it in v2 with the same ID, propose an answer for them to confirm |
 | A new request inside the agreed projects | Scope change | Add as a new step with the next free ID, or mark it as a later wave |
 | A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately" in the client's words, offer a separate quote, or propose it as a later phase (see "Later phase" in status-and-symbols.md) |
-| A comment on wording only | Edit | Apply, list in "What changed" |
+| A comment on wording only | Edit | Apply; list in "What changed" unless it is a typo fix (section 2) |
 
 Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. A date the client gives in their reply (for example "we sign on 15 January") is a fact about the client, not a date you propose: put it in the ledger as `proposed (client's date, source: their email)`, ask the person to confirm it in the lock question, and then state it in the pack as the client's date. The rule against defaulting dates covers dates the supplier would be committing to, not dates the client gives. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
 
@@ -31,7 +31,7 @@ Also check: who answered (the signer or someone else), and whether any Yes was c
 - **What changed.** Add a short table after "How to read": ID, change, why (the client's comment or a decision). Only changes the client will notice. A typo fix is a spelling, punctuation or capitalisation change that touches no meaning, ID, status, count, date or ask: leave it out of this table and name it in the hand-over. Any other wording edit is listed.
 - **IDs.** Keep every ID the client has seen. A dropped step keeps its number in "What changed" as dropped; never reuse it.
 - **Status.** Rows the client returned are Changes requested until the new wording is agreed. See status-and-symbols.md.
-- **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over. Until v2 is signed, v1 governs: say so in the wording and confirm it with the person. A typo-only change needs no new version or re-sign; ask whether to keep the label. A restyle with no content change keeps the version label and signature table: put the restyle date on the cover and ask whether a re-sign is needed.
+- **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over. Until v2 is signed, v1 governs: say so in the wording and confirm it with the person. A typo the person mentions without naming it: show each candidate in one question. A typo-only change needs no new version or re-sign; ask whether to keep the label. A restyle is a new file of the same version, labelled "v1 restyled <date>" (the only added text), with the signed file untouched; ask in the lock call whether a re-sign is needed. If the person asks to edit a signed version in place anyway, ask what the client was told, record the answer and name it in the hand-over; never do it silently.
 - **Who sees it first.** The release gate from the brief applies again. A pack that has been to the client once still goes to the reviewer first unless the person says otherwise.
 
 ### Adding a project
@@ -44,15 +44,15 @@ Read the doc copy with suggestions shown, and diff the baseline against the text
 
 ### Removing a project
 
-When the client drops a project, first map their words ("project 2", "the investor one") to a code and name, and confirm the match in a question; then make one ledger line for it and apply it everywhere: the summary table, its part and confirm table, its asks, its rows in the timeline and overview, its slide, the sign-off wording (the IDs signed no longer include it), every count ("two projects"), and the cover email. Keep its IDs in "What changed" as removed; never renumber the rest. Afterwards search every file and the cover email for its name and its code, as for a rename. If the client moves the sign date, re-derive every rule-based or calendar wave from it so none starts before sign-off. A drop by email or call, not in the document, is still a decision: record who said it and when. Ask whether the removed project goes to "Not included, can be scoped separately", is named as a possible later phase, or disappears. Projects the client did not mention keep their status; confirm that in the lock question.
+When the client drops a project, first map their words ("project 2", "the investor one") to a code and name, and confirm the match in a question; then make one ledger line for it and apply it everywhere: the summary table, its part and confirm table, its asks, its rows in the timeline and overview, its slide, the sign-off wording (the IDs signed no longer include it), every count ("two projects"), any cost, credit or usage figure tied to it (ask whether the figure changes; never recalculate it yourself), and the cover email. A project that goes to a later phase is moved, not removed: use "moved" in What changed. A removal, move or addition reopens `costs`, `dates` and `signers` as questions. Keep its IDs in "What changed" as removed; never renumber the rest. Afterwards search every file and the cover email for its name and its code, as for a rename. If the client moves the sign date, re-derive every rule-based or calendar wave from it so none starts before sign-off. A drop by email or call, not in the document, is still a decision: record who said it and when. Ask whether the removed project goes to "Not included, can be scoped separately", is named as a possible later phase, or disappears. Projects the client did not mention keep their status; confirm that in the lock question.
 
 ### Carrying the brief forward
 
-A v2 or follow-up starts from the locked brief of the last build, kept in the pack folder as `brief-locked.md` (ask once where the pack folder is if you cannot find it): copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them. If the last locked brief or the v1 files cannot be found, say so and treat the round as a refresh: rebuild the brief from the files you do have and ask.
+A v2 or follow-up starts from the locked brief of the last build, kept in the pack folder as `brief-locked.md` (ask once where the pack folder is if you cannot find it): copy it, set `mode` and `version`, and change only what the new round changes. Fields the round does not touch keep their confirmed values; do not re-ask them. If the last locked brief or the v1 files cannot be found, say so. A v2 is treated as a refresh: rebuild the brief from the files you do have and ask. A follow-up rebuilds only the fields the change touches, marks the rest `inferred (source: files)`, and confirms them in one read-back question.
 
-## 3. Follow-up changes after delivery
+## 3. Follow-up changes to a built pack
 
-A short message after delivery ("make 2C red", "shorter", "move that up") is a change request, not a new pack. A follow-up asks only the questions that change the files it touches: fields it does not touch keep their last locked status and are not re-asked, and the gate runs on the carried brief. A judgement word such as "shorter" is asked for a measure only when the cut would remove a fact the pack states; otherwise propose a size and show the result. An email output counts parts, not paragraphs: name the part by its number in decision-interview.md section 6 and set its length as a word count. Render only what changed, and say the rest was not re-checked.
+A short message about a built pack ("make 2C red", "shorter", "move that up") is a change request, not a new pack. A follow-up asks only the questions that change the files it touches: fields it does not touch keep their last locked status and are not re-asked, and the gate runs on the carried brief. A judgement word such as "shorter" is asked for a measure only when the cut would remove a fact the pack states; otherwise propose a size and show the result. An email output counts parts, not paragraphs: name the part by its number in decision-interview.md section 6 and set its length as a word count. The lock lists only the lines the change touches; costs, dates and signers keep their locked status unless it touches them. A change to a recipient's name or address is checked against the directory or thread (decision-interview.md round 3) and the To line is kept in step. The text of a cover email comes from the .txt saved at the last build, else ask for it. Render only what changed, and say the rest was not re-checked.
 
 1. **Find every place it could apply.** For "make 2C red": the 2C bar on the timeline, the 2C pill on the overview, the 2C project slide's accents, the document's status column. List them.
 2. **It is already true** (2C is already red because Gathering context is red): say so, show where, and ask what they see that differs, with a screenshot if they have one. Do not change something else to have done something.

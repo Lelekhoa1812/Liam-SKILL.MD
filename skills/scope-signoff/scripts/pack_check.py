@@ -7,7 +7,7 @@ Reads .docx, .pptx, .md, .txt and .html with the standard library only (a
 docx or pptx is a zip of XML). Reports, per file and location:
   banned      a banned word (case-insensitive, whole word)
   never       a term that must never reach the client (internal names, another
-              client's name), searched in slide text, speaker notes, comments
+              client's name), searched in slide text, speaker notes, Word comments (PowerPoint comments are not read)
               and document properties (author, company, title, subject)
   em-dash     an em dash, when --no-em-dash is given
   punctuation doubled full stops or question marks, a space before a comma

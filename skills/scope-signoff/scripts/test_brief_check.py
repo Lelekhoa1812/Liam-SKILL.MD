@@ -115,12 +115,12 @@ class Gates(unittest.TestCase):
 
     def test_decision_ledger(self):
         base = brief()
-        self.assertEqual(run(base + "\n- **D1** [locked]: q -> a two steps to finish (files: doc, deck) (2026-12-20)").returncode, 0)
+        self.assertEqual(run(base + "\n- **D1** [locked]: q -> yes two steps to finish (files: doc, deck) (2026-12-20)").returncode, 0)
         r = run(base + "\n- **D1** [skipped]: which reviewer")
         self.assertEqual(r.returncode, 1)
         self.assertIn("D1", r.stdout)
-        self.assertIn("no-files", run(base + "\n- **D2** [locked]: q -> a drop the cut-offs (2026-12-20)").stdout)
-        self.assertIn("no-date", run(base + "\n- **D2** [locked]: q -> a drop the cut-offs (files: doc)").stdout)
+        self.assertIn("no-files", run(base + "\n- **D2** [locked]: q -> yes drop the cut-offs (2026-12-20)").stdout)
+        self.assertIn("no-date", run(base + "\n- **D2** [locked]: q -> yes drop the cut-offs (files: doc)").stdout)
         self.assertEqual(run(base + "\n- **D3** [superseded]: three steps (by D4)").returncode, 0)
 
 
@@ -150,7 +150,7 @@ class RoundTwoGates(unittest.TestCase):
     def test_refresh_needs_decisions(self):
         r = run(brief({"mode": "refresh"}))
         self.assertIn("ledger", r.stdout)
-        self.assertEqual(run(brief({"mode": "refresh"}) + "\n- **D1** [locked]: q -> a keep two steps (files: doc) (20 Dec 2026)").returncode, 0)
+        self.assertEqual(run(brief({"mode": "refresh"}) + "\n- **D1** [locked]: q -> yes keep two steps (files: doc) (20 Dec 2026)").returncode, 0)
 
     def test_overlay_house_rules_pass_and_placeholders_block(self):
         text = brief({"style": "Montserrat, footer text, banned: platform (source: overlay house rules)"}).replace("- **style** [confirmed]", "- **style** [known]")
@@ -185,7 +185,7 @@ class RoundTwoGates(unittest.TestCase):
         self.assertIn("no-rows", run(brief({"projects": "1A changes requested, 1B gathering context"})).stdout)
 
     def test_mode_with_colon_and_yearless_dates(self):
-        self.assertEqual(run(brief({"mode": "returned: client rejected project 2"}) + "\n- **D1** [locked]: q -> a x (files: doc) (2026-12-20)").returncode, 0)
+        self.assertEqual(run(brief({"mode": "returned: client rejected project 2"}) + "\n- **D1** [locked]: q -> yes x (files: doc) (2026-12-20)").returncode, 0)
         b = brief({"dates": "sign 15 January, then 1 week after approval"})
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
             fh.write(b)
@@ -212,7 +212,7 @@ class RoundTwoGates(unittest.TestCase):
             os.unlink(fh.name)
 
     def test_follow_up_mode_and_run_log_evidence(self):
-        text = brief({"mode": "follow-up: make 2C red", "projects": "1A works today (run log, 3 March), 1B gathering context"}) + "\n- **D1** [locked]: q -> a x (files: deck) (2026-12-20)"
+        text = brief({"mode": "follow-up: make 2C red", "projects": "1A works today (run log, 3 March), 1B gathering context"}) + "\n- **D1** [locked]: q -> yes x (files: deck) (2026-12-20)"
         r = run(text)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("decision", run(brief({"mode": "follow-up"})).stdout)
@@ -261,6 +261,23 @@ class RoundTenGates(unittest.TestCase):
         self.assertIn("no-measure", run(brief({"dates": "after the council budget meeting"})).stdout)
         self.assertEqual(run(brief({"dates": "delivery 1 week after approval"})).returncode, 0)
         self.assertEqual(run(brief({"dates": "two weeks after access is in place"})).returncode, 0)
+
+
+class RoundElevenGates(unittest.TestCase):
+    def test_delegated_answers_are_not_decisions(self):
+        self.assertIn("non-answer", run(brief({"signers": "ask Dave, or the CIO, whoever"})).stdout)
+        self.assertIn("non-answer", run(brief({"costs": "whatever you think"})).stdout)
+
+    def test_client_to_name_at_signing_passes(self):
+        self.assertEqual(run(brief({"signers": "client to name at signing; supplier director Jo Smith"})).returncode, 0)
+
+    def test_banned_none_needs_a_confirmed_style(self):
+        text = brief({"style": "reference deck theme, banned: none (source: reference deck)"}).replace("- **style** [confirmed]", "- **style** [known]")
+        self.assertIn("banned-none", run(text).stdout)
+
+    def test_one_letter_locked_answer_fails(self):
+        base = brief({"mode": "refresh"})
+        self.assertIn("no-answer", run(base + "\n- **D1** [locked]: steps -> a (files: doc) (2026-12-20)").stdout)
 
 
 if __name__ == "__main__":
