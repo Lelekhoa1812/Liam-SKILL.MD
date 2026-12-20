@@ -3,9 +3,9 @@
   "totals": {
     "skills": 67,
     "groups": 6,
-    "references": 284,
+    "references": 286,
     "assets": 30,
-    "scripts": 109
+    "scripts": 111
   },
   "categories": [
     {
@@ -4201,9 +4201,13 @@
     },
     "scope-signoff": {
       "name": "scope-signoff",
-      "description": "Builds a client scope and sign-off pack for a multi-project programme. It has a short executive document (status table, per-part steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), a five-slide wave deck in a house style (overview, dated wave timeline, one slide per project), and a question-driven brief and interview that pull out what the person running it actually wants before anything is drafted. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, to trim it for executives, or to refresh a pack after the deck was edited. Not for a technical spec or PRD (use project-planner).",
-      "lines": 67,
+      "description": "Builds and revises a client scope and sign-off pack for a multi-project programme - a short executive document (status table, steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), an optional online doc copy, a wave deck in a house style, and a cover email - by grilling the person running it in rounds of structured questions until every decision is locked. Covers a new pack, a refresh after the person edited the deck, a restyle from a reference deck, a v2 after the client returned it, and small follow-up changes. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, trim it for executives, fold in client feedback, or prepare it for a reviewer. Not for a technical spec or PRD (use project-planner).",
+      "lines": 88,
       "outline": [
+        {
+          "level": 2,
+          "title": "Pick the mode first"
+        },
         {
           "level": 2,
           "title": "Gotchas"
@@ -4250,7 +4254,7 @@
         {
           "path": "references/decision-interview.md",
           "title": "Decision interview",
-          "summary": "Read this before asking the person anything, and when a round needs question templates."
+          "summary": "Read this before asking the person anything after the brief, and when a round needs question templates."
         },
         {
           "path": "references/deck-pattern.md",
@@ -4261,6 +4265,16 @@
           "path": "references/document-pattern.md",
           "title": "Document pattern",
           "summary": "Read this when writing or trimming the scope document or its doc copy."
+        },
+        {
+          "path": "references/revisions.md",
+          "title": "Revisions, returns and follow-ups",
+          "summary": "Read this when the client returned the pack, when a v2 is needed, or for a short change after delivery."
+        },
+        {
+          "path": "references/status-and-symbols.md",
+          "title": "Status, colour and symbols",
+          "summary": "Read this before writing any status, colour, legend or symbol in the document, the doc copy or a deck. Both outputs use this one table, so a client never sees two words or two colo"
         }
       ],
       "assets": [
@@ -4268,11 +4282,13 @@
       ],
       "scripts": [
         "scripts/brief_check.py",
-        "scripts/test_brief_check.py"
+        "scripts/pack_check.py",
+        "scripts/test_brief_check.py",
+        "scripts/test_pack_check.py"
       ],
       "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/scope-signoff/SKILL.md",
-      "does": "Builds a client scope and sign-off pack: a short executive document with confirm tables, a five-slide wave deck in a house style, and a question-driven brief and interview (with a readiness gate) that turn a vague request into a checked pack",
-      "when": "Scope document, definition of done, sign-off pack, wave or status deck, trimming a pack for executives",
+      "does": "Builds and revises a client scope and sign-off pack (executive document with confirm tables, online doc copy, wave deck in a house style, cover email) by grilling the conductor in rounds of structured questions until a decision ledger is locked; covers new packs, refreshes, restyles, client-returned v2s and follow-up changes, with a readiness gate and a cross-file consistency checker",
+      "when": "Scope document, definition of done, sign-off pack, wave or status deck, trimming a pack for executives, folding in client feedback",
       "category": "Agent behaviour and collaboration"
     },
     "security-remediation": {
