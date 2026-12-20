@@ -386,5 +386,28 @@ class RoundSeventeenGates(unittest.TestCase):
         self.assertNotIn("no-measure", run(brief({"decision": "approve the scope; no calendar date"})).stdout)
 
 
+class RoundEighteenGates(unittest.TestCase):
+    def test_one_letter_word_answer_locks(self):
+        text = brief() + "\n- **D1** [locked]: q -> A single deck (files: deck) (2026-12-20)"
+        self.assertEqual(run(text).returncode, 0)
+
+    def test_title_only_signers_block(self):
+        self.assertIn("role-only", run(brief({"signers": "Chief Financial Officer"})).stdout)
+
+    def test_digits_in_source_are_not_a_measure(self):
+        self.assertIn("no-measure", run(brief({"decision": "approve the scope (source: v2 call 12 Nov)"})).stdout)
+
+    def test_unsigned_v1_date_source_does_not_pass(self):
+        text = brief().replace("- **dates** [confirmed]", "- **dates** [known]").replace("delivery 1 week after approval", "delivery 1 week after approval (source: v1)")
+        self.assertIn("unconfirmed-dates", run(text).stdout)
+
+    def test_required_word_missing_is_flagged(self):
+        d = tempfile.mkdtemp(); f = os.path.join(d, "a.txt")
+        open(f, "w").write("hello")
+        script = os.path.join(os.path.dirname(__file__), "pack_check.py")
+        out = subprocess.run([sys.executable, script, f, "--required", "P-Female"], capture_output=True, text=True)
+        self.assertIn("required", out.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Consistency pass across every file of a scope pack.
 
-Usage: pack_check.py SOURCE [FILE ...] [--banned WORD,WORD] [--never TERM,TERM] [--no-em-dash] [--json]
+Usage: pack_check.py SOURCE [FILE ...] [--banned WORD,WORD] [--never TERM,TERM] [--required WORD,WORD] [--no-em-dash] [--json]
 
 Reads .docx, .pptx, .md, .txt and .html with the standard library only (a
 docx or pptx is a zip of XML). Reports, per file and location:
@@ -224,6 +224,7 @@ def main(argv):
     ap.add_argument("--banned", default="", help="comma-separated banned words, from the house style")
     ap.add_argument("--never", default="", help="comma-separated terms that must never reach the client (internal names, other clients)")
     ap.add_argument("--no-em-dash", action="store_true", help="flag em dashes")
+    ap.add_argument("--required", default="", help="comma-separated words that must appear somewhere in the pack (for example a rating the house never drops)")
     ap.add_argument("--no-rates", action="store_true", help="flag hourly or daily rates and hour estimates")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
     ap.add_argument("--compare", nargs=2, metavar=("OLD", "NEW"), help="print the text lines only in OLD and only in NEW (whitespace-normalised) and exit; for a restyle's no-content-change check")
@@ -270,6 +271,12 @@ def main(argv):
     try:
         never = [w.strip() for w in args.never.split(",") if w.strip()]
         findings = check(args.files, banned, args.no_em_dash, never, args.no_rates)
+        required = [w.strip() for w in args.required.split(",") if w.strip()]
+        if required:
+            alltext = " ".join(t for f in args.files for _, t in extract(f)).lower()
+            for w in required:
+                if w.lower() not in alltext:
+                    findings.append(("required", "pack", "'%s' is in no file" % w))
     except (OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2

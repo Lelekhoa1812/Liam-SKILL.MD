@@ -144,10 +144,12 @@ def check(fields, decisions=None, today=None):
         if name == "style" and not re.search(r"\bbanned\s*:", value, re.I):
             problems.append((name, "no-banned", "add 'banned: <words>' (or 'banned: none') so the house word list is checked or stated as empty"))
             continue
-        if name == "dates" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\b(?:signed|v\d+)\b", value, re.I)):
+        if name == "dates" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\bsigned\b", value, re.I)):
             problems.append((name, "unconfirmed-dates", "dates must be the person's answer: ask, then mark confirmed (a date in a draft is context, not agreement; a date the client signed may be `known (source: signed v1)`)"))
             continue
-        if name == "signers" and not re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b|at signing|names? (?:at|to be given at) signing|no signature", value):
+        TITLE = {"Chief", "Financial", "Officer", "Managing", "Director", "Executive", "Head", "Manager", "Board", "Chair", "Chairman", "President", "Operating", "Technology", "General", "Finance", "Commercial", "Client", "Supplier", "Company", "Group"}
+        pairs = re.findall(r"\b([A-Z][a-z]+) ([A-Z][a-z]+)\b", value) if name == "signers" else []
+        if name == "signers" and not (any(a not in TITLE and b not in TITLE for a, b in pairs) or re.search(r"at signing|names? (?:at|to be given at) signing|no signature", value)):
             problems.append((name, "role-only", "name each signer, or write 'name at signing' for a party that fills it in then"))
             continue
         if name == "costs" and status != "confirmed" and not (status == "known" and re.search(r"\(source:[^)]*\bsigned\b", value, re.I)):
@@ -170,15 +172,15 @@ def check(fields, decisions=None, today=None):
             problems.append((name, "no-example", "quote one example sentence the person likes"))
             continue
         if name == "dates" and today:
-            live = re.sub(r"[^;,]*\(history\)", " ", value, flags=re.I)
+            live = re.sub(r"[^;,]*\((?:history|signed)\)", " ", value, flags=re.I)
             past = [d for d in dates_in(live, today) if d < today]
             if past:
-                problems.append((name, "past", "%s is before %s: move it, mark that date '(history)', or switch to a rule (in a restyle only the '(history)' label is allowed)" % (past[0].isoformat(), today.isoformat())))
+                problems.append((name, "past", "%s is before %s: move it, mark that date '(history)' (or '(signed)' if the client signed it), or switch to a rule (in a restyle only the '(history)' label is allowed)" % (past[0].isoformat(), today.isoformat())))
                 continue
         if name in MEASURED:
             words = set(re.findall(r"[a-z]+", value.lower()))
             number_words = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twelve", "fifteen", "twenty"}
-            unlabelled = re.sub(r"\b(?:\d{1,2}[A-Z]\.\d{1,2}|[ADQ]\d{1,2}|[vV]\d+)\b", " ", value)
+            unlabelled = re.sub(r"\b(?:\d{1,2}[A-Z]\.\d{1,2}|[ADQ]\d{1,2}|[vV]\d+)\b", " ", re.sub(r"\(source:[^)]*\)", " ", value))
             has_measure = bool(re.search(r"\d", unlabelled)) or bool(words & RULE_WORDS) or "approval" in words or bool(words & number_words)
             if name == "done-when":
                 has_measure = has_measure or bool(words & OBSERVABLE)
@@ -195,7 +197,7 @@ def check(fields, decisions=None, today=None):
             problems.append((did, status, "ask it again or mark it locked, superseded or dropped; a skipped question is not a yes"))
         elif status in ("dropped", "superseded") and not re.search(r"\((?:by D\d+|skipped at lock|person's action|reason:[^)]+)\)", value, re.I):
             problems.append((did, "no-reason", "say why in brackets: (skipped at lock), (person's action), (reason: ...) or (by Dn)"))
-        elif status == "locked" and not re.search(r"->\s*[^\s(]{2}", value):
+        elif status == "locked" and not re.search(r"->\s*(?:[^\s(]{2}|[^\s(]\s+[^\s(])", value):
             problems.append((did, "no-answer", "record the answer after '->' (the option the person clicked, or their words)"))
         elif status == "locked" and "(files:" not in value.lower():
             problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
@@ -214,8 +216,11 @@ def main(argv):
     ap.add_argument("--today", help="today's date as YYYY-MM-DD, to catch milestones that have passed")
     args = ap.parse_args(argv)
     today = None
+    import datetime
+    if not args.today:
+        today = datetime.date.today()
+        print("note: --today not given, using %s" % today.isoformat(), file=sys.stderr)
     if args.today:
-        import datetime
         try:
             today = datetime.date.fromisoformat(args.today)
         except ValueError:

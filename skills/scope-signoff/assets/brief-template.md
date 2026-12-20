@@ -28,7 +28,7 @@ Status is `known` (a source says so: end the value with `(source: <file, slide o
 - **exclusions** [unknown]: what is not included, and what the client is most likely to assume is
 - **dependencies** [unknown]: what must be true before each delivery date, including other people's decisions
 - **risks** [unknown]: the two or three things most likely to make the client say no or the date slip
-- **dates** [unknown]: every milestone with a real future date or a rule such as "one week after approval"; or "no calendar dates" if the person chose that (milestones only: version and signature dates stay); a past date kept on purpose is followed by "(history)"
+- **dates** [unknown]: every milestone with a real future date or a rule such as "one week after approval"; or "no calendar dates" if the person chose that (milestones only: version and signature dates stay (label a signed past date `(signed)`)); a past date kept on purpose is followed by "(history)"
 - **costs** [unknown]: who pays for usage, credits or licences, what the client has been told, and what the client may see (a total, a monthly estimate, nothing); must be `confirmed` by the person
 
 ## Delivery
