@@ -1,44 +1,62 @@
 ---
 name: scope-signoff
-description: Builds a client scope and sign-off pack for a multi-project programme. It has a short executive document (status table, per-part steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), a five-slide wave deck in a house style (overview, dated wave timeline, one slide per project), and a question-driven brief and interview that pull out what the person running it actually wants before anything is drafted. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, to trim it for executives, or to refresh a pack after the deck was edited. Not for a technical spec or PRD (use project-planner).
+description: Builds and revises a client scope and sign-off pack for a multi-project programme - a short executive document (status table, steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), an optional online doc copy, a wave deck in a house style, and a cover email - by grilling the person running it in rounds of structured questions until every decision is locked. Covers a new pack, a refresh after the person edited the deck, a restyle from a reference deck, a v2 after the client returned it, and small follow-up changes. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, trim it for executives, fold in client feedback, or prepare it for a reviewer. Not for a technical spec or PRD (use project-planner).
 ---
 
 # Scope sign-off pack
 
-A client signs off scope only when they can read it in ten minutes and answer each line Yes or No. The failure this skill prevents is a pack that is too technical, too long, and inconsistent across its document, doc copy and deck, so the client cannot tell what they are approving.
+A client signs off scope only when they can read it in ten minutes and answer each line. The failure this skill prevents is a pack that is too technical, too long, or inconsistent across its document, doc copy and deck, so the client cannot tell what they are approving. The second failure is a pack built on guesses: the person running it (the conductor) knows the reader, the release gate and what must never show, but has not said so. Pull it out with questions before drafting, and lock every decision before building.
+
+## Pick the mode first
+
+| Mode | Trigger | Steps |
+| --- | --- | --- |
+| New pack | No scope document yet | 1, 3, 4, 5, 6, 7, 8, 9, 10, 11 |
+| Refresh | The person edited the deck or document by hand | 1 to 11 |
+| Restyle | A new deck in the style of a reference file | 1, 2, 3, 4, 5, 6, 8, 9, 10, 11 (7 only if the document changes too) |
+| Returned | The client sent the pack back with ticks, Nos or comments | 1 to 11, with [references/revisions.md](references/revisions.md) |
+| Follow-up | A short change after delivery ("make 2C red") | [references/revisions.md](references/revisions.md) section 3, then 6, 10 and 11 |
+
+If two modes apply (a restyle that also refreshes the second deck), run every step either needs. A new pack that borrows a liked deck's look is New pack, not Restyle; the style questions still apply whenever a reference file is used. Say the mode in one line before the first question. In a deck-only mode, brief fields that cannot affect the output are marked `[na]` with the reason, so the gate does not demand them.
 
 ## Gotchas
 
-- **The deck is the source the person edits last.** They tweak it by hand between rounds. Read the saved deck before touching the document, and list every difference as a decision. Never silently overwrite their edit, and never silently keep a contradiction.
-- **Counts drift.** "Three steps to finish" survives in four places after the real number becomes two. Search every file for each number and each step ID after any change.
-- **Executives do not want mechanics.** Cut cut-offs, caps, field lists, retry rules and vendor mechanics. Keep what the client gets, what is done when, and what the client must supply.
-- **A subjective prompt is not a spec.** "Make it professional and short" hides the reader, the decision and the length. Probe for them with evidence-based questions before drafting; do not guess and hope.
-- **Never send, share or publish for the person.** The pack goes to a reviewer first. Return the email as a copyable block and let the person attach files and share access. You cannot change a doc's sharing.
-- **House words are rules.** If the organisation has a local style file (see Local overlay), its banned and required words beat your defaults. Run the banned-word search before you hand anything back.
+- **The deck is the source the person edits last.** Read the saved files before touching anything, and list every difference as a decision. Never silently overwrite their edit, and never silently keep a contradiction.
+- **Save a copy before you edit a file the person touched.** Keep it beside your working files, named with the date. Why: in-place edits erase their version, and you will need it to diff the next round.
+- **More than one deck is normal.** Ask which is the source, which are refreshed to match, and which are left alone. A deck from another client or project is a layout reference only: copy its look, never its text, names, logos, notes or footer.
+- **A short request is often ambiguous.** "Make 2C red" can mean a bar, a pill or a whole slide. If a request fits two or more places, ask one question naming each place, or show what you will change before you change it.
+- **Counts and IDs drift.** "Three steps to finish" survives in four places after the real number becomes two, and a dropped question ID lingers in a deck. Run `scripts/pack_check.py` after every change.
+- **Status claims need evidence.** "Works today" means someone has seen it work: a demo, a run, a person who confirmed it. Mark any status you only inferred, and confirm it in a question.
+- **Executives do not want mechanics.** Keep what the client gets, what is done when, and what the client must supply; the cut order is in document-pattern.md.
+- **Never draft commercial terms.** Costs, credits, prices and dates the supplier has not agreed are asked, never proposed from evidence.
+- **Outward actions belong to the person.** Do not send, share, publish or create drafts unless they asked in their own words and a tool can do it; then confirm the recipient and the access level first. When no tool can (for example a doc's sharing setting), say so and give the steps.
+- **Dates go stale.** A timeline whose last date has passed is history, not a plan. Ask whether to move it, label it as history, or switch to rules such as "one week after approval".
 
 ## Workflow
 
-1. **Collect the sources.** Find the saved deck, the document, any doc copy, call notes, the client thread and the previous version of the pack. Ask where each lives only if you cannot find it. Why: the pack is several views of one scope, and an unread view is where contradictions hide.
-2. **Draft the brief from evidence.** Copy [assets/brief-template.md](assets/brief-template.md), fill each field from the sources and mark it known, inferred or unknown. Why: the person's prompt is subjective ("professional", "not too long"); the brief makes the reader, decision, length and tests explicit.
-3. **Probe until the gate passes.** Follow [references/brief-probe.md](references/brief-probe.md). Run `python3 scripts/brief_check.py <brief>`, ask the blocking fields in batched, contextual questions, record each answer, and repeat until it prints READY. Do not draft before then. Why: a missing reader or release gate costs a full rewrite after the client has seen the pack.
-4. **Diff the decks against the documents.** Extract slide text and document text, then list status changes, dropped or renamed questions, changed asks, changed counts and wording that breaks the house words. This list is the first interview round.
-5. **Run the interview.** Follow [references/decision-interview.md](references/decision-interview.md): reconcile, trim, delivery. Batch decisions into the question tool, recommended option first, and stop for the answer.
-6. **Write the document.** Follow [references/document-pattern.md](references/document-pattern.md): one build script, one source of truth, regenerate rather than patch. If a doc copy exists, rewrite it to match.
-7. **Build or refresh the deck.** Follow [references/deck-pattern.md](references/deck-pattern.md). Reuse the person's own file as the template so theme, fonts, icons and footer carry over. Edit text runs in place so styling survives.
-8. **Run the reader test.** Write the five questions the client's executive would ask and check the pack answers each. Put gaps to the person as a question.
-9. **Run the consistency pass.** Search all outputs for every step ID, every count word, every date and every banned word. Render the document and deck to images and look at them. Why: layout faults and stale counts do not show in text extraction.
-10. **Hand over.** Report what changed in each file and what you could not verify. Give the cover email as one copyable block when asked. Name the manual steps: attach the deck, share the doc, send.
+1. **Collect the sources.** The saved deck or decks, the document, any doc copy and its open comments, call notes, the client thread, the previous version, a reference file for style, and the local overlay. Ask where each lives only if you cannot find it. Save copies of anything you will edit.
+2. **Diff the files.** Before any question, extract the text of every deck and document and list status changes, dropped or renamed questions, changed asks, changed counts, deck-to-deck conflicts, house-word slips and past dates. Why: the person's latest edits change facts the brief would otherwise lock from older files. If the person points at a change ("I changed the second project") and the diff shows nothing there, say so and ask which slide or line they meant, listing the nearest differences you did find.
+3. **Draft the brief from evidence.** Copy [assets/brief-template.md](assets/brief-template.md) into the working folder, fill each field from the sources and the diff, and mark it known (with its source), inferred or unknown.
+4. **Grill until the gate passes.** Follow [references/brief-probe.md](references/brief-probe.md): run `python3 scripts/brief_check.py <brief> --today <date>`, ask the blockers in batched rounds of at most four questions, propose drafts for content fields rather than asking open questions, and record every answer in the brief's decision ledger.
+5. **Run the interview.** Follow [references/decision-interview.md](references/decision-interview.md): reconcile (the diff from step 2), trim, delivery. Every answer becomes a ledger line.
+6. **Lock.** One question call that settles everything still open: the ledger as a short list, one question per open or skipped item, and one "build with these" question (see decision-interview.md section 5). Mark the lines locked, run `brief_check.py` again, and write nothing until it prints READY.
+7. **Write the document.** Follow [references/document-pattern.md](references/document-pattern.md): one build script, one source of truth, regenerate rather than patch. Update the doc copy in place to match, keeping open comments and its link.
+8. **Build or refresh the deck.** Follow [references/deck-pattern.md](references/deck-pattern.md). Status words, colours and symbols come from [references/status-and-symbols.md](references/status-and-symbols.md), the same table the document uses.
+9. **Run the reader test.** Write the five questions the client's executive would ask and check the pack answers each. Put gaps to the person as a question.
+10. **Run the consistency pass.** Save the cover email as a .txt file, then run `python3 scripts/pack_check.py <document> <doc copy> <decks> <email.txt> --banned <house words> --never <internal names> [--no-em-dash]`; it also reads speaker notes, headers, footers, footnotes, tracked deletions, slide masters and layouts, comments, document properties and file names. Render the document and deck to images (for example LibreOffice to PDF, then PDF to PNG) and look at every page. Report the page and word count against the brief's length. With no renderer, say which pages you could not check.
+11. **Hand over.** Report what changed in each file, what you could not verify, and what the person must do (attach, share, send). Give the cover email as one copyable block. Record the locked decisions where the project keeps them.
 
 ## Local overlay
 
-If `local/` exists inside this skill folder, read every file in it before step 2. It holds one organisation's names, house colours, banned words and a worked example, and it is kept out of version control. Where it conflicts with a default here, it wins. If `local/` is absent, use placeholders such as `<client>`, `<engine>` and `<provider>`.
+If `local/` exists inside this skill folder, read every file in it before step 2. Each programme section names its client; use it only when the brief's client matches. It has two kinds of content. House rules (names, banned words, colours, fonts, reviewers) apply to every pack for that organisation and beat the defaults here. Programme facts (projects, past decisions, dates, a worked example) are dated context: use them to propose options and mark them `inferred (source: overlay)` until the person confirms them; the gate will not accept them as known. Never carry them into a different client's pack. Precedence, everywhere in this skill: a request the person makes in this conversation, then house rules, then the template or reference file's theme, then the defaults here. A conflict between any two is a round 1 question, not a silent pick. If `local/` is absent, use placeholders such as `<client>`, `<engine>` and `<provider>`.
 
 ## Defaults that matter
 
-- **Status vocabulary.** Use one set everywhere: Works today, Finishing, Gathering context, For sign-off. Why: three words for the same state make the client ask what changed.
-- **IDs.** Project code plus step number (`1A.3`). Questions and asks get their own sequence. Why: a client can answer by ID in an email.
-- **Length.** About five pages for the document. A step is two or three plain sentences.
-- **Audience voice.** Plain English, no internal names, no technical nouns the client did not use first.
+- **Status vocabulary.** Works today, For sign-off, Changes requested, Finishing, Gathering context. One meaning and one pill style each; wave bars on the timeline have their own legend. See [references/status-and-symbols.md](references/status-and-symbols.md).
+- **IDs.** Project code plus step number (`1A.3`); asks `A1`, questions keep their step-style ID (`1B.7`). A dropped ID is never reused.
+- **Length.** About five pages for the document: roughly 1,500 to 2,000 words with tables. A step is two or three plain sentences.
+- **Audience voice.** Plain English, no internal names, hours or rates, no technical nouns the client did not use first.
+- **File names.** Letters, digits, spaces, hyphens and en dashes only. No colon, slash or question mark: they break Windows and shared drives.
 
 ## Worked example
 
@@ -47,8 +65,9 @@ After: "2.3 Skip people you already know. People already in your CRM, connected 
 
 ## Scripts
 
-- `scripts/brief_check.py <brief>`: gates the brief. Exit 0 ready, 1 blockers, 2 error. Run it after every answer in step 3.
-- `scripts/test_brief_check.py`: tests for the gate. Run when changing the checker.
+- `scripts/brief_check.py <brief> [--today YYYY-MM-DD]`: gates the brief and the decision ledger. Exit 0 ready, 1 blockers, 2 error.
+- `scripts/pack_check.py <source> [files...]`: consistency pass across document, doc copy, decks and email. Standard library only.
+- `scripts/test_brief_check.py`, `scripts/test_pack_check.py`: tests. Run when changing a checker.
 
 ## When not to use
 
@@ -56,10 +75,12 @@ A technical spec, an API contract, a PRD for engineers, or a one-line status upd
 
 ## References
 
-- [references/document-pattern.md](references/document-pattern.md): read this when writing or trimming the scope document or its doc copy.
-- [references/deck-pattern.md](references/deck-pattern.md): read this when building, restyling or refreshing the wave deck.
-- [references/brief-probe.md](references/brief-probe.md): read this before generating anything, and whenever the request is vague or full of judgement words.
-- [references/decision-interview.md](references/decision-interview.md): read this before asking the person anything, and when the question rounds need templates.
+- [references/brief-probe.md](references/brief-probe.md): read before generating anything, and whenever the request is vague or full of judgement words. Holds the grilling loop and answer handling.
+- [references/decision-interview.md](references/decision-interview.md): read before asking the person anything after the brief. Holds the reconcile, trim and delivery rounds and the cover email.
+- [references/status-and-symbols.md](references/status-and-symbols.md): read before writing any status, colour, legend or symbol in either output.
+- [references/document-pattern.md](references/document-pattern.md): read when writing or trimming the document or its doc copy.
+- [references/deck-pattern.md](references/deck-pattern.md): read when building, restyling or refreshing a deck.
+- [references/revisions.md](references/revisions.md): read when the client returned the pack, for a v2, or for a short follow-up change.
 
 ## Git attribution
 

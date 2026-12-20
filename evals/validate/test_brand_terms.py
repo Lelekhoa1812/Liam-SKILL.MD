@@ -105,7 +105,10 @@ class ValidatorIntegration(unittest.TestCase):
 
     def test_repository_is_brand_clean_in_skills(self):
         rep = validate.Report()
-        files = [p for p in (ROOT / "skills").rglob("*") if p.is_file()]
+        # Tracked files only, like validate.py: skills/*/local/ is gitignored by design
+        # and holds one organisation's private overlay.
+        out = subprocess.run(["git", "ls-files", "skills"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        files = [ROOT / line for line in out.splitlines() if (ROOT / line).is_file()]
         validate.check_brand_terms(files, rep)
         self.assertEqual(rep.errors, [])
 

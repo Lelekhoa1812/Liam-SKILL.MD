@@ -1,0 +1,83 @@
+# Status, colour and symbols
+
+Read this before writing any status, colour, legend or symbol in the document, the doc copy or a deck. Both outputs use this one table, so a client never sees two words or two colours for one state.
+
+## Contents
+
+1. Project and step status
+2. Wave outcomes on the timeline
+3. Symbols
+4. Colours and the theme
+5. Legends
+
+## 1. Project and step status
+
+One word per state, the same in the document's status column, the deck's pills and the email.
+
+| Status | Means | Evidence needed | Colour | Pill |
+| --- | --- | --- | --- | --- |
+| Works today | Built and in use; nothing open | Someone saw it run: a demo, a run log, or a named person confirmed | green | solid green |
+| For sign-off | Built as the client asked; waiting for their sign-off | As Works today, plus the client has not yet signed | green | green outline, dashed |
+| Finishing | Mostly works; named steps still open | The open steps by ID | amber | solid amber |
+| Gathering context | No agreed scope yet; a workshop or more information comes first | The next meeting or question | red | solid red |
+| Changes requested | The client returned it with a No or a comment | The returned rows by ID | amber | amber outline |
+
+Rules:
+
+- Words from other trackers map on: "in progress" and "blocked" are Finishing; "done" is Works today only with the evidence above. A step blocked on something the client supplies stays in scope as Finishing, names the ask ("waiting on A1"), and its done-when starts the clock from that input.
+
+- Order, least to most finished: Gathering context, Changes requested, Finishing, For sign-off, Works today. A returned No therefore always shows on the project pill. Steps use the same words. A project's status is its least-finished step's status.
+- Project statuses (this table) and wave outcomes (section 2) are two separate colour sets with separate legends. Red is Gathering context on a pill and First build on a wave bar; the legend on each slide says which.
+- "Mostly built" in notes is Finishing, never Works today. If no source names the open steps, ask the person to name them (or point to the ticket list) as a decision; never invent them.
+- A status you inferred is a ledger line marked `proposed`; confirm it before the pack leaves.
+- A Gathering context project is red everywhere: bar, pill, accent chips and headings on its own slide. Its "Our understanding, not scope" badge stays amber, because it is a caution, not a status.
+
+## 2. Wave outcomes on the timeline
+
+Wave bars show what happened in a period, not the current status, so they have their own short legend.
+
+| Wave outcome | Colour | Style |
+| --- | --- | --- |
+| First build | red | solid |
+| Gaps found | amber | solid |
+| Built as expected | green | solid |
+| Refining | green | 45% opacity |
+| Planned | grey | outline |
+
+Each bar carries its outcome word as its label (or the rule, for a Planned bar), so colour is never the only cue. A bar that starts on a rule (after approval, after access) is drawn as Planned from the axis start (week 0 on a rule-based axis; on a dated axis, including one that mixes past waves with rule-based ones, from the today line) with its rule as the label, never at a made-up date. On a rule-based axis (week 0 = sign-off) there is no today line; the axis label says the clock starts at sign-off.
+
+## 3. Symbols
+
+| Symbol | Means | Where |
+| --- | --- | --- |
+| Diamond | A dated milestone | Timeline axis and rows |
+| Star or asterisk on a milestone | Has a footnote below the timeline | Timeline |
+| Dashed outline | Built, not yet signed off | Pills, bars |
+| Today line | The build date of the pack | Timeline, when any date is in the past |
+| Bold italic | A decision or an input needed from the client | Document |
+| Tick box | A line the client answers | Doc copy checklists |
+
+Use line icons from the template or one consistent icon set. Never emoji. Every symbol used appears in a legend.
+
+## 4. Colours and the theme
+
+Take colours from the template's theme slots, not hard-coded values, so a restyle carries them. If the template gives none, or a reference theme maps its slots differently, map by role and check each by eye:
+
+| Role | Theme slot | Neutral default (replace with the house palette) |
+| --- | --- | --- |
+| Primary, milestones, key numbers | accent 1 | blue `#125DE8` |
+| Works today, built | accent 2 | green `#199367` |
+| Gathering context, first build | accent 5 | red `#C8473F` |
+| Finishing, gaps, cautions | accent 6 | amber `#D49A12` |
+| Card and row backing | background 2 | pale blue `#EFF3F9` |
+| Text | text 1 and 2 | dark navy |
+| Muted text, Planned bar outline | fixed | grey `#5A667A` |
+
+Never rely on colour alone: the status word is always written in or beside the pill. Precedence is as in SKILL.md (person, house rules, template theme, these defaults); if the person asks for a colour change, record it as a decision and update this mapping for the whole pack, not one shape.
+
+## 5. Legends
+
+- **Overview slide:** one line under the rows: status pills used, and what dashed means.
+- **Timeline slide:** wave outcome colours used, diamond, star footnotes, today line if drawn.
+- **Document:** the "How to read" paragraph says what the status words mean in one sentence each, and what bold italic marks.
+- Show only the entries actually used on that slide or page.

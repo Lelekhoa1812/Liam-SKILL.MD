@@ -1,0 +1,53 @@
+# Revisions, returns and follow-ups
+
+Read this when the client returned the pack, when a v2 is needed, or for a short change after delivery.
+
+## Contents
+
+1. The client returned it
+2. Building the next version
+3. Follow-up changes after delivery
+4. Comments in the doc copy
+
+## 1. The client returned it
+
+Read the returned file or the doc copy, and make one ledger line for each of these. Never fold any of them in silently.
+
+| Returned item | Ledger line | Usual options to offer |
+| --- | --- | --- |
+| A No with a comment | What the client wants instead | Change the step to match, keep it and explain in the email, discuss at the meeting |
+| A No with no comment | What they object to is unknown | Ask the client (question in the email), propose a change, discuss at the meeting |
+| A blank row | Not agreed. Blank is never a yes | Ask again in v2, ask in the email |
+| An unanswered question | Still open | Keep it in v2 with the same ID, propose an answer for them to confirm |
+| A new request inside the agreed projects | Scope change | Add as a new step with the next free ID, or mark it as a later wave |
+| A request outside the agreed projects | Not this scope | Add to "Not included" with "can be scoped separately", in the client's words |
+| A comment on wording only | Edit | Apply, list in "What changed" |
+
+Also check: who answered (the signer or someone else), and whether any Yes was conditional ("yes if weekly exports"). A conditional yes is a No with a comment. If a returned row or comment carries no ID (a copy-paste, an email reply), match it to an ID by its text and table position, and confirm the match in the first round.
+
+## 2. Building the next version
+
+- **Version label.** Title line and file name carry the version: "v2", plus the date. Keep v1 untouched.
+- **What changed.** Add a short table after "How to read": ID, change, why (the client's comment or a decision). Only changes the client will notice; skip typo fixes.
+- **IDs.** Keep every ID the client has seen. A dropped step keeps its number in "What changed" as dropped; never reuse it.
+- **Status.** Rows the client returned are Changes requested until the new wording is agreed. See status-and-symbols.md.
+- **Re-sign.** The sign-off wording names the version and the IDs: "v2 dated <date> replaces v1; signing confirms 1A.1 to 1A.5 and 1B.1 to 1B.6 as the full agreed scope." A fresh empty signature table; any v1 signature is history, not carried over.
+- **Who sees it first.** The release gate from the brief applies again. A pack that has been to the client once still goes to the reviewer first unless the person says otherwise.
+
+## 3. Follow-up changes after delivery
+
+A short message after delivery ("make 2C red", "shorter", "move that up") is a change request, not a new pack.
+
+1. **Find every place it could apply.** For "make 2C red": the 2C bar on the timeline, the 2C pill on the overview, the 2C project slide's accents, the document's status column. List them.
+2. **It is already true** (2C is already red because Gathering context is red): say so, show where, and ask what they see that differs, with a screenshot if they have one. Do not change something else to have done something.
+3. **One place fits:** change it, then check the pack stays consistent with status-and-symbols.md (a colour that changes a meaning changes it everywhere, or the person must agree to the exception).
+4. **Two or more places fit**, or the colour already means something else (red is also First build on the timeline): ask one question naming each place and the meaning it would change, recommended first, or show a before-and-after preview. Do not pick one and hope. A screenshot from the person names the place; read it, and if it still fits two places, ask.
+5. **Record it** in the locked brief from the last build: set `mode` to follow-up, add one ledger line for the change, re-run `brief_check.py` (a change that opens a decision blocks until it is locked) and `pack_check.py`, re-render the changed pages, and report exactly which shapes or paragraphs changed and which stayed.
+
+## 4. Comments in the doc copy
+
+- Read every open comment before rebuilding the doc copy. Each unresolved comment is a ledger line; quote it.
+- Rebuilding must not delete open comments. If a rebuild would remove the text a comment anchors to, keep that block or ask.
+- Update the same doc in place. Never replace it with a new doc unless the person asks: the link may already be with a reviewer.
+- Read the doc's current revision just before writing and write with it (if no tool exposes a revision, re-read the doc immediately before writing and compare), so an edit made by someone else in between fails loudly instead of being overwritten. If it fails, re-read, re-diff and ask about the new changes.
+- Access for other people (a colleague, the reviewer) is the person's action unless a tool you have can share that doc and they asked in their own words. Work out where the doc lives from its link, find the colleague's address as for the reviewer (decision-interview.md round 3), and confirm who and what access level first. Say plainly when no tool can, and give the steps.

@@ -12,8 +12,8 @@ FULL = {
     "audience": "client managing director, non-technical, five minutes",
     "decision": "sign off projects A and B by 20 March",
     "conductor-goal": "client signs 2 of 3 projects, 3rd gets a workshop",
-    "tone": "warm and direct, for example: here is what you get",
-    "projects": "A works today (demo run 3 March), B has two steps to finish, C gathering",
+    "tone": "warm and direct, for example: 'here is what you get'",
+    "projects": "1A works today (demo run 3 March), 1B Finishing with 1B.2 and 1B.3 open, 1C gathering context",
     "done-when": "each step passes on the client's 30-row test list",
     "client-supplies": "provider key and test list, shared securely, blocks 12 March",
     "exclusions": "outreach sequences, assumed by the client in the last call",
@@ -26,6 +26,11 @@ FULL = {
     "never-send": "internal names and margin figures",
     "release-gate": "reviewer first, then the director",
     "handoff": "the person attaches and sends",
+    "signers": "client managing director and the supplier's director",
+    "version": "v1, first issue",
+    "client": "the client's operations team",
+    "mode": "new",
+    "outputs": "document, deck and cover email; no doc copy",
 }
 
 
@@ -82,6 +87,89 @@ class BriefCheck(unittest.TestCase):
     def test_missing_file(self):
         r = subprocess.run([sys.executable, SCRIPT, "/nonexistent/brief.md"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
+
+
+class Gates(unittest.TestCase):
+    def test_pending_words_block(self):
+        r = run(brief({"dates": "TBC"}))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("pending", r.stdout)
+
+    def test_decision_without_date_or_rule_blocks(self):
+        r = run(brief({"decision": "sign off the scope"}))
+        self.assertIn("no-measure", r.stdout)
+        self.assertEqual(run(brief({"decision": "sign off 1A and 1B within 2 weeks of receipt"})).returncode, 0)
+
+    def test_no_dates_is_an_explicit_choice(self):
+        self.assertEqual(run(brief({"dates": "no calendar dates; rules only"})).returncode, 0)
+
+    def test_known_needs_a_source(self):
+        text = brief().replace("- **audience** [confirmed]", "- **audience** [known]")
+        self.assertIn("unsourced", run(text).stdout)
+        text = brief({"audience": "managing director (source: call notes 3 March)"}).replace("- **audience** [confirmed]", "- **audience** [known]")
+        self.assertEqual(run(text).returncode, 0)
+
+    def test_signers_and_version_required(self):
+        text = "\n".join(l for l in brief().splitlines() if "**signers**" not in l)
+        self.assertIn("signers", run(text).stdout)
+
+    def test_decision_ledger(self):
+        base = brief()
+        self.assertEqual(run(base + "\n- **D1** [locked]: two steps to finish (files: doc, deck) (2026-12-20)").returncode, 0)
+        r = run(base + "\n- **D1** [skipped]: which reviewer")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("D1", r.stdout)
+        self.assertIn("no-files", run(base + "\n- **D2** [locked]: drop the cut-offs (2026-12-20)").stdout)
+        self.assertIn("no-date", run(base + "\n- **D2** [locked]: drop the cut-offs (files: doc)").stdout)
+        self.assertEqual(run(base + "\n- **D3** [superseded]: three steps, replaced by D4").returncode, 0)
+
+
+class RoundTwoGates(unittest.TestCase):
+    def test_na_allowed_outside_core_fields(self):
+        text = brief().replace("- **done-when** [confirmed]: each step passes on the client's 30-row test list", "- **done-when** [na]: deck-only restyle")
+        self.assertEqual(run(text).returncode, 0, run(text).stdout)
+        text = brief().replace("- **audience** [confirmed]", "- **audience** [na]")
+        self.assertIn("audience", run(text).stdout)
+
+    def test_overlay_fact_must_be_confirmed(self):
+        text = brief({"projects": "1A works today (source: overlay section B)"}).replace("- **projects** [confirmed]", "- **projects** [known]")
+        self.assertIn("overlay", run(text).stdout)
+
+    def test_past_dates_block_with_today(self):
+        b = brief({"dates": "workshop 16 Dec 2026, delivery 1 week after approval"})
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
+            fh.write(b)
+        try:
+            r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-20"], capture_output=True, text=True)
+            self.assertIn("past", r.stdout)
+            r = subprocess.run([sys.executable, SCRIPT, fh.name, "--today", "2026-12-01"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+        finally:
+            os.unlink(fh.name)
+
+    def test_refresh_needs_decisions(self):
+        r = run(brief({"mode": "refresh"}))
+        self.assertIn("ledger", r.stdout)
+        self.assertEqual(run(brief({"mode": "refresh"}) + "\n- **D1** [locked]: keep two steps (files: doc) (20 Dec 2026)").returncode, 0)
+
+    def test_overlay_house_rules_pass_and_placeholders_block(self):
+        text = brief({"style": "Montserrat, footer text (source: overlay house rules)"}).replace("- **style** [confirmed]", "- **style** [known]")
+        self.assertEqual(run(text).returncode, 0, run(text).stdout)
+        self.assertIn("placeholder", run(brief({"client": "<client>"})).stdout)
+
+    def test_status_claims_need_evidence(self):
+        self.assertIn("no-open-steps", run(brief({"projects": "1A Finishing, 1B gathering context"})).stdout)
+        self.assertIn("no-evidence", run(brief({"projects": "1A works today, 1B gathering context"})).stdout)
+
+    def test_tone_needs_an_example(self):
+        self.assertIn("no-example", run(brief({"tone": "warm and direct"})).stdout)
+
+    def test_done_when_observable_words_pass(self):
+        self.assertEqual(run(brief({"done-when": "none of your test list appears in the output"})).returncode, 0)
+        self.assertIn("done-when", run(brief({"done-when": "the client is happy with the output"})).stdout)
+
+    def test_unknown_mode(self):
+        self.assertIn("unknown-mode", run(brief({"mode": "rewrite"})).stdout)
 
 
 if __name__ == "__main__":

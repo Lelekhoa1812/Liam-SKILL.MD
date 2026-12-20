@@ -12,38 +12,34 @@ Read this when building, restyling or refreshing the wave deck.
 
 ## 1. Slides
 
-Five slides, nothing more:
+Two fixed slides (overview, timeline), then one slide per project, so three projects make five and one project makes three. If the person asks for fewer slides, ask in round 1 which to merge (for example projects onto the overview). A title slide is added only if the template or the person's reference deck has one and the person keeps it:
 
-1. **Overview.** One row per project: code, name, a progress bar, a status pill, the next step. A legend line says what dashed means. A strip on the right or bottom holds "What we need from <client>".
+1. **Overview.** One row per project: code, name, a progress bar (steps at Works today or For sign-off over total steps), a status pill, the next step. A legend line says what dashed means. A strip on the right or bottom holds "What we need from <client>".
 2. **Wave timeline.** Date axis across the top with milestone diamonds. One row per project. Each row has bars for waves. Footnotes explain starred milestones. A control strip along the bottom lists what the client stays in control of (read only, staff approve, confirmed costs, client's own accounts).
-3. to 5. **One slide per project.** Lead sentence, three or four cards of what the client gets, the open question or decision, and the single action needed from the client. A project still gathering context says "Our understanding, not scope" and shows its workflow in plain words.
+3. onwards. **One slide per project.** Lead sentence, three or four cards of what the client gets, the open question or decision, and the single action needed from the client. A project still gathering context says "Our understanding, not scope" and shows its workflow in plain words.
 
-No speaker notes unless asked. No tab bar from other decks. A section label replaces any top navigation. Footer: supplier name and "Commercial in confidence".
+No speaker notes unless asked: existing notes are read for sensitive content, then dropped, kept or rewritten as the person chose. No tab bar from other decks. A section label replaces any top navigation. Footer: supplier name and "Commercial in confidence". No personal-update or internal title slide.
+
+**Two decks.** If the pack has two decks (for example a wave deck and an older status deck), the person decides which is the source. The other gets the same counts, IDs, status words and asks, even if its layout differs. Run `pack_check.py` across both. In a restyle, ask whether the old deck is also refreshed to match (that makes it Restyle plus Refresh) or left as it is; the brief's `outputs` field records the answer.
 
 ## 2. Colour and status definitions
 
-Take colours from the template's own theme, not hard-coded values. Defaults, if the theme gives none:
-
-| Role | Theme slot | Default | Meaning |
-| --- | --- | --- | --- |
-| Primary, milestones | accent 1 | blue `#125DE8` | Milestone diamonds, links, key numbers |
-| Built, accepted | accent 2 | green `#199367` | Works today, client accepted |
-| Not started, gathering | accent 5 | red `#C8473F` | First build, information gathering, no scope yet |
-| Gaps, finishing | accent 6 | amber `#D49A12` | Gaps found, steps still to finish |
-| Row and card backing | background 2 | pale blue `#EFF3F9` | Cards, rows |
-| Text | text 1 / text 2 | dark navy | Body and headings |
-| Muted text | fixed grey | `#5A667A` | Leads, footnotes, row status lines |
-
-Wave bars: First build red, Gaps amber, Built as expected green, Refining green at 45% opacity. A dashed outline means built but not yet signed off. A project that is gathering context is red on every slide, in the bar, the pill and the accent chips, and the amber badge "Our understanding, not scope" stays amber. Use line icons, never emoji.
+Status words, pill styles, wave outcome colours, symbols, theme slots and legends are all in [status-and-symbols.md](status-and-symbols.md). Use only those, and show a legend for every symbol a slide uses.
 
 ## 3. Timeline geometry
 
 Pick the first and last date, then set pixels per day from the width: `x = x0 + (date - first) * width / days`. Tick the weeks plus the last date. Place diamonds at the same function. Row height about 0.8 in, bar height 0.34 in, bar label 11 pt bold. A right-edge milestone label aligns right so it stays on the slide.
 
+Today's date matters. If the last date is in the past, ask (round 1) whether to extend the axis to show what comes next, label the slide as history, or switch to rule-based waves. With rule-based waves draw the axis in weeks from the start condition ("week 0 = sign-off") and label it so; never invent calendar dates. Draw a today line on a dated axis when any milestone is past.
+
 ## 4. Building it
 
-Copy the person's own deck, drop the slides you do not need, and edit what remains. That keeps theme, fonts, icons and footer. Replace paragraph text by setting the first run and clearing the others so run styling survives. To recolour a shape, rewrite its fill's scheme colour; to copy a pill, copy its shape properties by name, not by position. Remove stale animation timing from a slide you rebuild, or the file fails validation.
+**Refresh.** Save a dated copy, then edit the person's deck in place: replace paragraph text by setting the first run and clearing the others so run styling survives; if a paragraph mixes styles, edit only the run that changes. To recolour a shape, rewrite its fill's scheme colour; to copy a pill, copy its shape properties by name, not by position.
+
+**Restyle.** The style source is the reference file; the content source is the old deck. Copy the reference file, delete its slides' content (keep masters, layouts, theme, fonts, icons), and rebuild the content. "Keep the diagrams" means keep each diagram's structure, data, dates and labels; its shapes are redrawn in the new theme. If the reference belongs to another client or project, nothing of its text, names, logos, notes, footer or properties may remain: search for its names after the build.
+
+**Both.** Remove stale animation timing from a slide you rebuild, or the file fails validation. Name the output with SKILL.md's file-name rule; if the person typed a name with a colon or slash, propose the nearest safe name in round 1.
 
 ## 5. Checks
 
-Validate the file against the original, render to images, and look at every slide. Search the text for banned words, stray double punctuation and missing question marks. Check each count word against the document.
+Validate the file (for example the pptx skill's validator against the original), render to images (LibreOffice to PDF, then PDF to PNG), and look at every slide: overflow, overlaps, legends, colours by meaning. Run `pack_check.py` with the document first. If the renderer substitutes a font the theme names, say so in the hand-over so the person does not judge the layout from a wrong font.

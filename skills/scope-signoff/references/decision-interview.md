@@ -1,6 +1,6 @@
 # Decision interview
 
-Read this before asking the person anything, and when a round needs question templates.
+Read this before asking the person anything after the brief, and when a round needs question templates.
 
 ## Contents
 
@@ -9,33 +9,76 @@ Read this before asking the person anything, and when a round needs question tem
 2. Round 1: reconcile
 3. Round 2: executive trim
 4. Round 3: delivery
-5. Recording decisions
+5. The lock question
+6. Cover email
+7. Recording decisions
 
 ## 0. Before the rounds
 
-The brief probe in `references/brief-probe.md` runs first and settles the reader, decision, length, style, exclusions, dependencies and release gate. The three rounds below handle what the diff and the draft turn up, and must not re-ask a field the brief has confirmed.
+The brief probe in `brief-probe.md` runs first and settles the reader, decision, signers, length, style, exclusions, dependencies and release gate. The rounds below handle what the diff and the draft turn up, and must not re-ask a field the brief has confirmed. In a new pack there is no diff: skip round 1. If the person already named the cuts ("too technical, keep it modest"), round 2 proposes their cuts as the recommended option rather than starting fresh.
 
 ## 1. Rules for asking
 
-Use the structured question tool, at most four questions a call, recommended option first with "(Recommended)". Each question names the items in it, because the person may see only the dialog. Describe the consequence of each option in one line. Stop after the call. If an answer says "draft it first" or "do not send", follow it over the option label. A skipped question is not a yes.
+Use the structured question tool (for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor; without one, ask in one numbered chat message and wait), at most four questions a call, recommended option first with "(Recommended)". Each question names the items in it, because the person may see only the dialog. Describe the consequence of each option in one line. Stop after the call and wait. Handle skips, free text and refusals as in `brief-probe.md` section 5.
 
 ## 2. Round 1: reconcile
 
-For each difference between the person's edited deck and the document, one question. Typical ones:
+One question per difference that changes meaning. Group pure typo fixes into one question. Typical ones:
 
-- **Which steps are still to finish?** Options by count, with what each changes in every file.
-- **What does the unfinished step still need?** Connect, recheck, or both. Name the old and new wording.
-- **Which questions to the client survive?** Match the deck, keep all, or drop some.
-- **Fix house-word and punctuation slips in the deck?** Fix all, rules only, or leave the deck alone.
+- **Past dates.** Any milestone before today: extend the axis with dates the person gives or a source holds (never invented), label it as history, or switch to rule-based waves.
+
+- **Which file wins?** When two decks, or a deck and the document, disagree: the newest edited file, the document, or decide per difference. Name both wordings.
+- **Which steps are still open?** Options by count, each naming the step IDs and what it changes in every file.
+- **What does the open step still need?** For example connect, recheck, or both. Name the old and new wording.
+- **Which questions to the client survive?** Match the deck, keep all, or drop named ones. Dropped IDs are not reused.
+- **Fix house-word and punctuation slips in the person's edits?** Fix all, rules only, or leave their file alone. Quote each slip.
+- **Style precedence** (whenever a reference file is used, in any mode). When the reference file's font or colours conflict with the house rules: follow the reference for this file, follow the house rules, or mix (name what comes from each).
+- **Slides to keep** (restyle or refresh of a deck). Merged set, all slides restyled, or a named shorter set; with or without a title slide; speaker notes kept, dropped or rewritten.
 
 ## 3. Round 2: executive trim
 
-Ask how lean to go (about five pages, summary plus appendix, about three pages). Then ask which of these to cut, multi-select: numeric cut-offs, reveal or lookup mechanics, persona or template detail, search mechanics. Ask how to treat the node table (short list, two columns, keep). Ask whether to merge done-when lists into the confirm tables. Ask how short the access ask should be.
+- How lean: about five pages, summary plus appendix, or about three pages.
+- What to cut, multi-select, built from what is actually in the draft: numeric thresholds and caps, field or column lists, vendor or lookup mechanics, template or option inventories, repeated per-step checklists and comment lines.
+- Component tables (modules, nodes, stages): short list, two columns (component and done when), or keep.
+- Repeated done-when lists: merge into the confirm tables.
+- Asks: full checklist now, or one line plus "we will send your admin a setup checklist".
 
 ## 4. Round 3: delivery
 
-Ask: reviewer's address (search the person's contacts; never guess one), purpose (review before the client, FYI, hand over to forward), attachments, who to copy, and whether the release date depends on someone else's decision. Then show the wording as an option preview and ask for edits. Return the email as one copyable block and never create a draft or send unless told. List what the person must do: attach, share, send.
+- **Reviewer.** Search the person's directory or contacts (if no tool can, say so and ask for the address) for the typed name and organisation, and for close spellings of the surname. One match: confirm it with the address shown. Several people, or one person with several addresses: list them as options, the one matching the typed organisation first. None, or the organisation differs from what was typed: say so and ask for the address. Never guess an address and never pick silently. An address from the overlay, memory or an old thread is a proposal: show it with the directory result and confirm it. A recipient is locked only with an address the person saw.
+- **Purpose.** Review before the client, for information, or hand over to forward.
+- **Attachments and links.** Which files, and whether the reviewer can open the doc link (if not, sharing is the person's step).
+- **Copy.** Who, with addresses found the same way as the reviewer.
+- **Release gate.** Whether the release waits on someone's decision or a meeting, and whether the email should ask the reviewer to check it.
+- **Wording.** Show the email in an option preview and ask for edits; offer a shorter version as the second option.
+- **Form.** Copyable text block (default), a draft in their mail client, or sent. Create a draft or send only if the person chose it in their own words.
+- **Sending for the person** (they asked, in their own words, and a tool can send): only after the gate prints READY, the release gate says nobody reviews first, the recipient's address was confirmed from the directory, and the final subject, body and attachments were shown in a preview and approved in one last question. "Just send it" at the lock question is that instruction, not the approval of the final text: still show it once. Then report what was sent, to whom, and when.
 
-## 5. Recording decisions
+## 5. The lock question
 
-After the rounds, write the decisions into the project's memory or decision record with the date: what was chosen, what was dropped, and any dependency on a person. Do not record what a connector returned.
+One question call, after the rounds and before any file is written:
+
+1. The first question's text reads the brief back in two sentences (who reads it, what they decide), then lists the ledger, one line each: ID, decision, files it changes. Options: "Build with these (Recommended)" (locks every `proposed` line as shown) or "Change something" (they type the IDs and the change).
+2. Every `open` or `skipped` line, and every `proposed` line that changes what the client is told (a status, a step in or out of scope, a date, a recipient), gets its own question in the same call, your proposed default first. One click on "Build with these" locks only proposed wording and layout choices; it never settles an item the person was not shown as its own question.
+3. With more than three such items, send them in a second call first; the lock question goes last.
+
+Then mark the lines `locked` with the date, run `brief_check.py` again, and write nothing until it prints READY. A line still skipped after this is marked `dropped` with the reason "(skipped at lock)", stays out of the pack, and is named in the hand-over. Commercial items (costs, credits, prices, dates) are never defaulted: if skipped, they stay out of the pack.
+
+## 6. Cover email
+
+To a reviewer, six parts, in this order, plain text:
+
+1. Subject: what it is and what you ask ("<programme> scope and deck, for your review before <client>").
+2. One sentence: the ask (review, approve, forward).
+3. Links and attachments, one line each with what the reader does with it.
+4. Where things stand: one line per project in the status words.
+5. What the client must supply, and any meeting to propose.
+6. The release gate, if any, and "nothing has gone to <client> yet" when true. Sign-off with the person's first name.
+
+No internal shorthand the reviewer has not seen, no status the pack does not use.
+
+To the client directly: subject naming the decision ("<programme>: scope for your sign-off"); one sentence on what you ask them to sign and by when; the attachments and links; the one or two things they must supply; how to respond (reply, tick the doc, or sign); the meeting if one is set. No internal status, release gate or reviewer names.
+
+## 7. Recording decisions
+
+The ledger lives in the brief. At hand-over, copy the locked lines with the date into the project's decision record or memory, if it keeps one: what was chosen, what was dropped, and any dependency on a person. Do not record what a connector returned.

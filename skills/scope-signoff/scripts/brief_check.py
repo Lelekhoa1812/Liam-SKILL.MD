@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
 """Check that a scope-pack brief is ready to generate from.
 
-Usage: brief_check.py BRIEF.md [--json]
+Usage: brief_check.py BRIEF.md [--today YYYY-MM-DD] [--json]
 
 The brief holds one line per field: `- **field** [status]: value`.
 Exit codes: 0 ready, 1 blockers found, 2 usage or file error.
 A field blocks when it is missing, `unknown`, `inferred`, empty, still holds
-template text, or is a measure field written only in subjective words.
+template text or a pending word (TBC, TBD, to confirm), is `known` without a
+`(source: ...)`, or is a measure field (decision, dates, done-when, length)
+with no number, date or rule such as "1 week after approval".
+Decision ledger lines `- **D1** [status]: ...` block while `open`, `proposed`
+or `skipped`; a `locked` decision must say where it lands with `(files: ...)`
+and carry a date. A field may be `[na]` with a reason in a deck-only mode,
+except the core fields. A `known` value sourced from the local overlay's programme
+facts blocks until the person confirms it; house rules are cited as
+`(source: overlay house rules)` and pass. With --today, a calendar date in `dates` that has
+passed blocks unless the value marks it as history. A refresh, restyle,
+returned or follow-up brief with no decisions blocks: the diff always has some.
 Standard library only. Reads the one file named; writes nothing.
 """
 import argparse
@@ -17,8 +27,14 @@ import sys
 REQUIRED = [
     "audience", "decision", "conductor-goal", "tone", "projects", "done-when",
     "client-supplies", "exclusions", "dependencies", "risks", "dates", "costs",
-    "length", "style", "never-send", "release-gate", "handoff",
+    "length", "style", "never-send", "release-gate", "handoff", "signers", "version",
+    "client", "mode", "outputs",
 ]
+CORE = {"client", "mode", "audience", "outputs", "never-send", "release-gate", "handoff", "style"}
+MODES = {"new", "refresh", "restyle", "returned", "follow-up"}
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+OBSERVABLE = {"appears", "appear", "shows", "show", "passes", "pass", "matches", "match", "none", "every", "each", "all",
+              "listed", "exported", "returns", "opens", "sent", "within", "after"}
 # Fields that must hold something a person can check, so a number, a date or a named artefact.
 MEASURED = {"done-when", "length", "dates", "decision"}
 SUBJECTIVE = {
@@ -27,36 +43,114 @@ SUBJECTIVE = {
     "quick", "easy", "high", "quality", "concise", "lean", "tight", "light",
 }
 LINE = re.compile(r"^\s*-\s+\*\*([a-z][a-z-]*)\*\*\s*\[([a-z]+)\]\s*:\s*(.*)$")
+DECISION = re.compile(r"^\s*-\s+\*\*(D\d+)\*\*\s*\[([a-z]+)\]\s*:\s*(.*)$")
+PENDING = re.compile(r"\b(tbc|tbd|tba|to be (?:named|confirmed|decided|agreed)|to confirm|not sure|unknown)\b", re.I)
+RULE_WORDS = {"after", "within", "once", "before", "weekly", "monthly", "week", "weeks", "day", "days"}
+DECISION_OK = ("locked", "superseded", "dropped")
+DATE_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+DATE_TEXT = re.compile(r"\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?\b", re.I)
+
+
+def dates_in(value, today):
+    import datetime
+    out = []
+    for y, m, d in DATE_ISO.findall(value):
+        try:
+            out.append(datetime.date(int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    for d, mon, y in DATE_TEXT.findall(value):
+        try:
+            out.append(datetime.date(int(y) if y else today.year, MONTHS[mon.lower()[:3]], int(d)))
+        except ValueError:
+            pass
+    return out
 TEMPLATE_HINTS = ("who reads it at the client", "the one thing the client must", "each project with its code")
 
 
 def parse(text):
-    fields = {}
+    fields, decisions = {}, {}
     for raw in text.splitlines():
+        d = DECISION.match(raw)
+        if d:
+            decisions[d.group(1)] = (d.group(2), d.group(3).strip())
+            continue
         m = LINE.match(raw)
         if m:
             fields[m.group(1)] = (m.group(2), m.group(3).strip())
-    return fields
+    return fields, decisions
 
 
-def check(fields):
+def check(fields, decisions=None, today=None):
     problems = []
     for name in REQUIRED:
         if name not in fields:
             problems.append((name, "missing", "add the line to the brief"))
             continue
         status, value = fields[name]
+        if status == "na":
+            if name in CORE:
+                problems.append((name, "na", "this field applies in every mode: fill it"))
+            elif not value:
+                problems.append((name, "na", "say why it does not apply, for example 'deck-only restyle'"))
+            continue
         if status not in ("known", "confirmed"):
             problems.append((name, status, "ask the person, or cite a source, then mark known or confirmed"))
             continue
         if not value or any(h in value.lower() for h in TEMPLATE_HINTS):
             problems.append((name, "empty", "replace the template text with the real value"))
             continue
+        if re.search(r"<[a-z][a-z -]*>", value):
+            problems.append((name, "placeholder", "replace the <placeholder> with the real value"))
+            continue
+        if PENDING.search(value):
+            problems.append((name, "pending", "the value is still open (TBC, to confirm): ask the person for the real value"))
+            continue
+        if status == "known" and "(source:" not in value.lower():
+            problems.append((name, "unsourced", "name the file, slide or message it came from as (source: ...), or ask and mark confirmed"))
+            continue
+        if status == "known" and re.search(r"\(source:[^)]*overlay", value.lower()) and "house" not in value.lower():
+            problems.append((name, "overlay", "overlay programme facts are dated context: confirm with the person, then mark confirmed"))
+            continue
+        if name == "mode" and value.split()[0].lower().strip(".,;") not in MODES:
+            problems.append((name, "unknown-mode", "use one of: " + ", ".join(sorted(MODES))))
+            continue
+        if name == "projects":
+            low = value.lower()
+            if "finishing" in low and not re.search(r"\b\d{1,2}[A-Z]\.\d{1,2}\b", value):
+                problems.append((name, "no-open-steps", "a Finishing project names its open steps by ID (for example 1B.2, 1B.3)"))
+                continue
+            if "works today" in low and not re.search(r"\b(demo|demoed|run|ran|seen|saw|confirmed|log|used|in use|live)\b", low):
+                problems.append((name, "no-evidence", "Works today needs evidence: a demo, a run, or who confirmed it"))
+                continue
+        if name == "tone" and not re.search(r"[\"\u201c\u2018']", value):
+            problems.append((name, "no-example", "quote one example sentence the person likes"))
+            continue
+        if name == "dates" and today:
+            past = [d for d in dates_in(value, today) if d < today]
+            if past and "history" not in value.lower():
+                problems.append((name, "past", "%s is before %s: move it, mark it as history, or switch to a rule" % (past[0].isoformat(), today.isoformat())))
+                continue
         if name in MEASURED:
             words = set(re.findall(r"[a-z]+", value.lower()))
-            has_measure = bool(re.search(r"\d", value)) or "after" in words or "approval" in words
-            if words & SUBJECTIVE and not has_measure:
-                problems.append((name, "subjective", "turn the vague word into a number, a date, a named test set or an observable result"))
+            has_measure = bool(re.search(r"\d", value)) or bool(words & RULE_WORDS) or "approval" in words
+            if name == "done-when":
+                has_measure = has_measure or bool(words & OBSERVABLE)
+            if name == "dates" and re.search(r"\bno (calendar )?dates\b", value.lower()):
+                has_measure = True
+            if not has_measure:
+                problems.append((name, "subjective" if words & SUBJECTIVE else "no-measure",
+                                 "give a number, a date, a named test set, an observable result or a rule such as '1 week after approval'"))
+    for did, (status, value) in sorted((decisions or {}).items(), key=lambda kv: int(kv[0][1:])):
+        if status not in DECISION_OK:
+            problems.append((did, status, "ask it again or mark it locked, superseded or dropped; a skipped question is not a yes"))
+        elif status == "locked" and "(files:" not in value.lower():
+            problems.append((did, "no-files", "say which outputs the decision changes, as (files: doc, doc copy, deck, email)"))
+        elif status == "locked" and not (DATE_ISO.search(value) or DATE_TEXT.search(value)):
+            problems.append((did, "no-date", "add the date it was locked, for example (2026-12-20)"))
+    mode = fields.get("mode", ("", ""))[1].split()[0].lower().strip(".,;") if fields.get("mode", ("", ""))[1] else ""
+    if mode in MODES - {"new"} and not decisions:
+        problems.append(("ledger", "empty", "a %s always has decisions from the diff: record them as D1, D2 ..." % mode))
     return problems
 
 
@@ -64,14 +158,23 @@ def main(argv):
     ap = argparse.ArgumentParser(description="Gate a scope-pack brief before generating documents or slides.")
     ap.add_argument("brief", help="path to the brief markdown file")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
+    ap.add_argument("--today", help="today's date as YYYY-MM-DD, to catch milestones that have passed")
     args = ap.parse_args(argv)
+    today = None
+    if args.today:
+        import datetime
+        try:
+            today = datetime.date.fromisoformat(args.today)
+        except ValueError:
+            print("error: --today must be YYYY-MM-DD", file=sys.stderr)
+            return 2
     try:
         with open(args.brief, encoding="utf-8") as fh:
-            fields = parse(fh.read())
+            fields, decisions = parse(fh.read())
     except OSError as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2
-    problems = check(fields)
+    problems = check(fields, decisions, today)
     if args.json:
         print(json.dumps({"ready": not problems, "problems": [dict(zip(("field", "state", "fix"), p)) for p in problems]}, indent=2))
     elif problems:
@@ -79,7 +182,7 @@ def main(argv):
         for name, state, fix in problems:
             print("  %-16s %-10s %s" % (name, state, fix))
     else:
-        print("READY: all %d required fields are known or confirmed" % len(REQUIRED))
+        print("READY: all %d required fields are known or confirmed; %d decision(s) locked" % (len(REQUIRED), len(decisions)))
     return 1 if problems else 0
 
 

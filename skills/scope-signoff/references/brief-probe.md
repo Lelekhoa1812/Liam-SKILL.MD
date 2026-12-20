@@ -6,42 +6,61 @@ Read this before generating anything, and again whenever the person's request is
 
 1. Why a prompt is not a brief
 2. Evidence first
-3. The probe loop
+3. The grilling loop
 4. Question quality rules
-5. Turning subjective words into checks
-6. Blind-spot lenses
-7. Reader test before anything leaves
+5. Handling answers
+6. Turning subjective words into checks
+7. Blind-spot lenses
+8. Reader test before anything leaves
 
 ## 1. Why a prompt is not a brief
 
-"Make it professional, not too long, and clear for the client" names no reader, no decision, no length and no test. Two agents will produce two different packs from it, and neither will know what the person left out. The person running the pack (the conductor) usually knows the answers but has not said them, because they feel obvious or have not been asked. The probe's job is to pull them out before the first draft, not to discover them after the client reads it.
+"Make it professional, not too long, and clear for the client" names no reader, no decision, no length and no test. Two agents will produce two different packs from it, and neither will know what the person left out. The conductor usually knows the answers but has not said them, because they feel obvious or have not been asked. The probe pulls them out before the first draft, not after the client reads it.
 
 ## 2. Evidence first
 
-Never ask what you can find. Before the first question, read the saved deck, the document, any doc copy, earlier decisions, the call notes, the email thread with the client and the previous version of this pack. Fill `assets/brief-template.md` from them. Mark each field `known` and name the source, `inferred` where you guessed, or `unknown`. Why: a question the person can answer by pointing at a file wastes their time and teaches them to answer loosely.
+Never ask what you can find. Before the first question, read every source listed in SKILL.md step 1 and fill `assets/brief-template.md` from them. Mark each field `known` and end it with `(source: ...)`, `inferred` where you guessed, or `unknown`. Why: a question the person can answer by pointing at a file wastes their time and teaches them to answer loosely.
 
-## 3. The probe loop
+## 3. The grilling loop
 
-1. Run `python3 scripts/brief_check.py <brief>`. The output lists every blocking field.
-2. Group the blockers into one question call of at most four questions. Order them by what the other answers depend on: reader and decision first, then content, then delivery.
-3. Build every option from what you found. Name the file, line or earlier message that suggests it. Put your best guess first with "(Recommended)" and give each option's consequence in one line.
-4. Write each answer into the brief and mark the field `confirmed`. If an answer opens a new unknown, add or reopen the field and ask again.
-5. Repeat until the checker prints READY. Do not draft while it prints NOT READY.
-6. Read the brief back as two sentences: who is reading, and what they will decide. If you cannot say it, the brief is not ready, whatever the checker says.
+1. Run `python3 scripts/brief_check.py <brief>`. It lists every blocking field and every open decision.
+2. Sort the blockers into two kinds.
+   - **Decisions** only the person can make: reader, signers, release gate, dates allowed, costs and anything commercial, what to cut, who reviews. Ask these as closed questions; never propose a cost, price, credit or date the supplier has not agreed.
+   - **Content** you can draft from evidence: done-when lines, exclusions, risks, client asks. Draft each from the evidence and ask the person to confirm the draft, using an option preview where the tool has one: "Use as drafted (Recommended)", "Edit" (they type the change), "Drop it". Why: an open question about exclusions gets a shrug; a drafted list gets corrections. Batch them: one question whose preview lists every drafted content field (done-when, exclusions, risks, asks), with "Use all as drafted (Recommended)" and "Edit" (they name the field and the change). That keeps a 15-blocker brief to two or three rounds.
+3. Group into one question call of at most four questions. Order by dependency: reader and decision first, then content, then delivery. With more than four, send the next call after the answers, not a fifth question.
+4. Build every option from what you found. Name the file, slide or earlier message behind it. Put your best guess first with "(Recommended)" and give each option's consequence in one line.
+5. Write each answer into the brief (field marked `confirmed`) and into the decision ledger. If an answer opens a new unknown, add it and ask in the next round.
+6. Repeat until the only blockers left are ledger lines marked `proposed`, `skipped` or `open`. Those are settled in the lock question (SKILL.md step 6), which opens with the brief read back as two sentences: who is reading and what they will decide.
 
-An answer that contradicts the evidence is not a reason to stop. Say what you found, ask which is right, and record both the decision and the date.
+**Stop rules.** Stop asking when the checker prints READY and the lock question is answered. Ask no question whose answer would not change a file. If the person says "just draft it", draft from the recommended options (except costs, credits, prices and dates, which stay open until they answer), mark each such ledger line `proposed`, and go straight to the lock question; their click there is what locks them. Three rounds before the lock is typical; more than five means the questions are too fine: merge them.
 
 ## 4. Question quality rules
 
-- **Contextual.** Cite what you saw ("the deck marks one step as finishing; the document says two") instead of asking in the abstract.
-- **Closed with a way out.** Give two to four concrete options. The tool adds a free-text choice; do not add your own "Other".
+- **Contextual.** Cite what you saw ("the wave deck marks one step as finishing; the document says two") instead of asking in the abstract. The person may see only the question dialog, so each question names the items it is about.
+- **Closed with a way out.** Two to four concrete options. The tool adds a free-text choice; do not add your own "Other".
 - **One decision per question.** A question with "and" in it is two questions.
 - **Ask the consequence, not the preference.** "Keep the cut-off numbers?" is weaker than "The cut-offs are in 3 places; executives rarely use them. Cut them, keep them in an appendix, or keep them?"
-- **Probe what is missing, not only what is unclear.** Ask about the exclusions, dependencies, costs and who approves, even when the person did not mention them.
-- **Finish with the open question.** After the structured rounds, ask once: what would make you pull this back after sending? Record the answer as a risk.
-- **Stop when the gate passes.** More questions after READY are noise.
+- **Probe what is missing, not only what is unclear.** Exclusions, dependencies, costs, signers and who approves, even when the person did not mention them.
+- **Use previews for things the person must see.** Email wording, a slide layout, a table shape: show it in the option preview so the choice is made on the real text.
+- **Finish with the open question.** In the last round before the lock, ask once: what would make you pull this back after sending? Record the answer as a risk.
+- **Name the tool.** Use the agent's structured question tool, for example `AskUserQuestion` in Claude Code or `AskQuestion` in Cursor. Without one, ask the same questions in one short chat message, numbered, with the options listed, and wait.
 
-## 5. Turning subjective words into checks
+## 5. Handling answers
+
+| The person | Do |
+| --- | --- |
+| Picks an option | Record it `locked` in the ledger with the files it changes and the date. |
+| Skips a question | Record it `skipped`. A skip is not a yes. Ask it once more in the next round with one line on why it matters. Skipped twice: it gets its own question in the lock call, your proposed default first; if they skip it there too, it stays out of the pack as an open item named in the hand-over. |
+| Types free text that matches an option | Record their words, lock it. |
+| Types free text that matches no option | Read it as an instruction. Record their words. One clear reading: record it `proposed` with your reading beside their words; the lock question confirms it. Two readings: ask one follow-up question naming both. Never lock your own reading. |
+| Answers a different question, or adds a request | Record the new request as its own ledger line. Re-ask the original if it still matters. |
+| Asks for something no tool can do (change a doc's sharing, attach a file) | Say so plainly, give the steps they take, and offer the nearest thing you can do. |
+| Says "you decide" | Treat it as "just draft it": the recommended options become `proposed` lines and the lock question confirms them. Commercial items stay open. |
+| Says "draft it first", "do not send" | That beats any option label. Return the text in the chat as a copyable block; create a draft in their mail client only if they named it ("draft it in Outlook"). Send nothing. |
+| Contradicts the evidence | Say what you found, ask which is right, and record the decision with its date. Never silently keep both. |
+| Changes an earlier locked answer | Mark the old line `[superseded]` ending with `(by Dn)`, add the new line, and check every file the old line changed. |
+
+## 6. Turning subjective words into checks
 
 When the person uses a judgement word, do not accept it. Ask for the measure behind it, with options drawn from their own past files.
 
@@ -51,22 +70,24 @@ When the person uses a judgement word, do not accept it. Ask for the measure beh
 | professional | A reference they already like | Match the last pack, match a named deck, plain letter style |
 | simple, clear | The reader's expertise | Non-technical director, delivery manager, technical lead |
 | high quality | Which failure they fear most | A wrong number, a stale count, a layout fault, a missed ask |
-| complete | The boundary | Every project, only the two for sign-off, only changes since last time |
+| complete | The boundary | Every project, only the ones for sign-off, only changes since last time |
 | soon, quickly | A date or a rule | A calendar date, one week after approval |
 | not too technical | What to cut first | Numbers and caps, field lists, vendor mechanics |
+| harmonise, consistent | Which file wins | The newest deck, the document, ask per difference |
 
-## 6. Blind-spot lenses
+## 7. Blind-spot lenses
 
-After the brief passes, look at it once through each lens and add a field or a question if the lens finds a gap.
+After the brief passes, look at it once through each lens and add a ledger line or a question if the lens finds a gap.
 
 - **The client's executive.** What will they ask in the first minute? Does the pack answer it?
-- **The client's operator.** What will they have to do next, and do they know how and by when?
-- **Delivery.** Is every "done when" something the team can demonstrate today?
-- **Commercial.** Does any line promise cost, credits or dates the supplier has not agreed internally?
+- **The client's operator.** What will they do next, and do they know how and by when?
+- **Delivery.** Is every "done when" something the team can demonstrate today? Which status did nobody see working?
+- **Commercial.** Does any line promise cost, credits, hours or dates the supplier has not agreed internally?
 - **Change since last time.** What did the client see before that differs now, and is the difference labelled?
-- **Sensitivity.** Is anything internal, personal or unreleased visible in a file, a filename, a footnote or a slide note?
+- **Sensitivity.** Is anything internal, personal, another client's, or unreleased visible in a file, a file name, a footnote, a slide note or document properties?
 - **Dependency on a person.** Is the release waiting on someone's decision that the pack assumes is made?
+- **Time.** Has any date in the pack already passed?
 
-## 7. Reader test before anything leaves
+## 8. Reader test before anything leaves
 
-After the pack is generated, act as the client's executive and write the five questions they would ask. Check each is answered in the pack. Put the ones that are not to the person in one question call, with options to answer in the pack, answer in the cover email, or leave for the meeting. Then run the consistency pass in SKILL.md. Only then hand over.
+After the pack is generated, act as the client's executive and write the five questions they would ask. Check each is answered in the pack. Put the unanswered ones to the person in one question call, with options to answer in the pack, answer in the cover email, or leave for the meeting. Then run the consistency pass in SKILL.md step 10. Only then hand over.
