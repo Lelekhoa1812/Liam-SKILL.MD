@@ -3,7 +3,7 @@
   "totals": {
     "skills": 67,
     "groups": 6,
-    "references": 286,
+    "references": 288,
     "assets": 30,
     "scripts": 112
   },
@@ -4202,11 +4202,15 @@
     "scope-signoff": {
       "name": "scope-signoff",
       "description": "Builds and revises a client scope and sign-off pack for a multi-project programme - a short executive document (status table, steps with a done-when line, confirm tables, asks, timeline, not-included, sign-off), an optional online doc copy, a wave deck in a house style, and a cover email - by grilling the person running it in rounds of structured questions until every decision is locked. Covers a new pack, a refresh after the person edited the deck, a restyle from a reference deck, a v2 after the client returned it, and small follow-up changes. Use when asked for a scope document, definition of done, sign-off pack, wave or status deck, to confirm scope with a client, trim it for executives, fold in client feedback, or prepare it for a reviewer. Not for a technical spec or PRD (use project-planner).",
-      "lines": 90,
+      "lines": 105,
       "outline": [
         {
           "level": 2,
           "title": "Pick the mode first"
+        },
+        {
+          "level": 2,
+          "title": "Terms"
         },
         {
           "level": 2,
@@ -4215,10 +4219,6 @@
         {
           "level": 2,
           "title": "Workflow"
-        },
-        {
-          "level": 2,
-          "title": "Local overlay"
         },
         {
           "level": 2,
@@ -4252,6 +4252,11 @@
           "summary": "Read this before generating anything, and again whenever the person's request is vague, short or full of judgement words."
         },
         {
+          "path": "references/consistency-pass.md",
+          "title": "Consistency pass (SKILL.md step 10)",
+          "summary": "Run it after every build and every change. Report each check as a hit list or \"none\", and say \"not searched\" for any check you did not run."
+        },
+        {
           "path": "references/decision-interview.md",
           "title": "Decision interview",
           "summary": "Read this before asking the person anything after the brief, and when a round needs question templates."
@@ -4265,6 +4270,11 @@
           "path": "references/document-pattern.md",
           "title": "Document pattern",
           "summary": "Read this when writing or trimming the scope document or its doc copy."
+        },
+        {
+          "path": "references/overlay-and-precedence.md",
+          "title": "Local overlay and precedence",
+          "summary": "Read this before step 2 when local/ exists inside this skill folder, and whenever two sources of rules disagree."
         },
         {
           "path": "references/revisions.md",
