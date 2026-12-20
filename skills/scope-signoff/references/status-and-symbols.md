@@ -93,5 +93,5 @@ Never rely on colour alone: the status word is always written in or beside the p
 
 - **Overview slide:** one line under the rows: status pills used, and what dashed means.
 - **Timeline slide:** wave outcome colours used, diamond, star footnotes, today line if drawn.
-- **Document:** the "How to read" paragraph says what the status words mean in one sentence each, and what bold italic marks. In a restyle only what the signed file already carries; nothing is added.
+- **Document:** the "How to read" paragraph says what the status words mean in one sentence each, and what bold italic marks. In a restyle only what the signed file already carries; nothing is added, apart from the approved front summary (document-pattern.md).
 - Show only the entries actually used on that slide or page.

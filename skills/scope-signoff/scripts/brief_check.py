@@ -11,8 +11,8 @@ template text or a pending word (TBC, TBD, to confirm), is `known` without a
 with no number, date or rule such as "1 week after approval".
 Decision ledger lines `- **D1** [status]: ...` block while `open`, `proposed`
 or `skipped`; a `locked` decision must say where it lands with `(files: ...)`
-and carry a date. A field may be `[na]` with a reason in a deck-only mode,
-except the core fields. A `known` value sourced from the local overlay's programme
+and carry a date. A field may be `[na]` with a reason in a deck-only, document-only or
+email-only mode, except the core fields (the script does not check the mode). A `known` value sourced from the local overlay's programme
 facts blocks until the person confirms it; house rules are cited as
 `(source: overlay house rules)` and pass. With --today, a calendar date in `dates` that has
 passed blocks unless the value marks it `(history)` or `(signed)`. A refresh, restyle,

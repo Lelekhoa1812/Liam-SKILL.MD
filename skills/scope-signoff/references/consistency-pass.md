@@ -60,7 +60,7 @@ By hand, because the script does not:
 - Run `pack_check.py` without `--no-em-dash` and `--banned` on the whole file (they would flag signed text); run them on a file holding only the new text.
 - Compare with the signed file: `pack_check.py --compare <signed> <new> [--ignore <summary text>]` over body, tables, headers, footers, excluding a new summary. List every difference in the hand-over.
 - A restyle passes when `--compare` shows only the permitted additions (an approved summary, the "v1 restyled" line, moved footer text, cleared internal document properties) and everything else the same.
-- Headers and footers are signed content: the signed footer text moves into the template's footer slot, and the template's own footer text is not added unless the person approves it.
+- In a signed file, headers and footers are signed content: the signed footer text moves into the template's footer slot, and the template's own footer text is not added unless the person approves it.
 - Delete the template's sample text, placeholders and example tables.
 - Check in the render that bold-italic decision markers and status colours survived. Status colours (green, amber, red, grey) keep their meaning; the template's colours govern everything else, and a clash is asked.
 
