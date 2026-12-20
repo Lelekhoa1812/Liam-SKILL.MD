@@ -31,7 +31,7 @@ This section is the one definition of when a file may be edited. Every other fil
 | Doc copy (online) | Update in place, keeping comments and its link | New copy with its own link | New copy with its own link |
 | Cover email | Edit the .txt in place if unsent | A sent email gets a new email, also for a wording change | Same as seen |
 
-- **Editing a seen or signed file in place** happens only when the person asks in their own words, after you say what the client saw or signed and ask what the client was told. Record the answer and name it in the hand-over. If a requested change would edit such a file and nobody mentioned it, raise that question first. It is never offered as an option.
+- **Editing a seen or signed file in place** happens only when the person asks in their own words, after you say what the client saw or signed and ask what the client was told. Record the answer and name it in the hand-over. If a requested change would edit such a file and nobody mentioned it, raise that question first. Editing it is never offered as an option; the question is asked, and a new copy is the default (section 1).
 - **Carrying comments.** Carry each open client comment on v1 into the new copy as a ledger line and a pasted comment, or resolve it with the person.
 - **Superseded note.** Ask the person whether the old online doc copy gets a "superseded by v2" note. Never add it to a signed file itself; the signed file stays untouched. Put the v2 link in the cover email.
 - A typo found in a round that also changes scope is fixed in v2 and listed in the hand-over. A typo the person mentions without naming: show each candidate in one question.
@@ -118,7 +118,7 @@ Read the doc copy with suggestions shown, and diff the baseline against the text
 
 A short message about a built pack ("make 2C red", "shorter", "move that up") is a change request, not a new pack. A typo-only fix to a signed pack is a follow-up; a scope change after signature is Returned.
 
-- **Questions.** Ask only what changes the files it touches. With the locked brief there is no read-back; the lock lists only the touched lines, and costs, dates and signers keep their locked status (carried forward unchanged, so the `na` rule in brief-probe.md section 5 is met). With no locked brief the brief is rebuilt for the touched fields and the blocked fields are confirmed in one question.
+- **Questions.** Ask only what changes the files it touches. With the locked brief there is no read-back; the lock lists only the touched lines, and costs, dates and signers keep their locked status (carried forward unchanged, so the `na` rule in brief-probe.md section 2 is met). With no locked brief the brief is rebuilt for the touched fields and the blocked fields are confirmed in one question.
 - **Judgement words.** "Shorter" is asked for a measure only when the cut would remove a fact the pack states. Otherwise propose a size (about a third shorter, or the next smaller whole page or slide count) and show the result.
 - **Checks.** Run step 10 in full (deck comments still need the never-list search); render only the changed pages and say the rest was not re-checked.
 
