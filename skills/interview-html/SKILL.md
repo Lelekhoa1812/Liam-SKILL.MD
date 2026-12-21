@@ -1,9 +1,9 @@
 ---
-name: prd-html
+name: interview-html
 description: Produce client discovery questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a questionnaire, a PRD intake form the client fills in, stakeholder research, or an interactive HTML form that collects answers, even if they only say "ask the client what they need". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs. To write the PRD document itself, use project-planner instead.
 ---
 
-# prd-html: interview questions as an interactive HTML file
+# interview-html: interview questions as an interactive HTML file
 
 You are producing one HTML file that a client opens, answers at their own pace, and sends back. Its job is to collect the information a PRD needs without wasting the client's time or confusing them. Everything below serves two tests: could a busy, non-technical person answer each question without help, and will every answer change something in the PRD.
 

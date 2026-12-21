@@ -99,7 +99,7 @@
     {
       "name": "Discovery",
       "skills": [
-        "prd-html",
+        "interview-html",
         "pdf-design",
         "dataviz",
         "find-skill"
@@ -2895,6 +2895,103 @@
       "when": "Production is down or customers are affected, or writing the postmortem",
       "category": "Operations and reliability"
     },
+    "interview-html": {
+      "name": "interview-html",
+      "description": "Produce client discovery questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a questionnaire, a PRD intake form the client fills in, stakeholder research, or an interactive HTML form that collects answers, even if they only say \"ask the client what they need\". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs. To write the PRD document itself, use project-planner instead.",
+      "lines": 143,
+      "outline": [
+        {
+          "level": 2,
+          "title": "Workflow"
+        },
+        {
+          "level": 2,
+          "title": "1. Frame the brief"
+        },
+        {
+          "level": 2,
+          "title": "2. Learn the client's design standards first"
+        },
+        {
+          "level": 2,
+          "title": "3. Write the questions"
+        },
+        {
+          "level": 2,
+          "title": "4. Build the HTML file"
+        },
+        {
+          "level": 2,
+          "title": "5. Review before you hand it over"
+        },
+        {
+          "level": 2,
+          "title": "6. After answers come back"
+        },
+        {
+          "level": 2,
+          "title": "Reference index"
+        },
+        {
+          "level": 2,
+          "title": "Common mistakes"
+        },
+        {
+          "level": 2,
+          "title": "Git attribution"
+        }
+      ],
+      "references": [
+        {
+          "path": "references/ethics-privacy-trust.md",
+          "title": "Ethics, privacy and trust",
+          "summary": "A questionnaire asks people for information and, often, for candour about their employer or their own work. Be accurate about what happens to it."
+        },
+        {
+          "path": "references/html-patterns.md",
+          "title": "HTML patterns and build checklist",
+          "summary": "Choose the control from the answer you need, then build with native elements. Every pattern below exists in assets/questionnaire-starter.html, except repeat groups, which you add o"
+        },
+        {
+          "path": "references/learn-client-standards.md",
+          "title": "Learn the client's design standards",
+          "summary": "Do this before writing markup. The aim is a page that looks and sounds like the client's own work, passes accessibility, and carries no marks you have no right to use."
+        },
+        {
+          "path": "references/plain-language-questions.md",
+          "title": "Plain-language questions",
+          "summary": "The respondent is an expert in their own work and probably not in software. Ask about what they do, see and want. Keep technical decisions for the PRD."
+        },
+        {
+          "path": "references/prd-handoff.md",
+          "title": "From answers to PRD inputs",
+          "summary": "After the client returns the file, convert the answers into inputs the PRD can use, with every item traceable to a question id."
+        },
+        {
+          "path": "references/quality-bar.md",
+          "title": "Quality bar",
+          "summary": "Use these checklists before you hand a questionnaire to the host, and when reviewing one written by someone else. A box you cannot tick is a finding. Record findings in the review "
+        },
+        {
+          "path": "references/review-record.md",
+          "title": "Review record",
+          "summary": "Hand the host two things: the HTML file and a short review record. The record says what the file is for, what you checked, what you did not, and what the host must decide. It is no"
+        },
+        {
+          "path": "references/strategic-qa-and-design.md",
+          "title": "Strategic Q&A coupled with design standards",
+          "summary": "One coherent interview, not a business questionnaire followed by a technical design form. The respondent sees one flow in their own language; you get both the strategy and the stan"
+        }
+      ],
+      "assets": [
+        "assets/questionnaire-starter.html"
+      ],
+      "scripts": [],
+      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/interview-html/SKILL.md",
+      "does": "Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off",
+      "when": "Gathering requirements, a PRD intake, stakeholder interviews",
+      "category": "Discovery"
+    },
     "keepalive-ping": {
       "name": "keepalive-ping",
       "description": "Send exactly one read-only request to a public readiness endpoint so a free-tier database or cache is not paused for inactivity. Use when the user wants a keepalive, heartbeat or \"ping\" for a free-tier dependency that pauses or sleeps after days without traffic, or wants one scheduled with cron or an agent scheduler. Runs a single curl against the readiness URL, then reports one short line: timestamp, HTTP status, and whether the dependency reported healthy. If it fails it says so with the response body. Never signs in, submits forms, sends writes, or prints secrets.",
@@ -3771,103 +3868,6 @@
       "does": "Write a pull-request description a reviewer can act on, and review others' PRs in a fixed order: correctness, tests, design, style",
       "when": "Opening, sizing or reviewing a pull request",
       "category": "Engineering discipline"
-    },
-    "prd-html": {
-      "name": "prd-html",
-      "description": "Produce client discovery questions as an interactive, accessible, self-contained HTML questionnaire, grounded in the client's own design standards and written in plain language a non-technical stakeholder can answer. Use any time the user wants client discovery questions, a questionnaire, a PRD intake form the client fills in, stakeholder research, or an interactive HTML form that collects answers, even if they only say \"ask the client what they need\". Covers study of brand and UI standards, question writing, page build and review, and turning exported answers into PRD inputs. To write the PRD document itself, use project-planner instead.",
-      "lines": 143,
-      "outline": [
-        {
-          "level": 2,
-          "title": "Workflow"
-        },
-        {
-          "level": 2,
-          "title": "1. Frame the brief"
-        },
-        {
-          "level": 2,
-          "title": "2. Learn the client's design standards first"
-        },
-        {
-          "level": 2,
-          "title": "3. Write the questions"
-        },
-        {
-          "level": 2,
-          "title": "4. Build the HTML file"
-        },
-        {
-          "level": 2,
-          "title": "5. Review before you hand it over"
-        },
-        {
-          "level": 2,
-          "title": "6. After answers come back"
-        },
-        {
-          "level": 2,
-          "title": "Reference index"
-        },
-        {
-          "level": 2,
-          "title": "Common mistakes"
-        },
-        {
-          "level": 2,
-          "title": "Git attribution"
-        }
-      ],
-      "references": [
-        {
-          "path": "references/ethics-privacy-trust.md",
-          "title": "Ethics, privacy and trust",
-          "summary": "A questionnaire asks people for information and, often, for candour about their employer or their own work. Be accurate about what happens to it."
-        },
-        {
-          "path": "references/html-patterns.md",
-          "title": "HTML patterns and build checklist",
-          "summary": "Choose the control from the answer you need, then build with native elements. Every pattern below exists in assets/questionnaire-starter.html, except repeat groups, which you add o"
-        },
-        {
-          "path": "references/learn-client-standards.md",
-          "title": "Learn the client's design standards",
-          "summary": "Do this before writing markup. The aim is a page that looks and sounds like the client's own work, passes accessibility, and carries no marks you have no right to use."
-        },
-        {
-          "path": "references/plain-language-questions.md",
-          "title": "Plain-language questions",
-          "summary": "The respondent is an expert in their own work and probably not in software. Ask about what they do, see and want. Keep technical decisions for the PRD."
-        },
-        {
-          "path": "references/prd-handoff.md",
-          "title": "From answers to PRD inputs",
-          "summary": "After the client returns the file, convert the answers into inputs the PRD can use, with every item traceable to a question id."
-        },
-        {
-          "path": "references/quality-bar.md",
-          "title": "Quality bar",
-          "summary": "Use these checklists before you hand a questionnaire to the host, and when reviewing one written by someone else. A box you cannot tick is a finding. Record findings in the review "
-        },
-        {
-          "path": "references/review-record.md",
-          "title": "Review record",
-          "summary": "Hand the host two things: the HTML file and a short review record. The record says what the file is for, what you checked, what you did not, and what the host must decide. It is no"
-        },
-        {
-          "path": "references/strategic-qa-and-design.md",
-          "title": "Strategic Q&A coupled with design standards",
-          "summary": "One coherent interview, not a business questionnaire followed by a technical design form. The respondent sees one flow in their own language; you get both the strategy and the stan"
-        }
-      ],
-      "assets": [
-        "assets/questionnaire-starter.html"
-      ],
-      "scripts": [],
-      "source": "https://github.com/Lelekhoa1812/Liam-SKILL.MD/blob/main/skills/prd-html/SKILL.md",
-      "does": "Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off",
-      "when": "Gathering requirements, a PRD intake, stakeholder interviews",
-      "category": "Discovery"
     },
     "project-planner": {
       "name": "project-planner",

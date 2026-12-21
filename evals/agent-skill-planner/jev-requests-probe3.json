@@ -31,7 +31,7 @@
     },
     {
       "text": "Write a discovery questionnaire for the client that they can fill in on their own, grounded in their design standards.",
-      "gold": "prd-html"
+      "gold": "interview-html"
     },
     {
       "text": "Reduce the dashboard's production bundle to under 200 kB gzipped and show the before and after.",

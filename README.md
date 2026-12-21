@@ -130,7 +130,7 @@ Each skill in this repository captures one such habit as a short, tested instruc
 
 | Skill | What it does | Use it when |
 | --- | --- | --- |
-| [`prd-html`](skills/prd-html/SKILL.md) | Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off | Gathering requirements, a PRD intake, stakeholder interviews |
+| [`interview-html`](skills/interview-html/SKILL.md) | Builds client discovery questionnaires as interactive HTML: strategic questions in plain language, coupled with design-standard questions, with an accessible starter file and a PRD hand-off | Gathering requirements, a PRD intake, stakeholder interviews |
 | [`pdf-design`](skills/pdf-design/SKILL.md) | Designs top-tier PDFs with an answer-first strategy-paper standard, a token-driven component library and a Chrome render script that checks fonts, text size, footer clearance and margins | Writing an executive paper, board brief, proposal, scorecard or client PDF that must look finished; not for slide decks or spreadsheets |
 | [`dataviz`](skills/dataviz/SKILL.md) | Chooses and builds charts, stat tiles and dashboards to an accessible standard: chart selection, palettes with contrast checks, labels, numbers and layout | Any chart, graph, dashboard or data visual in any medium |
 | [`find-skill`](skills/find-skill/SKILL.md) | Finds the skills that fit a request and arranges them into an ordered pipeline, with a gate and a hand-off at each stage | Which skill applies, "find a skill", or a multi-step job that needs several skills |
@@ -166,7 +166,7 @@ An agent sees each skill's name and description at start-up and loads the full i
 | "Handoff this session, focus on the failing tests" | `handoff` |
 | "Our database transfer bill spiked after the new poller" | `db-egress` |
 | "Commit these two files" | `git-commit-hygiene` |
-| "I need discovery questions for a client interview as an HTML form" | `prd-html` |
+| "I need discovery questions for a client interview as an HTML form" | `interview-html` |
 | "Production didn't deploy, the platform said it was rate limited" | `redeploy-after-rate-limit` |
 
 ## Claude Code plugin and the skill planner
