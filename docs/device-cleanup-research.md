@@ -11,3 +11,11 @@ Checked 2026-12-24. Product-specific facts are discovery leads, not stable delet
 - Codex and Antigravity local directory names on the example device were observed, not verified as deletion contracts. Treat them as hints and consult current official product documentation and installed help at execution time. Cursor and other assistants likewise require discovery; no universal path list is claimed.
 
 Read-only device check: the example installation contained both cache-like directories and session, project, generated artifact and worktree directories. A live container-engine inventory succeeded. No cleanup was executed. Sizes, contents and private path details are intentionally omitted.
+
+## Local installation and checks
+
+The Claude Code plugin inventory exposes `liam-skills:device-cleanup` when this repository is installed as the `liam-skills` plugin. The portable skill itself retains the folder-matching name `device-cleanup`; other agents may not support plugin namespaces or a colon in the skill identifier. Use each agent's native discovery name and check for collisions. A namespace should not be simulated by changing the portable frontmatter to an invalid or mismatched name.
+
+[Antigravity skill discovery](https://antigravity.google/docs/skills/) documents the shared user skill root and the additional global IDE root. [OpenCode skill discovery](https://opencode.ai/docs/skills/) documents its path-based IDs and precedence. Agent discovery paths and namespace support are version-dependent, so the links and installed versions should be checked again before configuring a different device.
+
+On the example device, the skill's shared, Codex, and IDE links were resolved to the same repository file, and the Claude plugin inventory listed it. A disposable Git fixture confirmed that a worktree can report clean while holding an ignored artifact, and that removing a different worktree leaves it intact. These are installation and command checks, not an agent-following test. No interactive end-to-end approval, live deletion, remote cleanup, cross-platform test, or with-and-without agent benchmark was performed.
