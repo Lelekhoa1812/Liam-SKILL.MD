@@ -63,7 +63,7 @@ Background agents work while the user is elsewhere, so their approval requests n
 - Offer Undo only when a real compensating action exists: restore the deleted item from trash, move the label back, cancel the scheduled send within its delay. State the window ("Undo within 30 seconds").
 - For actions that cannot be undone (an email delivered, a payment settled, a message posted to a public channel), say so on the approval card, and do not show an Undo link afterwards. Reason: an Undo that cannot undo is worse than none.
 - A delayed send is a practical undo: hold outgoing messages for a few seconds with a visible countdown and Cancel.
-- Auto-approve only side effects that have an undo, and list them in settings so the user can see and revoke the grant.
+- Auto-approve a side effect only under a user-granted, action-specific and scoped policy, and only where a genuine undo exists; show and allow revocation of the grant. A described undo is never authorization. The checker can require a policy description but cannot establish that the user granted it or that undo works.
 
 ## Unknown outcomes
 

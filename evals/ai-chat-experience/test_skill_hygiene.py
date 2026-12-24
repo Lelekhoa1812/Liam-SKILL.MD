@@ -177,7 +177,7 @@ class TriggerFixtures(unittest.TestCase):
 
     def test_shape(self) -> None:
         self.assertEqual(self.data["skill"], SKILL_NAME)
-        self.assertEqual(len(self.data["should_trigger"]), 3)
+        self.assertGreaterEqual(len(self.data["should_trigger"]), 3)
         self.assertEqual(len(self.data["should_not_trigger"]), 2)
         for item in self.data["should_trigger"] + self.data["should_not_trigger"]:
             self.assertTrue(item["prompt"].strip())

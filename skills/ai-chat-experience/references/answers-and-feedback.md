@@ -12,7 +12,7 @@ Read this when building citations, the "not found" reply, edit and regenerate, m
 
 ## Say "I couldn't find it"
 
-When retrieval returns nothing relevant, or the sources disagree, the reply says so plainly and offers a next step: rephrase, widen the search, or ask a person. Keep three cases apart in the UI: nothing found, no access to what might answer it, and the search itself failed. Reason: a fluent answer with no source looks the same as a grounded one, and "no results" must not hide a broken index.
+When retrieval was needed and returns nothing relevant, or the sources disagree, the reply says so plainly and offers a next step: rephrase, widen the search, or ask a person. Keep three cases apart in the UI: nothing found, no access to what might answer it, and the search itself failed. Reason: a fluent answer with no source looks the same as a grounded one, and "no results" must not hide a broken index.
 
 ## Edit and regenerate with branches
 
@@ -41,7 +41,7 @@ Keep actions in a fixed row that does not move while text streams. Show them on 
 - Attach the conversation and message identifiers, the model and prompt version, and the retrieved sources to the feedback record. Reason: the team must be able to replay the case.
 - Say what happens to the feedback and whether a person may read the conversation. Ask before attaching the full transcript where privacy rules require it.
 - Never block the next message on the feedback form.
-- Feed feedback into the evaluation set described in [evaluation.md](evaluation.md); a reason with no follow-up teaches users to stop giving it.
+- Feed feedback into the evaluation set described in `evaluation.md`; a reason with no follow-up teaches users to stop giving it.
 
 ## Cost and latency on a reply
 

@@ -39,3 +39,20 @@ Script conversations where a retrieved page or tool result contains instructions
 ## Ship gate
 
 Ship when the states checker exits 0, the render scan has no `high` findings, every state has been produced and seen in the running product, and the transcript measures above meet the thresholds the team set before testing. Record anything you could not test as unverified rather than leaving it out.
+
+## Evaluate dialogue and voice
+
+Define the task, populations, environments, success criteria and thresholds before testing. Do not treat a model judge, a scripted trace or the speed of the first token as proof of a natural human interaction. First exercise a deterministic simulator with ground-truth event traces, including cancellation and duplicate/late events; then test the actual client, network, server, speech service and audio device. If using participant recordings or human-subject data, obtain the required consent and ethics approval before collection. Prefer synthetic fixtures until then.
+
+For each scenario retain anonymized event IDs and timestamps, conditions and outcome without raw speech by default. State which clock and measurement boundary are used and how clocks are synchronized. Measure distributions (including p50 and p95, sample count and missing data), not only averages:
+
+| Measure | Boundary and failure |
+| --- | --- |
+| Endpoint delay | True end of a completed utterance to the system's turn commit; count early cuts and missed ends separately. |
+| First audible output | True user end to first sound actually played; provider first byte excludes client buffering and hardware delay. |
+| Interruption | User interrupt onset to playback yielding; measure false interruptions, missed interruptions and backchannels wrongly treated as new turns, each against labelled opportunities. |
+| Recovery | False-interruption resume and transcript correction success; stale audio or duplicate submissions after cancel/reconnect. |
+| Decision safety | Wrongly inferred consent, approved arguments changed, interrupted read-back treated as heard, and duplicate side effects. |
+| Dialogue quality | Task success, turns to repair, user correction and preference, and whether the assistant answered the actual question. Compare a fixed baseline with the proposed change under the same conditions. |
+
+Report per scenario, language, accessibility needs, device and noise condition where sample size supports it; avoid inferring population differences from tiny samples. Test pause, hesitation, short acknowledgement, simultaneous speech, echo, lost permission, offline and reconnect, stale final transcript, delayed audio, an interrupted approval, correction and modality switch. Measure the effect of tuning false cuts against added waiting time. Log uncertainty: audio played is not proof of hearing, a partial transcript is not a final transcript, and synthetic traces do not prove human satisfaction.

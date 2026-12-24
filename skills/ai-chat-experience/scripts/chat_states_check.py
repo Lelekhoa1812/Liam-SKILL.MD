@@ -13,7 +13,7 @@ The spec format is described in references/states-spec.md. The checker reports:
 - two states of different kinds that look or sound the same to the user;
 - side-effecting tools without an approval state that offers both approve and deny,
   shows the arguments, and routes deny somewhere other than running the tool;
-  auto-approved side effects without an undo; background tools without an inbox entry;
+  auto-approved side effects without a scoped authorization policy or an undo; background tools without an inbox entry;
 - thinking, streaming and tool-running states without a stop that reaches a cancelled
   state and is marked as cancelling the server work;
 - error, rate-limited and offline states with no retry path and no reason given, and
@@ -307,6 +307,9 @@ def check_spec(spec: dict, required: list[str] | None = None) -> list[dict]:
         if not tool["side_effects"]:
             continue
         if tool.get("auto_approve") is True:
+            policy = tool.get("authorization_policy")
+            if not isinstance(policy, str) or blank(policy):
+                add("approval", None, f"tool '{name}' auto-approves side effects without a scoped authorization_policy")
             if blank(tool.get("undo")):
                 add("approval", None, f"tool '{name}' runs side effects without approval and has no undo")
             continue

@@ -48,7 +48,8 @@ Default required kinds: `thinking`, `streaming`, `tool_running`, `awaiting_appro
 | `side_effects` | `true` or `false`, always stated. Reading data is `false`; sending, buying, deleting, writing or changing permissions is `true`. |
 | `approval_state` | For side-effecting tools: the `id` of the approval state. |
 | `running_state` | Optional: the `id` of the state shown while the tool runs. |
-| `auto_approve` | `true` when the tool runs without asking. Allowed for side effects only with an `undo`. |
+| `auto_approve` | `true` when the tool runs without asking. For side effects, requires a scoped `authorization_policy` and an `undo`; an undo alone is not consent. |
+| `authorization_policy` | Non-placeholder description of who granted advance authorization, its action and scope, and how it can be revoked. The checker cannot verify a grant actually exists. |
 | `undo` | How the action is reversed and for how long, for example "moves the label back; 10 minutes". |
 | `background` | `true` when the agent may call the tool while the user is not watching the chat. |
 
@@ -64,7 +65,7 @@ Default required kinds: `thinking`, `streaming`, `tool_running`, `awaiting_appro
 | `approval`, `deny`, `inbox`, `tool` | A side-effecting tool lacks a readable approval, a deny path, an inbox entry, an undo, or a stated side-effect flag. |
 | `dead-end`, `trap`, `unreachable`, `transition`, `start`, `duplicate-id` | Graph faults: no way out, no way back to rest, not reachable from start, unknown targets. |
 
-A pass means the contract is complete. It does not prove the code follows it; test the running UI against the spec as described in [evaluation.md](evaluation.md).
+A pass means the contract is complete. It does not prove the code follows it; test the running UI against the spec as described in `evaluation.md`.
 
 ## Full example
 
@@ -108,9 +109,9 @@ A web assistant with one read-only tool and one tool that sends email:
     {"id": "rate_limited", "kind": "rate_limited", "visible": "Too many requests. You can try again in {seconds} seconds.",
      "announcement": "Rate limited, try again shortly", "retry_after": true, "actions": ["retry", "dismiss"],
      "transitions": [{"on": "retry", "to": "thinking"}, {"on": "dismiss", "to": "idle"}]},
-    {"id": "offline", "kind": "offline", "visible": "You are offline. Your message is saved and sends when you reconnect.",
+    {"id": "offline", "kind": "offline", "visible": "You are offline. Your draft is saved; review and send it when reconnected.",
      "announcement": "Offline, message saved", "actions": ["retry"],
-     "transitions": [{"on": "online", "to": "thinking"}, {"on": "retry", "to": "thinking"}, {"on": "dismiss", "to": "idle"}]},
+     "transitions": [{"on": "online", "to": "idle"}, {"on": "retry", "to": "thinking"}, {"on": "dismiss", "to": "idle"}]},
     {"id": "cancelled", "kind": "cancelled", "visible": "Partial reply kept and labelled Stopped",
      "announcement": "Reply stopped", "actions": ["regenerate", "edit"],
      "transitions": [{"on": "regenerate", "to": "thinking"}, {"on": "send", "to": "thinking"}]},

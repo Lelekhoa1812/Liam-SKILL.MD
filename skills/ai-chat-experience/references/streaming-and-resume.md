@@ -31,7 +31,7 @@ Read this when building streaming, the stop control, reconnect, offline handling
 Stop is a request to the server, not a hidden spinner. Build all five steps:
 
 1. **Client:** abort the stream reader (for example with an `AbortController`) and switch the UI to "Stopping" at once. Reason: the user needs instant acknowledgement even though the server takes a moment.
-2. **Server cancel:** call a cancel endpoint or send a cancel message with the run identifier. The server cancels the model request and any running tool. Reason: a closed socket often does not reach the model call; the provider keeps generating and charges for it, and a tool keeps acting.
+2. **Server cancel:** call a cancel endpoint or send a cancel message with the run identifier. The server requests cancellation of the model and each cancellable tool, then reconciles their outcomes. Reason: a closed socket often does not reach the model call; the provider keeps generating and charges for it, and a tool keeps acting.
 3. **Tool boundary:** a tool that has already committed an effect cannot be "stopped". Report its real outcome ("the email was already sent") instead of implying it was cancelled. Reason: the user must know what actually happened.
 4. **Record:** store the partial reply marked as stopped, with what was cut off. Reason: the next turn and the history must agree on what the user saw.
 5. **Confirm:** move to the cancelled state only when the server confirms the stop, or after a short deadline, saying "Stop requested" if unconfirmed. Reason: "Stopped" is a claim about the server, so only the server can make it.
@@ -48,7 +48,7 @@ Make stop idempotent: a second press, or a stop that arrives after completion, d
 
 ## Offline and rate limits
 
-- Detect offline from failed requests as well as the browser's online flag. Keep the draft and any queued message, say so in words, and send or resume when the connection returns. Reason: the flag is unreliable, and losing a long prompt is the worst outcome.
+- Detect offline from failed requests as well as the browser's online flag. Keep the draft and any queued message and say so in words. On reconnection resume a previously authorized stream; send a queued message only if the user explicitly chose automatic sending or confirms it now. Reason: the flag is unreliable, and losing a long prompt is the worst outcome.
 - On a rate limit, read the retry time the server sends (for example a `Retry-After` header), show it as a countdown, and enable Retry when it ends. Reason: "try again later" leaves the user guessing and hammering the button.
 - Separate "you sent too many requests" from "the service is overloaded" and from "you have used your plan's quota". Each has a different action: wait, retry later, or upgrade.
 - Never retry a request that may have caused a side effect without checking its outcome first. Reason: a blind retry after a timeout can send the email twice.

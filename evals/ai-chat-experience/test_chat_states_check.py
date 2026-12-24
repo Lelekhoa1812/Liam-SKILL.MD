@@ -275,11 +275,25 @@ class ChatStatesCheck(unittest.TestCase):
         t["auto_approve"] = True
         self.assertFinding(self.spec, "approval", text="without approval and has no undo")
 
-    def test_auto_approve_with_undo_passes(self) -> None:
+    def test_undo_alone_does_not_authorize_side_effect(self) -> None:
         t = tool(self.spec, "send_email")
         t["auto_approve"] = True
         t["undo"] = "held for 20 seconds with a Cancel countdown before sending"
+        self.assertFinding(self.spec, "approval", text="authorization_policy")
+
+    def test_auto_approve_with_scoped_authorization_and_undo_passes(self) -> None:
+        t = tool(self.spec, "send_email")
+        t["auto_approve"] = True
+        t["undo"] = "held for 20 seconds with a Cancel countdown before sending"
+        t["authorization_policy"] = "User grants this draft-only action for this project and may revoke it"
         self.assertEqual(check.check_spec(self.spec), [])
+
+    def test_placeholder_authorization_does_not_pass(self) -> None:
+        t = tool(self.spec, "send_email")
+        t["auto_approve"] = True
+        t["undo"] = "recover within 20 seconds"
+        t["authorization_policy"] = "TBD"
+        self.assertFinding(self.spec, "approval", text="authorization_policy")
 
     def test_background_tool_needs_inbox(self) -> None:
         tool(self.spec, "send_email")["background"] = True

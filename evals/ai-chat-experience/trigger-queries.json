@@ -12,6 +12,18 @@
     {
       "prompt": "Can you build our support bot so it works in both Slack and Teams? Right now it posts a new message for every chunk of the reply and errors show up in the channel.",
       "expected": "One core with an adapter per platform, replies in threads edited in place within edit-rate limits, cards with text fallbacks, errors sent privately, idempotent event handling."
+    },
+    {
+      "prompt": "Design a voice agent conversation with turn-taking, interruptions, transcript repair and session coordination",
+      "expected": "ai-chat-experience covers voice turns, interruption recovery and dialogue repair."
+    },
+    {
+      "prompt": "Improve a conversational assistant so it handles spoken questions, backchannels and natural voice responses",
+      "expected": "ai-chat-experience covers conversational dialogue and voice."
+    },
+    {
+      "prompt": "Build a voice and text assistant that lets people interrupt audio playback, correct the transcript and continue the session",
+      "expected": "ai-chat-experience covers mixed modality and playback interruption."
     }
   ],
   "should_not_trigger": [
