@@ -1,0 +1,17 @@
+# Approval, execution and verification
+
+## Ledger and approval
+
+Maintain one row per exact target: local host and engine context or literal path, stable ID, class, size/age, observed state, dependencies, reason, action, backup/restore and user decision. Present enough identifying information for meaningful selection without disclosing unrelated private data. Grouping and pagination are acceptable only when every item can be reviewed. A review selection is not final authorization. Show the exact final manifest and ask for explicit approval of that manifest and action; receive it before any mutation. Mark all other items kept. A new matching item, changed target, changed dependency or new deletion method invalidates approval for the affected action.
+
+## Precise operations
+
+Use literal arguments, not shell-generated wildcard lists, and check command availability and behavior in the installed version. Bind each operation explicitly to the previously verified local context; ensure environment overrides do not redirect it. Remove individual stopped containers, images, networks or volumes through engine commands using full IDs or exact volume names, after confirming dependencies and the user's matching authorization. A container's writable layer and mounts need separate consideration. Removing an image tag can affect other tags or shared references; verify the actual effect. Removing a named or anonymous volume can destroy persistent data and requires specific selection, recoverability review and final approval. Do not use flags that also remove associated volumes unless each is approved.
+
+Build caches are often shared and their pruning interfaces may select by filter rather than immutable ID. Verify the installed builder, driver and exact selection; if the operation cannot be bounded to the approved stable set, skip it rather than issuing a broad prune. `system prune` combines classes and may remove build cache; volume and image flags broaden effects. Do not use it where exact membership cannot be guaranteed. Never reset an engine, delete its data root or disk image, stop workloads, or delete bind-mounted source data as a shortcut.
+
+For assistant sessions and artifacts, use the application's documented per-item management interface when its effects are clear; verify whether it also affects cloud or shared stores. Keep active sessions and application-managed databases. For standalone files, verify the literal path, ancestor directories, ownership, file identity, type and symlinks immediately before action. Quarantine only with user-selected location and verified restoration procedure; account for sensitive backups and space on the destination. Do not remove parent directories merely because chosen children were removed. No forced Git worktree removal; skip dirty, locked, active or uncertain worktrees.
+
+## Recheck and report
+
+Revalidate immediately before each action, and re-prompt if a target or scope changed. Record time, command or native operation, target, exit status and observed effect without secrets. Stop on unexpected output or partial failure and inspect rather than rerunning blindly. Check preserved neighboring controls and dependencies. Compare filesystem free space on the same host and mounts, with engine-reported data and local application listings where available. Separate verified absence from an inaccessible target, and local deletion from remote deletion. Summarize unsearched or skipped areas, recovery instructions if applicable, and estimates that may differ from measured free space.

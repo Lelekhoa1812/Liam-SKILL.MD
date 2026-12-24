@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- `device-cleanup`: a portable, staged review and approval workflow for container and coding-assistant storage, with recovery and verification guidance.
+
 ### Changed
 - `prd-html` is renamed `interview-html` (folder, skill name, catalogue and routing eval). The skill itself is unchanged and stays brand-neutral; call it as `/liam-skills:interview-html`.
 - `scope-signoff` 1.9.4: closes the open items and round 28 (ten strict-format Haiku runs on 1.9.3, about a dozen real wording gaps, none material). `pack_check.py` gains `--status-words`, which flags a pill, cell or label such as "In progress" or "Information gathering" that is not a word from the status table (off for a restyle of a signed file, with tests); its PowerPoint comment and author reading was already in place. Wording fixed: an unanswered question in a returned pack is proposed only when it is not commercial; signers carry over but the lock call still confirms them per party; a new project stays "Not included" until the person decides to add it; an unsent email is written only after READY; "not checked" reads as pending to the gate, so an unexported doc copy is described as unreviewed; a deck may omit an ID the client has seen; a Refresh edits only a deck the client has not seen; skipped costs and dates are asked at the lock; a client's request is not dropped unless the person decides; the ledger's `superseded` state has one format; five rounds with open fields write no file until READY; the axis pointer names section 2; rule-based waves start at a client sign date when one is given, otherwise the today line; a "(history)" label is a permitted restyle addition. The overlay stays private: `local/` is gitignored and a local-folder install copies it into the plugin cache.

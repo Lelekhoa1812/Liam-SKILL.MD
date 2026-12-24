@@ -1,0 +1,11 @@
+{
+  "should_trigger": [
+    "Free disk space used by container images and build caches with a cleanup review",
+    "Review coding assistant sessions, archives, worktrees and artifacts and clean up old data",
+    "Help clean up development storage and container volumes after asking me what to keep"
+  ],
+  "should_not": [
+    {"prompt": "Audit container configuration for Kubernetes security risks", "expected": "kubernetes-container-audit"},
+    {"prompt": "Plan a database schema migration with a safe cutover", "expected": "data-migration"}
+  ]
+}
